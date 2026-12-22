@@ -429,7 +429,7 @@ the README against that.
 
 DESIGN §7's attachment rules all land here, and none of them are optional:
 
-- Stored as a generated id plus the original extension (`a3f2c9d1.png`), resolved relative to the
+- Stored as a generated id plus the extension for what it holds (`a3f2c9d1b07e.png`), resolved relative to the
   data folder — never an absolute path, never the user's filename.
 - The original filename is kept **as a display label only**; nothing ever resolves through it. A
   missing-file message shows both, recognisable name first.
@@ -445,8 +445,8 @@ DESIGN §7's attachment rules all land here, and none of them are optional:
 `attachments/` should travel with no change — prove it with a backup-and-restore test that
 includes an image rather than assume it. Recovery copies are the two JSON files only (DESIGN §7),
 which is safe because nothing ever deletes an attachment; bringing back one deleted entry finds
-its images still on disk for the same reason. The readable export decides here whether it copies
-images beside its files, and says so if it does not. The "Your data" screen adds `attachments/`
+its images still on disk for the same reason. The readable export copies images beside its
+files. The "Your data" screen adds `attachments/`
 to the folders whose size it shows, since orphaned images grow forever too.
 
 PDFs are not attached here. A PDF is a paper, with its own place and its own page from 0.13.0

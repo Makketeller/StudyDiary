@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 747 green · **Repo:** 309 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.11.0 built · **Tests:** 815 green · **Repo:** 309 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP.
+- 0.8.0 to 0.10.0, which are being built, and everything after images (0.11.0) in ROADMAP.
 - 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
 
@@ -36,7 +36,20 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
+the square brackets can be changed by hand.
+
+**An animated GIF shows its first picture only.**
+
 ## Decided this session
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 7 to 11,** the numbers between being for 0.8.0 to 0.10.0.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
 **0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
