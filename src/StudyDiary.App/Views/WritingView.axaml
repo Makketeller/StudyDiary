@@ -32,7 +32,8 @@
                     <Style Selector="Button"><Setter Property="Focusable" Value="False" /></Style>
                 </StackPanel.Styles>
                 <Button x:Name="BoldButton" Classes="format" Content="B" FontWeight="Bold" />
-                <Button x:Name="ItalicButton" Classes="format" Content="I" FontStyle="Italic" />
+                <!-- A slanted letter leans out of its own box, which would cut it. -->
+                <Button x:Name="ItalicButton" Classes="format"><TextBlock Text="I" FontStyle="Italic" Padding="4,0" /></Button>
                 <Button x:Name="HeadingButton" Classes="format" Content="H" FontWeight="SemiBold" />
                 <Button x:Name="BulletsButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconBullets}" /></Button>
                 <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
