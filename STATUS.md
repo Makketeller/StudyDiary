@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.3.0 released, 0.4.0 built · **Tests:** 491 green · **Repo:** 213 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.4.0 released · **Tests:** 493 green · **Repo:** 266 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after "Your data" (0.4.0) in ROADMAP.
-- 0.4.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
