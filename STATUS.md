@@ -1,10 +1,11 @@
-**Last updated:** 2026-10-12 · **Version:** 0.1.0, released · **Tests:** 243 green · **Repo:** 201 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.1.1, released · **Tests:** 243 green · **Repo:** 213 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Editing an entry (0.2.0), tags (0.3.0), and everything after them in ROADMAP.
-- The test that loads the 0.1.0 golden profile. The files are saved in
-  `tests/StudyDiary.Data.Tests/Golden/0.1.0/`; the test arrives with 0.4.0.
+- The test that loads the golden profiles. The files are saved per release in
+  `tests/StudyDiary.Data.Tests/Golden/`; the test arrives with 0.4.0. 0.1.0's holds no reviews;
+  0.1.1's has a pass and a fail.
 
 ## Known defects in committed code
 
@@ -40,6 +41,9 @@ for 0.1.0). Everything it says stays true, since the file is unchanged, but its 
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
+
+**0.1.1** (2026-12-22) lets the title take line breaks. A title is a review question and can need
+several lines, so nothing assumes it is a single one.
 
 0.1.0 built and released for Linux and Windows; Windows smoke-tested on a dual-boot install.
 The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
