@@ -848,11 +848,16 @@ that throws rather than returning an outcome is a bug, and reaches the handler l
 - **No telemetry ships in the app.** A compiled .NET app does not phone home; there is no runtime
   telemetry baked in. End users and their diaries are never touched. This is DESIGN §1's promise, and
   the ship-nothing-that-phones-home architecture is what guarantees it.
-- The only .NET telemetry is **developer-side**: the SDK/CLI (`dotnet build`/`run`, and the newer
+- .NET's own telemetry is **developer-side**: the SDK/CLI (`dotnet build`/`run`, and the newer
   Microsoft Testing Platform) send anonymous usage data from the *developer's* machine. Per MS docs
   it collects no personal data, doesn't scan code, and isn't embedded in the build.
 - Opt out on the dev machine with `DOTNET_CLI_TELEMETRY_OPTOUT=1` (and
   `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`). Optional hygiene; it has zero bearing on the promise to
   users.
+- **Avalonia's build tools send telemetry too, also developer-side** (checked 2026-12). The
+  `Avalonia` package brings in `Avalonia.BuildServices`, which reports anonymous usage data when
+  the project is compiled: hashed project and machine names, Avalonia version, target framework,
+  operating system. Avalonia states that built apps are unaffected. Opt out with
+  `AVALONIA_TELEMETRY_OPTOUT=1`.
 - The same reasoning covers editor choice and any future website funding model: what matters is what
   the **shipped binary** does.
