@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.ReviewView"
+             x:DataType="vm:ReviewViewModel">
+    <UserControl.Styles>
+        <!-- Reveal gives way to Pass and Fail in the same space, so the bar
+             keeps its width. -->
+        <Style Selector="Button.answer">
+            <Setter Property="Width" Value="112" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- The diary's page with its answer covered (DESIGN §10). -->
+        <Panel IsVisible="{Binding !IsSessionOver}">
+            <!-- Focusable, so the arrow keys scroll a long answer. -->
+            <ScrollViewer x:Name="Page" Focusable="True" FocusAdorner="{x:Null}">
+                <StackPanel Margin="24,36,24,120" MaxWidth="660" Spacing="20">
+                    <TextBlock Text="{Binding WrittenOn}" Classes="muted"
+                               IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Prompt}" Classes="question" />
+
+                    <!-- The same size for every entry: its height must not hint
+                         at the answer. -->
+                    <Button Command="{Binding Reveal}" Classes="cover" Height="300"
+                            HorizontalAlignment="Stretch" Focusable="False"
+                            Content="The answer is under here" IsVisible="{Binding !IsRevealed}" />
+
+                    <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
+                        <TextBlock Text="{Binding Answer}" Classes="reading"
+                                   IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Panel>
+                            <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
+                                           IsVisible="{Binding !IsTagging}" />
+                            <ContentControl Content="{Binding Tagging}" />
+                        </Panel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Classes="bar" IsVisible="{Binding CanFinish}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="RevealButton" Command="{Binding Reveal}" Classes="accent big" Width="232"
+                            IsVisible="{Binding CanReveal}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="Reveal" />
+                            <Border Classes="key"><TextBlock Text="Space" /></Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding Pass}" Classes="accent big answer" IsVisible="{Binding CanAnswer}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="Pass" />
+                            <Border Classes="key"><TextBlock Text="1" /></Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding Fail}" Classes="big answer" IsVisible="{Binding CanAnswer}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="Fail" />
+                            <Border Classes="key"><TextBlock Text="2" /></Border>
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="26" Background="{DynamicResource Line}" />
+                    <Button Command="{Binding Finish}" Classes="quiet big">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="Done for now" />
+                            <Border Classes="key"><TextBlock Text="Esc" /></Border>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- The end of a session: a finish line, with more on offer when there
+             is more, and never how much (DESIGN §4). -->
+        <StackPanel IsVisible="{Binding IsSessionOver}" Spacing="14" MaxWidth="520" Margin="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="A good place to stop" Classes="question" TextAlignment="Center"
+                       IsVisible="{Binding CanKeepGoing}" />
+            <TextBlock Text="There is more ready if you feel like it. It will also still be there another day."
+                       Classes="reading" Foreground="{DynamicResource Muted}" TextAlignment="Center"
+                       IsVisible="{Binding CanKeepGoing}" />
+            <TextBlock Text="Nothing is ready to review right now" Classes="question" TextAlignment="Center"
+                       IsVisible="{Binding !CanKeepGoing}" />
+            <TextBlock Text="Each entry comes back by itself when its time comes round."
+                       Classes="reading" Foreground="{DynamicResource Muted}" TextAlignment="Center"
+                       IsVisible="{Binding !CanKeepGoing}" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,14,0,0">
+                <Button x:Name="KeepGoingButton" Command="{Binding KeepGoing}" Classes="accent big"
+                        IsVisible="{Binding CanKeepGoing}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Keep going" />
+                        <Border Classes="key"><TextBlock Text="Space" /></Border>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding Finish}" Classes="big" IsVisible="{Binding CanKeepGoing}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Done for now" />
+                        <Border Classes="key"><TextBlock Text="Esc" /></Border>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BackButton" Command="{Binding Finish}" Classes="accent big"
+                        IsVisible="{Binding !CanKeepGoing}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Back to the diary" />
+                        <Border Classes="key"><TextBlock Text="Esc" /></Border>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- What the latest answer did, and the way back (DESIGN §4). -->
+        <Border Classes="popup" Padding="18,6,6,6" Margin="0,16,20,0"
+                HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding CanUndo}">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <TextBlock Text="{Binding LatestAnswer}" FontSize="14" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Command="{Binding Undo}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Undo" />
+                        <Border Classes="key"><TextBlock Text="U" /></Border>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

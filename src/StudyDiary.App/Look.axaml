@@ -1,0 +1,262 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The one shared look (DESIGN §10): fonts, sizes, spacing and icons. A
+         view asks for a role by class, such as Classes="accent", and never
+         names a size or a colour of its own. The first half styles plain
+         controls, so a new screen looks right before anyone styles it. -->
+
+    <Styles.Resources>
+        <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+        <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+        <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+
+        <!-- Drawn on a 24 by 24 square, as lines (Path.icon) or as
+             filled shapes (Path.icon.solid). -->
+        <StreamGeometry x:Key="IconReview">M8,5 L19,12 L8,19 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconDiary">M5,4 H17 A2,2 0 0 1 19,6 V20 H7 A2,2 0 0 1 5,18 Z M5,18 A2,2 0 0 1 7,16 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconNew">M12,5 V19 M5,12 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconTheme">F0 M12,3.2 A8.8,8.8 0 1 1 12,20.8 A8.8,8.8 0 1 1 12,3.2 Z M12,4.8 A7.2,7.2 0 0 0 12,19.2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconData">M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z</StreamGeometry>
+    </Styles.Resources>
+
+    <!-- Plain controls -->
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource Page}" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector=":is(TextBlock)">
+        <Setter Property="LineHeight" Value="22" />
+    </Style>
+
+    <Style Selector="Button">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.accent">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- For what is there when wanted and should not ask for attention. -->
+    <Style Selector="Button.quiet /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <!-- Where the keyboard is: a ring, in the shape of the control. -->
+    <Style Selector="Button, ListBoxItem">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.accent">
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource OnAccent}" BorderThickness="2" CornerRadius="5" Margin="3" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="TextBox">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox[AcceptsReturn=True]">
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBoxItem">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <!-- For a list whose rows show in their own way which one is chosen. -->
+    <Style Selector="ListBox.bare ListBoxItem">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.bare ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBox.bare ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBox.bare ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- Text -->
+
+    <Style Selector=":is(TextBlock).muted">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector=":is(TextBlock).heading">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="LineHeight" Value="26" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- An entry's title, and the question in review. -->
+    <Style Selector=":is(TextBlock).title">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="LineHeight" Value="34" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="-0.3" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector=":is(TextBlock).question">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="LineHeight" Value="39" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LetterSpacing" Value="-0.45" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- For reading at length: larger, with air between the lines. The panel
+         around it keeps lines to about 75 characters. -->
+    <Style Selector=":is(TextBlock).reading">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Tags -->
+
+    <Style Selector="Border.tag">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+    <Style Selector="Border.tag > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- A key that does the same as the button it is on. -->
+    <Style Selector="Border.key">
+        <Setter Property="BorderBrush" Value="{Binding $self.(TextElement.Foreground)}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="7,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <Style Selector="Path.icon">
+        <!-- Drawn on a 24 by 24 grid and shown at three quarters of it. -->
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Margin" Value="-3" />
+        <Setter Property="RenderTransform" Value="scale(0.75)" />
+        <Setter Property="Stroke" Value="{Binding $self.(TextElement.Foreground)}" />
+        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Path.icon.solid">
+        <Setter Property="Fill" Value="{Binding $self.(TextElement.Foreground)}" />
+        <Setter Property="StrokeThickness" Value="0" />
+    </Style>
+
+    <!-- The navigation -->
+
+    <Style Selector="Border.navigation">
+        <Setter Property="Background" Value="{DynamicResource Side}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Padding" Value="12,16" />
+    </Style>
+    <Style Selector="Border.navigation Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.navigation Button.here /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- What lies on top of the page -->
+
+    <Style Selector="Border.sheet, Border.bar, Border.popup">
+        <Setter Property="Background" Value="{DynamicResource Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Border.sheet">
+        <Setter Property="BoxShadow" Value="0 16 40 0 #38000000" />
+    </Style>
+    <!-- The small bar at the bottom, for what can be done now. -->
+    <Style Selector="Border.bar">
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="Margin" Value="0,0,0,28" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="BoxShadow" Value="0 10 30 0 #40000000" />
+    </Style>
+    <Style Selector="Border.popup">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BoxShadow" Value="0 12 32 0 #47000000" />
+    </Style>
+    <Style Selector="Button.big">
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- What hides the answer in review: a place, more than a button. -->
+    <Style Selector="Button.cover">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Rectangle RadiusX="14" RadiusY="14" Fill="{DynamicResource Side}"
+                               Stroke="{DynamicResource Line}" StrokeThickness="1" StrokeDashArray="4,3" />
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- A box on a sheet is the sheet itself, without a frame. -->
+    <Style Selector="Border.sheet TextBox">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Border.sheet TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- A screen that is one column of text and buttons. -->
+    <Style Selector="StackPanel.column">
+        <Setter Property="MaxWidth" Value="720" />
+        <Setter Property="Margin" Value="32" />
+        <Setter Property="Spacing" Value="16" />
+    </Style>
+
+    <!-- A notice across the top of the diary. -->
+    <Style Selector="Border.notice">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Padding" Value="20,10" />
+    </Style>
+</Styles>
