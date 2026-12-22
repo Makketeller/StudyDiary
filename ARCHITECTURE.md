@@ -303,6 +303,10 @@ which is the fact a diary wants.
 A DayLog carries the same pair for the same reasons (DESIGN §8): a created-day that decides which day
 it belongs to, and a timestamp that orders posts within that day.
 
+**`Entry.ModifiedAt` is a nullable `DateTimeOffset`,** null when the text was never edited (DESIGN
+§2). `Entry.Edit` is the only way to change the text, and it sets the timestamp in the same call,
+so the two cannot drift apart. A review does not touch it.
+
 ### The ladder and the scheduler
 
 **Ladder intervals are `ImmutableArray`, not `IReadOnlyList`.** `LeitnerLadder.Default` is a single
@@ -406,6 +410,7 @@ studydiary/
         ├── payload.json
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
+        ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
         └── attachments/    once images ship
 ```
 
@@ -585,7 +590,7 @@ the two renames leaves `schemaVersion` ahead of the content, never behind it, an
 makes an older app refuse the file as newer. **The header is stamped with this app's
 `schemaVersion` at every save, never the one it was read with:** a store opened on an older
 file would otherwise carry the old number through every save, beside content in this app's
-format. No test can see this until a second version exists.
+format.
 
 **Each temp file is flushed to disk before it is renamed** (`FileStream.Flush(flushToDisk:
 true)`, checked 2026-10): the rename protects against the app crashing, and the flush against
@@ -612,6 +617,13 @@ as a time and then a counter, since as plain text `_10` sorts before `_2`. Pruni
 newest twenty-five and the first copy of each of the seven latest days that have one, which are
 the days the app saved, and deletes nothing else: a folder in `recovery/` whose name is not one
 of ours is left alone, because the app deletes only what it can tell it made.
+
+**A save over an older version's files copies them to `pre-upgrade/` first** (DESIGN §7). The
+header in memory holds the version it was read with until a save stamps it, so "is this an
+upgrade?" is one comparison just before the stamp, with no flag to keep, and it is true once per
+store. The copy comes from the folder the store was read from: the profile's own when opened, the
+recovery copy's when restored, because the live files are then the damaged ones, already in
+`damaged/`. Like `damaged/`, the folder is an archive and does not count as a profile living here.
 
 **A bug stops the app with a message, never a vanishing window.** Code that meets a bug does
 not catch it where it happens; the exception travels up to one last-resort handler in App,
@@ -821,6 +833,12 @@ answered, shown inside the window rather than in a dialog window. Avalonia has n
 message box, so a dialog would mean a second window or a library, and a question held as state
 is one the tests can ask and answer. The question holds what it is about, so the answer acts on
 exactly that.
+
+**Editing has a view model of its own,** `EditViewModel`, held by the diary as `Edit` beside
+`Review`: the diary shows its list, a review or an edit, one at a time. It edits its own copies of
+the title and body, so cancelling has nothing to undo, and saving unchanged text writes nothing
+and leaves `ModifiedAt` alone. `Entry` is Domain and announces no changes, so the diary replaces
+the entry's row in the list to have it drawn again.
 
 **Restore reaches the damaged screen as an offer from `App`.** The screen holds when the copy was
 taken and a function that opens it, as one value or none, so it cannot ask about a copy it has no

@@ -36,6 +36,7 @@ internal static class EntryMapping
             Body = entry.Body,
             CreatedOn = entry.CreatedOn,
             CreatedAt = entry.CreatedAt,
+            ModifiedAt = entry.ModifiedAt,
             ReviewState = new()
             {
                 Box = entry.ReviewState.Box,
@@ -102,7 +103,8 @@ internal static class EntryMapping
                 dto.Body,
                 dto.CreatedOn,
                 dto.CreatedAt,
-                new ReviewState(dto.ReviewState.Box, dto.ReviewState.EnteredOn));
+                new ReviewState(dto.ReviewState.Box, dto.ReviewState.EnteredOn),
+                dto.ModifiedAt);
         }
         catch (ArgumentException e)
         {

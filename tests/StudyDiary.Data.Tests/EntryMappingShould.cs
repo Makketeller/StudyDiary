@@ -20,12 +20,14 @@ public class EntryMappingShould
     private static readonly DateOnly CreatedOn = new(2026, 9, 1);
     private static readonly DateTimeOffset CreatedAt =
         new(2026, 9, 1, 14, 30, 0, TimeSpan.FromHours(2));
+    private static readonly DateTimeOffset ModifiedAt =
+        new(2026, 9, 21, 8, 15, 0, TimeSpan.FromHours(2));
     private static readonly ReviewRecord Review =
         new(new DateOnly(2026, 9, 20), ReviewOutcome.Pass, 2, 3, IsPractice: true);
 
     private static Entry AnEntry() => new(
         Guid.NewGuid(), "Title", "Body", CreatedOn, CreatedAt,
-        new ReviewState(3, new DateOnly(2026, 9, 20)));
+        new ReviewState(3, new DateOnly(2026, 9, 20)), ModifiedAt);
 
     private static EntryDto ADto() => EntryMapping.ToDto(AnEntry(), []);
 
@@ -43,6 +45,7 @@ public class EntryMappingShould
         Assert.Equal(entry.CreatedOn, loaded.CreatedOn);
         Assert.Equal(entry.CreatedAt, loaded.CreatedAt);
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
+        Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
     }
 
     [Fact]

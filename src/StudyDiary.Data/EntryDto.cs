@@ -31,7 +31,11 @@ internal sealed class EntryDto
     
     [JsonRequired]
     public DateTimeOffset CreatedAt { get; set; }
-    
+
+    // Not required: files written before schemaVersion 2 lack the key, and
+    // absent reads as null, never edited (DESIGN §7).
+    public DateTimeOffset? ModifiedAt { get; set; }
+
     [JsonRequired]
     public ReviewStateDto ReviewState { get; set; } = new();
     

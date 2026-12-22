@@ -18,11 +18,17 @@ namespace StudyDiary.Domain.Entries;
 public sealed class Entry
 {
     public Guid Id { get; }
-    public string Title { get; }
-    public string Body { get; }
+    public string Title { get; private set; }
+    public string Body { get; private set; }
     public DateOnly CreatedOn { get; }
     public DateTimeOffset CreatedAt { get; }
     public ReviewState ReviewState { get; private set; }
+
+    /// <summary>
+    /// When the title or body last changed, or null if they never have.
+    /// Never read by scheduling (DESIGN §2).
+    /// </summary>
+    public DateTimeOffset? ModifiedAt { get; private set; }
 
     /// <summary>
     /// Rebuilds an entry that already exists, e.g. when loading from storage.
@@ -34,17 +40,14 @@ public sealed class Entry
         string body,
         DateOnly createdOn,
         DateTimeOffset createdAt,
-        ReviewState reviewState)
+        ReviewState reviewState,
+        DateTimeOffset? modifiedAt)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("An entry needs an id.", nameof(id));
 
-        ArgumentNullException.ThrowIfNull(title);
-        ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(reviewState);
-
-        if (IsBlank(title, body))
-            throw new ArgumentException("An entry needs a title or a body.");
+        RequireText(title, body);
 
         Id = id;
         Title = title;
@@ -52,6 +55,7 @@ public sealed class Entry
         CreatedOn = createdOn;
         CreatedAt = createdAt;
         ReviewState = reviewState;
+        ModifiedAt = modifiedAt;
     }
 
     /// <summary>
@@ -68,7 +72,8 @@ public sealed class Entry
             body,
             createdOn,
             createdAt,
-            new ReviewState(1, createdOn));
+            new ReviewState(1, createdOn),
+            modifiedAt: null);
 
     /// <summary>
     /// True when neither title nor body holds anything but whitespace: the
@@ -77,10 +82,33 @@ public sealed class Entry
     public static bool IsBlank(string title, string body) =>
         string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(body);
 
+    /// <summary>
+    /// Changes the entry's words and nothing else: its dates, box and place
+    /// in the list all stay (DESIGN §2).
+    /// </summary>
+    public void Edit(string title, string body, DateTimeOffset modifiedAt)
+    {
+        RequireText(title, body);
+
+        Title = title;
+        Body = body;
+        ModifiedAt = modifiedAt;
+    }
+
     /// <summary>Replaces scheduling state with the scheduler's result.</summary>
     public void ApplyReview(ReviewState newState)
     {
         ArgumentNullException.ThrowIfNull(newState);
         ReviewState = newState;
+    }
+
+    // One rule with two ways in, the constructor and Edit.
+    private static void RequireText(string title, string body)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        ArgumentNullException.ThrowIfNull(body);
+
+        if (IsBlank(title, body))
+            throw new ArgumentException("An entry needs a title or a body.");
     }
 }

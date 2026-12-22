@@ -26,6 +26,7 @@ public static class DataLayout
     internal const string TempFileSuffix = ".tmp";
     internal const string DamagedFolderName = "damaged";
     internal const string RecoveryFolderName = "recovery";
+    internal const string PreUpgradeFolderName = "pre-upgrade";
 
     // Folders named for a moment: sorts in time order as plain text, and no
     // colons, which Windows forbids in a name (DESIGN §7).

@@ -30,6 +30,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
     private ReviewViewModel? _review;
+    private EditViewModel? _edit;
 
     private DiaryViewModel(
         IEntryStore store,
@@ -110,7 +111,7 @@ public sealed class DiaryViewModel : ViewModelBase
         Entries.Insert(0, entry);
     }
 
-    // Selecting and deleting an entry
+    // Selecting an entry, and deleting it
 
     public Entry? SelectedEntry
     {
@@ -121,6 +122,7 @@ public sealed class DiaryViewModel : ViewModelBase
                 return;
 
             OnPropertyChanged(nameof(CanDeleteEntry));
+            OnPropertyChanged(nameof(CanEditEntry));
             EntryToDelete = null;
         }
     }
@@ -164,6 +166,43 @@ public sealed class DiaryViewModel : ViewModelBase
         Entries.Remove(entry);
     }
 
+    // Editing an entry
+
+    public bool CanEditEntry => SelectedEntry is not null;
+
+    /// <summary>
+    /// The edit in progress, or null: another of the diary's alternatives,
+    /// held like <see cref="Review"/> (ARCHITECTURE).
+    /// </summary>
+    public EditViewModel? Edit
+    {
+        get => _edit;
+        private set
+        {
+            if (SetField(ref _edit, value))
+                OnPropertyChanged(nameof(IsBrowsing));
+        }
+    }
+
+    public void StartEdit()
+    {
+        var entry = SelectedEntry
+            ?? throw new InvalidOperationException("No entry is selected to edit.");
+
+        Edit = new EditViewModel(entry, _store, _clock, finished: () => FinishEdit(entry));
+    }
+
+    private void FinishEdit(Entry entry)
+    {
+        Edit = null;
+
+        // An Entry announces no changes, so its row is replaced with itself
+        // to be drawn again (ARCHITECTURE). The list may drop the selection
+        // with the old row, so it is put back.
+        Entries[Entries.IndexOf(entry)] = entry;
+        SelectedEntry = entry;
+    }
+
     // Reviewing
 
     /// <summary>
@@ -176,11 +215,12 @@ public sealed class DiaryViewModel : ViewModelBase
         private set
         {
             if (SetField(ref _review, value))
-                OnPropertyChanged(nameof(IsReviewing));
+                OnPropertyChanged(nameof(IsBrowsing));
         }
     }
 
-    public bool IsReviewing => Review is not null;
+    /// <summary>True while the list shows: neither reviewing nor editing.</summary>
+    public bool IsBrowsing => Review is null && Edit is null;
 
     public void StartReview() =>
         Review = new ReviewViewModel(

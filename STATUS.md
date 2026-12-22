@@ -1,11 +1,10 @@
-**Last updated:** 2026-12-22 · **Version:** 0.1.1, released · **Tests:** 243 green · **Repo:** 213 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.1.1 released, 0.2.0 built · **Tests:** 278 green · **Repo:** 213 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Editing an entry (0.2.0), tags (0.3.0), and everything after them in ROADMAP.
-- The test that loads the golden profiles. The files are saved per release in
-  `tests/StudyDiary.Data.Tests/Golden/`, and ROADMAP says which release brings the test. 0.1.0's
-  holds no reviews; 0.1.1's has a pass and a fail.
+- Tags (0.3.0), and everything after them in ROADMAP.
+- 0.2.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
+  an edited entry in it. The test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -20,10 +19,6 @@ state is quietly repaired by reviewing it and only trips on readiness. Nothing
 handles this and nothing needs to yet — no ladder is user-editable and none has
 shrunk. Related to DESIGN §12's open question on ladder changes; record the answer
 there, not here.
-
-**The schema-version stamp has no test.** Every save writes `CurrentSchemaVersion`, but a test
-needs a file older than the app, and none can exist until the constant first moves past 1.
-Write the test then.
 
 **Copies are dated by the wall clock.** A folder name records local time and no offset, so in
 the hour repeated when clocks go back, a later copy can sort before an earlier one: pruning may
@@ -41,6 +36,12 @@ for 0.1.0). Everything it says stays true, since the file is unchanged, but its 
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
+
+**0.2.0** (2026-12-22) edits an entry. The rules are in DESIGN §2 and §7:
+
+- **An edit changes the words and nothing else,** not even when the question is a new one.
+- **The diary is copied to `pre-upgrade/` before the first save over an older version's files,**
+  inside the profile.
 
 **0.1.1** (2026-12-22) lets the title take line breaks. A title is a review question and can need
 several lines, so nothing assumes it is a single one.
@@ -66,8 +67,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Then 0.2.0, edit an entry** (ROADMAP): the first live test of absent-reads-as-default, since
-0.1.0's files have no `modifiedAt`.
+**Try 0.2.0 and release it,** then 0.3.0, tags (ROADMAP).
 
 Open, not blocking:
 

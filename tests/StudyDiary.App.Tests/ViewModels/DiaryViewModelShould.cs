@@ -199,6 +199,93 @@ public class DiaryWindowViewModelShould
         Assert.False(diary.IsConfirmingDelete);
     }
 
+    [Fact]
+    public async Task OfferEditOnlyOnceAnEntryIsSelected()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        Assert.False(diary.CanEditEntry);
+
+        diary.SelectedEntry = diary.Entries[0];
+
+        Assert.True(diary.CanEditEntry);
+        Assert.Contains(nameof(DiaryViewModel.CanEditEntry), announced);
+    }
+
+    [Fact]
+    public async Task EditTheSelectedEntryInPlaceOfTheList()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        diary.SelectedEntry = diary.Entries[0];
+
+        diary.StartEdit();
+
+        Assert.Equal("Q", diary.Edit?.Title);
+        Assert.False(diary.IsBrowsing);
+        Assert.Contains(nameof(DiaryViewModel.IsBrowsing), announced);
+    }
+
+    [Fact]
+    public async Task ReturnToTheListOnceAnEditIsSaved()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.SelectedEntry = diary.Entries[0];
+        diary.StartEdit();
+        diary.Edit!.Title = "New Q";
+
+        await diary.Edit.SaveAsync();
+
+        Assert.Null(diary.Edit);
+        Assert.True(diary.IsBrowsing);
+        Assert.Same(diary.Entries[0], diary.SelectedEntry);
+    }
+
+    [Fact]
+    public async Task ReturnToTheListOnceAnEditIsCancelled()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.SelectedEntry = diary.Entries[0];
+        diary.StartEdit();
+
+        diary.Edit!.Cancel();
+
+        Assert.True(diary.IsBrowsing);
+    }
+
+    [Fact]
+    public async Task LeaveAnEditedEntryAtItsPlaceInTheList()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddDays(-1)), AnEntry("C", Now.AddDays(-2))]));
+        diary.SelectedEntry = diary.Entries[1];
+        diary.StartEdit();
+        diary.Edit!.Title = "New B";
+
+        await diary.Edit.SaveAsync();
+
+        Assert.Equal(new[] { "A", "New B", "C" }, diary.Entries.Select(entry => entry.Title));
+    }
+
+    // An Entry announces nothing itself, so without this the list would go
+    // on showing the old words.
+    [Fact]
+    public async Task TellTheListToDrawAnEditedEntryAgain()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        var redrawn = new List<object?>();
+        diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
+        diary.SelectedEntry = diary.Entries[0];
+        diary.StartEdit();
+        diary.Edit!.Title = "New Q";
+
+        await diary.Edit.SaveAsync();
+
+        Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
+    }
+
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>
         Entry.Create(title, "Body", DateOnly.FromDateTime(createdAt.DateTime), createdAt);
 

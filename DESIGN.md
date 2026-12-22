@@ -91,6 +91,13 @@ three facts, and splitting it is the correct fix rather than a workaround.
 
 An entry needs a title or a body (DECIDED). The completely-empty entry is the one case every review shape rejects — a Card needs a prompt, a Note needs a body — so "at least one non-blank field" is the only content rule safe to enforce before the Card/Note axis becomes explicit. Which specific field is mandatory depends on that axis and is deferred with it; until then the constructor forbids only both-blank. Enforced there rather than in the UI because §7 expects hand-edited files and a blank entry parses as perfectly valid JSON, so the constructor is the last line of defence — the same reasoning as the Guid.Empty check.
 
+**Editing changes an entry's words and nothing else.** Its id, creation date, place in the list,
+box and review history all stay, so fixing a typo costs nothing. An entry rewritten into a
+different question keeps its box too: the app cannot tell a typo from a new question, and asking
+at every edit would make small fixes expensive. The next review sorts it out, since failing it
+returns it to box 1. The app records when the words last changed and never reads that for
+scheduling; an entry without it has never been edited.
+
 Until review shapes are explicit, review reads the entry itself: a title is a Card's prompt,
 with the body hidden until revealed, and an entry with no title is a Note, whose prompt is the
 day it was written and whose gist is recalled before the body is revealed. A title with no body
@@ -344,7 +351,8 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
-  been found, and an `attachments/` folder once images ship.
+  been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, and
+  an `attachments/` folder once images ship.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
   data" action, an export action — rather than making them hunt through app-data folders.
@@ -367,6 +375,7 @@ payload.json      everything else — entries, review history, DayLogs
 attachments/      once images ship
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
+pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
 ```
 The header carries `schemaVersion`, the profile id and name, and an `encryption` field (`"none"`
 in MVP). **The payload is one self-contained blob**, which is what "encryption-ready schema"
@@ -558,6 +567,28 @@ own integer rather than a copy of the app version, because minors restart at eve
   nor body, two entries sharing an id — is refused the same way, because skipping the bad entry
   and loading the rest is exactly that partial load. The app then offers a recovery copy (below).
 
+### A copy before an upgrade
+
+**The first save over an older version's diary keeps a copy of it first (DECIDED).** Every release
+bumps `schemaVersion`, so that save locks every older version out. If the new version has a bad
+bug, the user must be able to go back with their notes. Recovery copies do not cover this: within
+about a week of daily use, pruning has removed every copy in the old format.
+
+- **Taken before the first save, not when the diary opens.** Looking at a diary in a new version
+  changes nothing, so there is nothing to go back from yet.
+- **Both files, byte for byte, in the profile's `pre-upgrade/` folder,** one folder per upgrade,
+  named for when, like a recovery copy. If the copy cannot be made, the save does not happen.
+- **Inside the profile, not beside it like `pre-restore/`.** A pre-restore copy has to sit outside
+  the folder a restore replaces. This one does not, so it stays with the diary it belongs to and
+  goes wherever that folder is copied.
+- **Never removed by the app,** and never offered when a file is damaged: recovery copies answer
+  that, and are newer.
+- **Restoring a recovery copy an older version wrote is an upgrade too,** and keeps that copy.
+
+Going back is done by hand: close the app, copy the two files from `pre-upgrade/` over the two in
+the profile's folder, and open the older version. Anything written since the upgrade is not in
+them.
+
 ### Recovering from a damaged file
 
 **A non-technical user who damages the file must be able to recover without editing JSON
@@ -643,7 +674,7 @@ the app keeps its own copies and offers one back.
 - **The app may delete its own older recovery copies, and nothing else.** The one exception to
   nothing being deleted automatically, and narrow on purpose: a recovery copy is a file the app
   made for itself and the user never placed, and it is only removed once newer ones exist. The
-  damaged file, pre-restore copies and attachments are never removed by the app.
+  damaged file, pre-upgrade and pre-restore copies and attachments are never removed by the app.
 
 **Recovery copies are not a backup.** They sit on the same disk as the file they protect, so they
 cover a mistake in the file or a bug in the app, and nothing about the disk failing. A backup is
