@@ -4,8 +4,8 @@
 
 - Editing an entry (0.2.0), tags (0.3.0), and everything after them in ROADMAP.
 - The test that loads the golden profiles. The files are saved per release in
-  `tests/StudyDiary.Data.Tests/Golden/`; the test arrives with 0.4.0. 0.1.0's holds no reviews;
-  0.1.1's has a pass and a fail.
+  `tests/StudyDiary.Data.Tests/Golden/`, and ROADMAP says which release brings the test. 0.1.0's
+  holds no reviews; 0.1.1's has a pass and a fail.
 
 ## Known defects in committed code
 
