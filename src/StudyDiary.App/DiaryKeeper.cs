@@ -137,10 +137,11 @@ internal sealed class DiaryKeeper : IDiaryKeeper
             await ShowDiaryAsync(
                 await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock), notice: null);
         }
-        catch (Exception e) when (OutsideFailure.Is(e))
+        catch (Exception e) when (OutsideFailure.Is(e) && _store is not null)
         {
             // The closed store cannot go on, so the diary is opened afresh,
-            // as whatever is on disk.
+            // as whatever is on disk. With no diary open, the damaged screen
+            // is still there to say it.
             await OpenAsync($"The restore didn't work. {e.Message}");
         }
     }

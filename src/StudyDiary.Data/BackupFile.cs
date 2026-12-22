@@ -59,6 +59,15 @@ public sealed record BackupFile : DiaryCopy
     /// </summary>
     internal static async Task WriteAsync(string file, string profileFolder, TimeProvider clock)
     {
+        // Each backup there would hold every one before it, and all of them
+        // would be lost together with the diary.
+        if (Path.GetFullPath(file).StartsWith(
+            Path.GetFullPath(profileFolder) + Path.DirectorySeparatorChar,
+            StringComparison.OrdinalIgnoreCase))
+            throw new IOException(
+                "That folder is inside the diary's own, so a backup there would be lost "
+                + "together with the diary. Choose another folder.");
+
         ProfileFiles files;
         try
         {

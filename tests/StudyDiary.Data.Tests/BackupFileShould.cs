@@ -195,6 +195,19 @@ public class BackupFileShould : IDisposable
     }
 
     [Fact]
+    public async Task RefuseAPlaceInsideTheDiaryItself()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+
+        await Assert.ThrowsAsync<IOException>(
+            () => store.BackUpAsync(Path.Combine(_profile.Folder, "backup.zip")));
+        await Assert.ThrowsAsync<IOException>(
+            () => store.BackUpAutomaticallyAsync(_profile.Folder));
+
+        Assert.Empty(Directory.GetFiles(_profile.Folder, "*.zip", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public async Task PassTheCheckWhenItIsWhole()
     {
         var backup = await BackUpAsync(await _profile.CreateWithAsync("Phonons"));
