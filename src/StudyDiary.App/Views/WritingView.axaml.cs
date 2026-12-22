@@ -10,6 +10,10 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -20,6 +24,11 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    // An image on the clipboard has no name of its own.
+    private const string PastedImageLabel = "Pasted image";
+
+    private bool _isPastingText;
+
     public WritingView()
     {
         InitializeComponent();
@@ -33,6 +42,9 @@ public partial class WritingView : UserControl
         Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
         Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
+        Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
+
+        BodyBox.PastingFromClipboard += PasteImages;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -41,20 +53,94 @@ public partial class WritingView : UserControl
         FocusOnce.Shown(TitleBox);
     }
 
+    // Images
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void ChooseImages()
+    {
+        if (DataContext is WritingViewModel writing)
+            Insert(await writing.ChooseImagesAsync(), writing);
+    }
+
+    // Looking at the clipboard has to be awaited and the text box does not
+    // wait, so its own paste is always stopped, and asked for again when there
+    // is only text.
+    private async void PasteImages(object? sender, RoutedEventArgs e)
+    {
+        if (_isPastingText || DataContext is not WritingViewModel writing
+            || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+            return;
+
+        e.Handled = true;
+
+        // Files first, since a file manager also offers their paths as text.
+        var files = (await clipboard.TryGetFilesAsync())?.OfType<IStorageFile>().ToList();
+        if (files is { Count: > 0 })
+        {
+            Insert(await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
+            return;
+        }
+
+        // Then text, since a word processor also offers a picture of it.
+        if (await clipboard.TryGetTextAsync() is { Length: > 0 } text)
+        {
+            var pasted = await writing.WithOwnImagesAsync(text);
+            if (pasted != text)
+                Insert(pasted, writing);
+            else
+                PasteText();
+            return;
+        }
+
+        using var bitmap = await clipboard.TryGetBitmapAsync();
+        if (bitmap is null)
+            return;
+
+        var image = new MemoryStream();
+        bitmap.Save(image, PngBitmapEncoderOptions.Default);
+        image.Position = 0;
+        Insert(await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
+    }
+
+    private void PasteText()
+    {
+        _isPastingText = true;
+        try
+        {
+            BodyBox.Paste();
+        }
+        finally
+        {
+            _isPastingText = false;
+        }
+    }
+
+    // Nothing when the sheet has gone over to another entry meanwhile.
+    private void Insert(string? words, WritingViewModel writing)
+    {
+        if (words is not null && DataContext == writing)
+            Apply(from => Formatting.Insert(from, words));
+    }
+
+    // Buttons
+
     private void Offer(
-        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format)
+        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format) =>
+        Offer(button, name, key, modifiers, () => Apply(format));
+
+    private void Offer(Button button, string name, Key key, KeyModifiers modifiers, Action act)
     {
         var gesture = new KeyGesture(key, modifiers);
         ToolTip.SetTip(button, $"{name} ({gesture})");
         AutomationProperties.SetName(button, name);
 
-        button.Click += (_, _) => Apply(format);
+        button.Click += (_, _) => act();
         BodyBox.KeyDown += (_, e) =>
         {
             if (e.Handled || !gesture.Matches(e))
                 return;
 
-            Apply(format);
+            act();
             e.Handled = true;
         };
     }

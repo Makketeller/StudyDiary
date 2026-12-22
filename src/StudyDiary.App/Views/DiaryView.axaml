@@ -161,7 +161,7 @@
                                                IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
                                 <ContentControl Content="{Binding Tagging}" />
                             </Panel>
-                            <views:EntryText Text="{Binding SelectedRow.Body}"
+                            <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Body}"
                                              IsVisible="{Binding SelectedRow.HasBody}" />
                         </StackPanel>
                     </ScrollViewer>

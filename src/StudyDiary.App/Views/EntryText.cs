@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 
 namespace StudyDiary.App.Views;
 
@@ -26,33 +27,45 @@ public sealed class EntryText : Decorator
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<EntryText, string?>(nameof(Text));
 
+    public static readonly StyledProperty<IAttachments?> AttachmentsProperty =
+        AvaloniaProperty.Register<EntryText, IAttachments?>(nameof(Attachments));
+
     public string? Text
     {
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
 
+    /// <summary>Where the images in the text are.</summary>
+    public IAttachments? Attachments
+    {
+        get => GetValue(AttachmentsProperty);
+        set => SetValue(AttachmentsProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TextProperty)
+        if (change.Property == TextProperty || change.Property == AttachmentsProperty)
             Child = Column(MarkdownReader.Read(Text ?? ""));
     }
 
-    private static StackPanel Column(ImmutableArray<TextBlockPart> parts)
+    private StackPanel Column(ImmutableArray<TextBlockPart> parts)
     {
         var column = new StackPanel { Classes = { "parts" } };
         column.Children.AddRange(parts.Select(ControlFor));
         return column;
     }
 
-    private static Control ControlFor(TextBlockPart part) => part switch
+    private Control ControlFor(TextBlockPart part) => part switch
     {
         ProsePart prose => Words(prose.Pieces, "reading"),
         HeadingPart heading => Words(heading.Pieces, $"heading{Math.Min(heading.Level, 3)}"),
         ListPart list => List(list),
         QuotePart quote => new Border { Classes = { "quote" }, Child = Column(quote.Parts) },
         CodePart code => Code(code),
+        // Drawn again as soon as it is known where the images are.
+        ImagePart image => Attachments is null ? new Panel() : new AttachedImage(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -65,7 +78,7 @@ public sealed class EntryText : Decorator
     }
 
     // Two columns, so that a long item's second line starts under its first.
-    private static Grid List(ListPart list)
+    private Grid List(ListPart list)
     {
         var grid = new Grid { Classes = { "list" }, ColumnDefinitions = new("Auto,*") };
 

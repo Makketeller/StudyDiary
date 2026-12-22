@@ -178,6 +178,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     private static string Holds(Archive archive) => archive switch
     {
+        Archive.Attachments => "Images, also those of deleted entries",
         Archive.Damaged => "Damaged files, as they were found",
         Archive.PreRestore => "Diaries that a restore replaced",
         Archive.PreUpgrade => "The diary as older versions left it",

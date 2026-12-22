@@ -39,7 +39,10 @@
                 <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
                 <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
                 <Button x:Name="CodeButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconCode}" /></Button>
+                <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
             </StackPanel>
+            <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,0,28,12"
+                                 IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
                 <TextBox x:Name="BodyBox" Text="{Binding Body}" PlaceholderText="What did you learn?" TabIndex="2"
                          FontSize="17" LineHeight="28" Margin="28,18,12,18"

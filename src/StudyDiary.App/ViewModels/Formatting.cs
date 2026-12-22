@@ -136,6 +136,22 @@ public static partial class Formatting
         && Uri.TryCreate(words, UriKind.Absolute, out var address)
         && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps);
 
+    // Images
+
+    // Whatever markdown would read as something other than a letter.
+    [GeneratedRegex(@"[\\\[\]`*<&$~]|(?<![^\W_])_|_(?![^\W_])")]
+    private static partial Regex MarksInALabel();
+
+    /// <summary>What stands in a body for an attachment.</summary>
+    public static string ImageReference(string label, string name) =>
+        $"![{MarksInALabel().Replace(label.ReplaceLineEndings(" "), @"\$0")}]({name})";
+
+    /// <summary>Puts words where the selection was, and the cursor after them.</summary>
+    public static SelectedText Insert(SelectedText from, string words) => new(
+        from.Text.Remove(from.Start, from.End - from.Start).Insert(from.Start, words),
+        from.Start + words.Length,
+        from.Start + words.Length);
+
     // Whole lines
 
     /// <summary>One size smaller at each press, and after the smallest, none.</summary>

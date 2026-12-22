@@ -35,6 +35,10 @@ public sealed record QuotePart(ImmutableArray<TextBlockPart> Parts) : TextBlockP
 
 public sealed record CodePart(string Code) : TextBlockPart;
 
+/// <param name="Name">The attachment's name (<see cref="Data.AttachmentName"/>).</param>
+/// <param name="Label">What the user knows the image by.</param>
+public sealed record ImagePart(string Name, string Label) : TextBlockPart;
+
 /// <summary>A line across the page.</summary>
 public sealed record RulePart : TextBlockPart;
 

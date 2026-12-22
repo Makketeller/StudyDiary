@@ -24,8 +24,8 @@ public sealed class NewEntryViewModel : WritingViewModel
     private readonly Action _closed;
 
     internal NewEntryViewModel(
-        IEntryStore store, TimeProvider clock, Action<Entry> added, Action closed)
-        : base(title: "", body: "", tags: "")
+        IEntryStore store, IFilePicker files, TimeProvider clock, Action<Entry> added, Action closed)
+        : base(store.Attachments, files, title: "", body: "", tags: "")
     {
         _store = store;
         _clock = clock;
@@ -44,7 +44,7 @@ public sealed class NewEntryViewModel : WritingViewModel
         Title = "";
         Body = "";
         Tags = "";
-        _closed();
+        Close();
 
         await _store.AddAsync(entry);
         _added(entry);
@@ -52,5 +52,11 @@ public sealed class NewEntryViewModel : WritingViewModel
 
     // The words stay, and are there when the sheet is opened again: a slip
     // of the mouse must not cost a page of writing.
-    public override void Cancel() => _closed();
+    public override void Cancel() => Close();
+
+    private void Close()
+    {
+        ImageProblem = null;
+        _closed();
+    }
 }
