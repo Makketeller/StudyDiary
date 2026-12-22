@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 5. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 6. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -62,7 +62,7 @@ belong to the app and are not in the file.
 | `outcome` | `"Pass"` or `"Fail"`. |
 | `boxBefore` | The box the entry was in. |
 | `boxAfter` | The box it went to. |
-| `isPractice` | `true` for practice outside the schedule, which moves no box. Always `false` so far. |
+| `isPractice` | `true` for practice outside the schedule, which moves no box. Always `false` before `schemaVersion` 6. |
 
 ## The rest of the folder
 
