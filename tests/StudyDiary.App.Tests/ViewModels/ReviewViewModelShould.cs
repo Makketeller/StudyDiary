@@ -97,9 +97,9 @@ public class ReviewViewModelShould
         var diary = await ADiary(store);
         diary.StartReview();
 
-        diary.Review!.Finish();
+        diary.Session!.Finish();
 
-        Assert.Null(diary.Review);
+        Assert.Null(diary.Session);
         Assert.Empty(store.Calls);
     }
 
@@ -162,10 +162,10 @@ public class ReviewViewModelShould
         var redrawn = new List<object?>();
         diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
         diary.StartReview();
-        diary.Review!.StartTagging();
-        diary.Review.Tagging!.Tags = "chemistry";
+        diary.Session!.StartTagging();
+        diary.Session.Tagging!.Tags = "chemistry";
 
-        await diary.Review.Tagging.SaveAsync();
+        await diary.Session.Tagging.SaveAsync();
 
         Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
         Assert.Null(diary.SelectedEntry);
@@ -353,7 +353,7 @@ public class ReviewViewModelShould
     {
         var diary = await ADiary(store);
         diary.StartReview();
-        return diary.Review!;
+        return Assert.IsType<ReviewViewModel>(diary.Session);
     }
 
     private static async Task<List<Entry>> AnswerTheWholeSession(

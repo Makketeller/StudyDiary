@@ -2,8 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StudyDiary.App.ViewModels"
              xmlns:views="using:StudyDiary.App.Views"
-             x:Class="StudyDiary.App.Views.ReviewView"
-             x:DataType="vm:ReviewViewModel">
+             x:Class="StudyDiary.App.Views.SessionView"
+             x:DataType="vm:SessionViewModel">
     <UserControl.Styles>
         <!-- Reveal gives way to Pass and Fail in the same space, so the bar
              keeps its width. -->
@@ -77,16 +77,9 @@
              is more, and never how much (DESIGN §4). -->
         <StackPanel IsVisible="{Binding IsSessionOver}" Spacing="14" MaxWidth="520" Margin="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock Text="A good place to stop" Classes="question" TextAlignment="Center"
-                       IsVisible="{Binding CanKeepGoing}" />
-            <TextBlock Text="There is more ready if you feel like it. It will also still be there another day."
-                       Classes="reading" Foreground="{DynamicResource Muted}" TextAlignment="Center"
-                       IsVisible="{Binding CanKeepGoing}" />
-            <TextBlock Text="Nothing is ready to review right now" Classes="question" TextAlignment="Center"
-                       IsVisible="{Binding !CanKeepGoing}" />
-            <TextBlock Text="Each entry comes back by itself when its time comes round."
-                       Classes="reading" Foreground="{DynamicResource Muted}" TextAlignment="Center"
-                       IsVisible="{Binding !CanKeepGoing}" />
+            <TextBlock Text="{Binding EndHeading}" Classes="question" TextAlignment="Center" />
+            <TextBlock Text="{Binding EndText}" Classes="reading" Foreground="{DynamicResource Muted}"
+                       TextAlignment="Center" />
             <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,14,0,0">
                 <Button x:Name="KeepGoingButton" Command="{Binding KeepGoing}" Classes="accent big"
                         IsVisible="{Binding CanKeepGoing}">

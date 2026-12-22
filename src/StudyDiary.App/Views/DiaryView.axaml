@@ -149,7 +149,7 @@
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
             <ContentControl Content="{Binding Writing}" />
         </Panel>
-        <ContentControl Content="{Binding Review}" />
+        <ContentControl Content="{Binding Session}" />
         <ContentControl Content="{Binding YourData}" />
     </Panel>
 </UserControl>

@@ -33,7 +33,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private DateOnly _today;
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
-    private ReviewViewModel? _review;
+    private SessionViewModel? _session;
     private WritingViewModel? _writing;
     private TaggingViewModel? _tagging;
     private YourDataViewModel? _yourData;
@@ -333,15 +333,15 @@ public sealed class DiaryViewModel : ViewModelBase
     // Reviewing
 
     /// <summary>
-    /// The review in progress, or null while browsing: the diary's own
+    /// The session in progress, or null while browsing: the diary's own
     /// alternatives, held as one property (ARCHITECTURE).
     /// </summary>
-    public ReviewViewModel? Review
+    public SessionViewModel? Session
     {
-        get => _review;
+        get => _session;
         private set
         {
-            if (!SetField(ref _review, value))
+            if (!SetField(ref _session, value))
                 return;
 
             OnPropertyChanged(nameof(IsBrowsing));
@@ -358,7 +358,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>
     /// True while the diary is on screen, in use or behind the sheet.
     /// </summary>
-    public bool ShowsDiary => Review is null && YourData is null;
+    public bool ShowsDiary => Session is null && YourData is null;
 
     public void StartReview()
     {
@@ -368,10 +368,10 @@ public sealed class DiaryViewModel : ViewModelBase
         // box still open under the list showing the old ones.
         Tagging = null;
 
-        Review = new ReviewViewModel(
+        Session = new ReviewViewModel(
             Entries, _store, _scheduler, _ladder, _clock, _random,
             tagged: RedrawRow,
-            finished: () => Review = null);
+            finished: () => Session = null);
     }
 
     // Keeping the diary safe
@@ -391,7 +391,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>
     /// The "Your data" screen, or null: another of the diary's alternatives,
-    /// held like <see cref="Review"/> (ARCHITECTURE).
+    /// held like <see cref="Session"/> (ARCHITECTURE).
     /// </summary>
     public YourDataViewModel? YourData
     {

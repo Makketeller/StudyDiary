@@ -13,7 +13,7 @@
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
         <DataTemplate DataType="vm:WritingViewModel"><views:WritingView /></DataTemplate>
-        <DataTemplate DataType="vm:ReviewViewModel"><views:ReviewView /></DataTemplate>
+        <DataTemplate DataType="vm:SessionViewModel"><views:SessionView /></DataTemplate>
         <!-- Used on the page and in review. -->
         <DataTemplate DataType="vm:TaggingViewModel"><views:TaggingView /></DataTemplate>
         <DataTemplate DataType="vm:ThemePickerViewModel"><views:ThemePickerView /></DataTemplate>
