@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.2.0 released, 0.3.0 built · **Tests:** 335 green · **Repo:** 213 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.3.0 released · **Tests:** 337 green · **Repo:** 213 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after tags (0.3.0) in ROADMAP.
-- 0.3.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
-  a tagged entry in it. The test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -73,7 +71,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.3.0 and release it,** then 0.4.0, keeping the diary safe and moving it (ROADMAP).
+**Build 0.4.0:** keeping the diary safe and moving it (ROADMAP).
 
 Open, not blocking:
 
