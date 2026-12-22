@@ -11,6 +11,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Media;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -25,6 +26,10 @@ public sealed class LinkedText : SelectableTextBlock
 
     private readonly List<Link> _links = [];
     private Uri? _pressed;
+
+    // With no background at all the pointer is only noticed right on the
+    // letters, and a link is missed from just above them.
+    public LinkedText() => Background = Brushes.Transparent;
 
     // Styled as the control it extends.
     protected override Type StyleKeyOverride => typeof(SelectableTextBlock);

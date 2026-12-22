@@ -45,11 +45,31 @@ public class MarkdownReaderShould
     public void MakeAddressesLinks(string body, string words, string address) =>
         Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
 
+    // What the link button leaves when only one half is filled in, and what
+    // people type for an address.
+    [Theory]
+    [InlineData("[here](www.example.org)", "here", "https://www.example.org")]
+    [InlineData("[here](example.org/a?b=c)", "here", "https://example.org/a?b=c")]
+    [InlineData("[here]( https://example.org )", "here", "https://example.org")]
+    [InlineData("[here](me@example.org)", "here", "mailto:me@example.org")]
+    [InlineData("[https://example.org/a]()", "https://example.org/a", "https://example.org/a")]
+    [InlineData("[www.example.org]()", "www.example.org", "https://www.example.org")]
+    [InlineData("[](https://example.org/a)", "https://example.org/a", "https://example.org/a")]
+    [InlineData("[](www.example.org)", "www.example.org", "https://www.example.org")]
+    [InlineData("www.example.org", "www.example.org", "https://www.example.org")]
+    [InlineData("[a (b)](https://example.org/a_(b))", "a (b)", "https://example.org/a_(b)")]
+    public void UnderstandALinkAsPeopleWriteIt(string body, string words, string address) =>
+        Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
+
     // An image is one until the app can show images, and it is never fetched.
     [Theory]
     [InlineData("[run](file:///usr/bin/env)")]
     [InlineData("[run](javascript:alert)")]
     [InlineData("[later]()")]
+    [InlineData("[]()")]
+    [InlineData("[see](chapter 3)")]
+    [InlineData("[see](C:/notes/a.txt)")]
+    [InlineData("[see](notes/a.txt)")]
     [InlineData("![plot](https://example.org/plot.png)")]
     [InlineData("[1]: https://example.org")]
     public void ShowWhatItDoesNotOpenAsItWasTyped(string body) =>

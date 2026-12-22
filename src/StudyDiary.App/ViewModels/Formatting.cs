@@ -124,17 +124,12 @@ public static partial class Formatting
         var selected = from.Text[from.Start..from.End];
         var words = selected.Trim();
         var start = from.Start + (selected.Length - selected.TrimStart().Length);
-        var isAddress = IsAddress(words);
+        var isAddress = WebAddress.Read(words) is not null;
 
         var link = isAddress ? $"[]({words})" : $"[{words}]()";
         var cursor = start + (isAddress || words == "" ? 1 : link.Length - 1);
         return new(from.Text.Remove(start, words.Length).Insert(start, link), cursor, cursor);
     }
-
-    private static bool IsAddress(string words) =>
-        !words.Any(char.IsWhiteSpace)
-        && Uri.TryCreate(words, UriKind.Absolute, out var address)
-        && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps);
 
     // Whole lines
 

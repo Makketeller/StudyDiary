@@ -60,6 +60,7 @@ public class FormattingShould
     [InlineData("see [this page] now", "see [this page](|) now")]
     [InlineData("see [this ]now", "see [this](|) now")]
     [InlineData("see [https://example.org] now", "see [|](https://example.org) now")]
+    [InlineData("see [www.example.org] now", "see [|](www.example.org) now")]
     [InlineData("see | now", "see [|]() now")]
     public void AskForTheHalfOfALinkThatIsMissing(string before, string after)
     {

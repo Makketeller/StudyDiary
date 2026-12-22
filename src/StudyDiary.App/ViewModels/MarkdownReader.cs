@@ -9,6 +9,7 @@
 
 using System.Collections.Immutable;
 using Markdig;
+using Markdig.Extensions.AutoLinks;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 
@@ -25,7 +26,7 @@ public static class MarkdownReader
     // Precise locations are what lets a piece be shown as it was typed.
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UsePreciseSourceLocation()
-        .UseAutoLinks()
+        .UseAutoLinks(new AutoLinkOptions { UseHttpsForWWWLinks = true })
         .DisableHtml()
         .Build();
 
@@ -144,12 +145,18 @@ public static class MarkdownReader
                             Add(emphasis, style | (emphasis.DelimiterCount == 2 ? TextStyle.Bold : TextStyle.Italic), address);
                             break;
 
-                        case AutolinkInline auto when WebAddress((auto.IsEmail ? "mailto:" : "") + auto.Url) is { } to:
+                        case AutolinkInline auto when WebAddress.Read(auto.Url) is { } to:
                             AddText(auto.Url, style, to);
                             break;
 
-                        case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress(link.Url) is { } to:
+                        case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:
                             Add(link, style, to);
+                            break;
+
+                        // Half a link is still one when that half is the
+                        // address: "[](address)" and "[address]()".
+                        case LinkInline { IsImage: false } link when HalfOf(link) is var half && WebAddress.Read(half) is { } to:
+                            AddText(half, style, to);
                             break;
 
                         case ContainerInline other and not LinkInline:
@@ -175,15 +182,16 @@ public static class MarkdownReader
             }
         }
 
+        private string HalfOf(LinkInline link)
+        {
+            if (link.FirstChild is null)
+                return link.Url ?? "";
+
+            var typed = AsTyped(link);
+            return string.IsNullOrWhiteSpace(link.Url) ? typed[1..typed.LastIndexOf(']')] : "";
+        }
+
         private string AsTyped(MarkdownObject part) =>
             part.Span.IsEmpty ? "" : body.Substring(part.Span.Start, part.Span.Length).ReplaceLineEndings("\n");
     }
-
-    // Only what a browser or a mail program opens. An entry can be pasted
-    // from anywhere, and a click must not start a file on this computer.
-    private static Uri? WebAddress(string? address) =>
-        Uri.TryCreate(address, UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeMailto)
-            ? uri
-            : null;
 }
