@@ -36,6 +36,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Entry? _entryToDelete;
     private SessionViewModel? _session;
     private WritingViewModel? _writing;
+    private PracticeStartViewModel? _practiceStart;
     private TaggingViewModel? _tagging;
     private YourDataViewModel? _yourData;
     private ThemePickerViewModel? _themePicker;
@@ -246,8 +247,9 @@ public sealed class DiaryViewModel : ViewModelBase
         Filter.Clear();
     }
 
-    // Bound to the tags on the page.
-    public void ShowTag(Tag tag) => Filter.ShowAlone(tag);
+    // Bound to the tags on the page. An object, because Avalonia binds a
+    // button to a method with one parameter only when it is that.
+    public void ShowTag(object tag) => Filter.ShowAlone((Tag)tag);
 
     // The entry on the page stays if it is still in the list. Otherwise the
     // first that matches takes its place, so a search shows what it found.
@@ -436,28 +438,81 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// True while the diary itself is in use: not reviewing, writing or on
-    /// "Your data".
+    /// True while the diary itself is in use: not in a session, writing, about
+    /// to practise or on "Your data".
     /// </summary>
-    public bool IsBrowsing => ShowsDiary && Writing is null;
+    public bool IsBrowsing => ShowsDiary && Writing is null && PracticeStart is null;
 
     /// <summary>
-    /// True while the diary is on screen, in use or behind the sheet.
+    /// True while the diary is on screen, in use or behind a sheet.
     /// </summary>
     public bool ShowsDiary => Session is null && YourData is null;
 
-    public void StartReview()
+    /// <summary>
+    /// Reviews from everything, whatever the list shows: a filter is asked for
+    /// each time and never remembered (DESIGN §4).
+    /// </summary>
+    public void StartReview() => StartReview(Entries, filter: null);
+
+    /// <summary>Reviews only what the list shows, this once.</summary>
+    public void StartFilteredReview() => StartReview(EntriesShown(), Filter.Description);
+
+    private void StartReview(IReadOnlyCollection<Entry> entries, string? filter)
     {
-        ThemePicker = null;
-
-        // The review can change the same entry's tags, which would leave a
-        // box still open under the list showing the old ones.
-        Tagging = null;
-
+        PutAsideForASession();
         Session = new ReviewViewModel(
-            Entries, _store, _scheduler, _ladder, _clock, _random,
+            entries, filter, _store, _scheduler, _ladder, _clock, _random,
+            tagged: RedrawRow,
+            practise: AskHowToPractise,
+            finished: () => Session = null);
+    }
+
+    // Free practice
+
+    /// <summary>
+    /// The question before free practice, over the diary, or null.
+    /// </summary>
+    public PracticeStartViewModel? PracticeStart
+    {
+        get => _practiceStart;
+        private set
+        {
+            if (SetField(ref _practiceStart, value))
+                OnPropertyChanged(nameof(IsBrowsing));
+        }
+    }
+
+    public void AskHowToPractise()
+    {
+        PutAsideForASession();
+        PracticeStart = new PracticeStartViewModel(
+            Filter.Description, hasEntries: Rows.Count > 0,
+            start: StartPractice,
+            cancel: () => PracticeStart = null);
+        Session = null;
+    }
+
+    private void StartPractice(PracticeOrder order)
+    {
+        // Handed no scheduler: practice must not be able to move a box
+        // (DESIGN §4).
+        Session = new PracticeViewModel(
+            EntriesShown(), order, Filter.Description, _store, _clock, _random,
             tagged: RedrawRow,
             finished: () => Session = null);
+        PracticeStart = null;
+    }
+
+    // As they are now: a session goes through the same entries to its end,
+    // also when tagging one takes it out of the filter.
+    private List<Entry> EntriesShown() => [.. Rows.Select(row => row.Entry)];
+
+    // A session can change the same entry's tags, which would leave a box
+    // still open under the list showing the old ones.
+    private void PutAsideForASession()
+    {
+        ThemePicker = null;
+        Tagging = null;
     }
 
     // Keeping the diary safe

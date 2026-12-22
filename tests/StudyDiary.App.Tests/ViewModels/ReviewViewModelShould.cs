@@ -92,6 +92,66 @@ public class ReviewViewModelShould
     }
 
     [Fact]
+    public async Task ServeOnlyWhatTheListShowsWhenAskedTo()
+    {
+        var physics = AnEntry("Physics", daysAgo: 1);
+        physics.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([physics, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+
+        diary.StartFilteredReview();
+
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+        Assert.Equal("Filter: #physics", review.About);
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.Equal(new[] { "Physics" }, served.Select(entry => entry.Title));
+        Assert.Equal("Nothing here is ready right now", review.EndHeading);
+    }
+
+    // A filter that stayed on would be a default nobody chose (DESIGN §4).
+    [Fact]
+    public async Task StartWithEverythingAgainAfterAFilteredSession()
+    {
+        var physics = AnEntry("Physics", daysAgo: 1);
+        physics.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([physics, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+        diary.StartFilteredReview();
+        diary.Session!.Finish();
+
+        diary.StartReview();
+
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+        Assert.True(diary.Filter.IsOn);
+        Assert.Null(review.About);
+        Assert.Equal(2, (await AnswerTheWholeSession(review, ReviewOutcome.Pass)).Count);
+    }
+
+    [Fact]
+    public async Task OfferFreePracticeOnceNothingIsReady()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", daysAgo: 0)]));
+        diary.StartReview();
+        Assert.True(diary.Session!.OffersPractice);
+
+        diary.Session.Practise();
+
+        Assert.Null(diary.Session);
+        Assert.NotNull(diary.PracticeStart);
+    }
+
+    [Fact]
+    public async Task NotOfferFreePracticeWhileThereIsMoreToDoOrNothingToPractise()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(11)));
+        Assert.False(review.OffersPractice);
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.False(review.OffersPractice);
+
+        Assert.False((await AReview(new InMemoryEntryStore([]))).OffersPractice);
+    }
+
+    [Fact]
     public async Task RecordAPassAndMoveTheEntryUpABox()
     {
         var store = new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]);

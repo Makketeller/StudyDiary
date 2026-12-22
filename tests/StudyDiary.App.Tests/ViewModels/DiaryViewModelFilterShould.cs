@@ -40,7 +40,8 @@ public class DiaryViewModelFilterShould
     private Task<DiaryViewModel> ADiary(FakeDiaryKeeper? keeper = null) =>
         DiaryViewModel.LoadAsync(
             new InMemoryEntryStore(_entries), _clock, new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
+            new Random(1), keeper ?? new FakeDiaryKeeper(),
+            new FakeFilePicker { Choice = "/chosen" }, new FakeThemeKeeper());
 
     private static IEnumerable<string> TitlesOf(DiaryViewModel diary) =>
         diary.Rows.Select(row => row.Title);

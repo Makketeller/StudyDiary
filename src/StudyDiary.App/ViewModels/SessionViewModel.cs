@@ -56,6 +56,12 @@ public abstract class SessionViewModel : ViewModelBase
 
     private protected IEntryStore Store { get; }
 
+    /// <summary>
+    /// What this session is, over the question, or null for the ordinary one:
+    /// a review of everything.
+    /// </summary>
+    public abstract string? About { get; }
+
     public Entry? CurrentEntry
     {
         get => _currentEntry;
@@ -145,6 +151,7 @@ public abstract class SessionViewModel : ViewModelBase
             SetField(ref _canKeepGoing, value);
             OnPropertyChanged(nameof(EndHeading));
             OnPropertyChanged(nameof(EndText));
+            OnPropertyChanged(nameof(OffersPractice));
         }
     }
 
@@ -154,6 +161,14 @@ public abstract class SessionViewModel : ViewModelBase
     public abstract string EndHeading { get; }
 
     public abstract string EndText { get; }
+
+    public abstract string KeepGoingText { get; }
+
+    /// <summary>True when free practice is the next thing to offer.</summary>
+    public virtual bool OffersPractice => false;
+
+    public virtual void Practise() =>
+        throw new InvalidOperationException("This session does not offer practice.");
 
     public void Reveal() => IsRevealed = true;
 

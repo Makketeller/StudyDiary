@@ -26,15 +26,21 @@ public sealed class ReviewViewModel : SessionViewModel
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
     private readonly Random _random;
+    private readonly string? _filter;
+    private readonly Action _practise;
 
+    /// <param name="filter">What the entries were narrowed by, or null.</param>
+    /// <param name="practise">Goes over to free practice.</param>
     internal ReviewViewModel(
         IReadOnlyCollection<Entry> entries,
+        string? filter,
         IEntryStore store,
         IReviewScheduler scheduler,
         LeitnerLadder ladder,
         TimeProvider clock,
         Random random,
         Action<Entry> tagged,
+        Action practise,
         Action finished)
         : base(store, clock, tagged, finished)
     {
@@ -42,6 +48,8 @@ public sealed class ReviewViewModel : SessionViewModel
         _scheduler = scheduler;
         _ladder = ladder;
         _random = random;
+        _filter = filter;
+        _practise = practise;
 
         Serve(DrawSession(ReadyEntries().Count() > SessionCap ? FirstBatch : SessionCap));
     }
@@ -70,13 +78,24 @@ public sealed class ReviewViewModel : SessionViewModel
 
     public override void KeepGoing() => Serve(DrawSession(SessionCap));
 
-    public override string EndHeading => CanKeepGoing
-        ? "A good place to stop"
-        : "Nothing is ready to review right now";
+    public override string? About => _filter;
+
+    public override string EndHeading =>
+        CanKeepGoing ? "A good place to stop"
+        : _filter is null ? "Nothing is ready to review right now"
+        : "Nothing here is ready right now";
 
     public override string EndText => CanKeepGoing
         ? "There is more ready if you feel like it. It will also still be there another day."
-        : "Each entry comes back by itself when its time comes round.";
+        : "Each entry comes back by itself when its time comes round. "
+            + "Free practice is always open, and it never changes your schedule.";
+
+    public override string KeepGoingText => "Keep going";
+
+    public override bool OffersPractice =>
+        IsSessionOver && !CanKeepGoing && _entries.Count > 0;
+
+    public override void Practise() => _practise();
 
     private protected override bool HasMore() => ReadyEntries().Any();
 

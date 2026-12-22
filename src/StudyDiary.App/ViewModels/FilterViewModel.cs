@@ -178,10 +178,8 @@ public sealed class FilterViewModel : ViewModelBase
     public bool IsUnfolded
     {
         get => _isUnfolded;
-        private set => SetField(ref _isUnfolded, value);
+        set => SetField(ref _isUnfolded, value);
     }
-
-    public void ToggleFold() => IsUnfolded = !IsUnfolded;
 
     public bool IsOn => Parts().Any();
 
