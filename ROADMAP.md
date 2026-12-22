@@ -254,24 +254,10 @@ years, say. 1.0.0's written compatibility guarantee is built on it.
   a restore, and assert the profile still opens every time.
 - **Across platforms:** a backup made on Linux restores on Windows.
 
-**Open before building this.** Each is a DESIGN decision, made there first:
-
-- **Deleting old automatic backups.** DESIGN §7 lets the app delete its own older recovery
-  copies and nothing else, and keeping several versions in a user-chosen folder means deleting
-  old ones from it. One candidate: the app writes only into a subfolder it creates inside the
-  chosen folder, and deletes only there. Either way DESIGN §7 changes, with a §13 entry, rather
-  than stretching the exception to fit.
-- **How a failed backup is reported** without a growing number such as "last backup 12 days
-  ago" (DESIGN §5).
-- **Where app-wide settings live** (DESIGN §12). The backup folder is the first setting that
-  needs a home.
-- **When automatic backups run:** on close, once a day, or after some number of saves.
-- **A folder or a single zip file.** DESIGN §7 calls a backup a copy of the folder. A zip is one
-  file to move around, and needs no dependency: the standard library reads and writes zip files.
-- **What a backup carries:** `recovery/` (already open in DESIGN §12) and `damaged/` alike.
-- **Bringing back an entry that still exists:** offer only entries that are gone, or also an
-  older version of one that is not.
-- **Where the format description lives,** given the reference rules between the four documents.
+The decisions this needed are in DESIGN §7: a backup is one zip file, without the recovery copies;
+automatic backups run when the app closes, or at the next chance after that; the app deletes its
+own old ones, and only in a folder it made; settings live beside the profiles; only entries that
+are gone can be brought back; and the format is described in FORMAT.md.
 
 *Done when:* delete the whole data folder — the dead disk — restore from the automatic backup,
 and everything is back. Starting the app twice gives one window and one "already open" message.

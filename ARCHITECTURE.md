@@ -416,8 +416,12 @@ rules restated as code obligations, and all of them hold from the first release.
 
 ```
 studydiary/
+├── settings.json           this computer's, not a diary's (DESIGN §7)
 └── profiles/
+    ├── pre-restore/
+    │   └── default/        a backup of each diary a restore replaced (DESIGN §7)
     └── default/
+        ├── lock            held while the diary is open (DESIGN §7)
         ├── profile.json
         ├── payload.json
         ├── recovery/       the app's own copies (DESIGN §7)
@@ -437,6 +441,12 @@ case-sensitive and Windows is not, so a name created as `Profiles` and looked up
 works on the dev machine's opposite and fails on Fedora. Matches `attachments/` (DESIGN §7).
 The top folder is the code name, `studydiary`, and stays that whatever the product is called:
 renaming it after release means moving every user's data.
+
+**`pre-restore` is therefore a name no profile's folder may have,** and whatever lists the profiles
+skips it.
+
+**Every key and folder is described in FORMAT.md,** for someone reading a diary without the app. A
+test reads the keys from the serializer and fails when that file does not name one.
 
 `payload.json` has exactly two top-level keys, `entries` and `dayLogs`. `dayLogs` is written as
 an empty array from the first release: it is a collection rather than a field with semantics, so
@@ -608,9 +618,33 @@ makes an older app refuse the file as newer. **The header is stamped with this a
 file would otherwise carry the old number through every save, beside content in this app's
 format.
 
+**Every step that changes the disk goes through `DiskSteps`.** One method per kind of step: fill a
+file, copy one, rename one over another, make a folder, delete something outdated. Two things need
+that one place. A rename that another program blocks for a moment, which antivirus and indexing do
+on Windows, is tried again for under two seconds before it counts as failed. And the tests can stop
+the app at any step: `CrashShould` runs a save, an upgrade, a backup and a restore again and again,
+dying one step later each time, with a half-written file where a file was being filled, and
+requires a diary that opens every time. The hook is an `AsyncLocal`, a value that belongs to one
+flow of calls, so tests running side by side do not stop each other. Code that writes around
+`DiskSteps` is code those tests cannot see.
+
+**The store does one thing at a time.** Screens move on before a save has finished, so a second
+change can arrive while the first is being written. Each save, backup and export waits its turn at
+one `SemaphoreSlim`, which is a lock that code can `await`. `CloseAsync` takes a turn too, and
+every change after it is refused: a restore closes the open store first, so nothing still on its
+way can write the old entries over the restored ones.
+
 **Each temp file is flushed to disk before it is renamed** (`FileStream.Flush(flushToDisk:
 true)`, checked 2026-10): the rename protects against the app crashing, and the flush against
 the machine losing power, which could otherwise leave the rename on disk and the new contents not.
+
+**A backup is written the same way:** filled under a temporary name in the folder it is going to,
+read back, compared with the bytes that passed the check, and only then renamed (DESIGN §7). The
+temporary name is always the same, so what a crash leaves is written over by the next backup. Zip
+entries are named with `/` on every system, and a backup made on Linux is kept in the tests, which
+also run on Windows. The folder's contents are listed, never named in code, so whatever a later
+version adds is backed up without touching this. When a backup's other files are put back, a name
+that would land outside the profile is skipped.
 
 **A save reads its own temp files back before it replaces anything,** through the same strict
 read and mapping that opening a profile uses, so the live file has always passed the check it
@@ -623,13 +657,16 @@ cannot be mistaken for a damaged file.
 
 **A recovery copy is taken after every save, then older ones are pruned** (DESIGN §7). Once both
 renames are done, the two live files are copied into a new folder under `recovery/`, named by
-local time like `damaged/`, so the newest copy is always the last save that passed the
+local time and its distance from UTC like `damaged/`, so the newest copy is always the last save that passed the
 read-back. Copies in the same second get `_2`, `_3`, always one past the highest that second
 already has: pruning leaves gaps, and refilling one would sort the newest copy among the oldest,
 where the next prune deletes it. A crash between the renames and the copy loses nothing: the
 live files are good, and the next save copies them. A copy's age is read from its folder name,
 never from file dates, which change when a folder is copied or backed up, and names are compared
-as a time and then a counter, since as plain text `_10` sorts before `_2`. Pruning keeps the
+as a moment and then a counter, since as plain text `_10` sorts before `_2`, and in the hour that
+comes twice when clocks go back a later copy has an earlier time. Names from before the distance
+was recorded sort before all others: only older versions wrote them, and those refuse a diary this
+version has saved. Pruning keeps the
 newest twenty-five and the first copy of each of the seven latest days that have one, which are
 the days the app saved, and deletes nothing else: a folder in `recovery/` whose name is not one
 of ours is left alone, because the app deletes only what it can tell it made.
@@ -637,9 +674,9 @@ of ours is left alone, because the app deletes only what it can tell it made.
 **A save over an older version's files copies them to `pre-upgrade/` first** (DESIGN §7). The
 header in memory holds the version it was read with until a save stamps it, so "is this an
 upgrade?" is one comparison just before the stamp, with no flag to keep, and it is true once per
-store. The copy comes from the folder the store was read from: the profile's own when opened, the
-recovery copy's when restored, because the live files are then the damaged ones, already in
-`damaged/`. Like `damaged/`, the folder is an archive and does not count as a profile living here.
+store. What is kept is the bytes the store was read from: the profile's own files when opened, the
+copy's when restored, because the live files are then the ones being replaced, already in
+`pre-restore/`. Like `damaged/`, the folder is an archive and does not count as a profile living here.
 
 **A bug stops the app with a message, never a vanishing window.** Code that meets a bug does
 not catch it where it happens; the exception travels up to one last-resort handler in App,
@@ -726,15 +763,17 @@ implementation, behind a private constructor, so no half-loaded store can exist:
 - **Create** writes both files and the first recovery copy, with a name App supplies, and
   refuses, as a bug, if anything of ours is already in the folder, so a first run can never
   overwrite a diary.
-- **Restore** puts a recovery copy back, and is called only after the user accepts it
+- **Restore** puts a copy back, a recovery copy or a backup, and is called only after the user accepts it
   (DESIGN §7). Open looks and Restore touches, so nothing changes before the user answers. The
   copy is read and checked again, since it may have changed while the question was open, then
   saved through the ordinary save, so a restore is written, read back and copied like any other
-  change. A copy that no longer passes throws `InvalidOperationException` for the last-resort
+  change. Before that, whatever is there is kept as a backup in `pre-restore/`, unchecked, because
+  it may be the damaged diary. A restore replaces two files and otherwise only adds, so it needs no
+  step that undoes it. A copy that no longer passes throws `InvalidOperationException` for the last-resort
   handler: the user changed it under an open dialog, the diary is unchanged, and the next Open
   offers the next copy, so a result type for it would be code for a case no one meets. App names
-  a copy only through a `RecoveryCopy` that Data made: it can read when the copy was taken, and
-  cannot point Restore at a file of its own.
+  a copy only through a `DiaryCopy` that Data made, a `RecoveryCopy` or a `BackupFile`: it can read
+  when the copy was taken, and point at a file the user chose, but never say what is in it.
 
 "No profile yet" and "a profile that will not load" therefore never share a code path: they are
 different methods. A `TryLoad` that falls back to an empty profile on failure is the exact shape
@@ -743,7 +782,7 @@ small piece inside Data, so the picker can read headers without opening a payloa
 
 **Open returns one of four cases, each holding only what its case needs.** `OpenOutcome` is an
 abstract record with a private constructor and one sealed nested record per outcome: `Opened`
-holds the store, `NoProfile` holds nothing, `Newer` holds the file's `schemaVersion` and the
+holds the store and how the diary differs from the app's last save, if it does, `NoProfile` holds nothing, `Newer` holds the file's `schemaVersion` and the
 highest this app reads, so `CurrentSchemaVersion` never leaves Data, and `Damaged` holds the
 details, where the damaged files were kept or nothing when neither was there, and the newest
 recovery copy that passed or none (DESIGN §7). Those two nulls are answers of their own, which
@@ -752,7 +791,31 @@ only when the profile opened" would be a rule to remember rather than a shape, a
 the wrong case is a null at run time. App tells the cases apart with a `switch` whose default arm
 throws, because on this C# version the compiler cannot see that the cases are all there are;
 C# 15's `closed` modifier would make that check the compiler's (checked 2026-10). `Opened` holds,
-and Create returns, an `IEntryStore`, so App names the JSON implementation once, at startup.
+and Create returns, an `IProfileStore`, so App names the JSON implementation in one class.
+`CopyCheck`, the answer to whether a copy can be restored, has the same shape.
+
+**`IProfileStore` is `IEntryStore` plus what concerns the whole profile:** backing up, exporting,
+finding and bringing back lost entries, closing. The diary and its reviews are handed only the
+`IEntryStore` part, so what they can do stays about entries.
+
+**A changed file is noticed by comparing bytes.** Every save copies the files it wrote, so a
+payload that differs from the newest recovery copy was not written by a save. Only then are the
+two compared entry by entry, as the text each would be written as, so every field counts and one
+added later counts by itself. A crash between a save's renames and its copy looks the same, once,
+which is why the message says the file is not as last saved and does not say who changed it.
+
+**Automatic backups keep no record of when they ran.** The newest backup is compared with the diary,
+and a difference is what asks for another (DESIGN §7). The folder is per diary, named for the
+profile's folder and the start of its id. Pruning follows recovery copies, with months for days,
+and like it deletes only what has a name of ours.
+
+**One copy of the app holds a profile through `ProfileLock`,** a file kept open with
+`FileShare.None`, which asks the operating system to let nobody else open it. App takes it before
+anything reads the diary and holds it until it exits.
+
+**Settings are read leniently, unlike a diary.** A key from another version is carried through a save
+(`[JsonExtensionData]`), and a file that cannot be read counts as none, because nothing in it is
+worth stopping for (DESIGN §7).
 
 **A missing attachment is not a parse failure.** It renders as a visible placeholder in that one
 entry and changes nothing else. The entry keeps its reference, and the payload is never rewritten to
@@ -836,11 +899,12 @@ default, so a misspelled binding fails the build instead of showing an empty box
 **Only entry points are `async void`.** Avalonia calls a bound method and discards what it
 returns (checked 2026-10, in its source), so a bound method returning a `Task` discards its
 exception with it: the silent no-op §5's await rule exists to prevent. The only `async void`
-methods are UI entry points, the bound methods and the startup open, and each does nothing but
+methods are UI entry points, the bound methods, the startup open, the window's closing and the
+timer for a day's backup, and each does nothing but
 await an `async Task` method. A bound method's is on its view model, where tests call it. The
 startup open's is in `App`, the one place that reaches the real data folder and clock, so no
 test calls it, and it only routes: open, create on a first run, hand the result to the view
-model, and write the restore a damaged screen may offer. An `async void` method's exception
+model. An `async void` method's exception
 goes to the UI thread's loop, where the last-resort handler meets it.
 
 **Questions are asked in the window, as view-model state.** A confirmation, such as deleting an
@@ -865,21 +929,26 @@ the same line of text themselves, saved with the rest.
 **How tags are typed is App's business.** `TagText` turns a line of text into tags and back. Domain
 knows what a tag is, never how one is typed.
 
-**Restore reaches the damaged screen as an offer from `App`.** The screen holds when the copy was
+**Restore reaches the damaged screen as an offer.** The screen holds when the copy was
 taken and a function that opens it, as one value or none, so it cannot ask about a copy it has no
-way to open. The function is written in `App` beside `OpenAsync` and `CreateAsync`, so the JSON
-store is still named only in the composition root, and the screen's tests need no recovery copy,
-which only Data can make.
+way to open.
 
-**Only entry points are `async void`.** Avalonia calls a bound method and discards what it
-returns (checked 2026-10, in its source), so a bound method returning a `Task` discards its
-exception with it: the silent no-op §5's await rule exists to prevent. The only `async void`
-methods are UI entry points, the bound methods and the startup open, and each does nothing but
-await an `async Task` method, A bound method's is on its view model, where tests call it. The
-startup open's is in App, the one place that reaches the real data folder and clock, so no
-test calls it, and it only routes: open, create on a first run, hand the result to the view
-model. An `async void` method's exception
-goes to the UI thread's loop, where the last-resort handler meets it.
+**`DiaryKeeper` is the one class that names the JSON store.** It opens the diary, shows the screen
+the outcome asks for, and does what the "Your data" screen asks: back up, restore, export. The
+screens see it as `IDiaryKeeper`, or as `ICopyKeeper` where no diary is open, and the system's file
+windows as `IFilePicker`, so view models stay free of Avalonia and of the disk, and the tests hand
+them small fakes. `App` finds the data folder, takes the lock and makes the keeper.
+
+**A failure outside the app is said on the screen when the diary itself was not being saved.** A
+backup, an export and a look at a copy catch `IOException` and `UnauthorizedAccessException`, say
+what the system said, and carry on, because memory and file still agree. A failed save of the diary
+still goes to the last-resort handler (§5), whatever caused it, and so does any other exception. A
+restore that fails has already closed the store, so the diary is opened afresh.
+
+**Closing the window waits for the last backup.** `Closing` cannot await, so the first request is
+cancelled, the keeper finishes, and the window is closed again: at most ten seconds later, because
+a folder on a lost network can hang for minutes. Work that reaches outside the data folder runs
+through `Task.Run`, on another thread, so a slow stick does not freeze the window.
 
 **Nothing in App blocks on a `Task`.** No `.Wait()`, `.Result` or `.GetAwaiter().GetResult()`:
 the UI thread would wait for a continuation that can only run on the UI thread, and the app

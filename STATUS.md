@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.2.0 released, 0.3.0 built · **Tests:** 335 green · **Repo:** 213 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.3.0 released, 0.4.0 built · **Tests:** 488 green · **Repo:** 213 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after tags (0.3.0) in ROADMAP.
+- Everything after "Your data" (0.4.0) in ROADMAP.
 - 0.3.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
   a tagged entry in it. The test picks up a new folder by itself.
 
@@ -20,22 +20,27 @@ handles this and nothing needs to yet — no ladder is user-editable and none ha
 shrunk. Related to DESIGN §12's open question on ladder changes; record the answer
 there, not here.
 
-**Copies are dated by the wall clock.** A folder name records local time and no offset, so in
-the hour repeated when clocks go back, a later copy can sort before an earlier one: pruning may
-keep the wrong one of the two, and Open may offer the older. Once a year, for one hour.
+**Two copies of the app on two computers do not see each other's lock.** The lock covers one
+computer. A diary folder inside a synced folder is still two apps writing one file; only the
+backup folder belongs there.
 
-**Restore does not check that a copy belongs to its profile.** With one profile the mistake
-cannot happen; profiles (ROADMAP) add the check.
-
-**Nothing stops two saves overlapping.** Add, delete and review move the screen on before
-saving, so a fast second action can start a save while the last is still running, and
-`JsonEntryStore` has no guard. Out of reach by mouse; keyboard review in 0.5.0 makes it likelier.
+**A crash between a save and its recovery copy is reported as an outside change,** once, at the next
+start. The diary is right; the message says how to check.
 
 **A save that fails for an outside reason meets the last-resort message** (DESIGN §7, decided
 for 0.1.0). Everything it says stays true, since the file is unchanged, but its details are
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
+
+**0.4.0** (2026-12-22) keeps a diary safe and moves it in and out. The rules are in DESIGN §7:
+
+- **A backup is one zip file** with everything but the recovery copies.
+- **Automatic backups run on closing, on opening if that was missed, and once a day.** The newest ten
+  and the first of each of twelve months are kept. Markus agreed that the app may delete its own.
+- **Whatever a restore replaces is kept first,** as a backup in `pre-restore/`.
+- **Only entries that are gone can be brought back.**
+- **The readable export also holds the tags,** which ROADMAP's list did not mention.
 
 **0.3.0** (2026-12-22) gives an entry tags. The rules are in DESIGN §10:
 
@@ -73,7 +78,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.3.0 and release it,** then 0.4.0, keeping the diary safe and moving it (ROADMAP).
+**Try 0.4.0 and release it,** then 0.5.0, the new look (ROADMAP).
 
 Open, not blocking:
 
@@ -91,5 +96,4 @@ half understood. That code ships in every binary. In the app, the tests from the
 on, and any others pasted, were pasted rather than typed; tests do not ship, but they are what
 proves the rules.
 
-Still worth tidying: split `JsonEntryStoreShould` (about 840 lines) by topic, and consider moving
-the four recovery-copy methods out of `JsonEntryStore`.
+Still worth tidying: split `JsonEntryStoreShould` (about 840 lines) by topic.

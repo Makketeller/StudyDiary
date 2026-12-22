@@ -469,7 +469,7 @@ service's doing and the user's choice.
   not plugged in and a deleted backup are all made good the same way. A diary with no entries is
   not backed up, since there is nothing to lose.
 - **The app writes only inside a folder it makes itself,** `StudyDiary backups`, in the folder the
-  user chose, with one folder per diary inside it. A new diary on a new computer therefore never
+  user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. A new diary on a new computer therefore never
   crowds out the backups of the old one.
 - **The newest ten are kept, and the first of each of the last twelve months that has one.** Older
   ones are deleted. This is the second exception to nothing being deleted automatically (below).
@@ -531,6 +531,12 @@ stays.
 in a new folder where the user chooses. It is what makes leaving easy for someone who does not
 read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
 offered. Nothing reads it back in.
+
+### The format is written down
+
+**`FORMAT.md` describes every file and key (DECIDED),** so a diary can be read without the app, from
+a short script in ten years, say. It is its own file because its reader is someone holding a diary
+and not this project. It says what each value is; why is said here.
 
 ### Settings are not part of the diary
 
