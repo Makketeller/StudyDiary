@@ -22,9 +22,11 @@ public sealed class EntryRow
         Entry = entry;
         DayHeading = dayHeading;
 
-        // An entry with no title is listed by its own first words.
-        var lines = entry.Body
-            .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        // An entry with no title is listed by its own first words. One that
+        // is only marks, such as "---", has none and is listed as typed.
+        var lines = MarkdownReader.PlainLines(entry.Body).Take(2).ToArray();
+        if (lines.Length == 0)
+            lines = [entry.Body.Trim()];
         Headline = HasTitle ? entry.Title.Trim() : lines[0];
         Preview = lines.Skip(HasTitle ? 0 : 1).FirstOrDefault() ?? "";
     }

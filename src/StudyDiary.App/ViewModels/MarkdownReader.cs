@@ -1,0 +1,189 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+
+using System.Collections.Immutable;
+using Markdig;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
+
+namespace StudyDiary.App.ViewModels;
+
+/// <summary>
+/// Reads an entry's body as markdown (DESIGN §9). The only class that names
+/// Markdig: it turns what the library found into <see cref="TextBlockPart"/>s.
+/// Whatever is not drawn as something else is shown as it was typed, so no
+/// word of an entry can go missing.
+/// </summary>
+public static class MarkdownReader
+{
+    // Precise locations are what lets a piece be shown as it was typed.
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+        .UsePreciseSourceLocation()
+        .UseAutoLinks()
+        .DisableHtml()
+        .Build();
+
+    public static ImmutableArray<TextBlockPart> Read(string body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+
+        MarkdownDocument document;
+        try
+        {
+            document = Markdown.Parse(body, Pipeline);
+        }
+        catch (ArgumentException)
+        {
+            // Markdig refuses text nested hundreds deep. It is still an entry.
+            return [new ProsePart([new TextPiece(body)])];
+        }
+
+        return new Reading(body).Parts(document);
+    }
+
+    /// <summary>
+    /// The lines that have words on them, without the marks: what the diary's
+    /// list shows of an entry.
+    /// </summary>
+    public static IEnumerable<string> PlainLines(string body) =>
+        Read(body).SelectMany(PlainTexts)
+            .SelectMany(text => text.Split(
+                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+    private static IEnumerable<string> PlainTexts(TextBlockPart part) => part switch
+    {
+        ProsePart prose => [PlainText(prose.Pieces)],
+        HeadingPart heading => [PlainText(heading.Pieces)],
+        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PlainTexts),
+        QuotePart quote => quote.Parts.SelectMany(PlainTexts),
+        CodePart code => [code.Code],
+        _ => [],
+    };
+
+    private static string PlainText(ImmutableArray<TextPiece> pieces) =>
+        string.Concat(pieces.Select(piece => piece.Text));
+
+    // One reading of one body, which it keeps to show parts of it as typed.
+    private sealed class Reading(string body)
+    {
+        public ImmutableArray<TextBlockPart> Parts(ContainerBlock container)
+        {
+            var parts = ImmutableArray.CreateBuilder<TextBlockPart>();
+
+            foreach (var block in InOrder(container))
+            {
+                var part = Part(block);
+                if (part is ProsePart next && parts.Count > 0 && parts[^1] is ProsePart before)
+                    parts[^1] = new ProsePart([.. before.Pieces, new TextPiece("\n\n"), .. next.Pieces]);
+                else
+                    parts.Add(part);
+            }
+
+            return parts.ToImmutable();
+        }
+
+        // Markdig gathers lines such as "[1]: https://…" in one group, away
+        // from where they stand.
+        private static IEnumerable<Block> InOrder(ContainerBlock container) =>
+            container
+                .SelectMany(block => block is LinkReferenceDefinitionGroup group ? group.AsEnumerable() : [block])
+                .OrderBy(block => block.Span.Start);
+
+        private TextBlockPart Part(Block block) => block switch
+        {
+            HeadingBlock heading => new HeadingPart(heading.Level, Pieces(heading.Inline)),
+            ParagraphBlock paragraph => new ProsePart(Pieces(paragraph.Inline)),
+            ListBlock list => new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))]),
+            QuoteBlock quote => new QuotePart(Parts(quote)),
+            CodeBlock code => new CodePart(code.Lines.ToString().ReplaceLineEndings("\n")),
+            ThematicBreakBlock => new RulePart(),
+            _ => new ProsePart([new TextPiece(AsTyped(block))]),
+        };
+
+        private ListItemPart Item(ListBlock list, ListItemBlock item) =>
+            new(list.IsOrdered ? $"{item.Order}{list.OrderedDelimiter}" : "•", Parts(item));
+
+        private ImmutableArray<TextPiece> Pieces(ContainerInline? words)
+        {
+            var pieces = ImmutableArray.CreateBuilder<TextPiece>();
+            if (words is not null)
+                Add(words, TextStyle.Plain, address: null);
+            return pieces.ToImmutable();
+
+            void Add(ContainerInline container, TextStyle style, Uri? address)
+            {
+                foreach (var inline in container)
+                {
+                    switch (inline)
+                    {
+                        case LiteralInline literal:
+                            AddText(literal.Content.ToString(), style, address);
+                            break;
+
+                        // Also a single one, which markdown would make a
+                        // space: entries older than markdown count on it.
+                        case LineBreakInline:
+                            AddText("\n", style, address);
+                            break;
+
+                        case CodeInline code:
+                            AddText(code.Content, style | TextStyle.Code, address);
+                            break;
+
+                        case HtmlEntityInline entity:
+                            AddText(entity.Transcoded.ToString(), style, address);
+                            break;
+
+                        case EmphasisInline emphasis:
+                            Add(emphasis, style | (emphasis.DelimiterCount == 2 ? TextStyle.Bold : TextStyle.Italic), address);
+                            break;
+
+                        case AutolinkInline auto when WebAddress((auto.IsEmail ? "mailto:" : "") + auto.Url) is { } to:
+                            AddText(auto.Url, style, to);
+                            break;
+
+                        case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress(link.Url) is { } to:
+                            Add(link, style, to);
+                            break;
+
+                        case ContainerInline other and not LinkInline:
+                            Add(other, style, address);
+                            break;
+
+                        // An image, a link to nowhere, and whatever comes.
+                        default:
+                            AddText(AsTyped(inline), style, address);
+                            break;
+                    }
+                }
+            }
+
+            // Pieces that look the same are one, so a line is not cut into
+            // more of them than it has styles.
+            void AddText(string text, TextStyle style, Uri? address)
+            {
+                if (pieces.Count > 0 && pieces[^1] is var last && last.Style == style && last.Address == address)
+                    pieces[^1] = last with { Text = last.Text + text };
+                else
+                    pieces.Add(new TextPiece(text, style, address));
+            }
+        }
+
+        private string AsTyped(MarkdownObject part) =>
+            part.Span.IsEmpty ? "" : body.Substring(part.Span.Start, part.Span.Length).ReplaceLineEndings("\n");
+    }
+
+    // Only what a browser or a mail program opens. An entry can be pasted
+    // from anywhere, and a click must not start a file on this computer.
+    private static Uri? WebAddress(string? address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeMailto)
+            ? uri
+            : null;
+}
