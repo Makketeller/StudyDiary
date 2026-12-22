@@ -18,6 +18,10 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class ReviewViewModel : SessionViewModel
 {
+    // The first batch when more is ready than one session holds: starting is
+    // the hard part, so it is made small (DESIGN §4). Never shown.
+    private const int FirstBatch = 2;
+
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
@@ -39,7 +43,7 @@ public sealed class ReviewViewModel : SessionViewModel
         _ladder = ladder;
         _random = random;
 
-        Serve(ServeSession());
+        Serve(DrawSession(ReadyEntries().Count() > SessionCap ? FirstBatch : SessionCap));
     }
 
     public override async Task AnswerAsync(ReviewOutcome outcome)
@@ -64,7 +68,7 @@ public sealed class ReviewViewModel : SessionViewModel
         await Store.UpdateAsync(entry);
     }
 
-    public override void KeepGoing() => Serve(ServeSession());
+    public override void KeepGoing() => Serve(DrawSession(SessionCap));
 
     public override string EndHeading => CanKeepGoing
         ? "A good place to stop"
@@ -79,17 +83,17 @@ public sealed class ReviewViewModel : SessionViewModel
     // DESIGN §4: the longest-ready half first, rounded up, the rest drawn at
     // random, then all of it shuffled so entries written together are not
     // served together.
-    private Entry[] ServeSession()
+    private Entry[] DrawSession(int size)
     {
         var ready = ReadyEntries().ToArray();
         _random.Shuffle(ready); // a random draw for the rest, random ties for the half
 
         var longestReady = ready
             .OrderBy(entry => _scheduler.NextReviewOn(entry.ReviewState, _ladder))
-            .Take((SessionCap + 1) / 2)
+            .Take((size + 1) / 2)
             .ToArray();
         var session = longestReady
-            .Concat(ready.Except(longestReady).Take(SessionCap - longestReady.Length))
+            .Concat(ready.Except(longestReady).Take(size - longestReady.Length))
             .ToArray();
 
         _random.Shuffle(session);

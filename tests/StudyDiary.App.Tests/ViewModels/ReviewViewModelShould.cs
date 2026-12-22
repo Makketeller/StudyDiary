@@ -31,23 +31,53 @@ public class ReviewViewModelShould
     public async Task ServeNoMoreThanTenInOneSession()
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        review.KeepGoing();
 
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
 
         Assert.Equal(10, served.Count);
     }
 
-    [Fact]
-    public async Task ServeTheLongestReadyHalfOfALargePool()
+    [Theory]
+    [InlineData(10, 10)]
+    [InlineData(11, 2)]
+    [InlineData(40, 2)]
+    public async Task OpenWithATinyBatchOnlyWhenMoreIsReadyThanASessionHolds(
+        int ready, int expected)
     {
-        // Entry #i was written i + 1 days ago, so #10 to #14 have waited longest.
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(ready)));
+
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        Assert.Equal(expected, served.Count);
+        Assert.Equal(ready > expected, review.CanKeepGoing);
+    }
+
+    [Fact]
+    public async Task PutTheLongestReadyEntryInTheTinyBatch()
+    {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
 
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
 
-        var titles = served.Select(entry => entry.Title).ToList();
-        foreach (var title in new[] { "#10", "#11", "#12", "#13", "#14" })
-            Assert.Contains(title, titles);
+        Assert.Contains("#14", served.Select(entry => entry.Title));
+    }
+
+    [Fact]
+    public async Task ServeTheLongestReadyHalfOfALargePool()
+    {
+        // Failed today, the tiny batch is not ready again, so 15 of 17 are left.
+        var entries = ReadyEntries(17);
+        var review = await AReview(new InMemoryEntryStore(entries));
+        var tiny = await AnswerTheWholeSession(review, ReviewOutcome.Fail);
+        review.KeepGoing();
+
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        // Entry #i was written i + 1 days ago, so the last have waited longest.
+        foreach (var entry in entries.Except(tiny).TakeLast(5))
+            Assert.Contains(entry, served);
     }
 
     [Fact]
