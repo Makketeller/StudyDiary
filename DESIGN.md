@@ -781,6 +781,20 @@ down and tidy. The ready pool hands you every entry eventually, so whatever back
 through ordinary use rather than through a chore you have to schedule — the same shape as §5's
 backlog, which shrinks by being used and is never counted at you.
 
+**A tag is one word.** Tags are typed on one line, separated by spaces or commas, with or without
+the `#`, and longer names take a hyphen: `exam-january`. That is what lets several go in at once
+with nothing to press between them. Capitals are kept as typed, but `#DFT` and `#dft` are the same
+tag, so a slip of the shift key never splits a subject in two.
+
+**Tagging is not editing.** Changing an entry's tags leaves the date its words last changed alone
+(§2), as it leaves the box and the review history alone. Otherwise labelling old entries would
+make all of them look recently rewritten.
+
+**In review, tags appear with the answer, not with the question.** The subject is a hint, and part
+of what mixing subjects trains (§4) is seeing for yourself which one a question belongs to.
+
+**Nothing asks for a tag.** An untagged entry looks finished, with no empty slot and no reminder.
+
 ---
 
 ## 11. Deferred (designed-for, not built)

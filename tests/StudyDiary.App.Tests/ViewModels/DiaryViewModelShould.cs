@@ -107,13 +107,39 @@ public class DiaryWindowViewModelShould
         var diary = await AnEmptyDiary();
         diary.NewTitle = "Q";
         diary.NewBody = "A";
+        diary.NewTags = "chemistry";
 
         await diary.AddEntryAsync();
 
         Assert.Equal("", diary.NewTitle);
         Assert.Equal("", diary.NewBody);
+        Assert.Equal("", diary.NewTags);
     }
 
+
+    [Fact]
+    public async Task KeepANewEntrysTags()
+    {
+        var store = new InMemoryEntryStore([]);
+        var diary = await ADiary(store);
+        diary.NewTitle = "Q";
+        diary.NewTags = "#chemistry, exam-january";
+
+        await diary.AddEntryAsync();
+
+        var kept = Assert.Single(await store.GetAllAsync());
+        Assert.Equal([new Tag("chemistry"), new Tag("exam-january")], kept.Tags);
+    }
+
+    [Fact]
+    public async Task NotCountTagsAsSomethingToAdd()
+    {
+        var diary = await AnEmptyDiary();
+
+        diary.NewTags = "chemistry";
+
+        Assert.False(diary.CanAddEntry);
+    }
 
     [Fact]
     public async Task DateANewEntryByTheLocalDay()
@@ -284,6 +310,94 @@ public class DiaryWindowViewModelShould
         await diary.Edit.SaveAsync();
 
         Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
+    }
+
+    [Fact]
+    public async Task OfferTagsOnlyOnceAnEntryIsSelected()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        Assert.False(diary.CanTagEntry);
+
+        diary.SelectedEntry = diary.Entries[0];
+
+        Assert.True(diary.CanTagEntry);
+        Assert.Contains(nameof(DiaryViewModel.CanTagEntry), announced);
+    }
+
+    [Fact]
+    public async Task PutTheTagsBoxInPlaceOfTheButtons()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.SelectedEntry = diary.Entries[0];
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        Assert.True(diary.CanChooseAction);
+
+        diary.StartTagging();
+
+        Assert.True(diary.IsBrowsing);
+        Assert.False(diary.CanChooseAction);
+        Assert.Contains(nameof(DiaryViewModel.CanChooseAction), announced);
+    }
+
+    [Fact]
+    public async Task PutTheDeleteQuestionInPlaceOfTheButtons()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.SelectedEntry = diary.Entries[0];
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        diary.AskToDeleteEntry();
+
+        Assert.False(diary.CanChooseAction);
+        Assert.Contains(nameof(DiaryViewModel.CanChooseAction), announced);
+    }
+
+    [Fact]
+    public async Task DrawATaggedEntryAgainAtItsPlaceInTheList()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddDays(-1)), AnEntry("C", Now.AddDays(-2))]));
+        var redrawn = new List<object?>();
+        diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
+        diary.SelectedEntry = diary.Entries[1];
+        diary.StartTagging();
+        diary.Tagging!.Tags = "chemistry";
+
+        await diary.Tagging.SaveAsync();
+
+        Assert.Null(diary.Tagging);
+        Assert.Equal(new[] { "A", "B", "C" }, diary.Entries.Select(entry => entry.Title));
+        Assert.Equal(new object?[] { diary.Entries[1] }, redrawn);
+        Assert.Same(diary.Entries[1], diary.SelectedEntry);
+    }
+
+    [Fact]
+    public async Task CloseTheTagsBoxWhenTheSelectionChanges()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddDays(-1))]));
+        diary.SelectedEntry = diary.Entries[0];
+        diary.StartTagging();
+
+        diary.SelectedEntry = diary.Entries[1];
+
+        Assert.Null(diary.Tagging);
+    }
+
+    [Fact]
+    public async Task CloseTheTagsBoxWhenAReviewStarts()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.SelectedEntry = diary.Entries[0];
+        diary.StartTagging();
+
+        diary.StartReview();
+
+        Assert.Null(diary.Tagging);
     }
 
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>

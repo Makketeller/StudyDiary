@@ -76,6 +76,41 @@ public class EditViewModelShould
     }
 
     [Fact]
+    public async Task StartFromTheEntrysOwnTags()
+    {
+        _entry.SetTags([new Tag("chemistry"), new Tag("exam-january")]);
+
+        Assert.Equal("chemistry exam-january", (await AnEdit()).Tags);
+    }
+
+    [Fact]
+    public async Task KeepTheNewTagsWithTheNewWords()
+    {
+        var edit = await AnEdit();
+        edit.Title = "New Q";
+        edit.Tags = "chemistry";
+
+        await edit.SaveAsync();
+
+        Assert.Equal("New Q", _entry.Title);
+        Assert.Equal([new Tag("chemistry")], _entry.Tags);
+        Assert.Equal(nameof(InMemoryEntryStore.UpdateAsync), Assert.Single(_store.Calls));
+    }
+
+    [Fact]
+    public async Task NotDateAChangeOfTagsAsAnEdit()
+    {
+        var edit = await AnEdit();
+        edit.Tags = "chemistry";
+
+        await edit.SaveAsync();
+
+        Assert.Equal([new Tag("chemistry")], _entry.Tags);
+        Assert.Null(_entry.ModifiedAt);
+        Assert.Single(_store.Calls);
+    }
+
+    [Fact]
     public async Task SaveNothingWhenNoWordChanged()
     {
         await (await AnEdit()).SaveAsync();
@@ -89,10 +124,12 @@ public class EditViewModelShould
     {
         var edit = await AnEdit();
         edit.Title = "New Q";
+        edit.Tags = "chemistry";
 
         edit.Cancel();
 
         Assert.Equal("Q", _entry.Title);
+        Assert.Empty(_entry.Tags);
         Assert.Null(_entry.ModifiedAt);
         Assert.Empty(_store.Calls);
     }

@@ -1,10 +1,10 @@
-**Last updated:** 2026-12-22 · **Version:** 0.1.1 released, 0.2.0 built · **Tests:** 278 green · **Repo:** 213 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.2.0 released, 0.3.0 built · **Tests:** 335 green · **Repo:** 213 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Tags (0.3.0), and everything after them in ROADMAP.
-- 0.2.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
-  an edited entry in it. The test picks up a new folder by itself.
+- Everything after tags (0.3.0) in ROADMAP.
+- 0.3.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
+  a tagged entry in it. The test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -37,6 +37,12 @@ labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
 
+**0.3.0** (2026-12-22) gives an entry tags. The rules are in DESIGN §10:
+
+- **A tag is one word,** typed on one line with the others; capitals are kept but not compared.
+- **Tagging is not editing:** the date the words last changed stays.
+- **In review, tags appear with the answer,** because the subject is a hint.
+
 **0.2.0** (2026-12-22) edits an entry. The rules are in DESIGN §2 and §7:
 
 - **An edit changes the words and nothing else,** not even when the question is a new one.
@@ -67,7 +73,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.2.0 and release it,** then 0.3.0, tags (ROADMAP).
+**Try 0.3.0 and release it,** then 0.4.0, keeping the diary safe and moving it (ROADMAP).
 
 Open, not blocking:
 

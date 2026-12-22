@@ -28,7 +28,8 @@ public class EntryShould
         var state = new ReviewState(3, CreatedOn);
 
         var entry = new Entry(
-            SharedId, "Title", "Body", CreatedOn, CreatedAt, state, ModifiedAt);
+            SharedId, "Title", "Body", CreatedOn, CreatedAt, state, ModifiedAt,
+            [new Tag("chemistry"), new Tag("exam-january")]);
 
         Assert.Equal(SharedId, entry.Id);
         Assert.Equal("Title", entry.Title);
@@ -37,6 +38,7 @@ public class EntryShould
         Assert.Equal(CreatedAt, entry.CreatedAt);
         Assert.Equal(state, entry.ReviewState);
         Assert.Equal(ModifiedAt, entry.ModifiedAt);
+        Assert.Equal([new Tag("chemistry"), new Tag("exam-january")], entry.Tags);
     }
 
     [Fact]
@@ -68,6 +70,10 @@ public class EntryShould
     }
 
     [Fact]
+    public void StartWithoutTags() =>
+        Assert.Empty(Entry.Create("Q", "A", CreatedOn, CreatedAt).Tags);
+
+    [Fact]
     public void GetADistinctIdEachTimeItIsCreated()
     {
         var first = Entry.Create("Q", "A", CreatedOn, CreatedAt);
@@ -80,25 +86,25 @@ public class EntryShould
     public void RejectAnEmptyId() =>
         Assert.Throws<ArgumentException>(
             () => new Entry(
-                Guid.Empty, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null));
+                Guid.Empty, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null, tags: []));
     
     [Fact]
     public void RejectANullTitle() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, null!, "A", CreatedOn, CreatedAt, State, modifiedAt: null));
+                SharedId, null!, "A", CreatedOn, CreatedAt, State, modifiedAt: null, tags: []));
 
     [Fact]
     public void RejectANullBody() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, "Q", null!, CreatedOn, CreatedAt, State, modifiedAt: null));
+                SharedId, "Q", null!, CreatedOn, CreatedAt, State, modifiedAt: null, tags: []));
 
     [Fact]
     public void RejectANullReviewState() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, "Q", "A", CreatedOn, CreatedAt, null!, modifiedAt: null));
+                SharedId, "Q", "A", CreatedOn, CreatedAt, null!, modifiedAt: null, tags: []));
 
     [Theory]
     [InlineData("", "")]
@@ -108,7 +114,7 @@ public class EntryShould
     public void RejectAnEntryWithNeitherTitleNorBody(string title, string body) =>
         Assert.Throws<ArgumentException>(
             () => new Entry(
-                SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null));
+                SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null, tags: []));
 
     [Theory]
     [InlineData("Q", "")]
@@ -117,7 +123,7 @@ public class EntryShould
     public void AcceptAnEntryWithAtLeastOneOfTitleOrBody(string title, string body)
     {
         var entry = new Entry(
-            SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null);
+            SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null, tags: []);
         
         Assert.Equal(title, entry.Title);
         Assert.Equal(body, entry.Body);
@@ -127,7 +133,7 @@ public class EntryShould
     public void ReplaceOnlyItsStateOnApplyReview()
     {
         var entry = new Entry(
-            SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
+            SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null, tags: []);
         var promoted = new ReviewState(2, CreatedOn.AddDays(7));
 
         entry.ApplyReview(promoted);
@@ -142,11 +148,50 @@ public class EntryShould
     }
 
     [Fact]
+    public void ReplaceOnlyItsTagsOnSetTags()
+    {
+        var state = new ReviewState(3, CreatedOn.AddDays(8));
+        var entry = new Entry(
+            SharedId, "Q", "A", CreatedOn, CreatedAt, state, ModifiedAt, [new Tag("chemistry")]);
+
+        entry.SetTags([new Tag("german"), new Tag("exam-january")]);
+
+        Assert.Equal([new Tag("german"), new Tag("exam-january")], entry.Tags);
+        Assert.Equal("Q", entry.Title);
+        Assert.Equal("A", entry.Body);
+        Assert.Equal(ModifiedAt, entry.ModifiedAt);
+        Assert.Equal(SharedId, entry.Id);
+        Assert.Equal(CreatedOn, entry.CreatedOn);
+        Assert.Equal(CreatedAt, entry.CreatedAt);
+        Assert.Equal(state, entry.ReviewState);
+    }
+
+    [Fact]
+    public void KeepTheFirstOfARepeatedTag()
+    {
+        var entry = Entry.Create("Q", "A", CreatedOn, CreatedAt);
+
+        entry.SetTags([new Tag("DFT"), new Tag("german"), new Tag("dft")]);
+
+        Assert.Equal(new[] { "DFT", "german" }, entry.Tags.Select(tag => tag.Name));
+    }
+
+    [Fact]
+    public void RejectNullTags()
+    {
+        var entry = Entry.Create("Q", "A", CreatedOn, CreatedAt);
+
+        Assert.Throws<ArgumentNullException>(() => entry.SetTags(null!));
+        Assert.Throws<ArgumentException>(() => entry.SetTags([null!]));
+    }
+
+    [Fact]
     public void ReplaceOnlyItsWordsOnEdit()
     {
         var state = new ReviewState(3, CreatedOn.AddDays(8));
         var entry = new Entry(
-            SharedId, "Q", "A", CreatedOn, CreatedAt, state, modifiedAt: null);
+            SharedId, "Q", "A", CreatedOn, CreatedAt, state, modifiedAt: null,
+            tags: [new Tag("chemistry")]);
 
         entry.Edit("New Q", "New A", ModifiedAt);
 
@@ -157,6 +202,7 @@ public class EntryShould
         Assert.Equal(CreatedOn, entry.CreatedOn);
         Assert.Equal(CreatedAt, entry.CreatedAt);
         Assert.Equal(state, entry.ReviewState);
+        Assert.Equal([new Tag("chemistry")], entry.Tags);
     }
 
     [Theory]
@@ -183,8 +229,8 @@ public class EntryShould
     [Fact]
     public void NotEqualAnotherEntryWithIdenticalContents()
     {
-        var a = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
-        var b = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
+        var a = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null, tags: []);
+        var b = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null, tags: []);
 
         Assert.NotEqual(a, b);
     }

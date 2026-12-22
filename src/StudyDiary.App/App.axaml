@@ -14,12 +14,14 @@
                         <GradientStop Offset="0" Color="#F2F7FF" />
                         <GradientStop Offset="1" Color="#C9DCFF" />
                     </LinearGradientBrush>
+                    <SolidColorBrush x:Key="TagForeground" Color="#1D4ED8" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <LinearGradientBrush x:Key="DiaryBackground" StartPoint="0%,0%" EndPoint="100%,100%">
                         <GradientStop Offset="0" Color="#0B1631" />
                         <GradientStop Offset="1" Color="#1E3A78" />
                     </LinearGradientBrush>
+                    <SolidColorBrush x:Key="TagForeground" Color="#93C5FD" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -38,6 +40,13 @@
         </Style>
         <Style Selector="ListBox">
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="TextBlock.tag">
+            <Setter Property="Foreground" Value="{DynamicResource TagForeground}" />
+        </Style>
+        <!-- On a selected row a tag would be blue on blue. -->
+        <Style Selector="ListBoxItem:selected TextBlock.tag">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
         </Style>
     </Application.Styles>
 </Application>

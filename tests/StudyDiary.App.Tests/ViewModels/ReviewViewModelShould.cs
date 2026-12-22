@@ -104,6 +104,73 @@ public class ReviewViewModelShould
     }
 
     [Fact]
+    public async Task CarryOnWhereItWasOnceAnEntryIsTagged()
+    {
+        var store = new InMemoryEntryStore(ReadyEntries(3));
+        var review = await AReview(store);
+        var entry = review.CurrentEntry!;
+        var state = entry.ReviewState;
+        review.Reveal();
+
+        review.StartTagging();
+        review.Tagging!.Tags = "chemistry";
+        await review.Tagging.SaveAsync();
+
+        Assert.False(review.IsTagging);
+        Assert.Same(entry, review.CurrentEntry);
+        Assert.True(review.IsRevealed);
+        Assert.Equal(state, entry.ReviewState);
+        Assert.Empty(store.HistoryOf(entry.Id));
+        var rest = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.Equal(3, rest.Count);
+    }
+
+    [Fact]
+    public async Task ShowTheNewTagsAtOnce()
+    {
+        var review = await AReview(new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]));
+        review.StartTagging();
+        review.Tagging!.Tags = "chemistry";
+        var announced = new List<string?>();
+        review.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        await review.Tagging.SaveAsync();
+
+        Assert.Equal([new Tag("chemistry")], review.Tags);
+        Assert.Contains(nameof(ReviewViewModel.Tags), announced);
+    }
+
+    [Fact]
+    public async Task ShowNoTagsOnceTheSessionIsOver()
+    {
+        var entry = AnEntry("Q", daysAgo: 1);
+        entry.SetTags([new Tag("chemistry")]);
+        var review = await AReview(new InMemoryEntryStore([entry]));
+        Assert.Equal([new Tag("chemistry")], review.Tags);
+
+        await review.AnswerAsync(ReviewOutcome.Pass);
+
+        Assert.Empty(review.Tags);
+    }
+
+    // The list is behind the review, and would go on showing the old tags.
+    [Fact]
+    public async Task TellTheListToDrawATaggedEntryAgain()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]));
+        var redrawn = new List<object?>();
+        diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
+        diary.StartReview();
+        diary.Review!.StartTagging();
+        diary.Review.Tagging!.Tags = "chemistry";
+
+        await diary.Review.Tagging.SaveAsync();
+
+        Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
+        Assert.Null(diary.SelectedEntry);
+    }
+
+    [Fact]
     public async Task PromptAnUntitledEntryWithTheDayItWasWritten()
     {
         var review = await AReview(new InMemoryEntryStore(

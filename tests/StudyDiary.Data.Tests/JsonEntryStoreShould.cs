@@ -38,7 +38,8 @@ public class JsonEntryStoreShould : IDisposable
     private static Entry AnEntry() => new(
         Guid.NewGuid(), "Bloch's theorem", "ψ(r + R) = e^{ik·R} ψ(r)",
         new DateOnly(2026, 10, 6), Instant,
-        new ReviewState(3, new DateOnly(2026, 10, 20)), Instant.AddDays(15));
+        new ReviewState(3, new DateOnly(2026, 10, 20)), Instant.AddDays(15),
+        [new Tag("chemistry"), new Tag("exam-january")]);
 
     private Task<IEntryStore> CreateStoreAsync() =>
         JsonEntryStore.CreateAsync(_folder, "Physics", _clock);
@@ -848,6 +849,21 @@ public class JsonEntryStoreShould : IDisposable
         Assert.Equal(entry.CreatedAt.Offset, loaded.CreatedAt.Offset);
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
         Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
+        Assert.Equal(entry.Tags, loaded.Tags);
+    }
+
+    [Fact]
+    public async Task ReturnTheTagsAfterReopening()
+    {
+        var store = await CreateStoreAsync();
+        var entry = AnEntry();
+        await store.AddAsync(entry);
+
+        entry.SetTags([new Tag("DFT"), new Tag("exam-january")]);
+        await store.UpdateAsync(entry);
+
+        var loaded = Assert.Single(await (await ReopenAsync()).GetAllAsync());
+        Assert.Equal(new[] { "DFT", "exam-january" }, loaded.Tags.Select(tag => tag.Name));
     }
 
     [Fact]

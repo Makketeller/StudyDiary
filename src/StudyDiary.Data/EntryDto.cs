@@ -36,6 +36,10 @@ internal sealed class EntryDto
     // absent reads as null, never edited (DESIGN §7).
     public DateTimeOffset? ModifiedAt { get; set; }
 
+    // Not required: files written before schemaVersion 3 lack the key, and
+    // absent reads as no tags (DESIGN §7).
+    public List<string> Tags { get; set; } = [];
+
     [JsonRequired]
     public ReviewStateDto ReviewState { get; set; } = new();
     

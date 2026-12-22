@@ -27,10 +27,12 @@ public sealed class DiaryViewModel : ViewModelBase
 
     private string _newTitle = "";
     private string _newBody = "";
+    private string _newTags = "";
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
     private ReviewViewModel? _review;
     private EditViewModel? _edit;
+    private TaggingViewModel? _tagging;
 
     private DiaryViewModel(
         IEntryStore store,
@@ -91,6 +93,13 @@ public sealed class DiaryViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The new entry's tags as typed, on one line.</summary>
+    public string NewTags
+    {
+        get => _newTags;
+        set => SetField(ref _newTags, value);
+    }
+
     public bool CanAddEntry => !Entry.IsBlank(NewTitle, NewBody);
 
     // Bound to the Add button: it only awaits, so a failure reaches the
@@ -101,11 +110,13 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         var now = _clock.GetLocalNow();
         var entry = Entry.Create(NewTitle, NewBody, DateOnly.FromDateTime(now.DateTime), now);
+        entry.SetTags(TagText.Read(NewTags));
 
         // Cleared before the save, so the button disables at once and a
         // double click cannot add the same entry twice.
         NewTitle = "";
         NewBody = "";
+        NewTags = "";
 
         await _store.AddAsync(entry);
         Entries.Insert(0, entry);
@@ -123,7 +134,9 @@ public sealed class DiaryViewModel : ViewModelBase
 
             OnPropertyChanged(nameof(CanDeleteEntry));
             OnPropertyChanged(nameof(CanEditEntry));
+            OnPropertyChanged(nameof(CanTagEntry));
             EntryToDelete = null;
+            Tagging = null;
         }
     }
 
@@ -138,12 +151,21 @@ public sealed class DiaryViewModel : ViewModelBase
         get => _entryToDelete;
         private set
         {
-            if (SetField(ref _entryToDelete, value))
-                OnPropertyChanged(nameof(IsConfirmingDelete));
+            if (!SetField(ref _entryToDelete, value))
+                return;
+
+            OnPropertyChanged(nameof(IsConfirmingDelete));
+            OnPropertyChanged(nameof(CanChooseAction));
         }
     }
 
     public bool IsConfirmingDelete => EntryToDelete is not null;
+
+    /// <summary>
+    /// True while the selected entry's buttons show: neither the delete
+    /// question nor the tags box has taken their place.
+    /// </summary>
+    public bool CanChooseAction => EntryToDelete is null && Tagging is null;
 
     public void AskToDeleteEntry() => EntryToDelete = SelectedEntry;
 
@@ -195,12 +217,48 @@ public sealed class DiaryViewModel : ViewModelBase
     private void FinishEdit(Entry entry)
     {
         Edit = null;
+        RedrawRow(entry);
+    }
 
-        // An Entry announces no changes, so its row is replaced with itself
-        // to be drawn again (ARCHITECTURE). The list may drop the selection
-        // with the old row, so it is put back.
+    // An Entry announces no changes, so its row is replaced with itself to
+    // be drawn again (ARCHITECTURE). The list may drop the selection with
+    // the old row, so it is put back.
+    private void RedrawRow(Entry entry)
+    {
+        var selected = SelectedEntry;
         Entries[Entries.IndexOf(entry)] = entry;
-        SelectedEntry = entry;
+        SelectedEntry = selected;
+    }
+
+    // Tagging an entry
+
+    public bool CanTagEntry => SelectedEntry is not null;
+
+    /// <summary>
+    /// The tags being changed under the list, or null (ARCHITECTURE).
+    /// </summary>
+    public TaggingViewModel? Tagging
+    {
+        get => _tagging;
+        private set
+        {
+            if (SetField(ref _tagging, value))
+                OnPropertyChanged(nameof(CanChooseAction));
+        }
+    }
+
+    public void StartTagging()
+    {
+        var entry = SelectedEntry
+            ?? throw new InvalidOperationException("No entry is selected to tag.");
+
+        Tagging = new TaggingViewModel(entry, _store, finished: () => FinishTagging(entry));
+    }
+
+    private void FinishTagging(Entry entry)
+    {
+        Tagging = null;
+        RedrawRow(entry);
     }
 
     // Reviewing
@@ -222,8 +280,15 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>True while the list shows: neither reviewing nor editing.</summary>
     public bool IsBrowsing => Review is null && Edit is null;
 
-    public void StartReview() =>
+    public void StartReview()
+    {
+        // The review can change the same entry's tags, which would leave a
+        // box still open under the list showing the old ones.
+        Tagging = null;
+
         Review = new ReviewViewModel(
             Entries, _store, _scheduler, _ladder, _clock, _random,
+            tagged: RedrawRow,
             finished: () => Review = null);
+    }
 }

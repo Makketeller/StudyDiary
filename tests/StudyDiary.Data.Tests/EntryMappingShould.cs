@@ -27,7 +27,11 @@ public class EntryMappingShould
 
     private static Entry AnEntry() => new(
         Guid.NewGuid(), "Title", "Body", CreatedOn, CreatedAt,
-        new ReviewState(3, new DateOnly(2026, 9, 20)), ModifiedAt);
+        new ReviewState(3, new DateOnly(2026, 9, 20)), ModifiedAt,
+        [new Tag("DFT"), new Tag("exam-january")]);
+
+    // Compared as text, because tags compare without capitals.
+    private static IEnumerable<string> NamesOf(Entry entry) => entry.Tags.Select(tag => tag.Name);
 
     private static EntryDto ADto() => EntryMapping.ToDto(AnEntry(), []);
 
@@ -46,6 +50,7 @@ public class EntryMappingShould
         Assert.Equal(entry.CreatedAt, loaded.CreatedAt);
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
         Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
+        Assert.Equal(NamesOf(entry), NamesOf(loaded));
     }
 
     [Fact]
@@ -85,6 +90,22 @@ public class EntryMappingShould
         bad.ReviewHistory[0].BoxBefore = 0;
 
         Assert.Throws<JsonException>(() => EntryMapping.ToEntries([bad]));
+    }
+
+    // The reader lets a null inside a list through, so the null is here too.
+    [Theory]
+    [InlineData("solid state")]
+    [InlineData("#chemistry")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void RefuseAnEntryWithAnImpossibleTag(string? name)
+    {
+        var bad = ADto();
+        bad.Tags = [name!];
+
+        var e = Assert.Throws<JsonException>(() => EntryMapping.ToEntries([bad]));
+
+        Assert.Equal("$.entries[0]", e.Path);
     }
 
     [Fact]

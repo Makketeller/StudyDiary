@@ -307,6 +307,18 @@ it belongs to, and a timestamp that orders posts within that day.
 §2). `Entry.Edit` is the only way to change the text, and it sets the timestamp in the same call,
 so the two cannot drift apart. A review does not touch it.
 
+### Tags
+
+**A tag is a value: `Tag`, a sealed record holding one name.** It refuses what could not be typed
+back into a tags box: a blank name, white space, a comma, or a leading `#`, which is decoration and
+never part of the name. Its equality ignores case (DESIGN §10), so it overrides `Equals` and
+`GetHashCode`, and everything that compares tags, the filters included, gets that rule from the
+type.
+
+**`Entry.Tags` is an `ImmutableArray<Tag>` without repeats,** in the order they were given. A repeat
+is dropped rather than refused, because a set that holds a tag twice says nothing that holding it
+once does not. `Entry.SetTags` replaces them all and touches nothing else, `ModifiedAt` included.
+
 ### The ladder and the scheduler
 
 **Ladder intervals are `ImmutableArray`, not `IReadOnlyList`.** `LeitnerLadder.Default` is a single
@@ -509,6 +521,10 @@ practice makes the second call and not the first, and never calls the scheduler 
 stops between the two, the record is true and the box has not moved, so the entry comes round
 again and earns a second record for a second review. The other order would leave a moved box
 with no record of why, and history cannot be backfilled (DESIGN §7).
+
+**Tags are written as plain names, without the `#`:** `"tags": ["chemistry", "exam-january"]`. The
+key is absent before `schemaVersion` 3 and reads as no tags. A name `Tag` refuses is damage like any
+other value the Domain refuses.
 
 **An id the store does not hold is a bug in the caller, and so is an id it already holds.**
 `UpdateAsync`, `DeleteAsync` and `AppendReviewAsync` throw `KeyNotFoundException` for an entry
@@ -839,6 +855,15 @@ exactly that.
 the title and body, so cancelling has nothing to undo, and saving unchanged text writes nothing
 and leaves `ModifiedAt` alone. `Entry` is Domain and announces no changes, so the diary replaces
 the entry's row in the list to have it drawn again.
+
+**Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
+under the list for the selected entry, and mid-review once the answer shows. Each holds it as
+`Tagging`, and it takes the place of the buttons beside it until it is saved or cancelled, so a
+pass or fail cannot throw away a half-typed tag. The edit screen and the box for a new entry hold
+the same line of text themselves, saved with the rest.
+
+**How tags are typed is App's business.** `TagText` turns a line of text into tags and back. Domain
+knows what a tag is, never how one is typed.
 
 **Restore reaches the damaged screen as an offer from `App`.** The screen holds when the copy was
 taken and a function that opens it, as one value or none, so it cannot ask about a copy it has no
