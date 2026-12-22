@@ -4,7 +4,7 @@
 
 - Editing an entry (0.2.0), tags (0.3.0), and everything after them in ROADMAP.
 - The test that loads the 0.1.0 golden profile. The files are saved in
-  `tests/StudyDiary.Data.Tests/Golden/0.1.0/`; the test arrives with 0.2.0.
+  `tests/StudyDiary.Data.Tests/Golden/0.1.0/`; the test arrives with 0.4.0.
 
 ## Known defects in committed code
 
