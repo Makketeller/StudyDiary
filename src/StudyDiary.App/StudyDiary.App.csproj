@@ -6,7 +6,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>StudyDiary</AssemblyName>
-    <Version>0.7.0</Version>
+    <Version>0.11.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,5 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\StudyDiary.Domain\StudyDiary.Domain.csproj" />
     <ProjectReference Include="..\StudyDiary.Data\StudyDiary.Data.csproj" />
+    <InternalsVisibleTo Include="StudyDiary.App.Tests" />
   </ItemGroup>
 </Project>
