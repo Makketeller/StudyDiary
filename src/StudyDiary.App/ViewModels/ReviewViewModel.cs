@@ -16,7 +16,7 @@ namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// A review session over the diary's ready entries: prompt, reveal, pass
-/// or fail, and never a count (DESIGN §4, §5). Made by the diary, which
+/// or fail, undo, and never a count (DESIGN §4, §5). Made by the diary, which
 /// learns through <c>tagged</c> that an entry's tags may have changed, and
 /// through <c>finished</c> that the user is done for now.
 /// </summary>
@@ -35,12 +35,19 @@ public sealed class ReviewViewModel : ViewModelBase
     private readonly Random _random;
     private readonly Action<Entry> _tagged;
     private readonly Action _finished;
-    private readonly Queue<Entry> _session = new();
+
+    // What is still to come, the next one on top: undo puts one back there.
+    private readonly Stack<Entry> _session = new();
+
+    // The latest answer while it can be undone, with the state it replaced.
+    private sealed record Undoable(Entry Entry, ReviewState Before, ReviewRecord Record);
 
     private Entry? _currentEntry;
     private bool _isRevealed;
     private bool _canKeepGoing;
     private TaggingViewModel? _tagging;
+    private Undoable? _latest;
+    private string? _latestAnswer;
 
     internal ReviewViewModel(
         IReadOnlyCollection<Entry> entries,
@@ -74,13 +81,23 @@ public sealed class ReviewViewModel : ViewModelBase
                 return;
 
             OnPropertyChanged(nameof(IsSessionOver));
+            OnPropertyChanged(nameof(WrittenOn));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
             OnPropertyChanged(nameof(Tags));
+            AnnounceWhatCanBeDone();
         }
     }
 
     public bool IsSessionOver => CurrentEntry is null;
+
+    /// <summary>
+    /// The day over the question, as the diary's page has it. Null when the
+    /// day is the question.
+    /// </summary>
+    public string? WrittenOn => CurrentEntry is null || !HasTitle(CurrentEntry)
+        ? null
+        : $"You wrote this on {TimeText.Day(CurrentEntry.CreatedOn)}";
 
     /// <summary>
     /// The title, or for an entry without one the day it was written: it is
@@ -93,11 +110,13 @@ public sealed class ReviewViewModel : ViewModelBase
             if (CurrentEntry is null)
                 return "";
 
-            return string.IsNullOrWhiteSpace(CurrentEntry.Title)
-                ? $"What did you write on {CurrentEntry.CreatedOn:yyyy-MM-dd}?"
-                : CurrentEntry.Title;
+            return HasTitle(CurrentEntry)
+                ? CurrentEntry.Title
+                : $"What did you write on {TimeText.Day(CurrentEntry.CreatedOn)}?";
         }
     }
+
+    private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
 
     public string Answer => CurrentEntry?.Body ?? "";
 
@@ -107,9 +126,31 @@ public sealed class ReviewViewModel : ViewModelBase
     public bool IsRevealed
     {
         get => _isRevealed;
-        private set => SetField(ref _isRevealed, value);
+        private set
+        {
+            if (SetField(ref _isRevealed, value))
+                AnnounceWhatCanBeDone();
+        }
     }
 
+    // What the buttons and keys may do now. Keys arrive whatever is on
+    // screen, so each is checked against these.
+
+    public bool CanReveal => CurrentEntry is not null && !IsRevealed;
+
+    public bool CanAnswer => CurrentEntry is not null && IsRevealed && !IsTagging;
+
+    public bool CanUndo => LatestAnswer is not null && !IsTagging;
+
+    public bool CanFinish => !IsTagging;
+
+    private void AnnounceWhatCanBeDone()
+    {
+        OnPropertyChanged(nameof(CanReveal));
+        OnPropertyChanged(nameof(CanAnswer));
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanFinish));
+    }
 
     /// <summary>True once a session is over while something is still ready.</summary>
     public bool CanKeepGoing
@@ -133,7 +174,10 @@ public sealed class ReviewViewModel : ViewModelBase
         private set
         {
             if (SetField(ref _tagging, value))
+            {
                 OnPropertyChanged(nameof(IsTagging));
+                AnnounceWhatCanBeDone();
+            }
         }
     }
 
@@ -165,19 +209,65 @@ public sealed class ReviewViewModel : ViewModelBase
             ?? throw new InvalidOperationException("No entry is being reviewed.");
 
         var today = Today();
-        var after = _scheduler.Advance(entry.ReviewState, outcome, today, _ladder);
+        var before = entry.ReviewState;
+        var after = _scheduler.Advance(before, outcome, today, _ladder);
         var record = new ReviewRecord(
-            today, outcome, entry.ReviewState.Box, after.Box, IsPractice: false);
+            today, outcome, before.Box, after.Box, IsPractice: false);
         entry.ApplyReview(after);
 
         // Moved on before the saves, like adding and deleting: a second
         // click lands on the next entry, never on this one again.
         ShowNext();
+        _latest = new Undoable(entry, before, record);
+        LatestAnswer = (outcome == ReviewOutcome.Pass ? "Passed. Back " : "Failed. Back ")
+            + TimeText.Return(_ladder.IntervalForBox(after.Box)) + ".";
 
         // History first, so a crash between the two costs a review rather
         // than a record (ARCHITECTURE).
         await _store.AppendReviewAsync(entry.Id, record);
         await _store.UpdateAsync(entry);
+    }
+
+    // Taking back the latest answer (DESIGN §4)
+
+    /// <summary>
+    /// What the latest answer did, such as "Passed. Back in a week.", or null
+    /// when there is none to undo.
+    /// </summary>
+    public string? LatestAnswer
+    {
+        get => _latestAnswer;
+        private set
+        {
+            SetField(ref _latestAnswer, value);
+            OnPropertyChanged(nameof(CanUndo));
+        }
+    }
+
+    // Bound to the Undo button: it only awaits (ARCHITECTURE).
+    public async void Undo() => await UndoAsync();
+
+    public async Task UndoAsync()
+    {
+        var latest = _latest
+            ?? throw new InvalidOperationException("No answer is waiting to be undone.");
+
+        // Gone before the save, like every button here: a second press finds
+        // nothing left to undo.
+        _latest = null;
+        LatestAnswer = null;
+
+        if (CurrentEntry is not null)
+            _session.Push(CurrentEntry);
+
+        // Only the box goes back: tags given since the answer stay.
+        latest.Entry.ApplyReview(latest.Before);
+        CanKeepGoing = false;
+        CurrentEntry = latest.Entry;
+        IsRevealed = true;
+
+        // Box and history in one save, so a crash cannot part them.
+        await _store.UndoReviewAsync(latest.Entry, latest.Record);
     }
 
     public void KeepGoing() => StartSession();
@@ -189,7 +279,7 @@ public sealed class ReviewViewModel : ViewModelBase
     {
         _session.Clear();
         foreach (var entry in ServeSession())
-            _session.Enqueue(entry);
+            _session.Push(entry);
 
         ShowNext();
     }
@@ -197,7 +287,7 @@ public sealed class ReviewViewModel : ViewModelBase
     private void ShowNext()
     {
         IsRevealed = false;
-        CurrentEntry = _session.TryDequeue(out var next) ? next : null;
+        CurrentEntry = _session.TryPop(out var next) ? next : null;
         CanKeepGoing = CurrentEntry is null && ReadyEntries().Any();
     }
 
