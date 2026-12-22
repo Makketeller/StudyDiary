@@ -33,6 +33,11 @@ labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
 
+**The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
+(ROADMAP), then the tutorial and 1.0.0. Papers are read inside the app with PDFium, there is no
+archive, and automatic backups keep each paper once (DESIGN §7, §9 and §13). Profiles, sharing,
+review shapes and macOS moved past 1.0. Nothing of it is built.
+
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
 
