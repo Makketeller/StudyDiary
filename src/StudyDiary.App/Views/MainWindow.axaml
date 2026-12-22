@@ -3,38 +3,30 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:StudyDiary.App.ViewModels"
-        xmlns:entries="using:StudyDiary.Domain.Entries"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:views="using:StudyDiary.App.Views"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="StudyDiary">
+        Title="StudyDiary"
+        Width="1200" Height="760" MinWidth="940" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
-        <!-- Used wherever a tag is shown: the list and the review. -->
-        <DataTemplate DataType="entries:Tag">
-            <TextBlock Text="{Binding Name, StringFormat='{}#{0}'}" Classes="tag" Margin="0,0,8,0" />
-        </DataTemplate>
-
-        <DataTemplate DataType="vm:TaggingViewModel">
-            <!-- The box sits where the Tags button was, so the second half of a
-                 double click there lands in it and not on Save. -->
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0">
-                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsDefault="True" />
-                    <Button Content="Cancel" Command="{Binding Cancel}" IsCancel="True" />
-                </StackPanel>
-                <TextBox Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january" />
-            </DockPanel>
-        </DataTemplate>
+        <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
+        <DataTemplate DataType="vm:WritingViewModel"><views:WritingView /></DataTemplate>
+        <DataTemplate DataType="vm:ReviewViewModel"><views:ReviewView /></DataTemplate>
+        <!-- Used on the page and in review. -->
+        <DataTemplate DataType="vm:TaggingViewModel"><views:TaggingView /></DataTemplate>
+        <DataTemplate DataType="vm:ThemePickerViewModel"><views:ThemePickerView /></DataTemplate>
 
         <DataTemplate DataType="vm:OpeningViewModel">
-            <StackPanel Margin="16" Spacing="12">
+            <StackPanel Classes="column">
                 <ProgressBar IsIndeterminate="True" />
                 <TextBlock Text="Opening your diary…" />
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate DataType="vm:AlreadyOpenViewModel">
-            <TextBlock Margin="16" TextWrapping="Wrap"
+            <TextBlock Margin="32" MaxWidth="720" TextWrapping="Wrap"
                        Text="Your diary is already open in another StudyDiary window. Use that one, or close it and start StudyDiary again." />
         </DataTemplate>
 
@@ -74,8 +66,8 @@
 
         <DataTemplate DataType="vm:YourDataViewModel">
             <ScrollViewer>
-                <StackPanel Margin="16" Spacing="24">
-                    <Button Content="Back to the diary" Command="{Binding Finish}" />
+                <StackPanel Classes="column" Spacing="28">
+                    <Button Content="Back to the diary" Command="{Binding Finish}" IsCancel="True" />
 
                     <StackPanel Spacing="8">
                         <TextBlock Text="Where your diary is" Classes="heading" />
@@ -143,7 +135,7 @@
                                         <TextBlock TextWrapping="Wrap">
                                             <Run Text="{Binding Holds}" /><Run Text=": " /><Run Text="{Binding Size, Mode=OneWay}" />
                                         </TextBlock>
-                                        <SelectableTextBlock Text="{Binding Folder}" TextWrapping="Wrap" Opacity="0.7" />
+                                        <SelectableTextBlock Text="{Binding Folder}" TextWrapping="Wrap" Classes="muted" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -155,7 +147,7 @@
 
         <DataTemplate DataType="vm:NewerViewModel">
             <ScrollViewer>
-                <StackPanel Margin="16" Spacing="12">
+                <StackPanel Classes="column">
                     <TextBlock TextWrapping="Wrap"
                                Text="Your diary was saved by a newer version of StudyDiary, so this version won't open it, and nothing has been changed. Update StudyDiary to open it." />
                     <Expander Header="Details">
@@ -167,7 +159,7 @@
 
         <DataTemplate DataType="vm:DamagedViewModel">
             <ScrollViewer>
-                <StackPanel Margin="16" Spacing="12">
+                <StackPanel Classes="column">
                     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
                     <Button Content="Open that copy" Command="{Binding OpenCopy}" Classes="accent"
                             IsVisible="{Binding HasCopy}" IsEnabled="{Binding CanOpenCopy}" />
@@ -179,132 +171,6 @@
                     <Expander Header="Details for fixing the file by hand">
                         <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
                     </Expander>
-                </StackPanel>
-            </ScrollViewer>
-        </DataTemplate>
-
-        <DataTemplate DataType="vm:DiaryViewModel">
-            <Panel>
-                <DockPanel IsVisible="{Binding IsBrowsing}">
-                    <StackPanel DockPanel.Dock="Top" Margin="16" Spacing="8">
-                        <StackPanel Spacing="8"
-                                    IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
-                            <Button Content="OK" Command="{Binding DismissNotice}" />
-                        </StackPanel>
-                        <StackPanel Spacing="8"
-                                    IsVisible="{Binding AutomaticBackup.Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="{Binding AutomaticBackup.Problem}" TextWrapping="Wrap" />
-                            <Button Content="Try again" Command="{Binding AutomaticBackup.TryAgain}"
-                                    IsVisible="{Binding AutomaticBackup.IsOn}" />
-                        </StackPanel>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Your data" Command="{Binding OpenYourData}" />
-                            <Button Content="Review" Command="{Binding StartReview}" Classes="accent" />
-                        </DockPanel>
-                        <TextBox Text="{Binding NewTitle}" PlaceholderText="Title"
-                                 AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
-                        <TextBox Text="{Binding NewBody}" PlaceholderText="Body"
-                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="200" />
-                        <TextBox Text="{Binding NewTags}" PlaceholderText="Tags, such as chemistry exam-january" />
-                        <Button Content="Add" Command="{Binding AddEntry}" IsEnabled="{Binding CanAddEntry}" Classes="accent" />
-                    </StackPanel>
-
-                    <StackPanel DockPanel.Dock="Bottom" Margin="16" Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    IsVisible="{Binding CanChooseAction}">
-                            <Button Content="Edit" Command="{Binding StartEdit}"
-                                    IsEnabled="{Binding CanEditEntry}" />
-                            <Button Content="Tags" Command="{Binding StartTagging}"
-                                    IsEnabled="{Binding CanTagEntry}" />
-                            <Button Content="Delete" Command="{Binding AskToDeleteEntry}"
-                                    IsEnabled="{Binding CanDeleteEntry}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    IsVisible="{Binding IsConfirmingDelete}">
-                            <TextBlock Text="Delete this entry and its review history?"
-                                       VerticalAlignment="Center" />
-                            <Button Content="Delete" Command="{Binding DeleteEntry}" />
-                            <Button Content="Cancel" Command="{Binding CancelDelete}" />
-                        </StackPanel>
-                        <ContentControl Content="{Binding Tagging}"
-                                        IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </StackPanel>
-
-                    <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="entries:Entry">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="{Binding CreatedOn, StringFormat='{}{0:yyyy-MM-dd}'}" />
-                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Body}" TextWrapping="Wrap" />
-                                    <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding !!Tags.Length}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-
-                <ContentControl Content="{Binding Review}" />
-                <ContentControl Content="{Binding Edit}" />
-                <ContentControl Content="{Binding YourData}" />
-            </Panel>
-        </DataTemplate>
-
-        <DataTemplate DataType="vm:EditViewModel">
-            <DockPanel Margin="16">
-                <TextBox DockPanel.Dock="Top" Text="{Binding Title}" PlaceholderText="Title"
-                         AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
-                <!-- Right, away from where the list has Edit: the second half of a
-                     double click there must not land on Save. -->
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8"
-                            HorizontalAlignment="Right">
-                    <Button Content="Save" Command="{Binding Save}" Classes="accent"
-                            IsEnabled="{Binding CanSave}" />
-                    <Button Content="Cancel" Command="{Binding Cancel}" />
-                </StackPanel>
-                <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" Margin="0,0,0,8"
-                         PlaceholderText="Tags, such as chemistry exam-january" />
-                <TextBox Text="{Binding Body}" PlaceholderText="Body" Margin="0,8"
-                         AcceptsReturn="True" TextWrapping="Wrap" />
-            </DockPanel>
-        </DataTemplate>
-
-        <DataTemplate DataType="vm:ReviewViewModel">
-            <ScrollViewer>
-                <StackPanel Margin="16" Spacing="12">
-                    <StackPanel Spacing="12" IsVisible="{Binding !IsSessionOver}">
-                        <TextBlock Text="{Binding Prompt}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <Button Content="Reveal" Command="{Binding Reveal}"
-                                IsVisible="{Binding !IsRevealed}" />
-                        <StackPanel Spacing="12" IsVisible="{Binding IsRevealed}">
-                            <TextBlock Text="{Binding Answer}" TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding !!Tags.Length}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                            <ContentControl Content="{Binding Tagging}" IsVisible="{Binding IsTagging}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsTagging}">
-                                <Button Content="Pass" Command="{Binding Pass}" Classes="accent" />
-                                <Button Content="Fail" Command="{Binding Fail}" />
-                                <Button Content="Tags" Command="{Binding StartTagging}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Spacing="12" IsVisible="{Binding IsSessionOver}">
-                        <TextBlock Text="Nothing is ready to review right now."
-                                   IsVisible="{Binding !CanKeepGoing}" />
-                        <Button Content="Keep going" Command="{Binding KeepGoing}" Classes="accent"
-                                IsVisible="{Binding CanKeepGoing}" />
-                    </StackPanel>
-
-                    <Button Content="Done for now" Command="{Binding Finish}" IsVisible="{Binding !IsTagging}" />
                 </StackPanel>
             </ScrollViewer>
         </DataTemplate>

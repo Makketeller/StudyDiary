@@ -20,6 +20,10 @@ internal sealed class SettingsDto
 {
     public string? AutomaticBackupFolder { get; set; }
 
+    public string? Theme { get; set; }
+
+    public WindowPlacementDto? Window { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
 }

@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.ThemePickerView"
+             x:DataType="vm:ThemePickerViewModel">
+    <!-- The margin is in here, not around the view, which would cut the shadow. -->
+    <Border Classes="popup" Width="420" Padding="16" Margin="16,24,40,104">
+        <StackPanel Spacing="10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Close" Command="{Binding Close}" Classes="quiet"
+                        MinHeight="32" Padding="8,0" IsCancel="True" />
+                <TextBlock Text="Theme" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+            </DockPanel>
+            <ListBox x:Name="ThemeList" Classes="bare" ItemsSource="{Binding Themes}" SelectedItem="{Binding Selected}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemWidth="96" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.Styles>
+                    <Style Selector="Border.ring">
+                        <Setter Property="BorderThickness" Value="2" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="CornerRadius" Value="11" />
+                        <Setter Property="Padding" Value="2" />
+                    </Style>
+                    <Style Selector="ListBoxItem:selected Border.ring">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                    <!-- Each in its own colours, not the current theme's. -->
+                    <DataTemplate x:DataType="vm:Theme">
+                        <StackPanel Spacing="2" Margin="3,4">
+                            <Border Classes="ring">
+                                <Border Height="48" CornerRadius="8" Padding="8" BorderThickness="1"
+                                        Background="{Binding Page}" BorderBrush="{Binding Line}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Bottom">
+                                        <Border Width="24" Height="12" CornerRadius="4" Background="{Binding Accent}" />
+                                        <Border Width="26" Height="4" CornerRadius="2" Background="{Binding Ink}" />
+                                    </StackPanel>
+                                </Border>
+                            </Border>
+                            <TextBlock Text="{Binding Name}" FontSize="13" LineHeight="18" Margin="4,0" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
+                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Border>
+</UserControl>

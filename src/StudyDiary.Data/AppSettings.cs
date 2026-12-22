@@ -19,6 +19,9 @@ public sealed class AppSettings
     private readonly string _path;
     private readonly SettingsDto _settings;
 
+    // One write at a time: themes can be tried faster than they are saved.
+    private readonly SemaphoreSlim _turn = new(1);
+
     private AppSettings(string path, SettingsDto settings, bool couldNotBeRead)
     {
         _path = path;
@@ -36,6 +39,15 @@ public sealed class AppSettings
     /// The folder the user chose for automatic backups, or null for none.
     /// </summary>
     public string? AutomaticBackupFolder => _settings.AutomaticBackupFolder;
+
+    /// <summary>The name of the theme the user picked, or null for none.</summary>
+    public string? Theme => _settings.Theme;
+
+    /// <summary>Where the window was last, or null before the first close.</summary>
+    public WindowPlacement? Window => _settings.Window is { } window
+        ? new WindowPlacement(
+            window.X, window.Y, window.Width, window.Height, window.IsMaximized)
+        : null;
 
     /// <summary>The settings of the computer this profile is on.</summary>
     public static async Task<AppSettings> LoadAsync(string profileFolder)
@@ -59,16 +71,57 @@ public sealed class AppSettings
         }
     }
 
-    public async Task SetAutomaticBackupFolderAsync(string? folder)
+    public Task SetAutomaticBackupFolderAsync(string? folder)
     {
         _settings.AutomaticBackupFolder =
             folder is null ? null : AutomaticBackups.FolderMeantBy(folder);
+        return SaveAsync();
+    }
 
-        var temp = _path + DataLayout.TempFileSuffix;
-        await DiskSteps.WriteAsync(temp, JsonSerializer.SerializeToUtf8Bytes(
-            _settings, StudyDiaryJson.Context.SettingsDto));
-        await DiskSteps.ReplaceAsync(temp, _path);
+    public Task SetThemeAsync(string name)
+    {
+        _settings.Theme = name;
+        return SaveAsync();
+    }
 
-        CouldNotBeRead = false;
+    /// <summary>
+    /// Remembers where the window is. The app does this by itself, so it
+    /// leaves a file that cannot be read alone: only a setting the user
+    /// chooses may replace one (DESIGN §7).
+    /// </summary>
+    public Task RememberWindowAsync(WindowPlacement window)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+
+        if (CouldNotBeRead)
+            return Task.CompletedTask;
+
+        _settings.Window = new WindowPlacementDto
+        {
+            X = window.X,
+            Y = window.Y,
+            Width = window.Width,
+            Height = window.Height,
+            IsMaximized = window.IsMaximized,
+        };
+        return SaveAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        await _turn.WaitAsync();
+        try
+        {
+            var temp = _path + DataLayout.TempFileSuffix;
+            await DiskSteps.WriteAsync(temp, JsonSerializer.SerializeToUtf8Bytes(
+                _settings, StudyDiaryJson.Context.SettingsDto));
+            await DiskSteps.ReplaceAsync(temp, _path);
+
+            CouldNotBeRead = false;
+        }
+        finally
+        {
+            _turn.Release();
+        }
     }
 }

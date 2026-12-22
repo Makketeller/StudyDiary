@@ -39,27 +39,19 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var viewModel = new MainWindowViewModel();
-            var window = new MainWindow { DataContext = viewModel };
-            var lastResort = LastResortHandler.Install(window);
-            desktop.MainWindow = window;
-            Open(window, viewModel, lastResort);
-        }
+            Start(desktop);
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    // The startup entry point: it only awaits, so anything OpenAsync
-    // throws reaches the last-resort handler (ARCHITECTURE).
-    private async void Open(
-        Window window, MainWindowViewModel viewModel, LastResortHandler lastResort) =>
-        await OpenAsync(window, viewModel, lastResort);
+    // The startup entry point: it only awaits, so anything StartAsync throws
+    // reaches the last-resort handler once there is a window (ARCHITECTURE).
+    private async void Start(IClassicDesktopStyleApplicationLifetime desktop) =>
+        await StartAsync(desktop);
 
     // The composition root: the one place that names the real clock and the
     // real data folder (ARCHITECTURE).
-    private async Task OpenAsync(
-        Window window, MainWindowViewModel viewModel, LastResortHandler lastResort)
+    private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop)
     {
         var localAppData = Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData,
@@ -72,6 +64,18 @@ public partial class App : Application
         var profileFolder = DataLayout.DefaultProfileFolder(localAppData);
 #endif
 
+        // Before the window shows, so it opens in its theme and in its place
+        // rather than changing in front of the user.
+        var settings = await AppSettings.LoadAsync(profileFolder);
+        var themes = new ThemeKeeper(this, settings);
+
+        var viewModel = new MainWindowViewModel();
+        var window = new MainWindow { DataContext = viewModel };
+        var lastResort = LastResortHandler.Install(window);
+        var placement = WindowKeeper.PutBack(window, settings);
+        desktop.MainWindow = window;
+        window.Show();
+
         // Before anything reads the diary: a second copy of the app must not
         // even look at files the first may be writing (DESIGN §7).
         _profileLock = ProfileLock.TryTake(profileFolder);
@@ -82,8 +86,9 @@ public partial class App : Application
         }
 
         var keeper = new DiaryKeeper(
-            viewModel, new WindowFilePicker(window), TimeProvider.System, profileFolder);
-        CloseAfterLastBackup(window, keeper, lastResort);
+            viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
+            profileFolder);
+        CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
         DispatcherTimer.Run(() => { BackUpOnceADay(keeper); return true; }, DailyBackupCheck);
     }
@@ -95,7 +100,7 @@ public partial class App : Application
     // Closing cannot await, so the first request is turned down, the keeper
     // finishes, and the window is closed again.
     private static void CloseAfterLastBackup(
-        Window window, DiaryKeeper keeper, LastResortHandler lastResort)
+        Window window, WindowKeeper placement, DiaryKeeper keeper, LastResortHandler lastResort)
     {
         var isFinished = false;
 
@@ -112,6 +117,8 @@ public partial class App : Application
             window.IsEnabled = false;
             try
             {
+                await placement.RememberAsync();
+
                 // Awaited twice: the first ends the wait, the second lets a
                 // bug in closing reach the last-resort handler.
                 await await Task.WhenAny(

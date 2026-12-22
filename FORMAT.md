@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 4. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 5. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -41,7 +41,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | `modifiedAt` | The moment its words were last changed, or `null` for never. Missing before `schemaVersion` 2. |
 | `tags` | A list of words without `#`. Two that differ only in capitals are the same tag. Missing before `schemaVersion` 3. |
 | `reviewState` | Where it stands in the review schedule, below. |
-| `reviewHistory` | A list of its reviews, below, oldest first. |
+| `reviewHistory` | A list of its reviews, below, oldest first. An answer that was undone is not in it. |
 
 ### `reviewState`
 
@@ -97,6 +97,18 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | Key | Value |
 |---|---|
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
+| `theme` | The name of the theme picked, or `null` for none. |
+| `window` | Where the app's window was last, below, or `null`. |
+
+### `window`
+
+| Key | Value |
+|---|---|
+| `x` | How far the left edge is from the left of the main screen, in pixels. |
+| `y` | How far the top edge is from its top. |
+| `width` | The width, before the system's scaling. |
+| `height` | The height, likewise. |
+| `isMaximized` | `true` when it filled the screen. The rest is then where it goes back to. |
 
 ## Reading a diary with Python
 

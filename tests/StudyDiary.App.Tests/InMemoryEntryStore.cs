@@ -75,4 +75,19 @@ internal sealed class InMemoryEntryStore(IEnumerable<Entry> entries) : IEntrySto
         Calls.Add(nameof(AppendReviewAsync));
         return Task.CompletedTask;
     }
+
+    public Task UndoReviewAsync(Entry entry, ReviewRecord record)
+    {
+        var index = _entries.FindIndex(held => held.Id == entry.Id);
+        if (index < 0)
+            throw new KeyNotFoundException($"Entry {entry.Id} is not held.");
+
+        if (HistoryOf(entry.Id).LastOrDefault() != record)
+            throw new InvalidOperationException("The review to undo is not the latest.");
+
+        _entries[index] = entry;
+        _history[entry.Id].RemoveAt(_history[entry.Id].Count - 1);
+        Calls.Add(nameof(UndoReviewAsync));
+        return Task.CompletedTask;
+    }
 }

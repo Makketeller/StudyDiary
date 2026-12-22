@@ -508,6 +508,7 @@ Task AddAsync(Entry entry);
 Task UpdateAsync(Entry entry);
 Task DeleteAsync(Guid id);
 Task AppendReviewAsync(Guid entryId, ReviewRecord record);
+Task UndoReviewAsync(Entry entry, ReviewRecord record);
 ```
 
 Per-entry because the interface describes what App wants to do, not what storage happens to do
@@ -531,6 +532,12 @@ practice makes the second call and not the first, and never calls the scheduler 
 stops between the two, the record is true and the box has not moved, so the entry comes round
 again and earns a second record for a second review. The other order would leave a moved box
 with no record of why, and history cannot be backfilled (DESIGN §7).
+
+**Undoing a review is one store call,** `UndoReviewAsync`, though answering is two. It puts the entry
+back and takes the record away in the same save, so a crash leaves the answer whole or undone and
+never a box without its record. It is the only way anything leaves a history (DESIGN §7), so it is
+narrow: it is handed the record to remove, and refuses with `InvalidOperationException` when that is
+not the latest one.
 
 **Tags are written as plain names, without the `#`:** `"tags": ["chemistry", "exam-january"]`. The
 key is absent before `schemaVersion` 3 and reads as no tags. A name `Tag` refuses is damage like any
@@ -632,7 +639,8 @@ flow of calls, so tests running side by side do not stop each other. Code that w
 change can arrive while the first is being written. Each save, backup and export waits its turn at
 one `SemaphoreSlim`, which is a lock that code can `await`. `CloseAsync` takes a turn too, and
 every change after it is refused: a restore closes the open store first, so nothing still on its
-way can write the old entries over the restored ones.
+way can write the old entries over the restored ones. `AppSettings` takes turns the same way, since
+trying one theme after another saves faster than a slow disk can follow.
 
 **Each temp file is flushed to disk before it is renamed** (`FileStream.Flush(flushToDisk:
 true)`, checked 2026-10): the rename protects against the app crashing, and the flush against
@@ -914,17 +922,38 @@ message box, so a dialog would mean a second window or a library, and a question
 is one the tests can ask and answer. The question holds what it is about, so the answer acts on
 exactly that.
 
-**Editing has a view model of its own,** `EditViewModel`, held by the diary as `Edit` beside
-`Review`: the diary shows its list, a review or an edit, one at a time. It edits its own copies of
-the title and body, so cancelling has nothing to undo, and saving unchanged text writes nothing
-and leaves `ModifiedAt` alone. `Entry` is Domain and announces no changes, so the diary replaces
-the entry's row in the list to have it drawn again.
+**The writing sheet is one view over two view models.** `WritingViewModel` holds the title, body and
+tags being typed, and is abstract; `NewEntryViewModel` and `EditViewModel` say what saving and
+cancelling mean. The diary holds whichever is open as `Writing`, over the list rather than in its
+place. Both work on copies, so no entry changes before it is saved. An edit that changed nothing
+writes nothing and leaves `ModifiedAt` alone. A cancelled new entry keeps its words for the next time
+the sheet opens, until the app closes.
+
+**The list shows rows, not entries.** `EntryRow` is an entry with what the list and the page show of
+it: a headline, a preview line, and the day's heading on the first entry of each day. The headings
+are part of the rows, so the list stays one list with one selection. `Entry` is Domain and
+announces no changes, so the diary replaces its row to have it drawn again.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
-under the list for the selected entry, and mid-review once the answer shows. Each holds it as
-`Tagging`, and it takes the place of the buttons beside it until it is saved or cancelled, so a
-pass or fail cannot throw away a half-typed tag. The edit screen and the box for a new entry hold
-the same line of text themselves, saved with the rest.
+on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it
+is saved or cancelled the other buttons are gone, so a pass or fail cannot throw away a half-typed
+tag. The writing sheet holds the same line of text itself, saved with the rest.
+
+**The look lives in two files.** `Look.axaml` holds sizes, spacing, fonts and icons: first for plain
+controls, so a screen nobody styled still looks right, then for roles a view asks for by class, such
+as `Classes="accent"`. Colours come from `Theme`, nine of them by role (DESIGN §10), and a view names
+a role and never a colour. A theme is a line of data in `Theme.All`, and the tests check the contrast
+of every one, so a theme that cannot be read fails a test.
+
+**A theme is an Avalonia `ThemeVariant`.** Avalonia ships two, light and dark, and lets an app add
+more that fall back on one of those. `ThemeColours` makes one for each theme at startup, under our
+role names and under the names Avalonia's own controls look for, so changing theme is setting one
+property and nothing is rebuilt. View models see `IThemeKeeper` and stay free of Avalonia.
+
+**The view decides which key, the view model whether.** `ReviewView` listens on the window, so the
+keys work wherever the last click was, and turns each into the method its button calls. A key can
+arrive when its button is not on screen, so the view model says what may be done now: `CanReveal`,
+`CanAnswer`, `CanUndo`, `CanFinish`. Those are tested; the keys, like every view, are tried by hand.
 
 **How tags are typed is App's business.** `TagText` turns a line of text into tags and back. Domain
 knows what a tag is, never how one is typed.
@@ -937,13 +966,18 @@ way to open.
 the outcome asks for, and does what the "Your data" screen asks: back up, restore, export. The
 screens see it as `IDiaryKeeper`, or as `ICopyKeeper` where no diary is open, and the system's file
 windows as `IFilePicker`, so view models stay free of Avalonia and of the disk, and the tests hand
-them small fakes. `App` finds the data folder, takes the lock and makes the keeper.
+them small fakes. `App` finds the data folder, loads the settings, takes the lock and makes the
+keeper.
 
 **A failure outside the app is said on the screen when the diary itself was not being saved.** A
 backup, an export and a look at a copy catch `IOException` and `UnauthorizedAccessException`, say
 what the system said, and carry on, because memory and file still agree. A failed save of the diary
 still goes to the last-resort handler (§5), whatever caused it, and so does any other exception. A
 restore that fails has already closed the store, so the diary is opened afresh.
+
+**The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
+and saves it once, on closing. A place no longer on any screen is not used, only the size. A
+second copy of the app never saves it: the first one's settings are not its to change.
 
 **Closing the window waits for the last backup.** `Closing` cannot await, so the first request is
 cancelled, the keeper finishes, and the window is closed again: at most ten seconds later, because
@@ -962,9 +996,10 @@ on screen can reach a view model that no longer matches the file, and closing th
 the app. A second failure, or one before a window exists, is left unhandled and crashes: a
 handler that caught its own failure would loop forever.
 
-**Startup shows the window before the diary opens.** `OnFrameworkInitializationCompleted`
-cannot await, so it builds the window in an opening state and starts the open from a one-line
-`async void`. Avalonia installs its synchronization context before calling it (checked
+**Startup shows the window before the diary opens, and after the settings are read.**
+`OnFrameworkInitializationCompleted` cannot await, so it starts everything from a one-line
+`async void`. The settings come first, because the theme and the window's place must be right when
+it appears. They are one small file, and one that cannot be read counts as none (DESIGN §7). Avalonia installs its synchronization context before calling it (checked
 2026-10), so the open resumes on the UI thread and may change what the window shows. An open
 that throws rather than returning an outcome is a bug, and reaches the handler like any other.
 

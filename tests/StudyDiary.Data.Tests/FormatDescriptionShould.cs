@@ -31,6 +31,7 @@ public class FormatDescriptionShould
             StudyDiaryJson.Context.ReviewStateDto,
             StudyDiaryJson.Context.ReviewRecordDto,
             StudyDiaryJson.Context.SettingsDto,
+            StudyDiaryJson.Context.WindowPlacementDto,
         ];
 
         return new(types

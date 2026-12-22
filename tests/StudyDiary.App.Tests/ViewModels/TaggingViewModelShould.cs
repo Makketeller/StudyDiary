@@ -28,9 +28,18 @@ public class TaggingViewModelShould
         _store = new InMemoryEntryStore([_entry]);
     }
 
+    // The space at the end keeps the next word typed out of the last tag.
     [Fact]
-    public async Task StartFromTheEntrysOwnTags() =>
-        Assert.Equal("chemistry exam-january", (await ATagging()).Tags);
+    public async Task StartFromTheEntrysOwnTagsWithRoomForAnother() =>
+        Assert.Equal("chemistry exam-january ", (await ATagging()).Tags);
+
+    [Fact]
+    public async Task StartEmptyForAnEntryWithoutTags()
+    {
+        _entry.SetTags([]);
+
+        Assert.Equal("", (await ATagging()).Tags);
+    }
 
     [Fact]
     public async Task LeaveTheEntryAloneUntilItIsSaved()
@@ -129,7 +138,7 @@ public class TaggingViewModelShould
     {
         var diary = await DiaryViewModel.LoadAsync(
             _store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
         diary.SelectedEntry = _entry;
         diary.StartTagging();
 

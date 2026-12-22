@@ -26,7 +26,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 4;
+    internal const int CurrentSchemaVersion = 5;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -258,6 +258,25 @@ public sealed class JsonEntryStore : IProfileStore
             var index = IndexOfHeldEntry(entryId);
 
             _payload.Entries[index].ReviewHistory.Add(EntryMapping.ToDto(record));
+            await SaveAsync();
+        });
+    }
+
+    public Task UndoReviewAsync(Entry entry, ReviewRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(record);
+
+        return InTurnAsync(async () =>
+        {
+            var index = IndexOfHeldEntry(entry.Id);
+
+            var history = _payload.Entries[index].ReviewHistory;
+            if (history.Count == 0 || EntryMapping.ToReviewRecord(history[^1]) != record)
+                throw new InvalidOperationException(
+                    $"The review to undo is not the latest of entry {entry.Id}.");
+
+            _payload.Entries[index] = EntryMapping.ToDto(entry, history[..^1]);
             await SaveAsync();
         });
     }

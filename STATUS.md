@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-22 · **Version:** 0.4.0 released · **Tests:** 493 green · **Repo:** 266 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.4.0 released, 0.5.0 built · **Tests:** 588 green · **Repo:** 277 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after "Your data" (0.4.0) in ROADMAP.
+- Everything after the new look (0.5.0) in ROADMAP.
+- 0.5.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -30,6 +32,17 @@ for 0.1.0). Everything it says stays true, since the file is unchanged, but its 
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
+
+**0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
+is in ARCHITECTURE §5 and §6:
+
+- **Sixteen themes on Avalonia's own theme,** with no theme library.
+- **Undo is one save,** so the box and the history cannot part.
+- **A cancelled new entry keeps its words** until the app closes.
+- **"Add tag" has no frame on an untagged entry,** since nothing may ask for a tag.
+- **The diary opens on the newest entry,** and after a review the focus is on Review.
+- **The window is at least 940 by 560,** the least three panes can be read in.
+- **No tests of the views.** They were compared with the mockups on screen, in every theme.
 
 **0.4.0** (2026-12-22) keeps a diary safe and moves it in and out. The rules are in DESIGN §7:
 
@@ -76,7 +89,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.4.0 and release it,** then 0.5.0, the new look (ROADMAP).
+**Try 0.5.0 and release it.** Then 0.6.0, free practice and filtering (ROADMAP).
 
 Open, not blocking:
 

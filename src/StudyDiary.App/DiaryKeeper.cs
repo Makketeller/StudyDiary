@@ -26,17 +26,21 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private readonly MainWindowViewModel _window;
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
+    private readonly AppSettings _settings;
+    private readonly IThemeKeeper _themes;
 
-    private AppSettings? _settings;
     private IProfileStore? _store;
     private DiaryViewModel? _diary;
 
     public DiaryKeeper(
-        MainWindowViewModel window, IFilePicker files, TimeProvider clock, string diaryFolder)
+        MainWindowViewModel window, IFilePicker files, TimeProvider clock,
+        AppSettings settings, IThemeKeeper themes, string diaryFolder)
     {
         _window = window;
         _files = files;
         _clock = clock;
+        _settings = settings;
+        _themes = themes;
         DiaryFolder = diaryFolder;
     }
 
@@ -44,15 +48,12 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     public string DiaryName => Store.ProfileName;
 
-    public string? BackupFolder => Settings.AutomaticBackupFolder;
+    public string? BackupFolder => _settings.AutomaticBackupFolder;
 
-    public bool SettingsAreUnreadable => Settings.CouldNotBeRead;
+    public bool SettingsAreUnreadable => _settings.CouldNotBeRead;
 
     private IProfileStore Store =>
         _store ?? throw new InvalidOperationException("No diary is open.");
-
-    private AppSettings Settings =>
-        _settings ?? throw new InvalidOperationException("The settings are not loaded.");
 
     /// <summary>
     /// Opens the diary and shows whatever screen the outcome asks for.
@@ -60,7 +61,6 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     /// <param name="notice">Something to say above the diary, or null.</param>
     public async Task OpenAsync(string? notice = null)
     {
-        _settings = await AppSettings.LoadAsync(DiaryFolder);
         var outcome = await JsonEntryStore.OpenAsync(DiaryFolder, _clock);
 
         switch (outcome)
@@ -147,7 +147,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     }
 
     public Task SetBackupFolderAsync(string? folder) =>
-        Settings.SetAutomaticBackupFolderAsync(folder);
+        _settings.SetAutomaticBackupFolderAsync(folder);
 
     // Off the UI thread, like everything that writes outside the data
     // folder: a slow stick must not freeze the window.
@@ -213,7 +213,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _store = store;
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, notice);
+            keeper: this, _files, _themes, notice);
         _window.ShowDiary(_diary);
 
         // After the diary shows: what closing did not manage is made good

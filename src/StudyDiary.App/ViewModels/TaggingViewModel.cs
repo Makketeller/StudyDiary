@@ -30,7 +30,9 @@ public sealed class TaggingViewModel : ViewModelBase
         _entry = entry;
         _store = store;
         _finished = finished;
-        _tags = TagText.Write(entry.Tags);
+
+        // Ends in a space, so the next word typed is a tag of its own.
+        _tags = entry.Tags.IsEmpty ? "" : TagText.Write(entry.Tags) + " ";
     }
 
     /// <summary>The tags as typed, on one line.</summary>

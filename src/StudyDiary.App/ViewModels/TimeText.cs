@@ -7,10 +7,11 @@
 // option) any later version. See LICENSE for details.
 
 using System.Globalization;
+using StudyDiary.Domain.Scheduling;
 
 namespace StudyDiary.App.ViewModels;
 
-/// <summary>When a copy was taken, in words.</summary>
+/// <summary>Days and times in words, the same on every screen.</summary>
 internal static class TimeText
 {
     /// <summary>Such as "today at 14:30", or the date once it is older.</summary>
@@ -27,4 +28,33 @@ internal static class TimeText
 
         return $"{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} at {time}";
     }
+
+    /// <summary>Such as "Tuesday 22 December 2026".</summary>
+    public static string Day(DateOnly day) =>
+        day.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The same over a group of entries: "Today", and no year in this one.
+    /// </summary>
+    public static string DayHeading(DateOnly day, DateOnly today) =>
+        day == today ? "Today"
+        : day.Year == today.Year ? day.ToString("dddd d MMMM", CultureInfo.InvariantCulture)
+        : Day(day);
+
+    /// <summary>
+    /// When something put away for this long returns, such as "in a week".
+    /// </summary>
+    public static string Return(ReviewInterval interval) => interval switch
+    {
+        { Unit: IntervalUnit.Day, Count: 1 } => "tomorrow",
+        { Unit: IntervalUnit.Day, Count: var days } when days % 7 == 0 => In(days / 7, "week"),
+        { Unit: IntervalUnit.Day, Count: var days } => In(days, "day"),
+        { Unit: IntervalUnit.Month, Count: var months } => In(months, "month"),
+        { Unit: IntervalUnit.Year, Count: var years } => In(years, "year"),
+        _ => throw new ArgumentOutOfRangeException(
+            nameof(interval), interval, "Unknown interval unit."),
+    };
+
+    private static string In(int count, string unit) =>
+        count == 1 ? $"in a {unit}" : $"in {count} {unit}s";
 }

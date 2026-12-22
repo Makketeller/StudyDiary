@@ -6,6 +6,8 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using StudyDiary.Domain.Scheduling;
+
 namespace StudyDiary.Data.Tests;
 
 /// <summary>
@@ -91,6 +93,35 @@ public class CrashShould
             return () => store.AddAsync(TestProfile.AnEntry("New"));
         },
         profile => RequireOneOfAsync(profile, ["Old"], ["Old", "New"]));
+
+    // The box and the history move together or not at all.
+    [Fact]
+    public Task LeaveAnAnswerWholeOrUndoneWhenItHitsAnUndo() => AtEveryStepAsync(
+        async profile =>
+        {
+            var store = await profile.CreateAsync();
+            var entry = TestProfile.AnEntry("Q");
+            var before = entry.ReviewState;
+            await store.AddAsync(entry);
+            var pass = new ReviewRecord(
+                new DateOnly(2026, 12, 22), ReviewOutcome.Pass, before.Box, before.Box + 1,
+                IsPractice: false);
+            entry.ApplyReview(new ReviewState(before.Box + 1, pass.ReviewedOn));
+            await store.AppendReviewAsync(entry.Id, pass);
+            await store.UpdateAsync(entry);
+
+            entry.ApplyReview(before);
+            return () => store.UndoReviewAsync(entry, pass);
+        },
+        async profile =>
+        {
+            await RequireOneOfAsync(profile, ["Q"]);
+            var (_, payload) = await JsonEntryStore.ReadAndCheckAsync(
+                profile.HeaderPath, profile.PayloadPath);
+            var dto = payload.Entries[0];
+            Assert.Contains(
+                (dto.ReviewState.Box, dto.ReviewHistory.Count), new[] { (3, 0), (4, 1) });
+        });
 
     [Fact]
     public Task LeaveADiaryThatOpensWhenItHitsAnUpgrade() => AtEveryStepAsync(

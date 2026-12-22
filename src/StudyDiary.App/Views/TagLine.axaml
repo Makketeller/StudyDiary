@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:entries="using:StudyDiary.Domain.Entries"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.TagLine"
+             x:DataType="views:TagLine"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="13" />
+                </FocusAdornerTemplate>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+    <!-- The gap under the last line of tags is part of each. -->
+    <WrapPanel Margin="0,0,0,-6">
+        <ItemsControl x:Name="Chips" ItemsSource="{Binding #Root.Tags}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="entries:Tag">
+                    <Border Classes="tag">
+                        <TextBlock Text="{Binding Name, StringFormat='{}#{0}'}" />
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Panel VerticalAlignment="Top" Margin="0,0,0,6">
+            <!-- No frame on an entry without tags: it must not look like it is
+                 waiting for one (DESIGN §10). -->
+            <Rectangle RadiusX="13" RadiusY="13" Stroke="{DynamicResource Muted}" StrokeThickness="1" StrokeDashArray="3,2"
+                       IsVisible="{Binding !!#Chips.ItemCount}" />
+            <Button Content="Add tag" Command="{Binding #Root.Command}" Classes="quiet" />
+        </Panel>
+    </WrapPanel>
+</UserControl>

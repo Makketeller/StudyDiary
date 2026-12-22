@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Scheduling;
@@ -26,16 +27,17 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly Random _random;
     private readonly IDiaryKeeper _keeper;
     private readonly IFilePicker _files;
+    private readonly IThemeKeeper _themes;
+    private readonly NewEntryViewModel _newEntry;
 
-    private string _newTitle = "";
-    private string _newBody = "";
-    private string _newTags = "";
+    private DateOnly _today;
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
     private ReviewViewModel? _review;
-    private EditViewModel? _edit;
+    private WritingViewModel? _writing;
     private TaggingViewModel? _tagging;
     private YourDataViewModel? _yourData;
+    private ThemePickerViewModel? _themePicker;
     private string? _notice;
 
     private DiaryViewModel(
@@ -46,6 +48,7 @@ public sealed class DiaryViewModel : ViewModelBase
         Random random,
         IDiaryKeeper keeper,
         IFilePicker files,
+        IThemeKeeper themes,
         string? notice,
         IEnumerable<Entry> newestFirst)
     {
@@ -56,9 +59,17 @@ public sealed class DiaryViewModel : ViewModelBase
         _random = random;
         _keeper = keeper;
         _files = files;
+        _themes = themes;
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
+        _newEntry = new NewEntryViewModel(
+            store, clock, added: ShowNewEntry, closed: () => Writing = null);
+        _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
+        Rows = new ObservableCollection<EntryRow>(
+            Enumerable.Range(0, Entries.Count).Select(RowAt));
+        Entries.CollectionChanged += (_, change) => FollowInRows(change);
+        _selectedEntry = Entries.FirstOrDefault();
     }
 
     /// <param name="notice">
@@ -72,6 +83,7 @@ public sealed class DiaryViewModel : ViewModelBase
         Random random,
         IDiaryKeeper keeper,
         IFilePicker files,
+        IThemeKeeper themes,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -81,65 +93,99 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(keeper);
         ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(themes);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, notice,
+            store, clock, scheduler, ladder, random, keeper, files, themes, notice,
             entries.OrderByDescending(entry => entry.CreatedAt));
     }
 
     public ObservableCollection<Entry> Entries { get; }
 
-    // Adding an entry
+    // The entries as rows, for the list
 
-    public string NewTitle
+    /// <summary>
+    /// One row for each of <see cref="Entries"/>, in the same order.
+    /// </summary>
+    public ObservableCollection<EntryRow> Rows { get; }
+
+    /// <summary>
+    /// The row of <see cref="SelectedEntry"/>, and what the page shows.
+    /// </summary>
+    public EntryRow? SelectedRow
     {
-        get => _newTitle;
-        set
+        get => Rows.FirstOrDefault(row => row.Entry == SelectedEntry);
+        set => SelectedEntry = value?.Entry;
+    }
+
+    /// <summary>
+    /// Brings the headings up to date in an app left open past midnight.
+    /// </summary>
+    public void NoticeANewDay()
+    {
+        if (_today == Today())
+            return;
+
+        KeepSelection(() =>
         {
-            if (SetField(ref _newTitle, value))
-                OnPropertyChanged(nameof(CanAddEntry));
+            _today = Today();
+            for (var i = 0; i < Rows.Count; i++)
+                RenewHeading(i);
+        });
+    }
+
+    private EntryRow RowAt(int index)
+    {
+        var day = Entries[index].CreatedOn;
+        var isFirstOfItsDay = index == 0 || Entries[index - 1].CreatedOn != day;
+
+        return new EntryRow(
+            Entries[index], isFirstOfItsDay ? TimeText.DayHeading(day, _today) : null);
+    }
+
+    // Keeps Rows in step with Entries. An entry that comes or goes can also
+    // move the day's heading to or from the one below it.
+    private void FollowInRows(NotifyCollectionChangedEventArgs change)
+    {
+        switch (change.Action)
+        {
+            case NotifyCollectionChangedAction.Add:
+                Rows.Insert(change.NewStartingIndex, RowAt(change.NewStartingIndex));
+                RenewHeading(change.NewStartingIndex + 1);
+                break;
+
+            case NotifyCollectionChangedAction.Remove:
+                Rows.RemoveAt(change.OldStartingIndex);
+                RenewHeading(change.OldStartingIndex);
+                break;
+
+            case NotifyCollectionChangedAction.Replace:
+                Rows[change.NewStartingIndex] = RowAt(change.NewStartingIndex);
+                break;
+
+            default:
+                throw new NotSupportedException($"The entries never {change.Action}.");
         }
     }
 
-    public string NewBody
+    private void RenewHeading(int index)
     {
-        get => _newBody;
-        set
-        {
-            if (SetField(ref _newBody, value))
-                OnPropertyChanged(nameof(CanAddEntry));
-        }
+        if (index < Rows.Count && RowAt(index) is var row && row.DayHeading != Rows[index].DayHeading)
+            Rows[index] = row;
     }
 
-    /// <summary>The new entry's tags as typed, on one line.</summary>
-    public string NewTags
+    // A list on screen may drop its selection along with a replaced row, so
+    // it is put back, and announced, since the row it means is a new one.
+    private void KeepSelection(Action change)
     {
-        get => _newTags;
-        set => SetField(ref _newTags, value);
+        var selected = SelectedEntry;
+        change();
+        SelectedEntry = selected;
+        OnPropertyChanged(nameof(SelectedRow));
     }
 
-    public bool CanAddEntry => !Entry.IsBlank(NewTitle, NewBody);
-
-    // Bound to the Add button: it only awaits, so a failure reaches the
-    // last-resort handler (ARCHITECTURE).
-    public async void AddEntry() => await AddEntryAsync();
-
-    public async Task AddEntryAsync()
-    {
-        var now = _clock.GetLocalNow();
-        var entry = Entry.Create(NewTitle, NewBody, DateOnly.FromDateTime(now.DateTime), now);
-        entry.SetTags(TagText.Read(NewTags));
-
-        // Cleared before the save, so the button disables at once and a
-        // double click cannot add the same entry twice.
-        NewTitle = "";
-        NewBody = "";
-        NewTags = "";
-
-        await _store.AddAsync(entry);
-        Entries.Insert(0, entry);
-    }
+    private DateOnly Today() => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
 
     // Selecting an entry, and deleting it
 
@@ -151,6 +197,7 @@ public sealed class DiaryViewModel : ViewModelBase
             if (!SetField(ref _selectedEntry, value))
                 return;
 
+            OnPropertyChanged(nameof(SelectedRow));
             OnPropertyChanged(nameof(CanDeleteEntry));
             OnPropertyChanged(nameof(CanEditEntry));
             OnPropertyChanged(nameof(CanTagEntry));
@@ -207,54 +254,57 @@ public sealed class DiaryViewModel : ViewModelBase
         Entries.Remove(entry);
     }
 
-    // Editing an entry
-
-    public bool CanEditEntry => SelectedEntry is not null;
+    // Writing: a new entry, or an old one's words again
 
     /// <summary>
-    /// The edit in progress, or null: another of the diary's alternatives,
-    /// held like <see cref="Review"/> (ARCHITECTURE).
+    /// The sheet for a new entry or an edit, or null: it lies over the diary,
+    /// which stays in sight behind it (DESIGN §10).
     /// </summary>
-    public EditViewModel? Edit
+    public WritingViewModel? Writing
     {
-        get => _edit;
+        get => _writing;
         private set
         {
-            if (SetField(ref _edit, value))
+            if (SetField(ref _writing, value))
                 OnPropertyChanged(nameof(IsBrowsing));
         }
     }
+
+    public void StartNewEntry() => Writing = _newEntry;
+
+    private void ShowNewEntry(Entry entry)
+    {
+        Entries.Insert(0, entry);
+        SelectedEntry = entry;
+    }
+
+    public bool CanEditEntry => SelectedEntry is not null;
 
     public void StartEdit()
     {
         var entry = SelectedEntry
             ?? throw new InvalidOperationException("No entry is selected to edit.");
 
-        Edit = new EditViewModel(entry, _store, _clock, finished: () => FinishEdit(entry));
+        Writing = new EditViewModel(entry, _store, _clock, finished: () => FinishEdit(entry));
     }
 
     private void FinishEdit(Entry entry)
     {
-        Edit = null;
+        Writing = null;
         RedrawRow(entry);
     }
 
-    // An Entry announces no changes, so its row is replaced with itself to
-    // be drawn again (ARCHITECTURE). The list may drop the selection with
-    // the old row, so it is put back.
-    private void RedrawRow(Entry entry)
-    {
-        var selected = SelectedEntry;
-        Entries[Entries.IndexOf(entry)] = entry;
-        SelectedEntry = selected;
-    }
+    // An Entry announces no changes, so its row is replaced to be drawn again
+    // (ARCHITECTURE).
+    private void RedrawRow(Entry entry) =>
+        KeepSelection(() => Entries[Entries.IndexOf(entry)] = entry);
 
     // Tagging an entry
 
     public bool CanTagEntry => SelectedEntry is not null;
 
     /// <summary>
-    /// The tags being changed under the list, or null (ARCHITECTURE).
+    /// The tags being changed on the page, or null (ARCHITECTURE).
     /// </summary>
     public TaggingViewModel? Tagging
     {
@@ -291,18 +341,29 @@ public sealed class DiaryViewModel : ViewModelBase
         get => _review;
         private set
         {
-            if (SetField(ref _review, value))
-                OnPropertyChanged(nameof(IsBrowsing));
+            if (!SetField(ref _review, value))
+                return;
+
+            OnPropertyChanged(nameof(IsBrowsing));
+            OnPropertyChanged(nameof(ShowsDiary));
         }
     }
 
     /// <summary>
-    /// True while the list shows: not reviewing, editing or on "Your data".
+    /// True while the diary itself is in use: not reviewing, writing or on
+    /// "Your data".
     /// </summary>
-    public bool IsBrowsing => Review is null && Edit is null && YourData is null;
+    public bool IsBrowsing => ShowsDiary && Writing is null;
+
+    /// <summary>
+    /// True while the diary is on screen, in use or behind the sheet.
+    /// </summary>
+    public bool ShowsDiary => Review is null && YourData is null;
 
     public void StartReview()
     {
+        ThemePicker = null;
+
         // The review can change the same entry's tags, which would leave a
         // box still open under the list showing the old ones.
         Tagging = null;
@@ -312,6 +373,7 @@ public sealed class DiaryViewModel : ViewModelBase
             tagged: RedrawRow,
             finished: () => Review = null);
     }
+
     // Keeping the diary safe
 
     public AutomaticBackupViewModel AutomaticBackup { get; }
@@ -336,8 +398,11 @@ public sealed class DiaryViewModel : ViewModelBase
         get => _yourData;
         private set
         {
-            if (SetField(ref _yourData, value))
-                OnPropertyChanged(nameof(IsBrowsing));
+            if (!SetField(ref _yourData, value))
+                return;
+
+            OnPropertyChanged(nameof(IsBrowsing));
+            OnPropertyChanged(nameof(ShowsDiary));
         }
     }
 
@@ -351,6 +416,8 @@ public sealed class DiaryViewModel : ViewModelBase
             broughtBack: Show,
             finished: () => YourData = null);
 
+        ThemePicker = null;
+
         // Shown at once, and filled in as the copies are found.
         YourData = yourData;
         await yourData.LoadAsync();
@@ -363,6 +430,22 @@ public sealed class DiaryViewModel : ViewModelBase
         while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
             index++;
 
-        Entries.Insert(index, entry);
+        KeepSelection(() => Entries.Insert(index, entry));
     }
+
+    // Picking a theme
+
+    /// <summary>The themes to pick from, or null while closed.</summary>
+    public ThemePickerViewModel? ThemePicker
+    {
+        get => _themePicker;
+        private set => SetField(ref _themePicker, value);
+    }
+
+    // The button that opens the picker closes it too.
+    public void ToggleThemePicker() => ThemePicker = ThemePicker is null
+        ? new ThemePickerViewModel(_themes, finished: CloseThemePicker)
+        : null;
+
+    public void CloseThemePicker() => ThemePicker = null;
 }
