@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.4.0 released, 0.5.0 built · **Tests:** 588 green · **Repo:** 277 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.5.0 released · **Tests:** 590 green · **Repo:** 281 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the new look (0.5.0) in ROADMAP.
-- 0.5.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -89,7 +87,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.5.0 and release it.** Then 0.6.0, free practice and filtering (ROADMAP).
+**0.6.0, free practice and filtering** (ROADMAP).
 
 Open, not blocking:
 
