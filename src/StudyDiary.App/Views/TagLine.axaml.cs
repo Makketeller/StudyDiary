@@ -25,6 +25,9 @@ public partial class TagLine : UserControl
     public static readonly StyledProperty<ICommand?> CommandProperty =
         AvaloniaProperty.Register<TagLine, ICommand?>(nameof(Command));
 
+    public static readonly StyledProperty<ICommand?> TagCommandProperty =
+        AvaloniaProperty.Register<TagLine, ICommand?>(nameof(TagCommand));
+
     public TagLine()
     {
         InitializeComponent();
@@ -40,5 +43,12 @@ public partial class TagLine : UserControl
     {
         get => GetValue(CommandProperty);
         set => SetValue(CommandProperty, value);
+    }
+
+    /// <summary>What a click on a tag does with it, or null for nothing.</summary>
+    public ICommand? TagCommand
+    {
+        get => GetValue(TagCommandProperty);
+        set => SetValue(TagCommandProperty, value);
     }
 }

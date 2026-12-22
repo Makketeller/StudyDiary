@@ -28,9 +28,11 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="entries:Tag">
-                    <Border Classes="tag">
-                        <TextBlock Text="{Binding Name, StringFormat='{}#{0}'}" />
-                    </Border>
+                    <!-- Only a label where there is nowhere to go, as in review. -->
+                    <Button Content="{Binding Name, StringFormat='{}#{0}'}" Classes="chip on"
+                            Command="{Binding #Root.TagCommand}" CommandParameter="{Binding}"
+                            IsHitTestVisible="{Binding #Root.TagCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Focusable="{Binding #Root.TagCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

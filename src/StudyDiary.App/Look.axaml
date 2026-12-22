@@ -14,6 +14,9 @@
              filled shapes (Path.icon.solid). -->
         <StreamGeometry x:Key="IconReview">M8,5 L19,12 L8,19 Z</StreamGeometry>
         <StreamGeometry x:Key="IconDiary">M5,4 H17 A2,2 0 0 1 19,6 V20 H7 A2,2 0 0 1 5,18 Z M5,18 A2,2 0 0 1 7,16 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconPractice">M4,12 A8,8 0 0 1 18,7 L20,9 M20,4 V9 H15 M20,12 A8,8 0 0 1 6,17 L4,15 M4,20 V15 H9</StreamGeometry>
+        <StreamGeometry x:Key="IconSearch">M17,11 A6,6 0 1 1 5,11 A6,6 0 1 1 17,11 Z M20,20 L15.5,15.5</StreamGeometry>
+        <StreamGeometry x:Key="IconFilter">M4,7 H20 M7,12 H17 M10,17 H14</StreamGeometry>
         <StreamGeometry x:Key="IconNew">M12,5 V19 M5,12 H19</StreamGeometry>
         <StreamGeometry x:Key="IconTheme">F0 M12,3.2 A8.8,8.8 0 1 1 12,20.8 A8.8,8.8 0 1 1 12,3.2 Z M12,4.8 A7.2,7.2 0 0 0 12,19.2 Z</StreamGeometry>
         <StreamGeometry x:Key="IconData">M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z</StreamGeometry>
@@ -76,6 +79,19 @@
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
 
+    <Style Selector="ComboBox, CalendarDatePicker">
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Dates as TimeText writes them, and weeks as the filter counts them. -->
+    <Style Selector="CalendarDatePicker">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="SelectedDateFormat" Value="Custom" />
+        <Setter Property="CustomDateFormatString" Value="d MMMM yyyy" />
+        <Setter Property="FirstDayOfWeek" Value="Monday" />
+    </Style>
+
     <Style Selector="ListBox">
         <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -130,18 +146,37 @@
 
     <!-- Tags -->
 
-    <Style Selector="Border.tag">
-        <Setter Property="Background" Value="{DynamicResource Soft}" />
-        <Setter Property="CornerRadius" Value="13" />
+    <Style Selector="Button.chip">
+        <Setter Property="MinHeight" Value="26" />
         <Setter Property="Height" Value="26" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="Margin" Value="0,0,6,6" />
-    </Style>
-    <Style Selector="Border.tag > TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="13" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Button.chip.not /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+        <Setter Property="TextElement.FontStyle" Value="Italic" />
+    </Style>
+
+    <!-- A square button with an icon, lit while what it opens is open. -->
+    <Style Selector="ToggleButton.tool">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
     </Style>
 
     <!-- A key that does the same as the button it is on. -->
