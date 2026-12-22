@@ -41,8 +41,13 @@ public sealed class JsonEntryStore : IEntryStore
     private readonly PayloadDto _payload;
     private readonly string _profileFolder;
 
+    // Where the two files were read from: the profile's own folder, or a
+    // recovery copy's when restoring.
+    private readonly string _readFrom;
+
     private JsonEntryStore(
-        string profileFolder, TimeProvider clock, ProfileDto header, PayloadDto payload)
+        string profileFolder, string readFrom, TimeProvider clock,
+        ProfileDto header, PayloadDto payload)
     {
         _headerPath = HeaderPath(profileFolder);
         _payloadPath = PayloadPath(profileFolder);
@@ -50,6 +55,7 @@ public sealed class JsonEntryStore : IEntryStore
         _header = header;
         _payload = payload;
         _profileFolder = profileFolder;
+        _readFrom = readFrom;
     }
 
     /// <summary>
@@ -83,7 +89,8 @@ public sealed class JsonEntryStore : IEntryStore
             Encryption = ProfileDto.NoEncryption,
         };
 
-        var store = new JsonEntryStore(profileFolder, clock, header, new PayloadDto());
+        var store = new JsonEntryStore(
+            profileFolder, profileFolder, clock, header, new PayloadDto());
         await store.SaveAsync();
         return store;
     }
@@ -120,7 +127,7 @@ public sealed class JsonEntryStore : IEntryStore
                 await CheckAsync(headerBytes, headerPath, PayloadPath(profileFolder));
 
             return new OpenOutcome.Opened(
-                new JsonEntryStore(profileFolder, clock, header, payload));
+                new JsonEntryStore(profileFolder, profileFolder, clock, header, payload));
         }
         catch (RefusedFileException refusal)
         {
@@ -128,7 +135,8 @@ public sealed class JsonEntryStore : IEntryStore
             // real whatever the user answers; with neither file there,
             // nothing is kept (DESIGN §7).
             var keptAt = HoldsAProfileFile(profileFolder)
-                ? CopyProfileFiles(profileFolder, DataLayout.DamagedFolderName, clock)
+                ? CopyProfileFiles(
+                    profileFolder, profileFolder, DataLayout.DamagedFolderName, clock)
                 : null;
 
             return new OpenOutcome.Damaged(
@@ -172,7 +180,8 @@ public sealed class JsonEntryStore : IEntryStore
                 + "nothing was changed.", e);
         }
 
-        var store = new JsonEntryStore(profileFolder, clock, files.Header, files.Payload);
+        var store = new JsonEntryStore(
+            profileFolder, copy.Folder, clock, files.Header, files.Payload);
         await store.SaveAsync();
         return store;
     }
@@ -285,6 +294,13 @@ public sealed class JsonEntryStore : IEntryStore
         var headerTemp = _headerPath + DataLayout.TempFileSuffix;
         var payloadTemp = _payloadPath + DataLayout.TempFileSuffix;
 
+        // Until the line below stamps it, the header holds the version it was
+        // read with. An older one is copied first: this save locks the app
+        // that wrote it out (DESIGN §7).
+        if (_header.SchemaVersion < CurrentSchemaVersion)
+            CopyProfileFiles(
+                _readFrom, _profileFolder, DataLayout.PreUpgradeFolderName, _clock);
+
         // This app's version, never the one read from disk: the header must
         // describe the content written beside it (DESIGN §7).
         _header.SchemaVersion = CurrentSchemaVersion;
@@ -306,7 +322,8 @@ public sealed class JsonEntryStore : IEntryStore
 
         // Only after both renames, so the newest copy is always a save that
         // passed the read-back (ARCHITECTURE).
-        CopyProfileFiles(_profileFolder, DataLayout.RecoveryFolderName, _clock);
+        CopyProfileFiles(
+            _profileFolder, _profileFolder, DataLayout.RecoveryFolderName, _clock);
         PruneRecoveryCopies(_profileFolder);
     }
 
@@ -370,12 +387,13 @@ public sealed class JsonEntryStore : IEntryStore
         return null;
     }
 
-    // Both files as they are now, byte for byte, into a new folder under the
-    // profile's folderName folder, named for this moment (DESIGN §7).
+    // Both files in sourceFolder as they are now, byte for byte, into a new
+    // folder under the profile's folderName folder, named for this moment
+    // (DESIGN §7).
     // Copies in one second get _2, _3, as below; a
     // missing file is left out. Returns the new folder.
     private static string CopyProfileFiles(
-        string profileFolder, string folderName, TimeProvider clock)
+        string sourceFolder, string profileFolder, string folderName, TimeProvider clock)
     {
         var parent = Path.Combine(profileFolder, folderName);
         var stamp = clock.GetLocalNow().ToString(
@@ -397,7 +415,7 @@ public sealed class JsonEntryStore : IEntryStore
 
         Directory.CreateDirectory(copyFolder);
 
-        string[] files = [HeaderPath(profileFolder), PayloadPath(profileFolder)];
+        string[] files = [HeaderPath(sourceFolder), PayloadPath(sourceFolder)];
         foreach (var file in files)
         {
             if (File.Exists(file))
@@ -506,8 +524,8 @@ public sealed class JsonEntryStore : IEntryStore
     private static bool HoldsAProfileFile(string profileFolder) =>
         File.Exists(HeaderPath(profileFolder)) || File.Exists(PayloadPath(profileFolder));
 
-    // A recovery copy counts, since a diary lived here; damaged/ does not,
-    // being an archive (ARCHITECTURE).
+    // A recovery copy counts, since a diary lived here; damaged/ and
+    // pre-upgrade/ do not, being archives (ARCHITECTURE).
     private static bool HoldsAnythingOfOurs(string profileFolder) =>
         HoldsAProfileFile(profileFolder) || RecoveryCopies(profileFolder).Count > 0;
 
