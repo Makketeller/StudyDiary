@@ -94,4 +94,68 @@ public class AppSettingsShould : IDisposable
 
         Assert.Contains("\"windowWidth\": 900", File.ReadAllText(SettingsPath));
     }
+
+    [Fact]
+    public async Task HaveNoThemeAndNoWindowUntilTheyAreSet()
+    {
+        var settings = await LoadAsync();
+
+        Assert.Null(settings.Theme);
+        Assert.Null(settings.Window);
+    }
+
+    [Fact]
+    public async Task RememberTheTheme()
+    {
+        await (await LoadAsync()).SetThemeAsync("Dune");
+
+        Assert.Equal("Dune", (await LoadAsync()).Theme);
+    }
+
+    [Fact]
+    public async Task RememberWhereTheWindowWas()
+    {
+        var window = new WindowPlacement(-1200, 40, 1100.5, 700, IsMaximized: true);
+
+        await (await LoadAsync()).RememberWindowAsync(window);
+
+        Assert.Equal(window, (await LoadAsync()).Window);
+    }
+
+    [Fact]
+    public async Task KeepTheOtherSettingsWhenOneIsSet()
+    {
+        var settings = await LoadAsync();
+        await settings.SetAutomaticBackupFolderAsync(_profile.Chosen);
+        await settings.SetThemeAsync("Dune");
+
+        await settings.RememberWindowAsync(new WindowPlacement(0, 0, 900, 600, IsMaximized: false));
+
+        var loaded = await LoadAsync();
+        Assert.Equal(_profile.Chosen, loaded.AutomaticBackupFolder);
+        Assert.Equal("Dune", loaded.Theme);
+    }
+
+    // Closing the app is not choosing a setting.
+    [Fact]
+    public async Task LeaveAnUnreadableFileAloneWhenTheWindowIsRemembered()
+    {
+        File.WriteAllText(SettingsPath, "not json");
+
+        await (await LoadAsync()).RememberWindowAsync(
+            new WindowPlacement(0, 0, 900, 600, IsMaximized: false));
+
+        Assert.Equal("not json", File.ReadAllText(SettingsPath));
+    }
+
+    [Fact]
+    public async Task EndOnTheLastThemeWhenManyAreTriedAtOnce()
+    {
+        var settings = await LoadAsync();
+
+        await Task.WhenAll(
+            Enumerable.Range(1, 20).Select(i => settings.SetThemeAsync($"Theme {i}")));
+
+        Assert.Equal("Theme 20", (await LoadAsync()).Theme);
+    }
 }
