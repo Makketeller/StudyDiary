@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 762 green · **Repo:** 310 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.10.0 built · **Tests:** 814 green · **Repo:** 310 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP.
+- Everything after markdown (0.7.0) in ROADMAP, except coloured code (0.10.0).
 - 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
 
@@ -36,7 +36,19 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
 ## Decided this session
+
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:

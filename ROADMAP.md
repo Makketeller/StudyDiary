@@ -409,9 +409,9 @@ type straight into the first blank.
 
 ### 0.10.0 — Syntax-highlighted code blocks.
 
-Fenced code with per-language highlighting. Separate from 0.7.0 because highlighting means
-another dependency (typically AvaloniaEdit / TextMate grammars) and it is pure polish on
-something that already works.
+Fenced code with per-language highlighting. Separate from 0.7.0 because it is pure polish on
+something that already works. It was expected to need another dependency, and does not: the usual
+one has no MATLAB, so the app colours code itself (DESIGN §9).
 
 *Done when:* a Python, a MATLAB and a C# block are each coloured for their language, readable in
 every theme. A block with no language, or one the app doesn't know, still shows as plain
