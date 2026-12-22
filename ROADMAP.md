@@ -278,7 +278,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   filters and free practice join in their own releases, and nothing is shown greyed out until then.
 - **Sixteen themes, and a picker for them** (DESIGN §10). Dark: Forest, Midnight, Graphite,
   Aubergine, Ocean, Moss, Ember and Ink. Light: Daylight, Sage, Dune, Blossom, Lagoon, Lavender,
-  Peach and Paper. The choice is remembered in the settings home 0.4.0 decides.
+  Peach and Paper. The choice is remembered in `settings.json`.
 - **Undo for the latest answer** (DESIGN §4). Here because this release rebuilds the review screen
   and gives Pass and Fail keys, which makes the wrong one easier to press.
 - **Start from Avalonia's built-in theme.** A theme library is a dependency like any other and
@@ -288,21 +288,13 @@ arrive after this, so styling every screen in detail now would mean doing much o
   with 0.16.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
-- **Remembers the window's size and position,** in the settings home 0.4.0 decides — one reason
-  this release comes after that one.
+- **Remembers the window's size and position,** in `settings.json` too — one reason this release
+  comes after 0.4.0.
 - **Focus lands where the next action is:** the title box when adding an entry, the reveal
   button in review.
 
 *Not here:* first-run empty states, fuller search, the rest of the shortcuts, and testing on
 someone who is not the author — all 0.16.0.
-
-**Open before building this:**
-
-- **How the store takes back an answer.** `IEntryStore` can append a review and not remove one, and
-  a review is two writes, so the order of the two matters when undoing just as it does when
-  answering (ARCHITECTURE). An app that stops between them must leave a diary that opens.
-- **More than two themes in Avalonia.** The app has only ever used the built-in theme's light and
-  dark, so try switching between two dark themes while it runs before writing sixteen.
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.

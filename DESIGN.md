@@ -554,7 +554,8 @@ and not this project. It says what each value is; why is said here.
 **What belongs to this computer rather than to a diary lives in `settings.json`, beside the
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
-needs. If it cannot be read the app starts with none set, says so, and leaves the file alone until
+needs. The theme and the window's place are kept there too, so every profile on the computer shares
+them. If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
 ### One window per diary
@@ -884,12 +885,14 @@ Settled on mockups before any of it was built. Which release brings which part i
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
-  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it.
+  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it. A new entry
+  that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
   is the same size for every entry: its height must not hint at the answer. Tags come below the
   answer and only with it, because the subject is a hint too. The buttons sit in one small bar at
-  the bottom, "done for now" among them. Pass is key 1 and Fail is key 2.
+  the bottom, "done for now" among them. Pass is key 1 and Fail is key 2. Space reveals and keeps
+  going, U undoes, and Escape is "done for now". Each key is shown on its button.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
 ### Themes, not light and dark (DECIDED)
