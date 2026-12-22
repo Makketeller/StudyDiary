@@ -1,0 +1,75 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Scheduling;
+
+namespace StudyDiary.Data.Tests;
+
+/// <summary>
+/// A temporary data folder laid out like the real one, for the tests that
+/// reach beyond a profile's own folder. Deleted when disposed.
+/// </summary>
+internal sealed class TestProfile : IDisposable
+{
+    public static readonly DateTimeOffset Start =
+        new(2026, 12, 22, 14, 30, 0, TimeSpan.FromHours(1));
+
+    public TestProfile()
+    {
+        Root = Directory.CreateTempSubdirectory("studydiary-data-").FullName;
+        Folder = Path.Combine(Root, "profiles", "default");
+        Chosen = Directory.CreateDirectory(Path.Combine(Root, "chosen by the user")).FullName;
+    }
+
+    public string Root { get; }
+
+    public string Folder { get; }
+
+    /// <summary>An empty folder outside the profile, for backups and exports.</summary>
+    public string Chosen { get; }
+
+    public ManualTimeProvider Clock { get; } = new(Start);
+
+    public string HeaderPath => Path.Combine(Folder, "profile.json");
+
+    public string PayloadPath => Path.Combine(Folder, "payload.json");
+
+    public string PreRestoreFolder => Path.Combine(Root, "profiles", "pre-restore", "default");
+
+    public static Entry AnEntry(string title = "Bloch's theorem") => new(
+        Guid.NewGuid(), title, "ψ(r + R) = e^{ik·R} ψ(r)",
+        new DateOnly(2026, 10, 6), Start,
+        new ReviewState(3, new DateOnly(2026, 10, 20)), Start.AddDays(15),
+        [new Tag("chemistry"), new Tag("exam-january")]);
+
+    public Task<IProfileStore> CreateAsync() =>
+        JsonEntryStore.CreateAsync(Folder, "Physics", Clock);
+
+    /// <summary>A new diary holding one entry with each title, in order.</summary>
+    public async Task<IProfileStore> CreateWithAsync(params string[] titles)
+    {
+        var store = await CreateAsync();
+        foreach (var title in titles)
+            await store.AddAsync(AnEntry(title));
+
+        return store;
+    }
+
+    public async Task<OpenOutcome.Opened> OpenAsync() =>
+        Assert.IsType<OpenOutcome.Opened>(await JsonEntryStore.OpenAsync(Folder, Clock));
+
+    public static async Task<string[]> TitlesInAsync(IEntryStore store) =>
+        [.. (await store.GetAllAsync()).Select(entry => entry.Title)];
+
+    /// <summary>The titles in the diary as the app's next start finds it.</summary>
+    public async Task<string[]> TitlesOnDiskAsync() =>
+        await TitlesInAsync((await OpenAsync()).Store);
+
+    public void Dispose() => Directory.Delete(Root, recursive: true);
+}

@@ -23,12 +23,20 @@ public class JsonEntryStoreShould : IDisposable
     private static readonly DateTimeOffset Instant =
         new(2026, 10, 6, 0, 30, 0, TimeSpan.FromHours(9));
 
-    private readonly string _folder =
+    // The folder above the profiles, since a restore writes beside them.
+    private readonly string _profiles =
         Directory.CreateTempSubdirectory("studydiary-test-").FullName;
+
+    private readonly string _folder;
 
     private readonly ManualTimeProvider _clock = new(Instant);
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public JsonEntryStoreShould()
+    {
+        _folder = Directory.CreateDirectory(Path.Combine(_profiles, "default")).FullName;
+    }
+
+    public void Dispose() => Directory.Delete(_profiles, recursive: true);
 
     private string HeaderPath => Path.Combine(_folder, "profile.json");
     private string PayloadPath => Path.Combine(_folder, "payload.json");
@@ -41,11 +49,11 @@ public class JsonEntryStoreShould : IDisposable
         new ReviewState(3, new DateOnly(2026, 10, 20)), Instant.AddDays(15),
         [new Tag("chemistry"), new Tag("exam-january")]);
 
-    private Task<IEntryStore> CreateStoreAsync() =>
+    private Task<IProfileStore> CreateStoreAsync() =>
         JsonEntryStore.CreateAsync(_folder, "Physics", _clock);
 
     // Opens the folder afresh, as the app does at its next start.
-    private async Task<IEntryStore> ReopenAsync()
+    private async Task<IProfileStore> ReopenAsync()
     {
         var outcome = await JsonEntryStore.OpenAsync(_folder, _clock);
         return Assert.IsType<OpenOutcome.Opened>(outcome).Store;
@@ -174,7 +182,7 @@ public class JsonEntryStoreShould : IDisposable
     {
         await CreateStoreAsync();
 
-        AssertHoldsTheLiveFiles(Path.Combine(_folder, "recovery", "2026-10-06_00-30-00"));
+        AssertHoldsTheLiveFiles(Path.Combine(_folder, "recovery", "2026-10-06_00-30-00+0900"));
     }
 
     [Fact]
@@ -183,7 +191,7 @@ public class JsonEntryStoreShould : IDisposable
         var store = await CreateStoreAsync();
         await store.AddAsync(AnEntry());
 
-        AssertHoldsTheLiveFiles(Path.Combine(_folder, "recovery", "2026-10-06_00-30-00_2"));
+        AssertHoldsTheLiveFiles(Path.Combine(_folder, "recovery", "2026-10-06_00-30-00+0900_2"));
     }
 
     // Thirty saves a minute apart after Create: the first of the day and the
@@ -198,8 +206,8 @@ public class JsonEntryStoreShould : IDisposable
         var names = RecoveryCopyNames();
 
         Assert.Equal(26, names.Length);
-        Assert.Equal("2026-10-06_00-30-00", names[0]);
-        Assert.Equal("2026-10-06_00-36-00", names[1]);
+        Assert.Equal("2026-10-06_00-30-00+0900", names[0]);
+        Assert.Equal("2026-10-06_00-36-00+0900", names[1]);
     }
 
     // A copy on each of eight more days, then thirty saves on the last: the
@@ -218,9 +226,9 @@ public class JsonEntryStoreShould : IDisposable
 
         string[] firstOfEachDay =
         [
-            "2026-10-08_00-30-00", "2026-10-09_00-30-00", "2026-10-10_00-30-00",
-            "2026-10-11_00-30-00", "2026-10-12_00-30-00", "2026-10-13_00-30-00",
-            "2026-10-14_00-30-00",
+            "2026-10-08_00-30-00+0900", "2026-10-09_00-30-00+0900", "2026-10-10_00-30-00+0900",
+            "2026-10-11_00-30-00+0900", "2026-10-12_00-30-00+0900", "2026-10-13_00-30-00+0900",
+            "2026-10-14_00-30-00+0900",
         ];
         Assert.Equal(firstOfEachDay, names[..7]);
         Assert.Equal(32, names.Length);
@@ -238,8 +246,8 @@ public class JsonEntryStoreShould : IDisposable
         var names = RecoveryCopyNames();
 
         Assert.Equal(26, names.Length);
-        Assert.DoesNotContain("2026-10-06_00-30-00_6", names);
-        Assert.Contains("2026-10-06_00-30-00_7", names);
+        Assert.DoesNotContain("2026-10-06_00-30-00+0900_6", names);
+        Assert.Contains("2026-10-06_00-30-00+0900_7", names);
     }
 
     [Fact]
@@ -541,7 +549,7 @@ public class JsonEntryStoreShould : IDisposable
 
         var damaged = await OpenDamagedAsync();
 
-        Assert.Equal(Path.Combine(_folder, "damaged", "2026-10-06_00-30-00"), damaged.KeptAt);
+        Assert.Equal(Path.Combine(_folder, "damaged", "2026-10-06_00-30-00+0900"), damaged.KeptAt);
     }
 
     [Fact]
@@ -587,7 +595,7 @@ public class JsonEntryStoreShould : IDisposable
     {
         var store = await CreateStoreAsync();
         await SaveAfterAsync(store, TimeSpan.FromHours(1));
-        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_01-30-00"), "payload.json"));
+        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_01-30-00+0900"), "payload.json"));
         BreakThePayload();
 
         var damaged = await OpenDamagedAsync();
@@ -602,7 +610,7 @@ public class JsonEntryStoreShould : IDisposable
         var store = await CreateStoreAsync();
         await SaveAfterAsync(store, TimeSpan.FromHours(1));
         EditFile(
-            Path.Combine(RecoveryCopyFolder("2026-10-06_01-30-00"), "profile.json"),
+            Path.Combine(RecoveryCopyFolder("2026-10-06_01-30-00+0900"), "profile.json"),
             header => header["schemaVersion"] = JsonEntryStore.CurrentSchemaVersion + 1);
         BreakThePayload();
 
@@ -615,7 +623,7 @@ public class JsonEntryStoreShould : IDisposable
     public async Task OfferNoCopyWhenNonePasses()
     {
         await CreateStoreAsync();
-        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_00-30-00"), "payload.json"));
+        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_00-30-00+0900"), "payload.json"));
         BreakThePayload();
 
         var damaged = await OpenDamagedAsync();
@@ -640,7 +648,7 @@ public class JsonEntryStoreShould : IDisposable
     [Fact]
     public async Task ReportNoProfileWhenOnlyDamagedFilesRemain()
     {
-        Directory.CreateDirectory(Path.Combine(_folder, "damaged", "2026-10-06_00-30-00"));
+        Directory.CreateDirectory(Path.Combine(_folder, "damaged", "2026-10-06_00-30-00+0900"));
 
         var outcome = await JsonEntryStore.OpenAsync(_folder, _clock);
 
@@ -650,7 +658,7 @@ public class JsonEntryStoreShould : IDisposable
     [Fact]
     public async Task RefuseToCreateOverRecoveryCopies()
     {
-        Directory.CreateDirectory(RecoveryCopyFolder("2026-10-06_00-30-00"));
+        Directory.CreateDirectory(RecoveryCopyFolder("2026-10-06_00-30-00+0900"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => JsonEntryStore.CreateAsync(_folder, "Physics", _clock));
@@ -684,7 +692,7 @@ public class JsonEntryStoreShould : IDisposable
 
         await JsonEntryStore.RestoreAsync(_folder, copy, _clock);
 
-        AssertHoldsTheLiveFiles(RecoveryCopyFolder("2026-10-06_00-30-00_3"));
+        AssertHoldsTheLiveFiles(RecoveryCopyFolder("2026-10-06_00-30-00+0900_3"));
     }
 
     [Fact]
@@ -695,7 +703,7 @@ public class JsonEntryStoreShould : IDisposable
         BreakThePayload();
         var copy = (await OpenDamagedAsync()).NewestPassingCopy;
         Assert.NotNull(copy);
-        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_00-30-00_2"), "payload.json"));
+        Break(Path.Combine(RecoveryCopyFolder("2026-10-06_00-30-00+0900_2"), "payload.json"));
         var payload = File.ReadAllBytes(PayloadPath);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
@@ -707,7 +715,7 @@ public class JsonEntryStoreShould : IDisposable
     [Fact]
     public async Task RefuseToRestoreIntoAFolderThatIsNotAFullPath()
     {
-        var copy = RecoveryCopy.FromFolder(RecoveryCopyFolder("2026-10-06_00-30-00"));
+        var copy = RecoveryCopy.FromFolder(RecoveryCopyFolder("2026-10-06_00-30-00+0900"));
         Assert.NotNull(copy);
 
         await Assert.ThrowsAsync<ArgumentException>(
@@ -753,7 +761,7 @@ public class JsonEntryStoreShould : IDisposable
 
         await store.AddAsync(AnEntry());
 
-        var kept = Path.Combine(PreUpgradePath, "2026-10-06_00-30-00");
+        var kept = Path.Combine(PreUpgradePath, "2026-10-06_00-30-00+0900");
         Assert.Equal(header, File.ReadAllBytes(Path.Combine(kept, "profile.json")));
         Assert.Equal(payload, File.ReadAllBytes(Path.Combine(kept, "payload.json")));
     }
@@ -802,7 +810,7 @@ public class JsonEntryStoreShould : IDisposable
             await SaveAfterAsync(store, TimeSpan.FromDays(1));
 
         Assert.Single(Directory.GetDirectories(PreUpgradePath));
-        Assert.DoesNotContain("2026-10-06_00-30-00", RecoveryCopyNames());
+        Assert.DoesNotContain("2026-10-06_00-30-00+0900", RecoveryCopyNames());
     }
 
     // The live files are the damaged ones, so what is worth keeping is the
@@ -811,7 +819,7 @@ public class JsonEntryStoreShould : IDisposable
     public async Task KeepTheRestoredCopyWhenAnOlderVersionMadeIt()
     {
         var id = await SaveAProfileAsAnOlderVersionAsync();
-        var newest = RecoveryCopyFolder("2026-10-06_00-30-00_2");
+        var newest = RecoveryCopyFolder("2026-10-06_00-30-00+0900_2");
         File.Copy(HeaderPath, Path.Combine(newest, "profile.json"), overwrite: true);
         BreakThePayload();
         var copy = (await OpenDamagedAsync()).NewestPassingCopy;
