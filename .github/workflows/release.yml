@@ -1,0 +1,84 @@
+# Builds the files people download. Start it by hand: Actions tab, "Release", "Run workflow".
+# It ends with a DRAFT release that only the repository's owner can see. Nothing is public
+# until someone opens the draft and presses "Publish release", which also creates the tag.
+#
+# The version comes from <Version> in StudyDiary.App.csproj, so bump that first.
+name: Release
+
+on:
+  workflow_dispatch:
+  # A pull request that touches the packaging builds the files as a rehearsal, with no draft.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - "**/*.csproj"
+      - packaging/**
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  test:
+    if: github.event_name == 'workflow_dispatch' # a pull request already runs these itself
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    name: Build ${{ matrix.rid }}
+    strategy:
+      matrix:
+        # A runtime identifier (RID) is .NET's name for a target system.
+        include:
+          - { rid: linux-x64, os: ubuntu-latest, file: StudyDiary }
+          - { rid: win-x64, os: windows-latest, file: StudyDiary.exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      # Self-contained: .NET travels inside the file, so the user installs nothing.
+      - run: >
+          dotnet publish src/StudyDiary.App -c Release -r ${{ matrix.rid }} --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none -o out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: out/${{ matrix.file }}
+          if-no-files-found: error
+
+  draft:
+    name: Draft the release
+    needs: [test, build] # skipped unless every test passed and both files were built
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the only job allowed to change anything on GitHub
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6 # the next step asks .NET for the version number
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Create the draft
+        run: |
+          version=$(dotnet msbuild src/StudyDiary.App -getProperty:Version)
+          tag="v$version"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::error::$tag already exists. Bump <Version> in StudyDiary.App.csproj first."
+            exit 1
+          fi
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "StudyDiary $version" --generate-notes \
+            out/StudyDiary out/StudyDiary.exe packaging/linux/studydiary.desktop

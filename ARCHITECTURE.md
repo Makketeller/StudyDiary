@@ -125,6 +125,19 @@ cross-compiling from Fedora is not enough. Expected approach: GitHub Actions wit
 doing that one job, while the Linux and Windows binaries are plain `dotnet publish` output from any
 runner.
 
+### Tests and releases on GitHub Actions
+
+GitHub runs two workflows, files in `.github/workflows/` that say what to do and when.
+
+- **`tests.yml`** runs every test on Linux and on Windows, for each pull request and each merge to
+  `main`. It also fails if anything but `TimeProvider` reads the clock (§4).
+- **`release.yml`** is started by hand. It runs the tests, builds both files and leaves a *draft*
+  release. Publishing stays a person's decision, because a published file can't be taken back from
+  whoever downloaded it.
+
+A release built this way comes from committed code on a clean machine, not from whatever happened to
+be on a laptop. The version is read from `StudyDiary.App.csproj`, so it is written down once.
+
 ---
 
 ## 4. Domain code conventions
@@ -146,7 +159,7 @@ that somewhere is a single `TimeProvider` (BCL since .NET 8 — no dependency) r
 and passed down, with `Today` derived from it as a `DateOnly` in the user's local timezone
 (DESIGN §4). **No other line in the codebase calls `DateTime.Now`, `DateTime.Today` or
 `DateTimeOffset.UtcNow`** — that is a grep, which makes it an enforceable rule rather than an
-intention, and it is three lines of CI whenever CI exists.
+intention, and `tests.yml` runs that grep on every pull request.
 
 **What an Entry is made of.** DESIGN §2's invariant — content type and review shape have *zero*
 effect on scheduling — is enforced by the scheduler's **signature**, not by care. The shape,
