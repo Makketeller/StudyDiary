@@ -34,8 +34,8 @@
                             Content="The answer is under here" IsVisible="{Binding !IsRevealed}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <TextBlock Text="{Binding Answer}" Classes="reading"
-                                   IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <views:EntryText Text="{Binding Answer}"
+                                         IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
                                            IsVisible="{Binding !IsTagging}" />

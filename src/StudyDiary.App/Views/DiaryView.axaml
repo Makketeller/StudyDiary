@@ -161,8 +161,8 @@
                                                IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
                                 <ContentControl Content="{Binding Tagging}" />
                             </Panel>
-                            <SelectableTextBlock Text="{Binding SelectedRow.Body}" Classes="reading"
-                                                 IsVisible="{Binding SelectedRow.HasBody}" />
+                            <views:EntryText Text="{Binding SelectedRow.Body}"
+                                             IsVisible="{Binding SelectedRow.HasBody}" />
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
