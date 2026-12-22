@@ -122,9 +122,6 @@ the bump part of cutting every release.
   project forever, each asserted to still load. This is the test that proves DESIGN §7's
   migration policy is real.
 
-**Open before building this,** a DESIGN §7 decision: where pre-upgrade copies live, inside the
-profile like `recovery/`, or beside the profiles like `pre-restore/`.
-
 *Done when:* fix a typo in an entry's title and body, close, reopen, and the change is there. Its
 created date, its place in the list and when it next comes back are all unchanged. Start editing
 and cancel, and nothing has changed. Clear both title and body, and the app will not save it. And:
