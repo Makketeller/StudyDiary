@@ -7,20 +7,82 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
+/// <summary>
+/// The sheet an entry is written on. What a formatting button writes is
+/// decided by <see cref="Formatting"/>; this puts it into the text box.
+/// </summary>
 public partial class WritingView : UserControl
 {
     public WritingView()
     {
         InitializeComponent();
+
+        // The button and its key are given together, so they cannot come to
+        // mean different things.
+        Offer(BoldButton, "Bold", Key.B, KeyModifiers.Control, Formatting.Bold);
+        Offer(ItalicButton, "Italic", Key.I, KeyModifiers.Control, Formatting.Italic);
+        Offer(HeadingButton, "Heading", Key.H, KeyModifiers.Control, Formatting.Heading);
+        Offer(BulletsButton, "Bulleted list", Key.L, KeyModifiers.Control, Formatting.BulletList);
+        Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
+        Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
+        Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FocusOnce.Shown(TitleBox);
+    }
+
+    private void Offer(
+        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format)
+    {
+        var gesture = new KeyGesture(key, modifiers);
+        ToolTip.SetTip(button, $"{name} ({gesture})");
+        AutomationProperties.SetName(button, name);
+
+        button.Click += (_, _) => Apply(format);
+        BodyBox.KeyDown += (_, e) =>
+        {
+            if (e.Handled || !gesture.Matches(e))
+                return;
+
+            Apply(format);
+            e.Handled = true;
+        };
+    }
+
+    // Only the part that differs is typed over, as one step, so Ctrl+Z takes
+    // back exactly what the button did.
+    private void Apply(Func<SelectedText, SelectedText> format)
+    {
+        var old = BodyBox.Text ?? "";
+        // A selection made backwards has its start after its end.
+        var made = format(new(
+            old,
+            Math.Min(BodyBox.SelectionStart, BodyBox.SelectionEnd),
+            Math.Max(BodyBox.SelectionStart, BodyBox.SelectionEnd)));
+
+        var shorter = Math.Min(old.Length, made.Text.Length);
+        var before = 0;
+        while (before < shorter && old[before] == made.Text[before])
+            before++;
+        var after = 0;
+        while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
+            after++;
+
+        BodyBox.Focus();
+        BodyBox.SelectionStart = before;
+        BodyBox.SelectionEnd = old.Length - after;
+        BodyBox.SelectedText = made.Text[before..(made.Text.Length - after)];
+        BodyBox.SelectionStart = made.Start;
+        BodyBox.SelectionEnd = made.End;
     }
 }
