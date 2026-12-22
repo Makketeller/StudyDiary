@@ -87,14 +87,35 @@ public sealed class EntryText : Decorator
     }
 
     // Code keeps its lines: a long one is scrolled to, never folded.
-    private static Border Code(CodePart code) => new()
+    private static Border Code(CodePart code)
     {
-        Classes = { "code" },
-        Child = new ScrollViewer
+        var text = new SelectableTextBlock { Classes = { "code" } };
+        foreach (var piece in CodeReader.Read(code.Code, code.Language))
         {
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new SelectableTextBlock { Classes = { "code" }, Text = code.Code },
-        },
+            var run = new Run(piece.Text);
+            if (ClassFor(piece.Kind) is { } look)
+                run.Classes.Add(look);
+            text.Inlines!.Add(run);
+        }
+
+        return new Border
+        {
+            Classes = { "code" },
+            Child = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = text,
+            },
+        };
+    }
+
+    private static string? ClassFor(CodeKind kind) => kind switch
+    {
+        CodeKind.Keyword => "codeKeyword",
+        CodeKind.Text => "codeText",
+        CodeKind.Number => "codeNumber",
+        CodeKind.Comment => "codeComment",
+        _ => null,
     };
 }

@@ -33,7 +33,8 @@ public sealed record ListItemPart(string Mark, ImmutableArray<TextBlockPart> Par
 
 public sealed record QuotePart(ImmutableArray<TextBlockPart> Parts) : TextBlockPart;
 
-public sealed record CodePart(string Code) : TextBlockPart;
+/// <param name="Language">What was written after the ``` that opens it, or null.</param>
+public sealed record CodePart(string Code, string? Language = null) : TextBlockPart;
 
 /// <summary>A line across the page.</summary>
 public sealed record RulePart : TextBlockPart;
