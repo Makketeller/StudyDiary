@@ -37,7 +37,7 @@ recovery copy of its own. If a file is ever damaged, by a disk, a sync tool or a
 wrong, StudyDiary keeps the damaged files as it found them, tells you plainly what happened, and
 offers the newest copy that opens. It never quietly starts you over with an empty diary.
 
-A diary written by every release, from 0.1.0 on, is kept in this repository. From 0.4.0 the
+A diary written by every release, from 0.1.0 on, is kept in this repository. From 0.2.0 the
 tests check that every one of them still opens.
 
 ## Where it's going

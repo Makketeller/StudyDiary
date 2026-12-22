@@ -12,8 +12,8 @@
 > **1.0.0** = the version you'd hand a stranger.
 >
 > Two deliberate exceptions to one-capability-per-minor, each finishing one theme in one place:
-> 0.4.0 carries all of data handling, and 0.6.0 everything about choosing what to study — free
-> practice, filtering and basic search.
+> 0.4.0 carries almost all of data handling (0.2.0 takes the two parts an upgrade needs), and
+> 0.6.0 everything about choosing what to study — free practice, filtering and basic search.
 >
 > Minor is an integer, not a decimal: 0.9.0 → 0.10.0 → 0.11.0.
 >
@@ -21,6 +21,9 @@
 > every minor and major release bumps `schemaVersion`, and a patch never does (DESIGN §7).
 >
 > Order is dependency-ordered, not contractual.
+>
+> **"Done when" is the list Markus tries by hand** before a version is approved, so each line is
+> something to do in the app and see. The tests come on top of it and are not repeated there.
 
 ---
 
@@ -68,10 +71,10 @@ profile.
 Here rather than later because this is the first release that refuses a file it cannot load, and
 refusal with no way back is a lockout: the notes are intact and a non-technical user cannot reach
 them. A copy that was never taken cannot be offered, so taking them starts with the first write,
-even though everything else about recovery waits for 0.4.0.
+even though most of the rest of recovery waits for 0.4.0.
 
 **Save a golden file when tagging,** and at every release after: one file written by that
-version, kept for the test 0.4.0 builds. Saved at the tag it costs a minute; collected later, it
+version, kept for the test 0.2.0 builds. Saved at the tag it costs a minute; collected later, it
 means rebuilding old tags. Like the `schemaVersion` bump from 0.2.0, it is part of cutting a
 release.
 
@@ -107,6 +110,26 @@ absent-→-default here — on the cheapest field in the format, where getting i
 and nothing enforces that: a missed bump reopens the hole DESIGN §13 closed on 2026-09-22. Make
 the bump part of cutting every release.
 
+**The upgrade safety net ships here,** because this is the first release to change the format:
+
+- **A copy before an upgrade.** Every release bumps `schemaVersion` (DESIGN §7), so the first
+  save by a new version locks every older version out of the file; if that version has a bad
+  bug, there is no going back with your notes. When a profile written by an older version
+  opens, the app copies it before its first save, and that copy is never removed
+  automatically. Recovery copies do not cover this: within about a week of daily use, pruning
+  has removed every copy in the old format.
+- **The golden-file test:** one saved file per released version from 0.1.0 on, kept in the test
+  project forever, each asserted to still load. This is the test that proves DESIGN §7's
+  migration policy is real.
+
+**Open before building this,** a DESIGN §7 decision: where pre-upgrade copies live, inside the
+profile like `recovery/`, or beside the profiles like `pre-restore/`.
+
+*Done when:* fix a typo in an entry's title and body, close, reopen, and the change is there. Its
+created date, its place in the list and when it next comes back are all unchanged. Start editing
+and cancel, and nothing has changed. Clear both title and body, and the app will not save it. And:
+open a diary written by 0.1.1, and every entry is there, with a copy of the old diary kept.
+
 ### 0.3.0 — Tags.
 
 Free-form, many-to-many labels: `#chemistry`, `#german`, `#thermodynamics`. Non-exclusive, unlike
@@ -125,6 +148,10 @@ absent reads as the empty set — which is exactly what every entry written befo
 this release is. Unlike 0.13.0's Card-vs-Note default, there is no wrong answer available here.
 
 Filtering itself arrives with 0.6.0, together with free practice.
+
+*Done when:* give a new entry two tags, add a tag to an old entry while editing it, and add one in
+the middle of a review, which then carries on where it was. Remove a tag. Close, reopen, and every
+entry has the tags it should. An entry with no tags looks normal, and nothing asks for one.
 
 ## Foundations — data finished, and a window worth opening
 
@@ -192,12 +219,6 @@ their journal.
   everything written since. Not a merge: the entry no longer exists, so nothing can conflict.
   Chosen over a trash can, which would put a "deleted" marker in the file that every list and
   the ready pool must remember to skip — and forgetting once puts deleted entries into review.
-- **A copy before an upgrade.** Every release bumps `schemaVersion` (DESIGN §7), so the first
-  save by a new version locks every older version out of the file; if that version has a bad
-  bug, there is no going back with your notes. When a profile written by an older version
-  opens, the app copies it before its first save, and that copy is never removed
-  automatically. Recovery copies do not cover this: within about a week of daily use, pruning
-  has removed every copy in the old format.
 - **Comparison on load.** A hand-edit that still parses — an entry cleanly deleted, say — passes
   every check a load makes, and only comparing against the app's own copy would notice. It can
   report the difference but not undo it, because the app cannot tell a mistake from a
@@ -232,10 +253,6 @@ years, say. 1.0.0's written compatibility guarantee is built on it.
 
 **Proved by tests.**
 
-- **Golden files:** one saved file per released version from 0.1.0 on, kept in the test project
-  forever, each asserted to still load. Easiest if each is saved when its release is tagged;
-  collected later, it means rebuilding old tags. This is the test that proves DESIGN §7's
-  migration policy is real.
 - **A crash at every step:** simulate the app dying at each step of a save, a copy, a backup and
   a restore, and assert the profile still opens every time.
 - **Across platforms:** a backup made on Linux restores on Windows.
@@ -255,15 +272,12 @@ years, say. 1.0.0's written compatibility guarantee is built on it.
 - **A folder or a single zip file.** DESIGN §7 calls a backup a copy of the folder. A zip is one
   file to move around, and needs no dependency: the standard library reads and writes zip files.
 - **What a backup carries:** `recovery/` (already open in DESIGN §12) and `damaged/` alike.
-- **Where pre-upgrade copies live:** inside the profile like `recovery/`, or beside the profiles
-  like `pre-restore/`.
 - **Bringing back an entry that still exists:** offer only entries that are gone, or also an
   older version of one that is not.
 - **Where the format description lives,** given the reference rules between the four documents.
 
 *Done when:* delete the whole data folder — the dead disk — restore from the automatic backup,
 and everything is back. Starting the app twice gives one window and one "already open" message.
-A profile from 0.3.0 opened in 0.4.0 leaves a pre-upgrade copy behind.
 
 ### 0.5.0 — Look and feel foundations.
 
@@ -365,18 +379,33 @@ Markdown becomes the body format: bold, italic, headings, lists, links, fenced c
 rendered monospace. A toolbar and keyboard shortcuts wrap the selection in the corresponding
 syntax (DESIGN §9 for why not WYSIWYG).
 
-Renderer survey between `Markdown.Avalonia` (MIT) and `CodeWF.Markdown` (Avalonia 12 + Markdig);
-both are small community projects, so weigh them properly against the maintenance-cost rule.
+**Try the maths renderers before choosing the markdown one.** The two are coupled: most markdown
+renderers come with one particular maths integration, and mhchem (0.8.0) is the requirement
+hardest to meet. So this release starts with a small throwaway trial of both together. Candidates
+as of 2026-12, none tried yet: `Markdown.Avalonia`, `CodeWF.Markdown`, `LiveMarkdown.Avalonia`
+and `MarkView.Avalonia`. `LiveMarkdown.Avalonia` draws maths with RaTeX, whose own documentation
+claims full mhchem, but its .NET package dates from October 2026. All are small community
+projects, so weigh them properly against the maintenance-cost rule.
 
-*Plain text is valid markdown*, so entries written in 0.1.0–0.6.0 need no migration.
+*Plain text is valid markdown*, so entries written in 0.1.0–0.6.0 need no migration. But standard
+markdown joins lines separated by a single line break, which would run old entries together, so
+**a single line break stays a line break** here.
+
+*Done when:* select a word, press the bold button, then do the same with the keyboard, and it is
+bold in the diary and in review. Headings, lists, links and a code block all show as they should.
+An old entry written over several lines still shows them as separate lines.
 
 ### 0.8.0 — LaTeX and chemistry.
 
 Inline and block maths embedded in markdown with live preview beside the input. **mhchem support
 is a hard selection criterion for the renderer** (DESIGN §9).
 
-Note the coupling: whichever markdown renderer 0.7.0 chose may already bundle a maths
-integration, so evaluate the two together even though they ship separately.
+The renderer itself was chosen in 0.7.0's trial, together with the markdown one.
+
+*Done when:* type `$E = mc^2$` in a sentence and a matrix or an integral on its own line, and both
+are drawn beside the input as you type. `\ce{H2SO4}` and `\ce{CO2 + C <=> 2CO}` come out as proper
+chemistry. All of it looks the same in review, in light and in dark. A half-typed or wrong formula
+shows that something is wrong without losing any text or disturbing the rest of the entry.
 
 ### 0.9.0 — Insertion palette.
 
@@ -384,11 +413,19 @@ Searchable panel of common LaTeX and mhchem commands; clicking inserts at the cu
 cursor parked in the first blank. Extends the 0.7.0 toolbar rather than introducing a second
 mechanism.
 
+*Done when:* write a fraction with a Greek letter in it, and a chemical reaction, using only the
+palette and without knowing the commands. Searching "fraction" finds `\frac`. After a click you can
+type straight into the first blank.
+
 ### 0.10.0 — Syntax-highlighted code blocks.
 
 Fenced code with per-language highlighting. Separate from 0.7.0 because highlighting means
 another dependency (typically AvaloniaEdit / TextMate grammars) and it is pure polish on
 something that already works.
+
+*Done when:* a Python, a MATLAB and a C# block are each coloured for their language, readable in
+light and in dark. A block with no language, or one the app doesn't know, still shows as plain
+monospace.
 
 ### 0.11.0 — Images.
 
@@ -424,6 +461,11 @@ to the folders whose size it shows, since orphaned images grow forever too.
 
 Attaching a PDF and opening it in the system viewer belongs here too (DESIGN §9); inline PDF
 rendering is deferred.
+
+*Done when:* attach a figure to an entry, and it shows in the diary and in review. Attach a PDF,
+and it opens in the system's viewer. Back up, restore, and both are still there. Move one image out
+of `attachments/` by hand: that entry shows a placeholder with the image's original name, every
+other entry is untouched, and putting the file back fixes it.
 
 ### 0.12.0 — DayLog.
 
@@ -596,7 +638,7 @@ build that matters**; `osx-x64` only if someone asks.
 ### 1.0.0 — Release.
 
 README with screenshots, and a written data-format compatibility guarantee built on the format
-description from 0.4.0. The golden-file test that has run since 0.4.0 is the evidence; here it
+description from 0.4.0. The golden-file test that has run since 0.2.0 is the evidence; here it
 becomes a promise.
 
 **The app's name is due here** (DESIGN §12): 1.0 is the version handed to a stranger, and
