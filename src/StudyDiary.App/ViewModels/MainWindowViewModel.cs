@@ -24,6 +24,8 @@ public sealed class MainWindowViewModel : ViewModelBase
         Current = diary;
     }
 
+    public void ShowAlreadyOpen() => Current = new AlreadyOpenViewModel();
+
     public void ShowNewer(NewerViewModel newer)
     {
         ArgumentNullException.ThrowIfNull(newer);

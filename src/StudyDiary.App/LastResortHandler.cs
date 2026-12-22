@@ -22,17 +22,22 @@ namespace StudyDiary.App;
 internal sealed class LastResortHandler
 {
     private readonly Window _window;
-    private bool _hasFailed;
-
     private LastResortHandler(Window window)
     {
         _window = window;
     }
 
-    public static void Install(Window window)
+    /// <summary>
+    /// True once a bug has been met: the message is up, and nothing may be
+    /// written any more.
+    /// </summary>
+    public bool HasFailed { get; private set; }
+
+    public static LastResortHandler Install(Window window)
     {
         var handler = new LastResortHandler(window);
         Dispatcher.UIThread.UnhandledException += handler.OnUnhandledException;
+        return handler;
     }
 
     // As little as possible inside the event (ARCHITECTURE). A second
@@ -40,12 +45,12 @@ internal sealed class LastResortHandler
     // than loops.
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        if (_hasFailed)
+        if (HasFailed)
         {
             return;
         }
 
-        _hasFailed = true;
+        HasFailed = true;
         e.Handled = true;
         var exception = e.Exception; // Avalonia reuses the event's arguments
         Dispatcher.UIThread.Post(() => ShowFailure(exception));
