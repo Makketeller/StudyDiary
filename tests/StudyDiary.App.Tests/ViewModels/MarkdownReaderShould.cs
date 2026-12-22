@@ -45,11 +45,31 @@ public class MarkdownReaderShould
     public void MakeAddressesLinks(string body, string words, string address) =>
         Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
 
+    // What the link button leaves when only one half is filled in, and what
+    // people type for an address.
+    [Theory]
+    [InlineData("[here](www.example.org)", "here", "https://www.example.org")]
+    [InlineData("[here](example.org/a?b=c)", "here", "https://example.org/a?b=c")]
+    [InlineData("[here]( https://example.org )", "here", "https://example.org")]
+    [InlineData("[here](me@example.org)", "here", "mailto:me@example.org")]
+    [InlineData("[https://example.org/a]()", "https://example.org/a", "https://example.org/a")]
+    [InlineData("[www.example.org]()", "www.example.org", "https://www.example.org")]
+    [InlineData("[](https://example.org/a)", "https://example.org/a", "https://example.org/a")]
+    [InlineData("[](www.example.org)", "www.example.org", "https://www.example.org")]
+    [InlineData("www.example.org", "www.example.org", "https://www.example.org")]
+    [InlineData("[a (b)](https://example.org/a_(b))", "a (b)", "https://example.org/a_(b)")]
+    public void UnderstandALinkAsPeopleWriteIt(string body, string words, string address) =>
+        Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
+
     // An image from anywhere but the diary's own folder is never fetched.
     [Theory]
     [InlineData("[run](file:///usr/bin/env)")]
     [InlineData("[run](javascript:alert)")]
     [InlineData("[later]()")]
+    [InlineData("[]()")]
+    [InlineData("[see](chapter 3)")]
+    [InlineData("[see](C:/notes/a.txt)")]
+    [InlineData("[see](notes/a.txt)")]
     [InlineData("![plot](https://example.org/plot.png)")]
     [InlineData("![plot](plot.png)")]
     [InlineData("![plot](../a3f2c9d1b07e.png)")]
@@ -139,6 +159,7 @@ public class MarkdownReaderShould
     [Theory]
     [InlineData("plot.png")]
     [InlineData("my_long_file_name.png")]
+    [InlineData("www.example.org.png")]
     [InlineData("__init__ [final] (2) *new* \\ `x` $E$ & <b>.png")]
     [InlineData("Skärmbild från 2026-12-22 14-30-00.png")]
     public void ReadBackTheLabelAnImageWasGiven(string label) =>

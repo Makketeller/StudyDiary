@@ -942,6 +942,8 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 - **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
   user's own browser, only when clicked, and says where it goes before that. Only web and mail
   addresses are links: a click must not start a file on the computer.
+- **A link is read as people write one.** The `https://` may be missing, and a link with only one half
+  filled in is still one when that half is the address.
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
   and nothing else is added. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
