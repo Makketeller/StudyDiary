@@ -142,7 +142,8 @@ already looking at.
 
 `Entry` gains its tag set here, not at 0.1.0. Additive (DESIGN §7):
 absent reads as the empty set — which is exactly what every entry written before
-this release is. Unlike 0.13.0's Card-vs-Note default, there is no wrong answer available here.
+this release is. Unlike the Card-vs-Note default, which comes after 1.0, there is no wrong answer
+available here.
 
 Filtering itself arrives with 0.6.0, together with free practice.
 
@@ -170,7 +171,7 @@ the answer to the second.
 - **"Back up now"** writes a backup wherever the user chooses. A backup is the profile's folder,
   not a list of named files, so whatever later releases add to that folder — images at 0.11.0 —
   is in it without touching backup again. Its layout carries the profile from the start, for the
-  same reason `profiles/default/` exists from 0.1.0: profiles at 0.14.0 must not change it.
+  same reason `profiles/default/` exists from 0.1.0: several profiles, after 1.0, must not change it.
 - **"Restore this backup"** replaces the current profile's contents. Destructive by intent, so
   it confirms, **names the profile being replaced**, and first copies that profile's folder to a
   `pre-restore/` folder beside the profiles. There is no cloud to recover from; that copy is the
@@ -190,11 +191,11 @@ the answer to the second.
   and stays with Interop, beyond 1.0.
 
 Bringing a file in means the app asks what the user meant, in the user's words rather than the
-format's (DESIGN §7). Here there is one answer, restore. "Add as a new profile" joins the same
-question at 0.14.0 and a share file at 0.15.0.
+format's (DESIGN §7). Here there is one answer, restore. "Add as a new profile" and a share file join
+the same question after 1.0.
 
 Three things leave the app, on three different buttons: a backup is everything, the readable
-export is entries for reading, and a share file (0.15.0) is entries for someone else. None of
+export is entries for reading, and a share file (after 1.0) is entries for someone else. None of
 them is a checkbox on another's dialog — "I unticked the wrong box" is how someone mails out
 their journal.
 
@@ -293,8 +294,8 @@ arrive after this, so styling every screen in detail now would mean doing much o
 - **Focus lands where the next action is:** the title box when adding an entry, the reveal
   button in review.
 
-*Not here:* first-run empty states, fuller search, the rest of the shortcuts, and testing on
-someone who is not the author — all 0.16.0.
+*Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
+someone who is not the author (all 0.16.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -338,13 +339,13 @@ What a filter can ask, at this release:
   the entry's created-day; it is not a tag and does not reuse the tag mechanism.
 - **Edited date,** from 0.2.0's `modifiedAt`; absent reads as never edited.
 - **Words in the title or body** — basic search. Search and filtering ask the same question,
-  "which entries match?", so the simple form ships here rather than waiting for 0.16.0.
+  "which entries match?", so the simple form ships here rather than waiting for 0.15.0.
 
 Filters combine (and, or, not), clicking a tag on any entry filters by it, and a filter that is
 on always says so on screen. Free practice can sort the result or draw a random handful.
 
-Filters that depend on later releases join as those arrive: content type, the DayLog's day,
-review shape and archive. Saved filters and tag hierarchy stay beyond 1.0.
+Filters that depend on later releases join as those arrive: content type, the DayLog's day, the
+paper an entry came from, and review shape. Saved filters and tag hierarchy stay beyond 1.0.
 
 All of it is serving logic in the App layer. It never touches scheduling or the definition of
 "ready", and the domain never learns that filtering exists (DESIGN §4). **No filter ever shows
@@ -446,13 +447,19 @@ its images still on disk for the same reason. The readable export decides here w
 images beside its files, and says so if it does not. The "Your data" screen adds `attachments/`
 to the folders whose size it shows, since orphaned images grow forever too.
 
-Attaching a PDF and opening it in the system viewer belongs here too (DESIGN §9); inline PDF
-rendering is deferred.
+PDFs are not attached here. A PDF is a paper, with its own place and its own page from 0.13.0
+(DESIGN §9), and one kind of file should not have two homes.
 
-*Done when:* attach a figure to an entry, and it shows in the diary and in review. Attach a PDF,
-and it opens in the system's viewer. Back up, restore, and both are still there. Move one image out
-of `attachments/` by hand: that entry shows a placeholder with the image's original name, every
-other entry is untouched, and putting the file back fixes it.
+*Done when:* attach a figure to an entry, and it shows in the diary and in review. Back up,
+restore, and it is still there. Move one image out of `attachments/` by hand: that entry shows a
+placeholder with the image's original name, every other entry is untouched, and putting the file
+back fixes it.
+
+## The PhD edition — 0.12.0 to 0.15.0
+
+Reading papers, keeping a log and finding things again: what a PhD does every day. Four releases
+rather than one, so each can be tried before the next begins. The screens were settled on mockups
+first, as 0.5.0's were.
 
 ### 0.12.0 — DayLog.
 
@@ -467,117 +474,111 @@ timestamp that orders posts within the day — and possibly a title, which DESIG
 (a blog-like model implies one, a diary implies not). All of that is part of §12's per-entity
 schema question and has to be settled before this release writes a byte.
 
-Independent of everything around it, which is why it lands before the multi-user work rather than
-after. Placed *after* the content releases, though, DESIGN §8's "same markdown container as an
-Entry" costs nothing: markdown, maths, code blocks and images all work in a journal post because
-0.7.0–0.11.0 already built the one content pipeline and the one renderer. A DayLog is not a
-reduced journal format sitting beside the real one — and it is only free because of where this
-sits in the order.
+**First of the PhD edition,** because it only pays off months later: every week it exists sooner is
+a week of days worth coming back to. It is also the smallest part. Placed *after* the content
+releases, though, DESIGN §8's "same markdown container as an Entry" costs nothing: markdown, maths,
+code blocks and images all work in a journal post because 0.7.0–0.11.0 already built the one
+content pipeline and the one renderer. A DayLog is not a reduced journal format sitting beside the
+real one — and it is only free because of where this sits in the order.
 
 **Decide here:** whether the readable export from 0.4.0 includes DayLogs. It is the user's own
 copy for reading, not a share, so DESIGN §7's never-in-a-share rule does not decide it — but a
 folder of readable files is also the easiest thing to hand someone by mistake.
 
-## Review behaviour, continued
+*Done when:* write two posts on one day and one on another, and each day shows its own, in the order
+written. Review an entry from the first day: the log is offered after the answer is shown, never
+before, and opening it shows both posts. A day with nothing written offers nothing. Back up and
+restore, and the log is still there.
 
-### 0.13.0 — Review shapes made explicit + archive.
+### 0.13.0 — Papers.
 
-Card vs Note becomes a real axis instead of the title-as-prompt shortcut from 0.1.0 (DESIGN §2).
-Manual archive removes an entry from rotation without deleting it — no auto-retire, ever
-(DESIGN §3). This adds the first enum the *user* can see; the pinned-integer rule was already due
-at 0.1.0, not here.
+A paper becomes something the diary knows about, and an entry can say which one it came from (DESIGN
+§9). Useful before the reader exists, and it settles how papers are stored before the reader needs it.
 
-**Absent must read as Card, and this is the first time that choice has a wrong answer.** Entries
-written 0.1.0–0.12.0 used title-as-prompt, which *is* a Card; if absent defaults to Note, every
-entry ever written silently changes how it is presented. Scheduling is untouched either way —
-DESIGN §2's invariant guarantees that — which is exactly why it could ship unnoticed.
+- **Add a paper** by choosing its PDF, which is copied into the profile's `papers/` folder, by pasting
+  its BibTeX, or both. The app reads title, authors and year from the BibTeX itself, with a small
+  parser of its own rather than a package, and nothing is looked up online. Without BibTeX, a title
+  typed by hand is enough.
+- **A source on an entry:** a paper and, if wanted, a page. Set while writing or added later, like a
+  tag, and like a tag it is not an edit. In review it appears with the answer.
+- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and the optional
+  question *What did this paper show, and do I believe it?*, which becomes an ordinary entry once it
+  is answered.
+- **Open the PDF** in the system's viewer. The app's own reader is the next release.
+- **Filter by paper,** wherever 0.6.0's filters are.
 
-**Open before building this:** whether Notes should ever allow a pure re-read mode, against the
-current recall-first default (DESIGN §12). This is the release that forces it.
+**Automatic backups keep each paper once,** in a folder beside the zips (DESIGN §7). A backup made
+with the button holds everything. This is the one part that reopens 0.4.0's machinery, so prove it
+the same way: restore from an automatic backup on a machine that has never had the papers.
 
----
+**Settle before a byte is written:** the JSON shape of a paper and of a source, in `FORMAT.md` too;
+whether the readable export names an entry's source (it probably should); and what deleting a paper
+does to the entries written from it. The likely answer is that they keep their words and the name of
+the paper, and lose only the link.
 
-## Data and multi-user
+*Done when:* add a paper from its PDF and pasted BibTeX, and the title, authors and year are right.
+Write an entry from it with a page number, and it is on the paper's page and has the source in the
+diary. In review the source shows only with the answer. Delete the data folder, restore from the
+automatic backup, and the paper opens.
 
-### Gate: storage decision point — before profiles.
+### 0.14.0 — Reading a paper, and entries made from it.
 
-**Not a release.** Revisit JSON vs SQLite against real usage: file size, load time, and whether
-queries have started to hurt. If SQLite wins it lands as a second `IEntryStore` implementation
-plus a one-time importer, and the App layer does not change; if JSON is still fine, record that
-and move on. Either way the user sees nothing, which is why it is a gate rather than a minor —
-a MINOR is one user-visible capability and this has none.
+The largest part of the PhD edition: papers open inside the app, and a passage becomes an entry
+without leaving the page (DESIGN §9).
 
-Deliberately placed *before* profiles multiply the data, and before the format is committed to in
-1.0.0's compatibility guarantee. If SQLite does land, that is the one outcome here that is not
-additive: it needs its own minor and its own note about what happens to files written by earlier
-releases — and 0.4.0's backups and copies, which assume plain files, are checked against it.
+- **A viewer that behaves like the good ones.** Pages scroll, zoom and can be searched, and a paper
+  reopens where it was left: the same page, the same place, the same zoom. The place is kept in
+  `settings.json` rather than the diary, because turning a page is not a change to a diary and must
+  not set off a backup.
+- **Pick a paragraph** with a click, any run of text by dragging, or a figure or an equation by
+  drawing a box around it. The entry opens beside the page, so the paper stays in view.
+- **The entry asks for the question and your own words first.** What was picked is included below
+  them, as text or as a picture, or left out, chosen each time. Paper and page are filled in.
+- **The source opens the paper at its page,** from the diary and from review.
 
-### 0.14.0 — Local profiles.
+**The engine is PDFium,** the part of Chrome that draws PDF pages, called directly with no wrapper
+package. A trial in December 2026 settled the choice: DESIGN §13 has the reasons and the costs. What
+the trial leaves for this release:
 
-Video-game/Netflix picker, default profile so a solo user never thinks about it, per-profile data
-isolation (DESIGN §6). No passwords.
+- **Equations do not survive as text,** in any engine, because a page holds only placed letters. An
+  equation is kept as a picture, and so can a paragraph that contains one be.
+- **Not tried yet:** Windows, scanned papers, which have no text to pick, and real published papers.
+  Try a dozen real ones before building the rest.
+- **Its version is raised at every release,** patches included, since it is the one part of the app
+  that opens files written by strangers. Add that to the release steps here.
+- **README names its dependencies.** PDFium joins them in this release.
 
-**The picker must not imply a boundary that does not exist.** With no passwords, anyone who can
-open the app can click another profile and read its DayLogs. DESIGN §8 makes shipping without
-encryption conditional on saying so: one line of explanatory text when a profile is created, and
-**no lock icons, no padlocks, no "private" labelling anywhere in the picker.** That is the promise
-this release either keeps or breaks — implying a boundary that isn't there is worse than not
-having one.
+*Done when:* open a two-column paper, click a paragraph, and that paragraph is in the new entry with
+its hyphenated words whole. Draw a box around a figure, and it is there as a picture, sharp. Choose
+"Leave out", and only the link is kept. Close the app on page 5, open the paper again, and it is on
+page 5. In review, click the source, and the paper opens at the right page.
 
-The picker reads `profile.json` only, never the payload (DESIGN §7), which is what keeps it
-working unchanged if encryption ever arrives.
+### 0.15.0 — Search across everything.
 
-**Open before building this:** the on-disk layout for multiple profiles. Most of it is settled:
-profiles are sibling folders, since the pre-restore copy lands beside them (DESIGN §7), and the
-default profile has lived at `profiles/default/` since 0.1.0 (ARCHITECTURE). What remains is how
-further profiles' folders are named and how the picker finds them. Where app-wide settings live
-was settled before 0.4.0, which needed a home for the backup folder; check that the answer still
-holds with several profiles.
+One search over entries, the daily log and the text inside papers, with results grouped by which of
+them they came from. It goes further than 0.6.0's word filter: matches are shown in their sentence,
+several words can be combined, and small spelling differences are forgiven.
 
-**Waiting for this release, because they need more than one profile:**
+Placed after the log and the papers because it is worth most with all three to look through.
 
-- **"Add as a new profile"** — creates a profile from a backup, leaving everything else alone. It
-  joins the question 0.4.0 already asks when a file is brought in.
-- **Restore checks that a copy belongs to its profile.** With one profile the mistake cannot
-  happen; with several it can.
+**The text of a paper is taken out once,** when the paper is added, and kept in a file that can be
+thrown away and made again. It is not part of the diary, so it is kept outside the profile's folder
+and stays out of backups.
 
-The single-copy lock from 0.4.0 is already per profile, and backups already carry the profile
-in their layout, so neither changes here.
+**Open before building this:** whether a plain scan is fast enough over a few hundred papers. Try that
+first, since an index is a second copy of the diary that can disagree with it.
 
----
-
-### 0.15.0 — Share entries.
-
-Making a share file: entries and tags only — no box state, no review history, and **never
-DayLogs** (DESIGN §7). What goes in is chosen with the tag and date filters from 0.6.0, so "my
-thermodynamics entries from this term" is one dialog rather than a manual selection.
-
-Reading one ships here too: a share file adds entries to the current profile, because it has no
-profile to be, so it offers neither "restore" nor "add as a new profile". It is the third answer
-to the question 0.4.0 asks when a file is brought in. Making and reading belong in one release,
-since a format nobody can produce is not a feature. Everything this needs already exists: tags
-from 0.3.0, the filters from 0.6.0, and the file picker from 0.4.0.
-
-**The UI rule is the load-bearing part.** Entries-only is what the share button *does*, never a
-checkbox on the backup dialog, because "I unticked the wrong box" is how someone mails out their
-journal.
-
-**No "export for an older version" option, deliberately.** A share file is read and never written
-back, so an older app imports what it understands, skips what it does not, and says so (DESIGN
-§7). The sender keeps everything either way, and nobody has to know which version the recipient
-runs.
-
-**Open before building this:** the two questions DESIGN §12 has been holding — whether a share
-carries its entries' attachments, and what creation date an imported entry gets.
+*Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
+Click the paper's result, and it opens at that page.
 
 ## Finishing
 
-### 0.16.0 — Settings, search and polish.
+### 0.16.0 — Tutorial, last settings and polish.
 
-Search beyond 0.6.0's basic word filter, the rest of the keyboard shortcuts (review got its
-keys at 0.5.0), first-run empty states, and the final polish over the foundations 0.5.0 laid.
-Surfaces the settings that have accumulated hardcoded defaults — session cap, which "keep going"
-follows, and the ladder if it is exposed at all.
+The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
+tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
+accumulated hardcoded defaults — session cap, which "keep going" follows, and the ladder if it is
+exposed at all.
 
 **The two are not the same kind of setting, and the difference decides where validation lives.**
 The ladder is a domain value: DESIGN §3 already validates it at construction — non-empty, every
@@ -592,10 +593,8 @@ switches recovery off and brings back the lockout it exists to prevent.
 This is where "intuitive like a new video game, not like default Anki" gets tested on someone who
 is not the author.
 
-### 0.17.0 — First-run tutorial.
-
-Under sixty seconds, skippable at every step, re-openable from Help, never blocking. Required
-before 1.0 because 1.0 is the version handed to a stranger.
+**The first-run tutorial.** Under sixty seconds, skippable at every step, re-openable from Help,
+never blocking. Required before 1.0 because 1.0 is the version handed to a stranger.
 
 *Build it as a guided first run over the real UI, not a slideshow.* A carousel of screenshots is
 dead weight that goes stale every release and teaches nothing; walking the user through writing
@@ -616,11 +615,24 @@ Show that the toggle exists and state the promise in one sentence; do not fake a
 Being the only tool that does this is the reason a stranger picks it over the Obsidian plugin, so
 it earns the final beat rather than a settings checkbox.
 
-### 0.18.0 — macOS packaging.
+*Papers get no beat of their own.* They matter to some people and not to others, and the tutorial has
+sixty seconds. The empty Papers screen says in one line what it is for.
 
-GitHub Actions matrix completing the third release target. macOS needs notarization and therefore
-a Mac runner, which is why it trails Linux and Windows (ARCHITECTURE). **`osx-arm64` is the
-build that matters**; `osx-x64` only if someone asks.
+*Done when:* someone who has never seen the app writes an entry, practises it and finds the daily log,
+with nobody helping, in about a minute.
+
+### Gate: storage decision point — before 1.0.0.
+
+**Not a release.** Revisit JSON vs SQLite against real usage: file size, load time, and whether
+queries have started to hurt. If SQLite wins it lands as a second `IEntryStore` implementation
+plus a one-time importer, and the App layer does not change; if JSON is still fine, record that
+and move on. Either way the user sees nothing, which is why it is a gate rather than a minor —
+a MINOR is one user-visible capability and this has none.
+
+Deliberately placed before the format is committed to in 1.0.0's compatibility guarantee, and after
+the daily log and papers have added what they add. If SQLite does land, that is the one outcome here
+that is not additive: it needs its own minor and its own note about what happens to files written by
+earlier releases — and 0.4.0's backups and copies, which assume plain files, are checked against it.
 
 ### 1.0.0 — Release.
 
@@ -657,6 +669,88 @@ Every idea below was tested against four questions, and any future idea should b
 3. **Does it survive the maintenance rule?** A dependency you cannot fix yourself, on a five-year
    horizon, is a liability regardless of how good it is today.
 4. **Does it earn its complexity for one person studying alone?**
+
+## Moved past 1.0 — planned in detail, not scheduled
+
+Four things once planned before 1.0. They serve other people more than the person who uses this app
+every day, and the PhD edition took their place in December 2026. The planning is kept, because it
+is done.
+
+### Review shapes made explicit
+
+Card vs Note becomes a real axis instead of the title-as-prompt shortcut from 0.1.0 (DESIGN §2).
+This adds the first enum the *user* can see; the pinned-integer rule was already due at 0.1.0, not
+here.
+
+**Absent must read as Card, and this is the first time that choice has a wrong answer.** Entries
+written before it used title-as-prompt, which *is* a Card; if absent defaults to Note, every
+entry ever written silently changes how it is presented. Scheduling is untouched either way —
+DESIGN §2's invariant guarantees that — which is exactly why it could ship unnoticed.
+
+**Open before building this:** whether Notes should ever allow a pure re-read mode, against the
+current recall-first default (DESIGN §12). This is the release that forces it.
+
+### Local profiles
+
+Video-game/Netflix picker, default profile so a solo user never thinks about it, per-profile data
+isolation (DESIGN §6). No passwords.
+
+**The picker must not imply a boundary that does not exist.** With no passwords, anyone who can
+open the app can click another profile and read its DayLogs. DESIGN §8 makes shipping without
+encryption conditional on saying so: one line of explanatory text when a profile is created, and
+**no lock icons, no padlocks, no "private" labelling anywhere in the picker.** That is the promise
+this release either keeps or breaks — implying a boundary that isn't there is worse than not
+having one.
+
+The picker reads `profile.json` only, never the payload (DESIGN §7), which is what keeps it
+working unchanged if encryption ever arrives.
+
+**Open before building this:** the on-disk layout for multiple profiles. Most of it is settled:
+profiles are sibling folders, since the pre-restore copy lands beside them (DESIGN §7), and the
+default profile has lived at `profiles/default/` since 0.1.0 (ARCHITECTURE). What remains is how
+further profiles' folders are named and how the picker finds them. Where app-wide settings live
+was settled before 0.4.0, which needed a home for the backup folder; check that the answer still
+holds with several profiles.
+
+**Waiting for this release, because they need more than one profile:**
+
+- **"Add as a new profile"** — creates a profile from a backup, leaving everything else alone. It
+  joins the question 0.4.0 already asks when a file is brought in.
+- **Restore checks that a copy belongs to its profile.** With one profile the mistake cannot
+  happen; with several it can.
+
+The single-copy lock from 0.4.0 is already per profile, and backups already carry the profile
+in their layout, so neither changes here.
+
+### Share entries
+
+Making a share file: entries and tags only — no box state, no review history, and **never
+DayLogs or papers** (DESIGN §7). What goes in is chosen with the tag and date filters from 0.6.0, so "my
+thermodynamics entries from this term" is one dialog rather than a manual selection.
+
+Reading one ships here too: a share file adds entries to the current profile, because it has no
+profile to be, so it offers neither "restore" nor "add as a new profile". It is the third answer
+to the question 0.4.0 asks when a file is brought in. Making and reading belong in one release,
+since a format nobody can produce is not a feature. Everything this needs already exists: tags
+from 0.3.0, the filters from 0.6.0, and the file picker from 0.4.0.
+
+**The UI rule is the load-bearing part.** Entries-only is what the share button *does*, never a
+checkbox on the backup dialog, because "I unticked the wrong box" is how someone mails out their
+journal.
+
+**No "export for an older version" option, deliberately.** A share file is read and never written
+back, so an older app imports what it understands, skips what it does not, and says so (DESIGN
+§7). The sender keeps everything either way, and nobody has to know which version the recipient
+runs.
+
+**Open before building this:** the two questions DESIGN §12 has been holding — whether a share
+carries its entries' attachments, and what creation date an imported entry gets.
+
+### macOS packaging
+
+GitHub Actions matrix completing the third release target. macOS needs notarization and therefore
+a Mac runner, which is why it trails Linux and Windows (ARCHITECTURE). **`osx-arm64` is the
+build that matters**; `osx-x64` only if someone asks.
 
 ## 1.x — deepening what exists
 
@@ -704,8 +798,9 @@ nothing records *which ladder* was in effect. Probably fine, since FSRS cares ab
 dates rather than intervals — but it is unexamined, and this is the feature that examines it.
 
 **Cloze deletion.** `The {{muon}} has a mass of {{105.7 MeV}}` generates recall prompts from a
-single body. A genuine third **review shape**, so it belongs in the domain alongside Card and
-Note — an additional member on the enum 0.13.0 introduced, with a pinned integer like the rest.
+single body. A genuine third **review shape**, so it belongs in the domain alongside Card and Note
+— an additional member on the enum that explicit review shapes introduce, with a pinned integer
+like the rest.
 
 Scheduling is already settled: one entry, one ladder, whatever the prompt count (DESIGN §2). So
 what this adds is rendering and interaction, not a scheduling change — which is most of why it is
@@ -748,13 +843,8 @@ than only a drilling tool. Deliberately not a "graph view"; the visual is the le
 **Tag hierarchy.** Nesting `#physics/thermodynamics` under `#physics`, plus saved filters. Beware:
 per-subject *ladders* would violate DESIGN §2.
 
-**Inline PDF rendering and annotation-to-entry.** Read a paper in the app, highlight a passage,
-turn it into an entry that keeps a link back to the source page. The workflow a PhD actually has.
-Heavy dependency.
-
-**Reference manager interoperability.** BibTeX or Zotero linkage so an entry can cite the paper it
-came from. Small, unglamorous, disproportionately useful in an academic context. Plain BibTeX keys
-in a field cost almost nothing and can be enriched later.
+**More from papers.** Highlights and notes kept on the page itself, reading a Zotero library's exported
+file rather than one pasted entry at a time, and references written out as a list for a thesis.
 
 **Quick capture.** A global hotkey opening a minimal capture window, plus paste-a-screenshot-to-
 entry. The friction between having a thought and recording it is where most notes die.
