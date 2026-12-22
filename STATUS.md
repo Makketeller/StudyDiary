@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-22 · **Version:** 0.5.0 released · **Tests:** 590 green · **Repo:** 281 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.5.0 released, 0.6.0 built · **Tests:** 664 green · **Repo:** 291 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the new look (0.5.0) in ROADMAP.
+- Everything after free practice and filtering (0.6.0) in ROADMAP.
+- 0.6.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -30,6 +32,15 @@ for 0.1.0). Everything it says stays true, since the file is unchanged, but its 
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
 ## Decided this session
+
+**0.6.0** (2026-12-22) adds free practice and filtering. The rules are in DESIGN §4, §5 and §10:
+
+- **One filter, on the diary's list.** Practice, a review of only these and the export take what the
+  list shows.
+- **The Review button always starts with everything,** and a filtered review lasts one session.
+- **More than ten ready opens with two;** "keep going" is then an ordinary session.
+- **No filter reads review history** for now.
+- **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
@@ -87,7 +98,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.6.0, free practice and filtering** (ROADMAP).
+**Try 0.6.0 and release it.** Then 0.7.0 (ROADMAP).
 
 Open, not blocking:
 

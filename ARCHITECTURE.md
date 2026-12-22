@@ -935,8 +935,17 @@ are part of the rows, so the list stays one list with one selection. `Entry` is 
 announces no changes, so the diary replaces its row to have it drawn again.
 
 **A session is one view over one base too.** `SessionViewModel` serves entries one at a time:
-prompt, reveal, answer, tagging, undo. `ReviewViewModel` says which entries come and what an answer
-means.
+prompt, reveal, answer, tagging, undo. `ReviewViewModel` and `PracticeViewModel` say which entries
+come and what an answer means. Only the first is handed a scheduler and a ladder. The second cannot
+move a box because it has nothing to move one with, which is DESIGN §4's enforcement by absence as a
+constructor. A session gets its entries when it starts and goes through those to its end.
+
+**`FilterViewModel` holds what is asked, and answers whether an entry matches.** There is one, on the
+diary. `Entries` stays every entry and `Rows` becomes the ones shown, and whatever acts on the
+filter, a review, practice or the export, is handed the entries in `Rows`. So what the list shows is
+what they get, without a second reading of the filter. A new kind of question is a property, a line
+in `Matches` and one in `Parts`, which puts the filter into words. `Rows` is replaced as a whole when
+the filter changes, because a list control draws a new collection once and an altered one row by row.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it
