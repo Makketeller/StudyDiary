@@ -158,6 +158,7 @@ public class ReviewViewModelShould
     public async Task TellTheListToDrawATaggedEntryAgain()
     {
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]));
+        diary.SelectedEntry = null;
         var redrawn = new List<object?>();
         diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
         diary.StartReview();
@@ -176,7 +177,167 @@ public class ReviewViewModelShould
         var review = await AReview(new InMemoryEntryStore(
             [AnEntry("", daysAgo: 1, body: "A")]));
 
-        Assert.Equal("What did you write on 2026-10-08?", review.Prompt);
+        Assert.Equal("What did you write on Thursday 8 October 2026?", review.Prompt);
+    }
+
+    [Fact]
+    public async Task SayWhenATitledEntryWasWritten()
+    {
+        var review = await AReview(new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]));
+
+        Assert.Equal("Q", review.Prompt);
+        Assert.Equal("You wrote this on Thursday 8 October 2026", review.WrittenOn);
+    }
+
+    // There the day is the question, and once is enough.
+    [Fact]
+    public async Task NotSayTwiceWhenAnUntitledEntryWasWritten()
+    {
+        var review = await AReview(new InMemoryEntryStore([AnEntry(" ", daysAgo: 1)]));
+
+        Assert.Null(review.WrittenOn);
+    }
+
+    [Fact]
+    public async Task OfferOnlyWhatCanBeDoneNow()
+    {
+        var review = await AReview(new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]));
+        Assert.Equal((true, false, false, true), Offers(review));
+
+        review.Reveal();
+        Assert.Equal((false, true, false, true), Offers(review));
+
+        // A 1 typed into the tags box must not pass the entry.
+        review.StartTagging();
+        Assert.Equal((false, false, false, false), Offers(review));
+
+        review.Tagging!.Cancel();
+        await review.AnswerAsync(ReviewOutcome.Pass);
+        Assert.Equal((false, false, true, true), Offers(review));
+
+        static (bool Reveal, bool Answer, bool Undo, bool Finish) Offers(ReviewViewModel review) =>
+            (review.CanReveal, review.CanAnswer, review.CanUndo, review.CanFinish);
+    }
+
+    [Theory]
+    [InlineData(1, ReviewOutcome.Pass, "Passed. Back in a week.")]
+    [InlineData(2, ReviewOutcome.Pass, "Passed. Back in a month.")]
+    [InlineData(3, ReviewOutcome.Pass, "Passed. Back in 6 months.")]
+    [InlineData(5, ReviewOutcome.Pass, "Passed. Back in a year.")]
+    [InlineData(5, ReviewOutcome.Fail, "Failed. Back tomorrow.")]
+    public async Task SayWhatAnAnswerDid(int box, ReviewOutcome outcome, string expected)
+    {
+        var entry = AnEntry("Q", daysAgo: 800);
+        entry.ApplyReview(new ReviewState(box, Today.AddDays(-700)));
+        var review = await AReview(new InMemoryEntryStore([entry]));
+
+        await review.AnswerAsync(outcome);
+
+        Assert.Equal(expected, review.LatestAnswer);
+    }
+
+    [Fact]
+    public async Task BringAnUndoneEntryBackWithItsAnswerShowing()
+    {
+        var store = new InMemoryEntryStore(ReadyEntries(3));
+        var review = await AReview(store);
+        var entry = review.CurrentEntry!;
+        var state = entry.ReviewState;
+        review.Reveal();
+        await review.AnswerAsync(ReviewOutcome.Fail);
+
+        await review.UndoAsync();
+
+        Assert.Same(entry, review.CurrentEntry);
+        Assert.True(review.IsRevealed);
+        Assert.Equal(state, entry.ReviewState);
+        Assert.Empty(store.HistoryOf(entry.Id));
+    }
+
+    [Fact]
+    public async Task KeepOnlyTheAnswerGivenAfterAnUndo()
+    {
+        var store = new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]);
+        var review = await AReview(store);
+        var entry = review.CurrentEntry!;
+        await review.AnswerAsync(ReviewOutcome.Fail);
+        await review.UndoAsync();
+
+        await review.AnswerAsync(ReviewOutcome.Pass);
+
+        Assert.Equal(ReviewOutcome.Pass, Assert.Single(store.HistoryOf(entry.Id)).Outcome);
+        Assert.Equal(2, entry.ReviewState.Box);
+    }
+
+    [Fact]
+    public async Task UndoTheLastAnswerOfASession()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(11)));
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.True(review.CanKeepGoing);
+
+        await review.UndoAsync();
+
+        Assert.False(review.IsSessionOver);
+        Assert.False(review.CanKeepGoing);
+        Assert.Same(served[^1], review.CurrentEntry);
+    }
+
+    [Fact]
+    public async Task UndoTheLastAnswerOnceKeptGoing()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(11)));
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        review.KeepGoing();
+        var next = review.CurrentEntry;
+
+        await review.UndoAsync();
+        Assert.Same(served[^1], review.CurrentEntry);
+
+        await review.AnswerAsync(ReviewOutcome.Pass);
+        Assert.Same(next, review.CurrentEntry);
+    }
+
+    [Fact]
+    public async Task ServeEveryEntryOnceMoreAfterAnUndo()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(3)));
+        await review.AnswerAsync(ReviewOutcome.Fail);
+
+        await review.UndoAsync();
+
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.Equal(3, served.Distinct().Count());
+        Assert.Equal(3, served.Count);
+    }
+
+    [Fact]
+    public async Task UndoOnlyTheLatestAnswer()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(3)));
+        await review.AnswerAsync(ReviewOutcome.Pass);
+        await review.AnswerAsync(ReviewOutcome.Pass);
+
+        await review.UndoAsync();
+
+        Assert.False(review.CanUndo);
+        Assert.Null(review.LatestAnswer);
+        await Assert.ThrowsAsync<InvalidOperationException>(review.UndoAsync);
+    }
+
+    [Fact]
+    public async Task KeepTagsGivenBeforeAnUndo()
+    {
+        var store = new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]);
+        var review = await AReview(store);
+        review.StartTagging();
+        review.Tagging!.Tags = "chemistry";
+        await review.Tagging.SaveAsync();
+        await review.AnswerAsync(ReviewOutcome.Fail);
+
+        await review.UndoAsync();
+
+        Assert.Equal([new Tag("chemistry")], review.Tags);
     }
 
     // 00:30 at +02:00, as in DiaryViewModelShould: the local day is the 9th.
@@ -186,7 +347,7 @@ public class ReviewViewModelShould
     private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
 
     private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store)
     {

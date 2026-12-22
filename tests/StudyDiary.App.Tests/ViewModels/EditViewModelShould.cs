@@ -167,10 +167,10 @@ public class EditViewModelShould
     {
         var diary = await DiaryViewModel.LoadAsync(
             _store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
         diary.SelectedEntry = _entry;
         diary.StartEdit();
 
-        return Assert.IsType<EditViewModel>(diary.Edit);
+        return Assert.IsType<EditViewModel>(diary.Writing);
     }
 }

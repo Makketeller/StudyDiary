@@ -70,126 +70,137 @@ public class DiaryWindowViewModelShould
             diary.Entries.Select(entry => entry.Title));
     }
 
-    [Theory]
-    [InlineData("", "")]
-    [InlineData("   ", "   ")]
-    [InlineData("", "   ")]
-    [InlineData("   ", "")]
-    public async Task RefuseToAddAnEntryWithNeitherTitleNorBody(string title, string body)
+    [Fact]
+    public async Task PutANewEntryAtTheTop()
     {
-        var diary = await AnEmptyDiary();
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Older", Now.AddDays(-1))]));
 
-        diary.NewTitle = title;
-        diary.NewBody = body;
+        await Add(diary, "New");
 
-        Assert.False(diary.CanAddEntry);
+        Assert.Equal(new[] { "New", "Older" }, diary.Entries.Select(entry => entry.Title));
     }
 
-    [Theory]
-    [InlineData("Q", "")]
-    [InlineData("", "A")]
-    [InlineData("Q", "A")]
-    public async Task AllowAddingAnEntryWithAtLeastOneOfTitleOrBody(string title, string body)
+    [Fact]
+    public async Task SelectTheEntryJustAdded()
     {
-        var diary = await AnEmptyDiary();
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Older", Now.AddDays(-1))]));
 
-        diary.NewTitle = title;
-        diary.NewBody = body;
+        await Add(diary, "New");
 
-        Assert.True(diary.CanAddEntry);
+        Assert.Equal("New", diary.SelectedRow?.Title);
     }
 
-    [Theory]
-    [InlineData("Q", "")]
-    [InlineData("", "A")]
-    public async Task AnnounceThatAddingBecamePossible(string title, string body)
+    [Fact]
+    public async Task LayTheWritingSheetOverADiaryThatStaysInSight()
     {
         var diary = await AnEmptyDiary();
         var announced = new List<string?>();
         diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
 
-        diary.NewTitle = title;
-        diary.NewBody = body;
+        diary.StartNewEntry();
 
-        Assert.Contains(nameof(DiaryViewModel.CanAddEntry), announced);
+        Assert.IsType<NewEntryViewModel>(diary.Writing);
+        Assert.False(diary.IsBrowsing);
+        Assert.True(diary.ShowsDiary);
+        Assert.Contains(nameof(DiaryViewModel.IsBrowsing), announced);
     }
 
     [Fact]
-    public async Task PutANewEntryAtTheTop()
+    public async Task StartOnTheNewestEntry()
     {
-        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Older", Now.AddDays(-1))]));
-        diary.NewTitle = "New";
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("Older", Now.AddDays(-1)), AnEntry("Newest", Now)]));
 
-        await diary.AddEntryAsync();
-
-       Assert.Equal(new[] { "New", "Older" }, diary.Entries.Select(entry => entry.Title));
+        Assert.Equal("Newest", diary.SelectedRow?.Title);
     }
 
     [Fact]
-    public async Task KeepANewEntryInTheStore()
+    public async Task HeadTheFirstEntryOfEachDayWithThatDay()
     {
-        var store = new InMemoryEntryStore([]);
-        var diary = await ADiary(store);
-        diary.NewTitle = "Q";
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddMinutes(-10)), AnEntry("C", Now.AddDays(-1)),
+             AnEntry("D", Now.AddYears(-1))]));
 
-        await diary.AddEntryAsync();
-
-        var kept = Assert.Single(await store.GetAllAsync());
-        Assert.Equal(diary.Entries[0].Id, kept.Id);
+        Assert.Equal(
+            new[] { "Today", null, "Thursday 8 October", "Thursday 9 October 2025" },
+            HeadingsOf(diary));
     }
 
     [Fact]
-    public async Task ClearTheBoxesOnceAnEntryIsAdded()
+    public async Task MoveTheHeadingToAnEntryAddedAboveTheOthersOfItsDay()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Older", Now.AddMinutes(-10))]));
+
+        await Add(diary, "New");
+
+        Assert.Equal(new[] { "Today", null }, HeadingsOf(diary));
+        Assert.Equal(new[] { "New", "Older" }, diary.Rows.Select(row => row.Title));
+    }
+
+    [Fact]
+    public async Task PassTheHeadingOnWhenTheFirstEntryOfADayIsDeleted()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddMinutes(-10))]));
+        diary.AskToDeleteEntry();
+
+        await diary.DeleteEntryAsync();
+
+        Assert.Equal(new[] { "Today" }, HeadingsOf(diary));
+        Assert.Equal("B", Assert.Single(diary.Rows).Title);
+    }
+
+    [Fact]
+    public async Task NoLongerCallADayTodayOnceItIsYesterday()
+    {
+        var clock = new ManualTimeProvider(Now);
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddMinutes(-10))]), clock: clock);
+        var selected = diary.SelectedEntry;
+        clock.Advance(TimeSpan.FromDays(1));
+
+        diary.NoticeANewDay();
+
+        Assert.Equal(new[] { "Friday 9 October", null }, HeadingsOf(diary));
+        Assert.Same(selected, diary.SelectedEntry);
+    }
+
+    [Fact]
+    public async Task SelectAnEntryByItsRow()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(
+            [AnEntry("A", Now), AnEntry("B", Now.AddDays(-1))]));
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        diary.SelectedRow = diary.Rows[1];
+
+        Assert.Same(diary.Entries[1], diary.SelectedEntry);
+        Assert.Contains(nameof(DiaryViewModel.SelectedRow), announced);
+    }
+
+    [Fact]
+    public async Task OpenAndCloseTheThemePickerWithTheSameButton()
     {
         var diary = await AnEmptyDiary();
-        diary.NewTitle = "Q";
-        diary.NewBody = "A";
-        diary.NewTags = "chemistry";
 
-        await diary.AddEntryAsync();
+        diary.ToggleThemePicker();
+        Assert.NotNull(diary.ThemePicker);
 
-        Assert.Equal("", diary.NewTitle);
-        Assert.Equal("", diary.NewBody);
-        Assert.Equal("", diary.NewTags);
-    }
-
-
-    [Fact]
-    public async Task KeepANewEntrysTags()
-    {
-        var store = new InMemoryEntryStore([]);
-        var diary = await ADiary(store);
-        diary.NewTitle = "Q";
-        diary.NewTags = "#chemistry, exam-january";
-
-        await diary.AddEntryAsync();
-
-        var kept = Assert.Single(await store.GetAllAsync());
-        Assert.Equal([new Tag("chemistry"), new Tag("exam-january")], kept.Tags);
+        diary.ToggleThemePicker();
+        Assert.Null(diary.ThemePicker);
     }
 
     [Fact]
-    public async Task NotCountTagsAsSomethingToAdd()
+    public async Task CloseTheThemePickerWhenAReviewStarts()
     {
         var diary = await AnEmptyDiary();
+        diary.ToggleThemePicker();
 
-        diary.NewTags = "chemistry";
+        diary.StartReview();
 
-        Assert.False(diary.CanAddEntry);
-    }
-
-    [Fact]
-    public async Task DateANewEntryByTheLocalDay()
-    {
-        var diary = await AnEmptyDiary();
-        diary.NewTitle = "Q";
-
-        await diary.AddEntryAsync();
-
-        var entry = Assert.Single(diary.Entries);
-        Assert.Equal(new DateOnly(2026, 10, 9), entry.CreatedOn);
-        Assert.Equal(Now, entry.CreatedAt);
-        Assert.Equal(TimeSpan.FromHours(2), entry.CreatedAt.Offset);
+        Assert.Null(diary.ThemePicker);
+        Assert.False(diary.ShowsDiary);
     }
 
     [Fact]
@@ -198,7 +209,9 @@ public class DiaryWindowViewModelShould
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
         var announced = new List<string?>();
         diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        diary.SelectedEntry = null;
         Assert.False(diary.CanDeleteEntry);
+        announced.Clear();
 
         diary.SelectedEntry = diary.Entries[0];
 
@@ -268,7 +281,9 @@ public class DiaryWindowViewModelShould
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
         var announced = new List<string?>();
         diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        diary.SelectedEntry = null;
         Assert.False(diary.CanEditEntry);
+        announced.Clear();
 
         diary.SelectedEntry = diary.Entries[0];
 
@@ -277,7 +292,7 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
-    public async Task EditTheSelectedEntryInPlaceOfTheList()
+    public async Task EditTheSelectedEntryOnTheWritingSheet()
     {
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
         var announced = new List<string?>();
@@ -286,7 +301,7 @@ public class DiaryWindowViewModelShould
 
         diary.StartEdit();
 
-        Assert.Equal("Q", diary.Edit?.Title);
+        Assert.Equal("Q", diary.Writing?.Title);
         Assert.False(diary.IsBrowsing);
         Assert.Contains(nameof(DiaryViewModel.IsBrowsing), announced);
     }
@@ -297,11 +312,11 @@ public class DiaryWindowViewModelShould
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
         diary.SelectedEntry = diary.Entries[0];
         diary.StartEdit();
-        diary.Edit!.Title = "New Q";
+        diary.Writing!.Title = "New Q";
 
-        await diary.Edit.SaveAsync();
+        await diary.Writing.SaveAsync();
 
-        Assert.Null(diary.Edit);
+        Assert.Null(diary.Writing);
         Assert.True(diary.IsBrowsing);
         Assert.Same(diary.Entries[0], diary.SelectedEntry);
     }
@@ -313,7 +328,7 @@ public class DiaryWindowViewModelShould
         diary.SelectedEntry = diary.Entries[0];
         diary.StartEdit();
 
-        diary.Edit!.Cancel();
+        diary.Writing!.Cancel();
 
         Assert.True(diary.IsBrowsing);
     }
@@ -325,9 +340,9 @@ public class DiaryWindowViewModelShould
             [AnEntry("A", Now), AnEntry("B", Now.AddDays(-1)), AnEntry("C", Now.AddDays(-2))]));
         diary.SelectedEntry = diary.Entries[1];
         diary.StartEdit();
-        diary.Edit!.Title = "New B";
+        diary.Writing!.Title = "New B";
 
-        await diary.Edit.SaveAsync();
+        await diary.Writing.SaveAsync();
 
         Assert.Equal(new[] { "A", "New B", "C" }, diary.Entries.Select(entry => entry.Title));
     }
@@ -342,11 +357,27 @@ public class DiaryWindowViewModelShould
         diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
         diary.SelectedEntry = diary.Entries[0];
         diary.StartEdit();
-        diary.Edit!.Title = "New Q";
+        diary.Writing!.Title = "New Q";
 
-        await diary.Edit.SaveAsync();
+        await diary.Writing.SaveAsync();
 
         Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
+    }
+
+    [Fact]
+    public async Task ShowTheNewWordsOfAnEditedEntryOnThePage()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
+        diary.StartEdit();
+        diary.Writing!.Title = "New Q";
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        await diary.Writing.SaveAsync();
+
+        Assert.Equal("New Q", diary.SelectedRow?.Title);
+        Assert.Equal("Today", diary.SelectedRow?.DayHeading);
+        Assert.Contains(nameof(DiaryViewModel.SelectedRow), announced);
     }
 
     [Fact]
@@ -355,7 +386,9 @@ public class DiaryWindowViewModelShould
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", Now)]));
         var announced = new List<string?>();
         diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        diary.SelectedEntry = null;
         Assert.False(diary.CanTagEntry);
+        announced.Clear();
 
         diary.SelectedEntry = diary.Entries[0];
 
@@ -440,11 +473,21 @@ public class DiaryWindowViewModelShould
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>
         Entry.Create(title, "Body", DateOnly.FromDateTime(createdAt.DateTime), createdAt);
 
+    private static async Task Add(DiaryViewModel diary, string title)
+    {
+        diary.StartNewEntry();
+        diary.Writing!.Title = title;
+        await diary.Writing.SaveAsync();
+    }
+
+    private static IEnumerable<string?> HeadingsOf(DiaryViewModel diary) =>
+        diary.Rows.Select(row => row.DayHeading);
+
     private static Task<DiaryViewModel> ADiary(
-        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null) =>
+        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null) =>
         DiaryViewModel.LoadAsync(
-            store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker());
+            store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
 
     private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
 }
