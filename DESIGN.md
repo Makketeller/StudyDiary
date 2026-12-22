@@ -362,11 +362,11 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
-  been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, and
-  an `attachments/` folder once images ship.
+  been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
+  `lock` file that says the diary is open, and an `attachments/` folder once images ship.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
-  data" action, an export action — rather than making them hunt through app-data folders.
+  data" action, a backup action — rather than making them hunt through app-data folders.
 - **Import COPIES, never moves, by default.** Moving would silently delete the user's only
   backup from where they put it. "Move" may exist later only as an explicit, clearly-labelled
   option. Restore must never be able to destroy the source it restored from.
@@ -387,6 +387,7 @@ attachments/      once images ship
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
+lock              empty; held while the diary is open — see One window per diary
 ```
 The header carries `schemaVersion`, the profile id and name, and an `encryption` field (`"none"`
 in MVP). **The payload is one self-contained blob**, which is what "encryption-ready schema"
@@ -425,7 +426,7 @@ with a checkbox.
 
 | | Backup | Share |
 |---|---|---|
-| Contains | the whole data folder — header, payload and attachments | entries and tags only |
+| Contains | the whole data folder, except the app's own recovery copies | entries and tags only |
 | Purpose | your own safety net | handing material to someone studying the same thing |
 | Lands as | a profile | entries inside the recipient's current profile |
 
@@ -452,6 +453,44 @@ smaller loss than a refusal, and the sender's copy is untouched either way. A sh
 damaged rather than new is still refused, like any file that will not parse. A non-additive
 change to the share format would need its own answer; nothing planned is one.
 
+### A backup is one zip file
+
+**DECIDED.** A folder of loose files is easy to copy half of; one file is moved, mailed to
+yourself or dropped on a stick whole. It is an ordinary zip holding the profile's folder as it
+is, so any computer can open it and read the JSON inside without this app.
+
+- **Everything in the profile's folder is in it,** whatever later releases add, with three
+  exceptions. `recovery/` is left out: those copies protect against a mistake on this machine,
+  and thirty old versions of the diary would make every backup many times its size. The `lock`
+  file and half-written temporary files are left out because they mean nothing anywhere else.
+  `damaged/` and `pre-upgrade/` are in it, because nothing else holds what they hold.
+- **It is checked before it counts.** A backup is read back with the same check a profile faces
+  when it opens, and only then given its name, so a file with a backup's name is a whole backup.
+
+### Automatic backups
+
+**The user chooses a folder and the app keeps backups there by itself (DECIDED).** A button only
+protects someone who remembers to press it. Off until a folder is chosen, and never asked for.
+The app never talks to a network: if the folder belongs to a synced service, that is the
+service's doing and the user's choice.
+
+- **Taken when the diary has changed since the last one:** when the app closes, when it opens if
+  closing did not manage it, and once a day while it stays open. The app compares the diary with
+  the newest backup rather than remembering whether it made one, so a crash, a stick that was
+  not plugged in and a deleted backup are all made good the same way. A diary with no entries is
+  not backed up, since there is nothing to lose.
+- **The app writes only inside a folder it makes itself,** `StudyDiary backups`, in the folder the
+  user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. A new diary on a new computer therefore never
+  crowds out the backups of the old one.
+- **The newest ten are kept, and the first of each of the last twelve months that has one.** Older
+  ones are deleted. This is the second exception to nothing being deleted automatically (below).
+- **A chosen folder that is missing is never created.** A stick that is not plugged in would
+  otherwise get its backups on the very disk they are meant to outlive.
+- **A failed backup is a sentence, not a number.** While the last try failed, the diary says that
+  the backup did not work, why, and that the diary itself is saved. It never says how long ago
+  the last good one was, because that figure only grows (§5). The date of the newest backup is
+  on the "Your data" screen for whoever looks for it.
+
 ### Restore is not the same as import
 
 Both start with a file picker, and the app cannot tell from the file which the user meant. So it
@@ -465,6 +504,8 @@ asks, in the user's words rather than the format's:
   profiles. Restoring over the wrong profile is one
   misclick away and there is no cloud
   to recover from; the copy is what makes it undoable.
+  The copy is a backup like any other, one zip file, so
+  undoing a restore is restoring that file.
   Pre-restore copies are kept and never removed
   automatically —  same reasoning as orphaned attachments below: a local-first app with no undo
   should not delete things the user did not point at.
@@ -474,6 +515,55 @@ asks, in the user's words rather than the format's:
   share file has no profile to be.
 
 Restoring into the current profile never merges. It replaces. Merging is sync (§11).
+
+**What a restore replaces is the diary: the header and the payload.** The archives beside them,
+`damaged/` and `pre-upgrade/`, gain whatever the backup holds and lose nothing, and `recovery/`
+stays. A restore therefore deletes no file, and a crash in the middle of one leaves either the
+old diary or the restored one.
+
+**Going back to one of the app's own recovery copies is a restore too,** with the same question
+and the same copy kept first. The app offers every recovery copy that opens, not only the
+newest: the newest is right after a damaged file, and wrong after a mistake noticed days later.
+
+### Bringing back one entry
+
+**An entry that is gone can be brought back from any copy (DECIDED),** a recovery copy or a
+backup, with its box and its review history as that copy holds them. Everything written since
+stays.
+
+- **Only entries that are gone are offered.** Bringing back an older version of one that still
+  exists would mean choosing between two histories of the same entry, which is merging (§11).
+- **No trash can.** A "deleted" marker in the file is one that every list and the ready pool must
+  remember to skip, and forgetting once puts deleted entries into review.
+
+### A readable export
+
+**One markdown file per entry (DECIDED):** its title, the day it was written, its tags and its body,
+in a new folder where the user chooses. It is what makes leaving easy for someone who does not
+read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
+offered. Nothing reads it back in.
+
+### The format is written down
+
+**`FORMAT.md` describes every file and key (DECIDED),** so a diary can be read without the app, from
+a short script in ten years, say. It is its own file because its reader is someone holding a diary
+and not this project. It says what each value is; why is said here.
+
+### Settings are not part of the diary
+
+**What belongs to this computer rather than to a diary lives in `settings.json`, beside the
+profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
+nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
+needs. If it cannot be read the app starts with none set, says so, and leaves the file alone until
+the user chooses a setting again.
+
+### One window per diary
+
+**While a diary is open, a second copy of the app says it is already open, and opens nothing
+(DECIDED).** Two windows would each hold their own version in memory, and whichever saved last
+would silently wipe out the other's changes. The lock is held by the operating system on a file
+in the profile's folder and is let go when the app ends, a crash included. A lock that is only a
+file existing would outlive a crash and lock the user out of their own diary.
 
 ### Attachments live beside the file, not inside it
 
@@ -612,6 +702,10 @@ the app keeps its own copies and offers one back.
 - **Checked once, when a profile opens.** The app reads the files only then and holds everything
   in memory afterwards, so that is the only moment damage can matter. An edit made while the app
   is running is simply overwritten by the next save. No watching, no polling.
+- **A file that opens but was changed outside the app is reported, not refused (DECIDED).** When a
+  profile opens, the app compares it with its own newest copy and says how many entries are gone,
+  new or different. It cannot tell a mistake from an edit made on purpose, so it undoes nothing:
+  the copies are still there, and an entry that is gone can be brought back.
 - **Recovery copies are the app's own, kept in the profile's `recovery/` folder.** Not hidden —
   a file cannot be hidden from the person who owns the machine, and trying would contradict §1 —
   just out of the way and named for what they are. Each is a byte-for-byte copy of `profile.json`
@@ -619,7 +713,8 @@ the app keeps its own copies and offers one back.
   above: if the payload is ever encrypted, so are its copies. Attachments are not copied; a save
   never rewrites them, and a missing one already has its own answer. Each copy is a folder
   holding the two files, named for when it was taken like a damaged folder
-  (`2026-10-08_14-30-12`), and is taken once a save has succeeded, so the newest copy is always
+  (`2026-10-08_14-30-12+0200`: the local time, then how far it is from UTC, so the hour that
+  comes twice when clocks go back still sorts), and is taken once a save has succeeded, so the newest copy is always
   the last good save.
 - **A copy is taken at every save, and two kinds are kept:** the newest twenty-five, and the
   first copy of each of the last seven days the app was used. The newest copy alone means a
@@ -669,7 +764,7 @@ the app keeps its own copies and offers one back.
   as pre-restore copies. Both files are kept as found, byte for byte, not only the one that
   broke: restoring a copy replaces both, so a hand-edit in the healthy one would otherwise be
   lost. They go into the profile's `damaged/` folder, one folder per time damage is found,
-  named for when (`2026-10-07_14-30-12`), and never into `recovery/`: the app may delete
+  named for when (`2026-10-07_14-30-12+0200`), and never into `recovery/`: the app may delete
   recovery copies and never these, and separate folders make that a matter of where files
   live. Opening the same damaged diary twice keeps it twice; the copies are small, and every
   message points at a path that is real. With neither file there, as when both were deleted
@@ -684,10 +779,12 @@ the app keeps its own copies and offers one back.
   That is why the version is read before anything else is checked:
   a newer file carries keys this app has never seen, and judged by
   the unknown-key rule it would look damaged.
-- **The app may delete its own older recovery copies, and nothing else.** The one exception to
-  nothing being deleted automatically, and narrow on purpose: a recovery copy is a file the app
-  made for itself and the user never placed, and it is only removed once newer ones exist. The
-  damaged file, pre-upgrade and pre-restore copies and attachments are never removed by the app.
+- **The app may delete its own older recovery copies and its own older automatic backups, and
+  nothing else.** The two exceptions to nothing being deleted automatically, and narrow on
+  purpose: both are files the app made by itself and the user never placed, in folders the app
+  made, and one is only removed once newer ones exist. The damaged file, pre-upgrade and
+  pre-restore copies, backups the user made with the button, and attachments are never removed by
+  the app.
 
 **Recovery copies are not a backup.** They sit on the same disk as the file they protect, so they
 cover a mistake in the file or a bug in the app, and nothing about the disk failing. A backup is
@@ -861,9 +958,9 @@ undecided — if it appears below, no decision exists yet.
 - **Name** for the app (the code name `StudyDiary` is settled). *Needed before the app is handed
   to a stranger*, since renaming a public repo's product identity
   gets more expensive with every user.
-- **Where does `session cap` live?** It has no home in the file format — §7's payload lists
-  entries, history and DayLogs only. It is a serving concern rather than a scheduling one, so
-  app-wide (a separate file) is the likely answer, but it is unwritten.
+- **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
+  §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
+  same cap is unexamined.
 - **How the foot-in-the-door batch hands over to "keep going".** §4 opens a large pool with a
   tiny first batch (~2) and pulls more "in small steps", while "keep going" starts a full
   session. Small steps after the first batch put a second number in the app; a full session
@@ -891,10 +988,6 @@ undecided — if it appears below, no decision exists yet.
   to the recipient's DayLogs for that day (§8), which is either a pleasant accident or a small lie
   about your own diary. The alternative — keeping the sender's date — links to DayLogs the
   recipient never wrote. Unexamined; nothing depends on it before shared import ships.
-- **Does a backup carry `recovery/`?** §7 defines a backup as the whole folder, and the folder
-  holds the app's own recovery copies. Carrying them makes a backup bigger and brings old copies
-  into the restored profile; leaving them out makes "the whole folder" not quite true. Nothing
-  depends on it before backup ships.
 
 ---
 
@@ -956,6 +1049,21 @@ reach until a second release exists. Writing it every time, first, needs neither
 second small write and rename per save.
 
 Reopen only if the extra write turns out to cost something measurable.
+
+### 2026-12-22 — The app may delete its own automatic backups
+
+§7 originally let the app delete its own older recovery copies and nothing else.
+
+The defect: automatic backups keep several versions in a folder the user chose, and with nothing
+ever deleted the folder grows until a stick or a synced service is full, at which point backups
+stop, which is the failure they exist to prevent.
+
+Never deleting and leaving the cleaning to the user was considered. It was rejected because the
+person it asks to tidy a folder of dated files is the one automatic backups are for. The rule
+stays narrow: the app deletes only files with a name it gave, only in a folder it made, and only
+once newer ones exist. Backups made with the button are the user's, and are never touched.
+
+Reopen if anyone loses a backup they wanted to it.
 
 ### 2026-12-22 — The latest review event can be removed
 

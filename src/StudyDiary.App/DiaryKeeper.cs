@@ -1,0 +1,256 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
+using StudyDiary.Domain.Scheduling;
+using System.Diagnostics;
+
+namespace StudyDiary.App;
+
+/// <summary>
+/// Opens the diary, shows it, and does for the screens what reaches the disk:
+/// the one place that names the JSON store (ARCHITECTURE).
+/// </summary>
+internal sealed class DiaryKeeper : IDiaryKeeper
+{
+    // Written into profile.json on the first run, and shown only once
+    // there is a picker (DESIGN §6), or when a restore asks.
+    private const string DefaultProfileName = "Default";
+
+    private readonly MainWindowViewModel _window;
+    private readonly IFilePicker _files;
+    private readonly TimeProvider _clock;
+
+    private AppSettings? _settings;
+    private IProfileStore? _store;
+    private DiaryViewModel? _diary;
+
+    public DiaryKeeper(
+        MainWindowViewModel window, IFilePicker files, TimeProvider clock, string diaryFolder)
+    {
+        _window = window;
+        _files = files;
+        _clock = clock;
+        DiaryFolder = diaryFolder;
+    }
+
+    public string DiaryFolder { get; }
+
+    public string DiaryName => Store.ProfileName;
+
+    public string? BackupFolder => Settings.AutomaticBackupFolder;
+
+    public bool SettingsAreUnreadable => Settings.CouldNotBeRead;
+
+    private IProfileStore Store =>
+        _store ?? throw new InvalidOperationException("No diary is open.");
+
+    private AppSettings Settings =>
+        _settings ?? throw new InvalidOperationException("The settings are not loaded.");
+
+    /// <summary>
+    /// Opens the diary and shows whatever screen the outcome asks for.
+    /// </summary>
+    /// <param name="notice">Something to say above the diary, or null.</param>
+    public async Task OpenAsync(string? notice = null)
+    {
+        _settings = await AppSettings.LoadAsync(DiaryFolder);
+        var outcome = await JsonEntryStore.OpenAsync(DiaryFolder, _clock);
+
+        switch (outcome)
+        {
+            case OpenOutcome.Opened opened:
+                await ShowDiaryAsync(opened.Store, notice ?? NoticeOf(opened.Change));
+                break;
+
+            case OpenOutcome.NoProfile:
+                await ShowDiaryAsync(
+                    await JsonEntryStore.CreateAsync(DiaryFolder, DefaultProfileName, _clock),
+                    notice);
+                break;
+
+            case OpenOutcome.Newer newer:
+                _window.ShowNewer(new NewerViewModel(
+                    newer.FileSchemaVersion, newer.SupportedSchemaVersion));
+                break;
+
+            case OpenOutcome.Damaged damaged:
+                await ShowDamagedAsync(damaged);
+                break;
+
+            default:
+                throw new UnreachableException($"Open returned an unknown outcome: {outcome}");
+        }
+    }
+
+    /// <summary>
+    /// Makes today's automatic backup if the diary has been left open and has
+    /// none yet. Nothing when no diary is open.
+    /// </summary>
+    public Task BackUpOnceADayAsync() =>
+        _diary?.AutomaticBackup.RunOnceADayAsync() ?? Task.CompletedTask;
+
+    /// <summary>
+    /// Finishes whatever is being saved, after a last automatic backup. A
+    /// backup that fails is tried again, and spoken of, at the next start.
+    /// </summary>
+    public async Task CloseAsync()
+    {
+        if (_diary is null)
+            return;
+
+        await _diary.AutomaticBackup.RunAsync();
+        await Store.CloseAsync();
+    }
+
+    public async Task<IReadOnlyList<KeptCopy>> FindCopiesAsync() => await Task.Run(() =>
+    {
+        IEnumerable<KeptCopy> copies =
+        [
+            .. DiaryCopies.Recovery(DiaryFolder)
+                .Select(copy => new KeptCopy(copy, "StudyDiary's own copy")),
+            .. DiaryCopies.BeforeRestores(DiaryFolder)
+                .Select(copy => new KeptCopy(copy, "What a restore replaced")),
+            .. FindAutomaticBackups(),
+        ];
+
+        return copies.OrderByDescending(copy => copy.Copy.TakenAt).ToList();
+    });
+
+    public async Task<CopyCheck> CheckAsync(DiaryCopy copy) =>
+        await Task.Run(() => JsonEntryStore.CheckCopyAsync(copy));
+
+    public async Task RestoreAsync(DiaryCopy copy)
+    {
+        // The open store would write its own entries over the restored ones.
+        if (_store is not null)
+            await _store.CloseAsync();
+
+        try
+        {
+            await ShowDiaryAsync(
+                await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock), notice: null);
+        }
+        catch (Exception e) when (OutsideFailure.Is(e) && _store is not null)
+        {
+            // The closed store cannot go on, so the diary is opened afresh,
+            // as whatever is on disk. With no diary open, the damaged screen
+            // is still there to say it.
+            await OpenAsync($"The restore didn't work. {e.Message}");
+        }
+    }
+
+    public Task SetBackupFolderAsync(string? folder) =>
+        Settings.SetAutomaticBackupFolderAsync(folder);
+
+    // Off the UI thread, like everything that writes outside the data
+    // folder: a slow stick must not freeze the window.
+    public async Task BackUpAutomaticallyAsync()
+    {
+        if (BackupFolder is { } folder)
+            await Task.Run(() => Store.BackUpAutomaticallyAsync(folder));
+    }
+
+    public async Task<DateTime?> FindNewestBackupAsync() =>
+        BackupFolder is { } folder
+            ? await Task.Run(() => Store.NewestAutomaticBackup(folder)?.TakenAt)
+            : null;
+
+    public Task BackUpAsync(string file) => Task.Run(() => Store.BackUpAsync(file));
+
+    public Task<string> ExportAsync(string folder) => Task.Run(() => Store.ExportAsync(folder));
+
+    public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
+        [.. (await Store.FindLostEntriesAsync(copy))
+            .Select(lost => new LostEntryOffer(lost.Entry, () => Store.BringBackAsync(lost)))];
+
+    public async Task<IReadOnlyList<KeptFolder>> MeasureKeptFoldersAsync() =>
+        await Task.Run(() => DiaryCopies.KeptForever(DiaryFolder)
+            .Select(kept => new KeptFolder(kept.Folder, Holds(kept.Archive), kept.Bytes))
+            .ToList());
+
+    private static string Holds(Archive archive) => archive switch
+    {
+        Archive.Damaged => "Damaged files, as they were found",
+        Archive.PreRestore => "Diaries that a restore replaced",
+        Archive.PreUpgrade => "The diary as older versions left it",
+        _ => throw new UnreachableException($"Unknown archive: {archive}"),
+    };
+
+    // A stick that is not plugged in, or a folder that will not open, leaves
+    // the other copies to choose from.
+    private IEnumerable<KeptCopy> FindAutomaticBackups()
+    {
+        if (BackupFolder is not { } folder)
+            return [];
+
+        try
+        {
+            return DiaryCopies.AutomaticBackups(folder)
+                .Select(copy => new KeptCopy(
+                    copy,
+                    _store is null || _store.IsOwnAutomaticBackup(copy, folder)
+                        ? "Automatic backup"
+                        : "Automatic backup of an earlier or other diary"))
+                .ToList();
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            return [];
+        }
+    }
+
+    // The rest of the diary's world: the real scheduler, the shipped
+    // ladder, and the shared random source for serving.
+    private async Task ShowDiaryAsync(IProfileStore store, string? notice)
+    {
+        _store = store;
+        _diary = await DiaryViewModel.LoadAsync(
+            store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
+            keeper: this, _files, notice);
+        _window.ShowDiary(_diary);
+
+        // After the diary shows: what closing did not manage is made good
+        // now, and nobody waits for it.
+        await _diary.AutomaticBackup.RunAsync();
+    }
+
+    private async Task ShowDamagedAsync(OpenOutcome.Damaged damaged)
+    {
+        var offer = damaged.NewestPassingCopy is { } copy
+            ? new CopyOffer(copy.TakenAt, () => RestoreAsync(copy))
+            : null;
+        var copies = new CopiesViewModel(this, _files, _clock, DefaultProfileName);
+        _window.ShowDamaged(new DamagedViewModel(
+            damaged.Detail, damaged.KeptAt, offer, copies, _clock));
+
+        await copies.LoadAsync();
+    }
+
+    private static string? NoticeOf(OutsideChange? change)
+    {
+        if (change is null)
+            return null;
+
+        var parts = new List<string>();
+        if (change.Gone > 0)
+            parts.Add($"{Entries(change.Gone)} gone");
+        if (change.Added > 0)
+            parts.Add($"{Entries(change.Added)} new");
+        if (change.Changed > 0)
+            parts.Add($"{Entries(change.Changed)} different");
+
+        return "Your diary file is not as StudyDiary last saved it: "
+            + string.Join(", ", parts)
+            + ". If you changed it yourself, all is well. If not, \"Your data\" can bring back "
+            + "an entry or a whole copy.";
+    }
+
+    private static string Entries(int count) => count == 1 ? "1 entry is" : $"{count} entries are";
+}

@@ -1,0 +1,160 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+namespace StudyDiary.Data.Tests;
+
+public class AutomaticBackupsShould : IDisposable
+{
+    private readonly TestProfile _profile = new();
+
+    public void Dispose() => _profile.Dispose();
+
+    private string OurFolder => Path.Combine(_profile.Chosen, "StudyDiary backups");
+
+    private string[] BackupNames() =>
+        [.. AutomaticBackups.AllIn(_profile.Chosen).Select(backup => Path.GetFileName(backup.FilePath))];
+
+    // One more change and a backup of it, the given time after the last.
+    private async Task ChangeAndBackUpAfterAsync(IProfileStore store, TimeSpan wait)
+    {
+        _profile.Clock.Advance(wait);
+        await store.AddAsync(TestProfile.AnEntry());
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+    }
+
+    [Fact]
+    public async Task WriteOnlyInsideAFolderOfTheirOwn()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+
+        Assert.Equal([OurFolder], Directory.GetFileSystemEntries(_profile.Chosen));
+        Assert.Equal(["2026-12-22_14-30-00+0100.zip"], BackupNames());
+    }
+
+    [Fact]
+    public async Task BringEverythingBack()
+    {
+        var store = await _profile.CreateWithAsync("Phonons", "Magnons");
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Directory.Delete(_profile.Folder, recursive: true);
+
+        await JsonEntryStore.RestoreAsync(
+            _profile.Folder, AutomaticBackups.AllIn(_profile.Chosen)[^1], _profile.Clock);
+
+        Assert.Equal(["Phonons", "Magnons"], await _profile.TitlesOnDiskAsync());
+    }
+
+    [Fact]
+    public async Task SkipADiaryThatHasNotChanged()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        _profile.Clock.Advance(TimeSpan.FromDays(3));
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+
+        Assert.Single(BackupNames());
+    }
+
+    [Fact]
+    public async Task SkipADiaryWithNoEntries()
+    {
+        var store = await _profile.CreateAsync();
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+
+        Assert.Empty(Directory.GetFileSystemEntries(_profile.Chosen));
+    }
+
+    [Fact]
+    public async Task ReplaceADamagedNewestBackupWithAnother()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        File.WriteAllText(AutomaticBackups.AllIn(_profile.Chosen)[0].FilePath, "half a file");
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+
+        Assert.Equal(2, BackupNames().Length);
+        Assert.IsType<CopyCheck.Passed>(
+            await JsonEntryStore.CheckCopyAsync(store.NewestAutomaticBackup(_profile.Chosen)!));
+    }
+
+    [Fact]
+    public async Task ReportAMissingFolderAndNotCreateIt()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        var stick = Path.Combine(_profile.Chosen, "stick");
+
+        await Assert.ThrowsAsync<DirectoryNotFoundException>(
+            () => store.BackUpAutomaticallyAsync(stick));
+
+        Assert.False(Directory.Exists(stick));
+    }
+
+    [Fact]
+    public async Task KeepTheNewestTenAndTheFirstOfTheMonth()
+    {
+        var store = await _profile.CreateAsync();
+        for (var i = 0; i < 13; i++)
+            await ChangeAndBackUpAfterAsync(store, TimeSpan.FromHours(1));
+
+        var names = BackupNames();
+
+        Assert.Equal(11, names.Length);
+        Assert.Equal("2026-12-22_15-30-00+0100.zip", names[0]);
+        Assert.Equal("2026-12-22_18-30-00+0100.zip", names[1]);
+    }
+
+    [Fact]
+    public async Task ReachBackTwelveMonths()
+    {
+        var store = await _profile.CreateAsync();
+        for (var i = 0; i < 40; i++)
+            await ChangeAndBackUpAfterAsync(store, TimeSpan.FromDays(15));
+
+        var oldest = AutomaticBackups.AllIn(_profile.Chosen)[0].TakenAt;
+        var newest = AutomaticBackups.AllIn(_profile.Chosen)[^1].TakenAt;
+
+        Assert.Equal(11, (newest.Year - oldest.Year) * 12 + newest.Month - oldest.Month);
+    }
+
+    [Fact]
+    public async Task NeverDeleteAFileTheyDidNotName()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        var mine = Path.Combine(Directory.GetDirectories(OurFolder)[0], "before the exam.zip");
+        File.WriteAllText(mine, "mine");
+
+        for (var i = 0; i < 13; i++)
+            await ChangeAndBackUpAfterAsync(store, TimeSpan.FromHours(1));
+
+        Assert.True(File.Exists(mine));
+    }
+
+    // After a lost disk the app starts a new diary. If its backups pushed
+    // out the old diary's, there would soon be nothing left to restore.
+    [Fact]
+    public async Task KeepTheBackupsOfAnotherDiaryApart()
+    {
+        await (await _profile.CreateWithAsync("Phonons")).BackUpAutomaticallyAsync(_profile.Chosen);
+        var old = AutomaticBackups.AllIn(_profile.Chosen)[0];
+        Directory.Delete(_profile.Folder, recursive: true);
+
+        var store = await _profile.CreateAsync();
+        Assert.Null(store.NewestAutomaticBackup(_profile.Chosen));
+        for (var i = 0; i < 13; i++)
+            await ChangeAndBackUpAfterAsync(store, TimeSpan.FromHours(1));
+
+        Assert.Equal(old, AutomaticBackups.AllIn(_profile.Chosen)[0]);
+        Assert.Equal(2, Directory.GetDirectories(OurFolder).Length);
+    }
+}

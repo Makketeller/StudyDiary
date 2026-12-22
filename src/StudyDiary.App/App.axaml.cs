@@ -7,21 +7,29 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 using StudyDiary.App.Views;
 using StudyDiary.Data;
-using StudyDiary.Domain.Scheduling;
-using System.Diagnostics;
 
 namespace StudyDiary.App;
 
 public partial class App : Application
 {
-    // Written into profile.json on the first run, and shown only once
-    // there is a picker (DESIGN §6).
-    private const string DefaultProfileName = "Default";
+    // How often an app left open looks whether today has its backup.
+    private static readonly TimeSpan DailyBackupCheck = TimeSpan.FromHours(1);
+
+    // How long closing waits for the last backup. A folder on a network that
+    // has gone away can hang for minutes, and the next start makes good
+    // whatever was missed (DESIGN §7).
+    private static readonly TimeSpan LongestWaitWhenClosing = TimeSpan.FromSeconds(10);
+
+    // Held for as long as the app runs. A field, because a lock nobody
+    // refers to would be let go when the garbage collector finds it.
+    private ProfileLock? _profileLock;
 
     public override void Initialize()
     {
@@ -34,24 +42,25 @@ public partial class App : Application
         {
             var viewModel = new MainWindowViewModel();
             var window = new MainWindow { DataContext = viewModel };
-            LastResortHandler.Install(window);
+            var lastResort = LastResortHandler.Install(window);
             desktop.MainWindow = window;
-            Open(viewModel);
+            Open(window, viewModel, lastResort);
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
     // The startup entry point: it only awaits, so anything OpenAsync
-    // thros reaches the last-resort handler (ARCHITECTURE).
-    private static async void Open(MainWindowViewModel viewModel) =>
-        await OpenAsync(viewModel);
+    // throws reaches the last-resort handler (ARCHITECTURE).
+    private async void Open(
+        Window window, MainWindowViewModel viewModel, LastResortHandler lastResort) =>
+        await OpenAsync(window, viewModel, lastResort);
 
-    // The composition root: the one place that names the real clock, the
-    // real data folder and the JSON store (ARCHITECTURE).
-    private static async Task OpenAsync(MainWindowViewModel viewModel)
+    // The composition root: the one place that names the real clock and the
+    // real data folder (ARCHITECTURE).
+    private async Task OpenAsync(
+        Window window, MainWindowViewModel viewModel, LastResortHandler lastResort)
     {
-        var clock = TimeProvider.System;
         var localAppData = Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData,
             Environment.SpecialFolderOption.Create);
@@ -63,48 +72,57 @@ public partial class App : Application
         var profileFolder = DataLayout.DefaultProfileFolder(localAppData);
 #endif
 
-        var outcome = await JsonEntryStore.OpenAsync(profileFolder, clock);
-
-        switch (outcome)
+        // Before anything reads the diary: a second copy of the app must not
+        // even look at files the first may be writing (DESIGN §7).
+        _profileLock = ProfileLock.TryTake(profileFolder);
+        if (_profileLock is null)
         {
-            case OpenOutcome.Opened opened:
-                viewModel.ShowDiary(await LoadDiaryAsync(opened.Store));
-                break;
-
-            case OpenOutcome.NoProfile:
-                var created = await JsonEntryStore.CreateAsync(profileFolder, DefaultProfileName, clock);
-                viewModel.ShowDiary(await LoadDiaryAsync(created));
-                break;
-
-            case OpenOutcome.Newer newer:
-                viewModel.ShowNewer(new NewerViewModel(
-                    newer.FileSchemaVersion, newer.SupportedSchemaVersion));
-                break;
-
-            case OpenOutcome.Damaged damaged:
-                var offer = damaged.NewestPassingCopy is { } copy
-                    ? new CopyOffer(copy.TakenAt, () => OpenCopyAsync(copy))
-                    : null;
-                viewModel.ShowDamaged(new DamagedViewModel(
-                    damaged.Detail, damaged.KeptAt, offer, clock));
-                break;
-
-            default:
-                throw new UnreachableException($"Open returned an unknown outcome: {outcome}");
+            viewModel.ShowAlreadyOpen();
+            return;
         }
 
-        // The rest of the diary's world: the real scheduler, the shipped
-        // ladder, and the shared random source for serving.
-        Task<DiaryViewModel> LoadDiaryAsync(IEntryStore store) =>
-            DiaryViewModel.LoadAsync(
-                store, clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared);
+        var keeper = new DiaryKeeper(
+            viewModel, new WindowFilePicker(window), TimeProvider.System, profileFolder);
+        CloseAfterLastBackup(window, keeper, lastResort);
+        await keeper.OpenAsync();
+        DispatcherTimer.Run(() => { BackUpOnceADay(keeper); return true; }, DailyBackupCheck);
+    }
 
-        // Restore stays here with the other JSON-store calls; the damaged
-        // screen holds only the offer (ARCHITECTURE).
-        async Task OpenCopyAsync(RecoveryCopy copy)
+    // The timer's entry point: it only awaits (ARCHITECTURE).
+    private static async void BackUpOnceADay(DiaryKeeper keeper) =>
+        await keeper.BackUpOnceADayAsync();
+
+    // Closing cannot await, so the first request is turned down, the keeper
+    // finishes, and the window is closed again.
+    private static void CloseAfterLastBackup(
+        Window window, DiaryKeeper keeper, LastResortHandler lastResort)
+    {
+        var isFinished = false;
+
+        window.Closing += async (_, closing) =>
         {
-            var restored = await JsonEntryStore.RestoreAsync(profileFolder, copy, clock);
-            viewModel.ShowDiary(await LoadDiaryAsync(restored));
-        }
+            // After a bug nothing more is written. When the computer is
+            // shutting down nothing is held up: the next start backs up.
+            if (isFinished || lastResort.HasFailed
+                || closing.CloseReason == WindowCloseReason.OSShutdown)
+                return;
+
+            closing.Cancel = true;
+            isFinished = true;
+            window.IsEnabled = false;
+            try
+            {
+                // Awaited twice: the first ends the wait, the second lets a
+                // bug in closing reach the last-resort handler.
+                await await Task.WhenAny(
+                    keeper.CloseAsync(), Task.Delay(LongestWaitWhenClosing));
+            }
+            finally
+            {
+                window.IsEnabled = true;
+            }
+
+            window.Close();
+        };
     }
 }

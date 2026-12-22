@@ -21,7 +21,7 @@ public class DamagedViewModelShould
     public void SayWhenTheOfferedCopyWasTaken(int day, string when)
     {
         var damaged = new DamagedViewModel(
-            ADetail(), KeptAt, AnOffer(new DateTime(2026, 10, day, 14, 30, 0)), AClock());
+            ADetail(), KeptAt, AnOffer(new DateTime(2026, 10, day, 14, 30, 0)), Copies(), AClock());
 
         Assert.Contains($"the most recent one is from {when}. Open that copy instead?", damaged.Message);
     }
@@ -29,7 +29,7 @@ public class DamagedViewModelShould
     [Fact]
     public void SayNoCopyOpensWhenNoneIsOffered()
     {
-        var damaged = new DamagedViewModel(ADetail(), KeptAt, offer: null, AClock());
+        var damaged = new DamagedViewModel(ADetail(), KeptAt, offer: null, Copies(), AClock());
 
         Assert.Contains("none of them could be opened either", damaged.Message);
         Assert.False(damaged.HasCopy);
@@ -39,7 +39,7 @@ public class DamagedViewModelShould
     [Fact]
     public void LeaveOutWhereFilesWereKeptWhenNoneWere()
     {
-        var damaged = new DamagedViewModel(ADetail(), keptAt: null, offer: null, AClock());
+        var damaged = new DamagedViewModel(ADetail(), keptAt: null, offer: null, Copies(), AClock());
 
         Assert.Null(damaged.KeptAtMessage);
     }
@@ -50,7 +50,7 @@ public class DamagedViewModelShould
     {
         var damaged = new DamagedViewModel(
             new DamageDetail("payload.json", 12, "$.entries[3].title", "LineNumber: 11"),
-            KeptAt, offer: null, AClock());
+            KeptAt, offer: null, Copies(), AClock());
 
         Assert.Contains("Line: 12", damaged.Details);
         Assert.Contains("Reader's message (it counts lines from 0): LineNumber: 11", damaged.Details);
@@ -63,7 +63,7 @@ public class DamagedViewModelShould
         var offer = new CopyOffer(
             new DateTime(2026, 10, 9, 14, 30, 0),
             () => { opened++; return Task.CompletedTask; });
-        var damaged = new DamagedViewModel(ADetail(), KeptAt, offer, AClock());
+        var damaged = new DamagedViewModel(ADetail(), KeptAt, offer, Copies(), AClock());
 
         await damaged.OpenCopyAsync();
 
@@ -77,6 +77,9 @@ public class DamagedViewModelShould
     // 14:00 on the 9th, local time at +02:00.
     private static ManualTimeProvider AClock() =>
         new(new DateTimeOffset(2026, 10, 9, 14, 0, 0, TimeSpan.FromHours(2)));
+
+    private static CopiesViewModel Copies() =>
+        new(new FakeDiaryKeeper(), new FakeFilePicker(), AClock(), "Physics");
 
     private static DamageDetail ADetail() =>
         new("payload.json", 3, "$.entries", "Unexpected character.");

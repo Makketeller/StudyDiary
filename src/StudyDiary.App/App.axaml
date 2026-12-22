@@ -41,6 +41,10 @@
         <Style Selector="ListBox">
             <Setter Property="Background" Value="Transparent" />
         </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
         <Style Selector="TextBlock.tag">
             <Setter Property="Foreground" Value="{DynamicResource TagForeground}" />
         </Style>

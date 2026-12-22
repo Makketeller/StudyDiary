@@ -1,0 +1,25 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace StudyDiary.Data;
+
+/// <summary>
+/// <c>settings.json</c> as it sits on disk. Every setting is optional, and a
+/// key from another version is carried through a save rather than refused:
+/// unlike the diary, nothing here is worth a lockout (DESIGN §7).
+/// </summary>
+internal sealed class SettingsDto
+{
+    public string? AutomaticBackupFolder { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
+}

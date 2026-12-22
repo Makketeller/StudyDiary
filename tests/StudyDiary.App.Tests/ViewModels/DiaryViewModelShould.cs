@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 using StudyDiary.Data.Tests;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Scheduling;
@@ -18,6 +19,42 @@ public class DiaryWindowViewModelShould
     // 00:30 at +02:00: still the 8th in UTC, so a day taken from UTC is wrong.
     private static readonly DateTimeOffset Now = new(2026, 10, 9, 0, 30, 0, TimeSpan.FromHours(2));
 
+
+    [Fact]
+    public async Task PutAnEntryThatCameBackWhereItWas()
+    {
+        var oldest = AnEntry("Oldest", new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero));
+        var middle = AnEntry("Middle", new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero));
+        var newest = AnEntry("Newest", new DateTimeOffset(2026, 10, 3, 9, 0, 0, TimeSpan.Zero));
+        var keeper = new FakeDiaryKeeper();
+        keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
+        keeper.LostEntries.Add(new LostEntryOffer(middle, () => Task.CompletedTask));
+        var diary = await ADiary(new InMemoryEntryStore([newest, oldest]), keeper);
+        await diary.OpenYourDataAsync();
+        var yourData = diary.YourData!;
+        yourData.Copies.Selected = yourData.Copies.Rows[0];
+        await yourData.FindLostEntriesAsync();
+        yourData.SelectedLostEntry = yourData.LostEntries[0];
+
+        await yourData.BringBackAsync();
+
+        Assert.Equal(
+            new[] { "Newest", "Middle", "Oldest" },
+            diary.Entries.Select(entry => entry.Title));
+    }
+
+    [Fact]
+    public async Task ShowYourDataInPlaceOfTheListUntilItIsFinished()
+    {
+        var diary = await AnEmptyDiary();
+
+        await diary.OpenYourDataAsync();
+        Assert.False(diary.IsBrowsing);
+
+        diary.YourData!.Finish();
+        Assert.True(diary.IsBrowsing);
+        Assert.Null(diary.YourData);
+    }
 
     [Fact]
     public async Task ListEntriesNewestFirst()
@@ -403,10 +440,11 @@ public class DiaryWindowViewModelShould
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>
         Entry.Create(title, "Body", DateOnly.FromDateTime(createdAt.DateTime), createdAt);
 
-    private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
+    private static Task<DiaryViewModel> ADiary(
+        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1));
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker());
 
     private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
 }

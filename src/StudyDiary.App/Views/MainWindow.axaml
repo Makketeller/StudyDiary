@@ -33,6 +33,126 @@
             </StackPanel>
         </DataTemplate>
 
+        <DataTemplate DataType="vm:AlreadyOpenViewModel">
+            <TextBlock Margin="16" TextWrapping="Wrap"
+                       Text="Your diary is already open in another StudyDiary window. Use that one, or close it and start StudyDiary again." />
+        </DataTemplate>
+
+        <!-- Used on the damaged screen and on Your data. -->
+        <DataTemplate DataType="vm:CopiesViewModel">
+            <StackPanel Spacing="8">
+                <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MaxHeight="220">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding When}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Kind}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Restore this copy…" Command="{Binding AskToRestore}"
+                            IsEnabled="{Binding CanUseSelected}" />
+                    <Button Content="Choose a backup file…" Command="{Binding ChooseFile}"
+                            IsEnabled="{Binding CanChooseFile}" />
+                </StackPanel>
+                <StackPanel Spacing="8"
+                            IsVisible="{Binding Question, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+                    <!-- Cancel first, so the second half of a double click on the
+                         button above cannot answer the question. -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Cancel" Command="{Binding CancelRestore}" />
+                        <Button Content="Replace my diary" Command="{Binding Restore}" />
+                    </StackPanel>
+                </StackPanel>
+                <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
+                                     IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:YourDataViewModel">
+            <ScrollViewer>
+                <StackPanel Margin="16" Spacing="24">
+                    <Button Content="Back to the diary" Command="{Binding Finish}" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Where your diary is" Classes="heading" />
+                        <SelectableTextBlock Text="{Binding Folder}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Reveal my data" Command="{Binding RevealFolder}" />
+                            <Button Content="Back up now…" Command="{Binding BackUp}"
+                                    IsEnabled="{Binding CanAct}" />
+                            <Button Content="Export as text files…" Command="{Binding Export}"
+                                    IsEnabled="{Binding CanAct}" />
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="A backup is one file holding everything. The text files are for reading: they can't be brought back into StudyDiary." />
+                        <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"
+                                             IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Automatic backups" Classes="heading" />
+                        <SelectableTextBlock Text="{Binding AutomaticBackup.Status}" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding AutomaticBackup.Problem}" TextWrapping="Wrap"
+                                             IsVisible="{Binding AutomaticBackup.Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Choose a folder…" Command="{Binding ChooseBackupFolder}" />
+                            <Button Content="Turn off" Command="{Binding TurnOffBackups}"
+                                    IsVisible="{Binding AutomaticBackup.IsOn}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Copies of your diary" Classes="heading" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Choose one to go back to it, or to bring back a single entry you have deleted." />
+                        <ContentControl Content="{Binding Copies}" />
+                        <Button Content="Look for deleted entries in this copy" Command="{Binding FindLostEntries}"
+                                IsEnabled="{Binding Copies.CanUseSelected}" />
+                        <SelectableTextBlock Text="{Binding LostMessage}" TextWrapping="Wrap"
+                                             IsVisible="{Binding LostMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <StackPanel Spacing="8" IsVisible="{Binding !!LostEntries.Count}">
+                            <ListBox ItemsSource="{Binding LostEntries}" SelectedItem="{Binding SelectedLostEntry}"
+                                     MaxHeight="220">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Entry.CreatedOn, StringFormat='{}{0:yyyy-MM-dd}'}" />
+                                            <TextBlock Text="{Binding Entry.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Entry.Body}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button Content="Bring this entry back" Command="{Binding BringBack}"
+                                    IsEnabled="{Binding CanBringBack}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Kept until you delete it" Classes="heading" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can." />
+                        <ItemsControl ItemsSource="{Binding KeptFolders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock TextWrapping="Wrap">
+                                            <Run Text="{Binding Holds}" /><Run Text=": " /><Run Text="{Binding Size, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <SelectableTextBlock Text="{Binding Folder}" TextWrapping="Wrap" Opacity="0.7" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
         <DataTemplate DataType="vm:NewerViewModel">
             <ScrollViewer>
                 <StackPanel Margin="16" Spacing="12">
@@ -53,6 +173,9 @@
                             IsVisible="{Binding HasCopy}" IsEnabled="{Binding CanOpenCopy}" />
                     <SelectableTextBlock Text="{Binding KeptAtMessage}" TextWrapping="Wrap"
                                          IsVisible="{Binding KeptAtMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Expander Header="Open another copy or a backup" IsExpanded="{Binding !HasCopy, Mode=OneTime}">
+                        <ContentControl Content="{Binding Copies}" />
+                    </Expander>
                     <Expander Header="Details for fixing the file by hand">
                         <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
                     </Expander>
@@ -64,7 +187,21 @@
             <Panel>
                 <DockPanel IsVisible="{Binding IsBrowsing}">
                     <StackPanel DockPanel.Dock="Top" Margin="16" Spacing="8">
-                        <Button Content="Review" Command="{Binding StartReview}" Classes="accent" />
+                        <StackPanel Spacing="8"
+                                    IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
+                            <Button Content="OK" Command="{Binding DismissNotice}" />
+                        </StackPanel>
+                        <StackPanel Spacing="8"
+                                    IsVisible="{Binding AutomaticBackup.Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="{Binding AutomaticBackup.Problem}" TextWrapping="Wrap" />
+                            <Button Content="Try again" Command="{Binding AutomaticBackup.TryAgain}"
+                                    IsVisible="{Binding AutomaticBackup.IsOn}" />
+                        </StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Your data" Command="{Binding OpenYourData}" />
+                            <Button Content="Review" Command="{Binding StartReview}" Classes="accent" />
+                        </DockPanel>
                         <TextBox Text="{Binding NewTitle}" PlaceholderText="Title"
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
                         <TextBox Text="{Binding NewBody}" PlaceholderText="Body"
@@ -85,7 +222,7 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8"
                                     IsVisible="{Binding IsConfirmingDelete}">
-                            <TextBlock Text="Delete this entry? This can't be undone."
+                            <TextBlock Text="Delete this entry and its review history?"
                                        VerticalAlignment="Center" />
                             <Button Content="Delete" Command="{Binding DeleteEntry}" />
                             <Button Content="Cancel" Command="{Binding CancelDelete}" />
@@ -114,6 +251,7 @@
 
                 <ContentControl Content="{Binding Review}" />
                 <ContentControl Content="{Binding Edit}" />
+                <ContentControl Content="{Binding YourData}" />
             </Panel>
         </DataTemplate>
 

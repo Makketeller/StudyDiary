@@ -27,10 +27,17 @@ public static class DataLayout
     internal const string DamagedFolderName = "damaged";
     internal const string RecoveryFolderName = "recovery";
     internal const string PreUpgradeFolderName = "pre-upgrade";
+    internal const string PreRestoreFolderName = "pre-restore";
+    internal const string LockFileName = "lock";
+    internal const string SettingsFileName = "settings.json";
+    internal const string BackupsFolderName = "StudyDiary backups";
+    internal const string BackupFileSuffix = ".zip";
 
     // Folders named for a moment: sorts in time order as plain text, and no
-    // colons, which Windows forbids in a name (DESIGN §7).
+    // colons, which Windows forbids in a name (DESIGN §7). The offset from
+    // UTC follows it, added by TimestampNow: .NET's own form has a colon.
     internal const string TimestampFormat = "yyyy-MM-dd_HH-mm-ss";
+    private const string OffsetFormat = "hhmm";
 
     /// <summary>
     /// The default profile's folder, under the folder App resolved from
@@ -55,27 +62,52 @@ public static class DataLayout
             ProfilesFolderName,
             DefaultProfileFolderName);
 
-    // A folder name of ours: a timestamp, alone or followed by _2, _3. Every
-    // field of the timestamp is fixed-width, so it is exactly as long as its
-    // format string. Null for any other name (ARCHITECTURE).
-    internal static (DateTime Time, int Counter)? ReadTimestampedName(string name)
+    internal static string HeaderPath(string folder) => Path.Combine(folder, HeaderFileName);
+
+    internal static string PayloadPath(string folder) => Path.Combine(folder, PayloadFileName);
+
+    // Beside the profiles, one folder per profile, so a restore never
+    // replaces the folder its own safety copy is in (DESIGN §7).
+    internal static string PreRestoreFolder(string profileFolder) =>
+        Path.Combine(
+            Path.GetDirectoryName(profileFolder)!,
+            PreRestoreFolderName,
+            Path.GetFileName(profileFolder));
+
+    // Beside the profiles folder: it belongs to the computer, not to a
+    // diary (DESIGN §7).
+    internal static string SettingsPath(string profileFolder) =>
+        Path.Combine(
+            Path.GetDirectoryName(Path.GetDirectoryName(profileFolder)!)!,
+            SettingsFileName);
+
+    // This moment as a name: 2026-10-08_14-30-12+0200.
+    internal static string TimestampNow(TimeProvider clock)
     {
-        var stampLength = TimestampFormat.Length;
+        var now = clock.GetLocalNow();
+        var sign = now.Offset < TimeSpan.Zero ? '-' : '+';
 
-        if (name.Length < stampLength
-            || !DateTime.TryParseExact(name[..stampLength], TimestampFormat,
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-            return null;
+        return now.ToString(TimestampFormat, CultureInfo.InvariantCulture)
+            + sign + now.Offset.ToString(OffsetFormat, CultureInfo.InvariantCulture);
+    }
 
-        var suffix = name[stampLength..];
-        if (suffix.Length == 0)
-            return (time, 1);
+    // The name for something new made in parent now. Several in one second
+    // get _2, _3: one past the highest that second already has, never a gap
+    // left by pruning, because a reused lower number would sort the newest
+    // among the oldest (ARCHITECTURE).
+    internal static string NextName(string parent, string suffix, TimeProvider clock)
+    {
+        var stamp = TimestampNow(clock);
 
-        return suffix[0] == '_'
-            && int.TryParse(suffix[1..], NumberStyles.None, CultureInfo.InvariantCulture,
-                out var counter)
-            && counter >= 2
-                ? (time, counter)
-                : null;
+        var highest = Directory.Exists(parent)
+            ? Directory.GetFileSystemEntries(parent)
+                .Select(path => Path.GetFileName(path))
+                .Where(name => name.StartsWith(stamp, StringComparison.Ordinal))
+                .Select(name => TimestampedName.Read(name, suffix)?.Counter ?? 0)
+                .DefaultIfEmpty(0)
+                .Max()
+            : 0;
+
+        return (highest == 0 ? stamp : $"{stamp}_{highest + 1}") + suffix;
     }
 }

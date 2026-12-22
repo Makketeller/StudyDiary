@@ -24,6 +24,8 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
     private readonly Random _random;
+    private readonly IDiaryKeeper _keeper;
+    private readonly IFilePicker _files;
 
     private string _newTitle = "";
     private string _newBody = "";
@@ -33,6 +35,8 @@ public sealed class DiaryViewModel : ViewModelBase
     private ReviewViewModel? _review;
     private EditViewModel? _edit;
     private TaggingViewModel? _tagging;
+    private YourDataViewModel? _yourData;
+    private string? _notice;
 
     private DiaryViewModel(
         IEntryStore store,
@@ -40,6 +44,9 @@ public sealed class DiaryViewModel : ViewModelBase
         IReviewScheduler scheduler,
         LeitnerLadder ladder,
         Random random,
+        IDiaryKeeper keeper,
+        IFilePicker files,
+        string? notice,
         IEnumerable<Entry> newestFirst)
     {
         _store = store;
@@ -47,25 +54,37 @@ public sealed class DiaryViewModel : ViewModelBase
         _scheduler = scheduler;
         _ladder = ladder;
         _random = random;
+        _keeper = keeper;
+        _files = files;
+        _notice = notice;
+        AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         Entries = new ObservableCollection<Entry>(newestFirst);
     }
 
+    /// <param name="notice">
+    /// Something to say once about the diary just opened, or null.
+    /// </param>
     public static async Task<DiaryViewModel> LoadAsync(
         IEntryStore store,
         TimeProvider clock,
         IReviewScheduler scheduler,
         LeitnerLadder ladder,
-        Random random)
+        Random random,
+        IDiaryKeeper keeper,
+        IFilePicker files,
+        string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(ladder);
         ArgumentNullException.ThrowIfNull(random);
+        ArgumentNullException.ThrowIfNull(keeper);
+        ArgumentNullException.ThrowIfNull(files);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random,
+            store, clock, scheduler, ladder, random, keeper, files, notice,
             entries.OrderByDescending(entry => entry.CreatedAt));
     }
 
@@ -277,8 +296,10 @@ public sealed class DiaryViewModel : ViewModelBase
         }
     }
 
-    /// <summary>True while the list shows: neither reviewing nor editing.</summary>
-    public bool IsBrowsing => Review is null && Edit is null;
+    /// <summary>
+    /// True while the list shows: not reviewing, editing or on "Your data".
+    /// </summary>
+    public bool IsBrowsing => Review is null && Edit is null && YourData is null;
 
     public void StartReview()
     {
@@ -290,5 +311,58 @@ public sealed class DiaryViewModel : ViewModelBase
             Entries, _store, _scheduler, _ladder, _clock, _random,
             tagged: RedrawRow,
             finished: () => Review = null);
+    }
+    // Keeping the diary safe
+
+    public AutomaticBackupViewModel AutomaticBackup { get; }
+
+    /// <summary>
+    /// Something to say once about the diary just opened, or null.
+    /// </summary>
+    public string? Notice
+    {
+        get => _notice;
+        private set => SetField(ref _notice, value);
+    }
+
+    public void DismissNotice() => Notice = null;
+
+    /// <summary>
+    /// The "Your data" screen, or null: another of the diary's alternatives,
+    /// held like <see cref="Review"/> (ARCHITECTURE).
+    /// </summary>
+    public YourDataViewModel? YourData
+    {
+        get => _yourData;
+        private set
+        {
+            if (SetField(ref _yourData, value))
+                OnPropertyChanged(nameof(IsBrowsing));
+        }
+    }
+
+    // Bound to the Your data button: it only awaits (ARCHITECTURE).
+    public async void OpenYourData() => await OpenYourDataAsync();
+
+    public async Task OpenYourDataAsync()
+    {
+        var yourData = new YourDataViewModel(
+            _keeper, _files, _clock, AutomaticBackup,
+            broughtBack: Show,
+            finished: () => YourData = null);
+
+        // Shown at once, and filled in as the copies are found.
+        YourData = yourData;
+        await yourData.LoadAsync();
+    }
+
+    // Puts an entry that came back where it would have been all along.
+    private void Show(Entry entry)
+    {
+        var index = 0;
+        while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
+            index++;
+
+        Entries.Insert(index, entry);
     }
 }

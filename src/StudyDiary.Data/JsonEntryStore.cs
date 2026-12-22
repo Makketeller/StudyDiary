@@ -7,7 +7,6 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -15,47 +14,44 @@ using System.Text.Json.Serialization.Metadata;
 namespace StudyDiary.Data;
 
 /// <summary>
-/// The JSON implementation of <see cref="IEntryStore"/>: one profile's
+/// The JSON implementation of <see cref="IProfileStore"/>: one profile's
 /// folder, held whole in memory as its two DTOs and written whole on every
 /// change (ARCHITECTURE). Made only by <see cref="CreateAsync"/>,
 /// <see cref="OpenAsync"/> or <see cref="RestoreAsync"/>, so a half-loaded
 /// store cannot exist.
 /// </summary>
-public sealed class JsonEntryStore : IEntryStore
+public sealed class JsonEntryStore : IProfileStore
 {
     /// <summary>
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 3;
+    internal const int CurrentSchemaVersion = 4;
 
-    // DESIGN §7's numbers: constants, not format, so changing them changes
-    // no file.
-    private const int NewestCopiesKept = 25;
-    private const int DaysOfCopiesKept = 7;
-
-    private readonly string _headerPath;
-    private readonly string _payloadPath;
+    private readonly string _profileFolder;
     private readonly TimeProvider _clock;
     private readonly ProfileDto _header;
     private readonly PayloadDto _payload;
-    private readonly string _profileFolder;
 
-    // Where the two files were read from: the profile's own folder, or a
-    // recovery copy's when restoring.
-    private readonly string _readFrom;
+    // One save, backup or export at a time, in the order they were asked
+    // for: a second save would otherwise write over the first one's
+    // temporary files.
+    private readonly SemaphoreSlim _turn = new(1, 1);
+    private bool _isClosed;
+
+    // The files as an older version wrote them, kept aside by the first save
+    // (DESIGN §7); null when this version wrote them, and after that save.
+    private ProfileFiles? _olderFiles;
 
     private JsonEntryStore(
-        string profileFolder, string readFrom, TimeProvider clock,
-        ProfileDto header, PayloadDto payload)
+        string profileFolder, TimeProvider clock,
+        ProfileDto header, PayloadDto payload, ProfileFiles? readFrom)
     {
-        _headerPath = HeaderPath(profileFolder);
-        _payloadPath = PayloadPath(profileFolder);
+        _profileFolder = profileFolder;
         _clock = clock;
         _header = header;
         _payload = payload;
-        _profileFolder = profileFolder;
-        _readFrom = readFrom;
+        _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
     /// <summary>
@@ -68,7 +64,7 @@ public sealed class JsonEntryStore : IEntryStore
     /// <exception cref="InvalidOperationException">
     /// The folder already holds a profile file or a recovery copy. Nothing is changed.
     /// </exception>
-    public static async Task<IEntryStore> CreateAsync(
+    public static async Task<IProfileStore> CreateAsync(
         string profileFolder, string name, TimeProvider clock)
     {
         RequireFullPath(profileFolder);
@@ -79,7 +75,7 @@ public sealed class JsonEntryStore : IEntryStore
             throw new InvalidOperationException(
                 $"{profileFolder} already holds a profile; creating one would overwrite it.");
 
-        Directory.CreateDirectory(profileFolder);
+        DiskSteps.CreateFolder(profileFolder);
 
         var header = new ProfileDto
         {
@@ -90,7 +86,7 @@ public sealed class JsonEntryStore : IEntryStore
         };
 
         var store = new JsonEntryStore(
-            profileFolder, profileFolder, clock, header, new PayloadDto());
+            profileFolder, clock, header, new PayloadDto(), readFrom: null);
         await store.SaveAsync();
         return store;
     }
@@ -111,23 +107,21 @@ public sealed class JsonEntryStore : IEntryStore
         if (!HoldsAnythingOfOurs(profileFolder))
             return new OpenOutcome.NoProfile();
 
-        var headerPath = HeaderPath(profileFolder);
-
         try
         {
-            var headerBytes = await ReadProfileFileAsync(headerPath);
-            var version = ReadSchemaVersion(headerBytes, headerPath);
+            var files = await ProfileFiles.ReadAsync(profileFolder);
+            var version = ReadSchemaVersion(files.Header, DataLayout.HeaderPath(profileFolder));
 
             // Decided before the strict read, which would call a newer file
             // damaged, or worse, read one it misunderstands (DESIGN §7).
             if (version > CurrentSchemaVersion)
                 return new OpenOutcome.Newer(version, CurrentSchemaVersion);
 
-            var (header, payload) =
-                await CheckAsync(headerBytes, headerPath, PayloadPath(profileFolder));
+            var (header, payload) = Check(files);
 
             return new OpenOutcome.Opened(
-                new JsonEntryStore(profileFolder, profileFolder, clock, header, payload));
+                new JsonEntryStore(profileFolder, clock, header, payload, files),
+                await FindOutsideChangeAsync(profileFolder, files, payload));
         }
         catch (RefusedFileException refusal)
         {
@@ -135,8 +129,7 @@ public sealed class JsonEntryStore : IEntryStore
             // real whatever the user answers; with neither file there,
             // nothing is kept (DESIGN §7).
             var keptAt = HoldsAProfileFile(profileFolder)
-                ? CopyProfileFiles(
-                    profileFolder, profileFolder, DataLayout.DamagedFolderName, clock)
+                ? CopyFolders.CopyLiveFiles(profileFolder, DataLayout.DamagedFolderName, clock)
                 : null;
 
             return new OpenOutcome.Damaged(
@@ -145,12 +138,37 @@ public sealed class JsonEntryStore : IEntryStore
     }
 
     /// <summary>
+    /// Whether <paramref name="copy"/> can be restored: the same check a
+    /// profile faces when it opens. Changes nothing.
+    /// </summary>
+    public static async Task<CopyCheck> CheckCopyAsync(DiaryCopy copy)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+
+        try
+        {
+            var files = await copy.ReadFilesAsync();
+            var version = ReadSchemaVersion(files.Header, DataLayout.HeaderFileName);
+            if (version > CurrentSchemaVersion)
+                return new CopyCheck.Newer(version, CurrentSchemaVersion);
+
+            _ = Check(files);
+            return new CopyCheck.Passed();
+        }
+        catch (RefusedFileException refusal)
+        {
+            return new CopyCheck.Refused(refusal.ToDamageDetail());
+        }
+    }
+
+    /// <summary>
     /// Puts <paramref name="copy"/> back as the profile in
     /// <paramref name="profileFolder"/> and returns its store. Called only
-    /// after the user accepts the copy Open offered: Open looks, Restore
-    /// touches (ARCHITECTURE). The copy is checked again and written through
-    /// the ordinary save, so a restore is read back and copied like any
-    /// other change.
+    /// after the user accepts it: Open looks, Restore touches
+    /// (ARCHITECTURE). What it replaces is first kept as a backup in
+    /// <c>pre-restore/</c>. The copy is checked again and written through the
+    /// ordinary save, so a restore is read back and copied like any other
+    /// change. A store already open on the profile must be closed first.
     /// </summary>
     /// <exception cref="ArgumentException">
     /// The folder is not a full path.
@@ -158,30 +176,39 @@ public sealed class JsonEntryStore : IEntryStore
     /// <exception cref="InvalidOperationException">
     /// The copy no longer passes the check. Nothing is changed.
     /// </exception>
-    public static async Task<IEntryStore> RestoreAsync(
-        string profileFolder, RecoveryCopy copy, TimeProvider clock)
+    public static async Task<IProfileStore> RestoreAsync(
+        string profileFolder, DiaryCopy copy, TimeProvider clock)
     {
         RequireFullPath(profileFolder);
         ArgumentNullException.ThrowIfNull(copy);
         ArgumentNullException.ThrowIfNull(clock);
 
-        (ProfileDto Header, PayloadDto Payload) files;
+        ProfileFiles files;
+        ProfileDto header;
+        PayloadDto payload;
         try
         {
-            files = await ReadAndCheckAsync(HeaderPath(copy.Folder), PayloadPath(copy.Folder));
+            files = await copy.ReadFilesAsync();
+            (header, payload) = Check(files);
         }
         catch (RefusedFileException e)
         {
-            // Changed under the open dialog: not damage to report, since the
+            // Changed since it was offered: not damage to report, since the
             // diary is unchanged and the next Open offers the next copy
             // (ARCHITECTURE).
             throw new InvalidOperationException(
-                $"The recovery copy in {copy.Folder} no longer passes the check; "
+                $"The copy from {copy.TakenAt:s} no longer passes the check; "
                 + "nothing was changed.", e);
         }
 
-        var store = new JsonEntryStore(
-            profileFolder, copy.Folder, clock, files.Header, files.Payload);
+        if (HoldsAProfileFile(profileFolder))
+            await BackupFile.KeepBeforeRestoreAsync(profileFolder, clock);
+
+        DiskSteps.CreateFolder(profileFolder);
+        if (copy is BackupFile backup)
+            await backup.AddArchivesToAsync(profileFolder);
+
+        var store = new JsonEntryStore(profileFolder, clock, header, payload, files);
         await store.SaveAsync();
         return store;
     }
@@ -189,40 +216,130 @@ public sealed class JsonEntryStore : IEntryStore
     public Task<IReadOnlyList<Entry>> GetAllAsync() =>
         Task.FromResult(EntryMapping.ToEntries(_payload.Entries));
 
-    public async Task AddAsync(Entry entry)
+    public Task AddAsync(Entry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        if (_payload.Entries.Exists(dto => dto.Id == entry.Id))
-            throw new InvalidOperationException($"Entry {entry.Id} is already held.");
+        return InTurnAsync(async () =>
+        {
+            RequireNotHeld(entry.Id);
 
-        _payload.Entries.Add(EntryMapping.ToDto(entry, []));
-        await SaveAsync();
+            _payload.Entries.Add(EntryMapping.ToDto(entry, []));
+            await SaveAsync();
+        });
     }
 
-    public async Task UpdateAsync(Entry entry)
+    public Task UpdateAsync(Entry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        var index = IndexOfHeldEntry(entry.Id);
 
-        var history = _payload.Entries[index].ReviewHistory;
-        _payload.Entries[index] = EntryMapping.ToDto(entry, history);
-        await SaveAsync();
+        return InTurnAsync(async () =>
+        {
+            var index = IndexOfHeldEntry(entry.Id);
+
+            var history = _payload.Entries[index].ReviewHistory;
+            _payload.Entries[index] = EntryMapping.ToDto(entry, history);
+            await SaveAsync();
+        });
     }
 
-    public async Task DeleteAsync(Guid id)
+    public Task DeleteAsync(Guid id) => InTurnAsync(async () =>
     {
         _payload.Entries.RemoveAt(IndexOfHeldEntry(id));
         await SaveAsync();
-    }
+    });
 
-    public async Task AppendReviewAsync(Guid entryId, ReviewRecord record)
+    public Task AppendReviewAsync(Guid entryId, ReviewRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
-        var index = IndexOfHeldEntry(entryId);
 
-        _payload.Entries[index].ReviewHistory.Add(EntryMapping.ToDto(record));
-        await SaveAsync();
+        return InTurnAsync(async () =>
+        {
+            var index = IndexOfHeldEntry(entryId);
+
+            _payload.Entries[index].ReviewHistory.Add(EntryMapping.ToDto(record));
+            await SaveAsync();
+        });
+    }
+
+    public string ProfileName => _header.Name;
+
+    public async Task<IReadOnlyList<LostEntry>> FindLostEntriesAsync(DiaryCopy copy)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+
+        var (_, payload) = Check(await copy.ReadFilesAsync());
+        var held = _payload.Entries.Select(dto => dto.Id).ToHashSet();
+
+        return EntryMapping.ToEntries(payload.Entries)
+            .Zip(payload.Entries, (entry, dto) => new LostEntry(entry, dto))
+            .Where(lost => !held.Contains(lost.Entry.Id))
+            .ToList();
+    }
+
+    public Task BringBackAsync(LostEntry lost)
+    {
+        ArgumentNullException.ThrowIfNull(lost);
+
+        return InTurnAsync(async () =>
+        {
+            RequireNotHeld(lost.Entry.Id);
+
+            _payload.Entries.Add(lost.Dto);
+            await SaveAsync();
+        });
+    }
+
+    public Task BackUpAsync(string file)
+    {
+        if (!Path.IsPathFullyQualified(file))
+            throw new ArgumentException("The backup must be a full path.", nameof(file));
+
+        return InTurnAsync(() => BackupFile.WriteAsync(file, _profileFolder, _clock));
+    }
+
+    public Task BackUpAutomaticallyAsync(string chosenFolder) => InTurnAsync(async () =>
+    {
+        if (_payload.Entries.Count > 0)
+            await AutomaticBackups.BackUpIfChangedAsync(
+                chosenFolder, _profileFolder, _header.Id, _clock);
+    });
+
+    public DiaryCopy? NewestAutomaticBackup(string chosenFolder) =>
+        AutomaticBackups.OfDiary(chosenFolder, _profileFolder, _header.Id).LastOrDefault();
+
+    public bool IsOwnAutomaticBackup(DiaryCopy copy, string chosenFolder) =>
+        copy is BackupFile backup
+        && AutomaticBackups.OfDiary(chosenFolder, _profileFolder, _header.Id).Contains(backup);
+
+    public async Task<string> ExportAsync(string chosenFolder)
+    {
+        var exported = "";
+        await InTurnAsync(async () => exported = await MarkdownExport.WriteAsync(
+            chosenFolder, EntryMapping.ToEntries(_payload.Entries), _clock));
+        return exported;
+    }
+
+    public Task CloseAsync() => InTurnAsync(() =>
+    {
+        _isClosed = true;
+        return Task.CompletedTask;
+    });
+
+    // Runs one thing at a time. A closed store refuses: what it holds may no
+    // longer be what is on disk, and saving would undo a restore.
+    private async Task InTurnAsync(Func<Task> action)
+    {
+        await _turn.WaitAsync();
+        try
+        {
+            ObjectDisposedException.ThrowIf(_isClosed, this);
+            await action();
+        }
+        finally
+        {
+            _turn.Release();
+        }
     }
 
     /// <summary>
@@ -236,10 +353,16 @@ public sealed class JsonEntryStore : IEntryStore
     /// the exception names which.
     /// </exception>
     internal static async Task<(ProfileDto Header, PayloadDto Payload)> ReadAndCheckAsync(
-        string headerPath, string payloadPath)
+        string headerPath, string payloadPath) =>
+        Check(await ProfileFiles.ReadAsync(headerPath, payloadPath), headerPath, payloadPath);
+
+    // The same over files already read; a copy's are called by their names.
+    internal static (ProfileDto Header, PayloadDto Payload) Check(
+        ProfileFiles files,
+        string headerPath = DataLayout.HeaderFileName,
+        string payloadPath = DataLayout.PayloadFileName)
     {
-        var headerBytes = await ReadProfileFileAsync(headerPath);
-        var version = ReadSchemaVersion(headerBytes, headerPath);
+        var version = ReadSchemaVersion(files.Header, headerPath);
 
         if (version > CurrentSchemaVersion)
             throw new RefusedFileException(headerPath, new JsonException(
@@ -247,7 +370,7 @@ public sealed class JsonEntryStore : IEntryStore
                 + $"{CurrentSchemaVersion}.",
                 path: "$.schemaVersion", lineNumber: null, bytePositionInLine: null));
 
-        return await CheckAsync(headerBytes, headerPath, payloadPath);
+        return (CheckHeader(files.Header, headerPath), CheckPayload(files.Payload, payloadPath));
     }
 
     /// <summary>
@@ -278,6 +401,12 @@ public sealed class JsonEntryStore : IEntryStore
         }
     }
 
+    private void RequireNotHeld(Guid id)
+    {
+        if (_payload.Entries.Exists(dto => dto.Id == id))
+            throw new InvalidOperationException($"Entry {id} is already held.");
+    }
+
     // A wrong id is a bug in the caller, refused before anything changes
     // (ARCHITECTURE).
     private int IndexOfHeldEntry(Guid id)
@@ -291,15 +420,19 @@ public sealed class JsonEntryStore : IEntryStore
 
     private async Task SaveAsync()
     {
-        var headerTemp = _headerPath + DataLayout.TempFileSuffix;
-        var payloadTemp = _payloadPath + DataLayout.TempFileSuffix;
+        var headerPath = DataLayout.HeaderPath(_profileFolder);
+        var payloadPath = DataLayout.PayloadPath(_profileFolder);
+        var headerTemp = headerPath + DataLayout.TempFileSuffix;
+        var payloadTemp = payloadPath + DataLayout.TempFileSuffix;
 
-        // Until the line below stamps it, the header holds the version it was
-        // read with. An older one is copied first: this save locks the app
-        // that wrote it out (DESIGN §7).
-        if (_header.SchemaVersion < CurrentSchemaVersion)
-            CopyProfileFiles(
-                _readFrom, _profileFolder, DataLayout.PreUpgradeFolderName, _clock);
+        // An older version's files are kept first: this save locks the app
+        // that wrote them out (DESIGN §7).
+        if (_olderFiles is not null)
+        {
+            await CopyFolders.KeepAsync(
+                _olderFiles, _profileFolder, DataLayout.PreUpgradeFolderName, _clock);
+            _olderFiles = null;
+        }
 
         // This app's version, never the one read from disk: the header must
         // describe the content written beside it (DESIGN §7).
@@ -307,8 +440,10 @@ public sealed class JsonEntryStore : IEntryStore
 
         try
         {
-            await WriteToDiskAsync(headerTemp, _header, StudyDiaryJson.Context.ProfileDto);
-            await WriteToDiskAsync(payloadTemp, _payload, StudyDiaryJson.Context.PayloadDto);
+            await DiskSteps.WriteAsync(headerTemp, JsonSerializer.SerializeToUtf8Bytes(
+                _header, StudyDiaryJson.Context.ProfileDto));
+            await DiskSteps.WriteAsync(payloadTemp, JsonSerializer.SerializeToUtf8Bytes(
+                _payload, StudyDiaryJson.Context.PayloadDto));
             await ReadAndCheckAsync(headerTemp, payloadTemp);
         }
         catch (JsonException e)
@@ -317,148 +452,48 @@ public sealed class JsonEntryStore : IEntryStore
                 "A save produced files this app cannot read back. Neither file was replaced.", e);
         }
 
-        File.Move(headerTemp, _headerPath, overwrite: true);
-        File.Move(payloadTemp, _payloadPath, overwrite: true);
+        await DiskSteps.ReplaceAsync(headerTemp, headerPath);
+        await DiskSteps.ReplaceAsync(payloadTemp, payloadPath);
 
         // Only after both renames, so the newest copy is always a save that
         // passed the read-back (ARCHITECTURE).
-        CopyProfileFiles(
-            _profileFolder, _profileFolder, DataLayout.RecoveryFolderName, _clock);
-        PruneRecoveryCopies(_profileFolder);
-    }
-
-    // Flushed to disk before it returns, and closed by the using: the rename
-    // after it must never point at bytes still in memory, and Windows will
-    // not rename a file that is open.
-    private static async Task WriteToDiskAsync<T>(
-        string path, T value, JsonTypeInfo<T> typeInfo)
-    {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(value, typeInfo);
-
-        await using var file = new FileStream(path, FileMode.Create, FileAccess.Write);
-        await file.WriteAsync(bytes);
-        file.Flush(flushToDisk: true);
-    }
-
-    // The strict half of the check, over header bytes already read once and
-    // already found to be a version this app reads.
-    private static async Task<(ProfileDto Header, PayloadDto Payload)> CheckAsync(
-        byte[] headerBytes, string headerPath, string payloadPath)
-    {
-        var header = CheckHeader(headerBytes, headerPath);
-        var payload = CheckPayload(await ReadProfileFileAsync(payloadPath), payloadPath);
-
-        return (header, payload);
-    }
-
-    // A missing file is damage like any other (ARCHITECTURE), so it becomes
-    // the same refusal, named for the file, rather than a second signal.
-    private static async Task<byte[]> ReadProfileFileAsync(string filePath)
-    {
-        try
-        {
-            return await File.ReadAllBytesAsync(filePath);
-        }
-        catch (FileNotFoundException e)
-        {
-            throw new RefusedFileException(filePath, new JsonException(
-                $"{filePath} is missing.", path: null, lineNumber: null,
-                bytePositionInLine: null, innerException: e));
-        }
+        CopyFolders.CopyLiveFiles(_profileFolder, DataLayout.RecoveryFolderName, _clock);
+        CopyFolders.PruneRecoveryCopies(_profileFolder);
     }
 
     // Newest first through the full check, so a copy saved by a newer build
     // is passed over like a damaged one (ARCHITECTURE). Null when none passes.
     private static async Task<RecoveryCopy?> NewestPassingCopyAsync(string profileFolder)
     {
-        foreach (var copy in Enumerable.Reverse(RecoveryCopies(profileFolder)))
+        foreach (var copy in Enumerable.Reverse(CopyFolders.RecoveryCopies(profileFolder)))
         {
-            try
-            {
-                await ReadAndCheckAsync(HeaderPath(copy.Folder), PayloadPath(copy.Folder));
+            if (await CheckCopyAsync(copy) is CopyCheck.Passed)
                 return copy;
-            }
-            catch (RefusedFileException)
-            {
-                // This copy is refused too; try the next older one.
-            }
         }
 
         return null;
     }
 
-    // Both files in sourceFolder as they are now, byte for byte, into a new
-    // folder under the profile's folderName folder, named for this moment
-    // (DESIGN §7).
-    // Copies in one second get _2, _3, as below; a
-    // missing file is left out. Returns the new folder.
-    private static string CopyProfileFiles(
-        string sourceFolder, string profileFolder, string folderName, TimeProvider clock)
+    // Every save copies the files it wrote, so a difference from the newest
+    // copy was not made by a save (ARCHITECTURE). Null when there is none, or
+    // no copy to compare with.
+    private static async Task<OutsideChange?> FindOutsideChangeAsync(
+        string profileFolder, ProfileFiles files, PayloadDto payload)
     {
-        var parent = Path.Combine(profileFolder, folderName);
-        var stamp = clock.GetLocalNow().ToString(
-            DataLayout.TimestampFormat, CultureInfo.InvariantCulture);
+        if (CopyFolders.RecoveryCopies(profileFolder).LastOrDefault() is not { } newest)
+            return null;
 
-        // One past the highest counter this second already has, never a gap
-        // left by pruning: a reused lower number would sort the newest copy
-        // among the oldest (ARCHITECTURE).
-        var highest = Directory.Exists(parent)
-            ? Directory.GetDirectories(parent)
-                .Select(path => Path.GetFileName(path))
-                .Where(name => name.StartsWith(stamp, StringComparison.Ordinal))
-                .Select(name => DataLayout.ReadTimestampedName(name)?.Counter ?? 0)
-                .DefaultIfEmpty(0)
-                .Max()
-            : 0;
-
-        var copyFolder = Path.Combine(parent, highest == 0 ? stamp : $"{stamp}_{highest + 1}");
-
-        Directory.CreateDirectory(copyFolder);
-
-        string[] files = [HeaderPath(sourceFolder), PayloadPath(sourceFolder)];
-        foreach (var file in files)
+        try
         {
-            if (File.Exists(file))
-                File.Copy(file, Path.Combine(copyFolder, Path.GetFileName(file)));
+            var lastSaved = await newest.ReadFilesAsync();
+            return files.Payload.AsSpan().SequenceEqual(lastSaved.Payload)
+                ? null
+                : OutsideChange.Between(Check(lastSaved).Payload, payload);
         }
-
-        return copyFolder;
-    }
-
-    // Keeps the newest copies and the first of each of the latest days that
-    // have one, ordered by time and then counter (ARCHITECTURE). Only
-    // folders whose names are ours are ever deleted.
-    private static void PruneRecoveryCopies(string profileFolder)
-    {
-        var copies = RecoveryCopies(profileFolder);
-
-        var newest = copies.TakeLast(NewestCopiesKept);
-        var firstOfEachDay = copies
-            .GroupBy(copy => copy.TakenAt.Date)
-            .TakeLast(DaysOfCopiesKept)
-            .Select(day => day.First());
-
-        var kept = newest.Concat(firstOfEachDay).ToHashSet();
-
-        foreach (var copy in copies.Where(copy => !kept.Contains(copy)))
-            Directory.Delete(copy.Folder, recursive: true);
-    }
-
-    // The app's own copies in recovery/, oldest first by time and then
-    // counter; folders whose names are not ours are not among them
-    // (ARCHITECTURE).
-    private static List<RecoveryCopy> RecoveryCopies(string profileFolder)
-    {
-        var recovery = Path.Combine(profileFolder, DataLayout.RecoveryFolderName);
-        if (!Directory.Exists(recovery))
-            return [];
-
-        return Directory.GetDirectories(recovery)
-            .Select(RecoveryCopy.FromFolder)
-            .OfType<RecoveryCopy>()
-            .OrderBy(copy => copy.TakenAt)
-            .ThenBy(copy => copy.Counter)
-            .ToList();
+        catch (RefusedFileException)
+        {
+            return null;
+        }
     }
 
     // Each file's part of the check catches whatever it refuses and names the
@@ -522,16 +557,11 @@ public sealed class JsonEntryStore : IEntryStore
     }
 
     private static bool HoldsAProfileFile(string profileFolder) =>
-        File.Exists(HeaderPath(profileFolder)) || File.Exists(PayloadPath(profileFolder));
+        File.Exists(DataLayout.HeaderPath(profileFolder))
+        || File.Exists(DataLayout.PayloadPath(profileFolder));
 
     // A recovery copy counts, since a diary lived here; damaged/ and
     // pre-upgrade/ do not, being archives (ARCHITECTURE).
     private static bool HoldsAnythingOfOurs(string profileFolder) =>
-        HoldsAProfileFile(profileFolder) || RecoveryCopies(profileFolder).Count > 0;
-
-    private static string HeaderPath(string folder) =>
-        Path.Combine(folder, DataLayout.HeaderFileName);
-
-    private static string PayloadPath(string folder) =>
-        Path.Combine(folder, DataLayout.PayloadFileName);
+        HoldsAProfileFile(profileFolder) || CopyFolders.RecoveryCopies(profileFolder).Count > 0;
 }

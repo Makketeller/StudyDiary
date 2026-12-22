@@ -11,6 +11,8 @@
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="GoldenBackups\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\FORMAT.md" Link="FORMAT.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

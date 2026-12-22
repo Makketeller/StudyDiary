@@ -6,15 +6,14 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using System.Globalization;
 using StudyDiary.Data;
 
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// The screen for a diary that would not open (DESIGN §7): what is safe,
-/// where the damaged files were kept, the newest copy that opens, and the
-/// details for fixing the file by hand.
+/// where the damaged files were kept, the newest copy that opens, the other
+/// copies to choose from, and the details for fixing the file by hand.
 /// </summary>
 public sealed class DamagedViewModel : ViewModelBase
 {
@@ -22,19 +21,23 @@ public sealed class DamagedViewModel : ViewModelBase
     private bool _canOpenCopy;
 
 
-    public DamagedViewModel(DamageDetail detail, string? keptAt, CopyOffer? offer, TimeProvider clock)
+    public DamagedViewModel(
+        DamageDetail detail, string? keptAt, CopyOffer? offer, CopiesViewModel copies,
+        TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(detail);
+        ArgumentNullException.ThrowIfNull(copies);
         ArgumentNullException.ThrowIfNull(clock);
 
         _offer = offer;
         _canOpenCopy = offer is not null;
+        Copies = copies;
 
         Message = offer is null
             ? "Your diary couldn't be opened, so nothing has been changed. StudyDiary keeps its "
               + "own copies, but none of them could be opened either."
             : "Your diary couldn't be opened, so nothing has been changed. StudyDiary keeps its "
-              + $"own copies, and the most recent one is from {When(offer.TakenAt, clock)}. "
+              + $"own copies, and the most recent one is from {TimeText.When(offer.TakenAt, clock)}. "
               + "Open that copy instead?";
 
         KeptAtMessage = keptAt is null
@@ -51,6 +54,12 @@ public sealed class DamagedViewModel : ViewModelBase
     public string? KeptAtMessage { get; }
 
     public string Details { get; }
+
+    /// <summary>
+    /// Every copy, for when the newest is not the right one or none of the
+    /// app's own opens.
+    /// </summary>
+    public CopiesViewModel Copies { get; }
 
     public bool HasCopy => _offer is not null;
 
@@ -73,20 +82,6 @@ public sealed class DamagedViewModel : ViewModelBase
         // cannot restore twice.
         CanOpenCopy = false;
         await _offer.Open();
-    }
-
-    private static string When(DateTime takenAt, TimeProvider clock)
-    {
-        var today = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
-        var day = DateOnly.FromDateTime(takenAt);
-        var time = takenAt.ToString("HH:mm", CultureInfo.InvariantCulture);
-
-        if (day == today)
-            return $"today at {time}";
-        if (day == today.AddDays(-1))
-            return $"yesterday at {time}";
-
-        return $"{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} at {time}";
     }
 
     // The line as editors count it, and the reader's own message as it is,
