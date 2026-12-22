@@ -1,0 +1,87 @@
+{
+  "entries": [
+    {
+      "id": "b3d57acf-1cbb-4447-952e-87d307f85d43",
+      "title": "What does DFT approximate?",
+      "body": "The exchange & correlation energy.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:52:04.9215361+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "DFT",
+        "electrons"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "00f1188e-d867-4ff4-9506-350e5879ccaf",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:52:08.2704445+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "Labb",
+        "C#",
+        "dft"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "08c6daa8-202f-4bd3-a81b-6c94bce0b7a0",
+      "title": "State the Pauli exclusion principle.",
+      "body": "No two identical fermions can share one quantum state.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:52:12.1039198+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "33dcbc2e-e4d6-4b77-881f-0d71da8299d4",
+      "title": "What does Bloch's theorem say about electrons?",
+      "body": "ψ(r + R) = e^{ik·R} ψ(r) for every lattice vector R.\nψ is a plane wave times something with the lattice's period.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:52:16.7984849+00:00",
+      "modifiedAt": "2026-12-22T18:52:27.4651508+00:00",
+      "tags": [
+        "solid-state",
+        "exam-january"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    }
+  ],
+  "dayLogs": []
+}
