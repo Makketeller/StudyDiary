@@ -1,0 +1,87 @@
+{
+  "entries": [
+    {
+      "id": "4307b3fc-8e28-4142-bfeb-8e3ed105a5be",
+      "title": "What does Bloch's theorem say about electrons?",
+      "body": "ψ(r + R) = e^{ik·R} ψ(r) for every lattice vector R.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T17:01:58.6037302+00:00",
+      "modifiedAt": "2026-12-22T17:02:37.5897747+00:00",
+      "tags": [
+        "solid-state",
+        "exam-january"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "c4a75f3d-d852-4048-a65e-812d773f4bed",
+      "title": "State the Pauli exclusion principle.",
+      "body": "No two identical fermions can share one quantum state.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T17:02:02.1155003+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "f47507da-002d-4448-9513-fbfac5f490ab",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T17:02:05.3607346+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "Labb",
+        "C#",
+        "dft"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "3a5eac4a-bd04-4858-97c4-b4baa4903a6d",
+      "title": "What does DFT approximate?",
+      "body": "The exchange & correlation energy.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T17:02:09.4730448+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "DFT",
+        "electrons"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}

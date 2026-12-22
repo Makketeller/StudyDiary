@@ -271,8 +271,16 @@ arrive after this, so styling every screen in detail now would mean doing much o
 
 - **One shared look, defined in one place.** Colours, fonts, sizes and spacing set once and used
   by every screen, including screens built later. A new screen should look right without being
-  styled by hand. 0.1.0's provisional blue already lives in that place and is where this starts,
-  not something to undo.
+  styled by hand. 0.1.0's provisional blue already lives in that place and is where this starts;
+  its blue carries on as the Daylight theme.
+- **The layout of DESIGN §10:** the three-pane diary, the writing sheet over it, and review on the
+  diary page. Only what already works gets a place on screen: the preview, the symbol panel, the
+  filters and free practice join in their own releases, and nothing is shown greyed out until then.
+- **Sixteen themes, and a picker for them** (DESIGN §10). Dark: Forest, Midnight, Graphite,
+  Aubergine, Ocean, Moss, Ember and Ink. Light: Daylight, Sage, Dune, Blossom, Lagoon, Lavender,
+  Peach and Paper. The choice is remembered in the settings home 0.4.0 decides.
+- **Undo for the latest answer** (DESIGN §4). Here because this release rebuilds the review screen
+  and gives Pass and Fail keys, which makes the wrong one easier to press.
 - **Start from Avalonia's built-in theme.** A theme library is a dependency like any other and
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
@@ -280,7 +288,6 @@ arrive after this, so styling every screen in detail now would mean doing much o
   with 0.16.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
-- **Follows the system's light or dark setting.**
 - **Remembers the window's size and position,** in the settings home 0.4.0 decides — one reason
   this release comes after that one.
 - **Focus lands where the next action is:** the title box when adding an entry, the reveal
@@ -289,8 +296,20 @@ arrive after this, so styling every screen in detail now would mean doing much o
 *Not here:* first-run empty states, fuller search, the rest of the shortcuts, and testing on
 someone who is not the author — all 0.16.0.
 
-*Done when:* a full review session runs without touching the mouse, and a screen added in a
-later release looks right with no styling of its own.
+**Open before building this:**
+
+- **How the store takes back an answer.** `IEntryStore` can append a review and not remove one, and
+  a review is two writes, so the order of the two matters when undoing just as it does when
+  answering (ARCHITECTURE). An app that stops between them must leave a diary that opens.
+- **More than two themes in Avalonia.** The app has only ever used the built-in theme's light and
+  dark, so try switching between two dark themes while it runs before writing sixteen.
+
+*Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
+and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
+Undo works on the last answer of a session too. Pick a light theme on a system set to dark, close
+and reopen, and it is still there. Go through every theme on the diary, writing and review
+screens, and everything can be read. A screen added in a later release looks right with no styling
+of its own.
 
 ## Review behaviour — makes it a study tool rather than a notebook
 
@@ -387,8 +406,9 @@ The renderer itself was chosen in 0.7.0's trial, together with the markdown one.
 
 *Done when:* type `$E = mc^2$` in a sentence and a matrix or an integral on its own line, and both
 are drawn beside the input as you type. `\ce{H2SO4}` and `\ce{CO2 + C <=> 2CO}` come out as proper
-chemistry. All of it looks the same in review, in light and in dark. A half-typed or wrong formula
-shows that something is wrong without losing any text or disturbing the rest of the entry.
+chemistry. All of it looks right in review too, in a light theme and a dark one. A half-typed or
+wrong formula shows that something is wrong without losing any text or disturbing the rest of the
+entry.
 
 ### 0.9.0 — Insertion palette.
 
@@ -407,7 +427,7 @@ another dependency (typically AvaloniaEdit / TextMate grammars) and it is pure p
 something that already works.
 
 *Done when:* a Python, a MATLAB and a C# block are each coloured for their language, readable in
-light and in dark. A block with no language, or one the app doesn't know, still shows as plain
+every theme. A block with no language, or one the app doesn't know, still shows as plain
 monospace.
 
 ### 0.11.0 — Images.
