@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "id": "db71dbf9-9cba-47bf-a420-976550d4953e",
+      "title": "What does Bloch's theorem say?",
+      "body": "ψ(r + R) = e^{ik·R} ψ(r) for every lattice vector R.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T16:21:32.4118594+00:00",
+      "modifiedAt": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "345500dd-084c-4d17-8d0f-3823e593907c",
+      "title": "Name two causes of resistivity in a metal:\na) at high temperature\nb) at low temperature",
+      "body": "a) phonons\nb) impurities & defects",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T16:21:35.9300273+00:00",
+      "modifiedAt": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "5797515b-0e41-40c6-a583-6a1e7b061cb7",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T16:21:37.9800839+00:00",
+      "modifiedAt": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "0534e654-eb21-44ab-93de-bf07150eec5c",
+      "title": "State the Pauli exclusion principle.",
+      "body": "No two identical fermions can share one quantum state.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T16:21:39.9680925+00:00",
+      "modifiedAt": "2026-12-22T16:22:09.7412543+00:00",
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
