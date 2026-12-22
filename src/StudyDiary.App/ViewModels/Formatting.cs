@@ -1,0 +1,307 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace StudyDiary.App.ViewModels;
+
+/// <summary>
+/// What each formatting button does to the text: it writes the markdown a
+/// person would have typed (DESIGN §9), and pressing the same button again
+/// takes it away. Each is a function from a text to a text, so nothing here
+/// knows about the box being typed in.
+/// </summary>
+public static partial class Formatting
+{
+    private const int SmallestHeading = 3;
+
+    // One change to the text. Places are those before any of the changes.
+    private readonly record struct Change(int At, int Remove, string Insert);
+
+    private readonly record struct Line(int Start, int End);
+
+    // What makes a line a heading or a list item, with the space before it.
+    [GeneratedRegex(@"^[ \t]*(?:(?<heading>\#{1,6})|(?<bullet>[-*+])|(?<number>\d{1,9}[.)]))(?:[ \t]+|$)")]
+    private static partial Regex LineMark();
+
+    // The same, and quotes, as often as they follow each other.
+    [GeneratedRegex(@"^[ \t]*(?:(?:\#{1,6}|>|[-*+]|\d{1,9}[.)])[ \t]+)*")]
+    private static partial Regex LineMarks();
+
+    [GeneratedRegex(@"^[ \t]*(?<fence>`{3,})")]
+    private static partial Regex FenceLine();
+
+    // Marks around words
+
+    public static SelectedText Bold(SelectedText from) => Mark(from, "**", run => run >= 2);
+
+    // Three asterisks are bold and italic at once, and two are only bold.
+    public static SelectedText Italic(SelectedText from) => Mark(from, "*", run => run is 1 or 3);
+
+    private static SelectedText Mark(SelectedText from, string mark, Func<int, bool> isOn)
+    {
+        var text = from.Text;
+
+        // With nothing selected the cursor waits between two marks.
+        if (from.Start == from.End)
+        {
+            var at = from.Start;
+            return isOn(RunAround(text, at, at, mark[0]))
+                ? Apply(from, [new(at - mark.Length, mark.Length, ""), new(at, mark.Length, "")])
+                : new(text.Insert(at, mark + mark), at + mark.Length, at + mark.Length);
+        }
+
+        // Line by line, because a mark does not reach across an empty line.
+        var pieces = LinesOf(from).Select(line => WordsIn(from, line)).Where(piece => piece.Start < piece.End).ToList();
+        var turnOff = pieces.All(piece => IsMarked(piece));
+        var changes = new List<Change>();
+
+        foreach (var (start, end) in pieces.Where(piece => turnOff || !IsMarked(piece)))
+        {
+            if (!turnOff)
+                changes.AddRange([new(start, 0, mark), new(end, 0, mark)]);
+            else if (isOn(RunAround(text, start, end, mark[0])))
+                changes.AddRange([new(start - mark.Length, mark.Length, ""), new(end, mark.Length, "")]);
+            else
+                changes.AddRange([new(start, mark.Length, ""), new(end - mark.Length, mark.Length, "")]);
+        }
+
+        return Apply(from, changes);
+
+        // The marks count whether they were selected with the words or not.
+        bool IsMarked(Line piece) =>
+            isOn(RunAround(text, piece.Start, piece.End, mark[0])) || isOn(RunInside(text, piece.Start, piece.End, mark[0]));
+    }
+
+    // The selected words of a line, without white space at the ends, which
+    // would keep the mark from working, and without what makes it a list item
+    // or a heading: "**- a**" is no list.
+    private static Line WordsIn(SelectedText from, Line line)
+    {
+        var words = line.Start + LineMarks().Match(from.Text[line.Start..line.End]).Length;
+        var start = Math.Max(from.Start, words);
+        var end = Math.Min(from.End, line.End);
+
+        while (start < end && char.IsWhiteSpace(from.Text[start]))
+            start++;
+        while (end > start && char.IsWhiteSpace(from.Text[end - 1]))
+            end--;
+
+        return new(start, end);
+    }
+
+    // How many of the character stand on both sides, just outside.
+    private static int RunAround(string text, int start, int end, char mark)
+    {
+        var run = 0;
+        while (start - run > 0 && end + run < text.Length && text[start - run - 1] == mark && text[end + run] == mark)
+            run++;
+        return run;
+    }
+
+    // The same, just inside.
+    private static int RunInside(string text, int start, int end, char mark)
+    {
+        var run = 0;
+        while (end - start > 2 * run + 2 && text[start + run] == mark && text[end - run - 1] == mark)
+            run++;
+        return run;
+    }
+
+    /// <summary>
+    /// The selection becomes the link's words, or its address when it is one.
+    /// The cursor goes to the half that is missing.
+    /// </summary>
+    public static SelectedText Link(SelectedText from)
+    {
+        var selected = from.Text[from.Start..from.End];
+        var words = selected.Trim();
+        var start = from.Start + (selected.Length - selected.TrimStart().Length);
+        var isAddress = IsAddress(words);
+
+        var link = isAddress ? $"[]({words})" : $"[{words}]()";
+        var cursor = start + (isAddress || words == "" ? 1 : link.Length - 1);
+        return new(from.Text.Remove(start, words.Length).Insert(start, link), cursor, cursor);
+    }
+
+    private static bool IsAddress(string words) =>
+        !words.Any(char.IsWhiteSpace)
+        && Uri.TryCreate(words, UriKind.Absolute, out var address)
+        && (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps);
+
+    // Whole lines
+
+    /// <summary>One size smaller at each press, and after the smallest, none.</summary>
+    public static SelectedText Heading(SelectedText from)
+    {
+        var lines = LinesToMark(from);
+        var size = LineMark().Match(TextOf(from, lines[0])).Groups["heading"].Length;
+        var mark = size >= SmallestHeading ? "" : new string('#', size + 1) + " ";
+
+        return Apply(from, lines.Select(line => Marked(from, line, mark, keepIndent: false)));
+    }
+
+    public static SelectedText BulletList(SelectedText from) => List(from, "bullet", _ => "- ");
+
+    public static SelectedText NumberedList(SelectedText from) => List(from, "number", number => $"{number}. ");
+
+    private static SelectedText List(SelectedText from, string kind, Func<int, string> markFor)
+    {
+        var lines = LinesToMark(from);
+        if (lines.All(line => LineMark().Match(TextOf(from, line)).Groups[kind].Success))
+            return Apply(from, lines.Select(line => Marked(from, line, "", keepIndent: true)));
+
+        var changes = lines.Select((line, index) => Marked(from, line, markFor(index + 1), keepIndent: true)).ToList();
+
+        // Markdown reads a line straight after a list as part of its last item.
+        if (LineAfter(from.Text, lines[^1]) is { } next && !string.IsNullOrWhiteSpace(TextOf(from, next))
+            && !LineMark().IsMatch(TextOf(from, next)))
+            changes.Add(new(next.Start, 0, NewLineIn(from.Text)));
+
+        return Apply(from, changes);
+    }
+
+    // Swaps whatever the line was for what it becomes.
+    private static Change Marked(SelectedText from, Line line, string mark, bool keepIndent)
+    {
+        var words = TextOf(from, line);
+        var indent = words.Length - words.TrimStart(' ', '\t').Length;
+        var old = Math.Max(indent, LineMark().Match(words).Length);
+        var kept = keepIndent ? indent : 0;
+        return new(line.Start + kept, old - kept, mark);
+    }
+
+    // Empty lines stay empty, unless the cursor is on one: a list can be
+    // begun before its first word.
+    private static List<Line> LinesToMark(SelectedText from)
+    {
+        var lines = LinesOf(from);
+        var written = lines.Where(line => !string.IsNullOrWhiteSpace(TextOf(from, line))).ToList();
+        return written.Count > 0 ? written : [lines[0]];
+    }
+
+    // Code
+
+    /// <summary>
+    /// Words within a line are marked where they stand. Several lines, or an
+    /// empty one, become a block.
+    /// </summary>
+    public static SelectedText Code(SelectedText from)
+    {
+        var lines = LinesOf(from);
+        return lines.Count > 1 || string.IsNullOrWhiteSpace(TextOf(from, lines[0])) || IsFenced(from, lines)
+            ? CodeBlock(from, lines)
+            : Mark(from, "`", run => run == 1);
+    }
+
+    private static bool IsFenced(SelectedText from, List<Line> lines) =>
+        LineBefore(from.Text, lines[0]) is { } above && FenceLine().IsMatch(TextOf(from, above))
+        && LineAfter(from.Text, lines[^1]) is { } below && FenceLine().IsMatch(TextOf(from, below));
+
+    private static SelectedText CodeBlock(SelectedText from, List<Line> lines)
+    {
+        var text = from.Text;
+        var (first, last) = (lines[0], lines[^1]);
+
+        if (IsFenced(from, lines))
+        {
+            var above = LineBefore(text, first)!.Value;
+            var below = LineAfter(text, last)!.Value;
+            return Apply(from,
+            [
+                new(above.Start, first.Start - above.Start, ""),
+                new(last.End, below.End - last.End, ""),
+            ]);
+        }
+
+        // Longer than any fence in the code, or that one would end the block.
+        var longest = lines.Max(line => FenceLine().Match(TextOf(from, line)).Groups["fence"].Length);
+        var fence = new string('`', Math.Max(3, longest + 1));
+        var newLine = NewLineIn(text);
+
+        // Not through Apply: with the cursor on an empty line both fences
+        // would go in at the same place.
+        var opening = fence + newLine;
+        return new(
+            text.Insert(last.End, newLine + fence).Insert(first.Start, opening),
+            from.Start + opening.Length,
+            from.End + opening.Length);
+    }
+
+    // Finding lines. A line's end is before its line break, of either kind.
+
+    private static List<Line> LinesOf(SelectedText from)
+    {
+        var lines = new List<Line> { LineAt(from.Text, from.Start) };
+
+        // A selection that ends where a line begins has nothing of that line.
+        while (LineAfter(from.Text, lines[^1]) is { } next && next.Start < from.End)
+            lines.Add(next);
+
+        return lines;
+    }
+
+    private static Line LineAt(string text, int place)
+    {
+        var start = place == 0 ? 0 : text.LastIndexOf('\n', place - 1) + 1;
+        var end = text.IndexOf('\n', place);
+        if (end < 0)
+            end = text.Length;
+        else if (end > start && text[end - 1] == '\r')
+            end--;
+
+        return new(start, end);
+    }
+
+    private static Line? LineBefore(string text, Line line) =>
+        line.Start == 0 ? null : LineAt(text, line.Start - 1);
+
+    private static Line? LineAfter(string text, Line line)
+    {
+        var lineBreak = text.IndexOf('\n', line.End);
+        return lineBreak < 0 ? null : LineAt(text, lineBreak + 1);
+    }
+
+    private static string TextOf(SelectedText from, Line line) => from.Text[line.Start..line.End];
+
+    private static string NewLineIn(string text) => text.Contains("\r\n") ? "\r\n" : "\n";
+
+    // Making the changes
+
+    /// <summary>
+    /// Makes the changes, given from first to last, and keeps the same words
+    /// selected, so a second button acts on them too.
+    /// </summary>
+    private static SelectedText Apply(SelectedText from, IEnumerable<Change> changes)
+    {
+        var text = new StringBuilder();
+        var (start, end) = (from.Start, from.End);
+        var done = 0;
+
+        foreach (var (at, remove, insert) in changes)
+        {
+            text.Append(from.Text, done, at - done).Append(insert);
+            done = at + remove;
+
+            if (at <= from.Start)
+                start = After(from.Start, at, remove, text.Length);
+            // What goes in right after the selection stays out of it.
+            if (at < from.End || from.Start == from.End && at == from.End)
+                end = After(from.End, at, remove, text.Length);
+        }
+
+        text.Append(from.Text, done, from.Text.Length - done);
+        return new(text.ToString(), start, end);
+    }
+
+    // A place that was removed moves to where the removal was.
+    private static int After(int place, int at, int remove, int lengthSoFar) =>
+        lengthSoFar + Math.Max(0, place - (at + remove));
+}
