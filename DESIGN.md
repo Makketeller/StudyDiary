@@ -241,10 +241,13 @@ Two distinct mechanisms, kept separate on purpose.
   and offers the way back. A hidden or disabled button would leave a new user wondering why on
   their first day, before anything is ready.
 - **Foot-in-the-door serving.** When the ready pool is large (you've been away), the session
-  opens with a **tiny first batch (~2)**, not the whole cap. Finish it and you can pull more in
-  small steps. The point is to make *starting* trivial; the hard part of study is beginning, so
-  we shrink the activation energy. (**Open:** how this first batch hands over to "keep going"
-  — §12.)
+  opens with a **tiny first batch of 2**, not the whole cap. The point is to make *starting*
+  trivial; the hard part of study is beginning, so we shrink the activation energy.
+  - **Large means more than one session holds (DECIDED),** so no further number is needed to say
+    when.
+  - **"Keep going" after it is an ordinary session (DECIDED).** By then the starting is done, and
+    a step size of its own would be one more number to explain. "Done for now" is there at every
+    entry, so the larger session asks for nothing.
 - The backlog shrinks through ordinary use and is **never surfaced as a number or counter**.
   The end of a session offers "keep going" or does not; it never says how much is left.
 - During review, an optional toggle reveals the DayLogs for **the entry's created-day** (§8)
@@ -258,6 +261,11 @@ spacing. It is pure UI/session logic and lives in the UI layer, not the domain.
 
 Everything ready today, all subjects mixed, with tag filtering available as a deliberate choice
 rather than the default path.
+
+**A filter lasts for one session (DECIDED).** The Review button always starts with everything, also
+while the diary's list is filtered. Reviewing only what the list shows is a button of its own beside
+the filter, and the next session is unfiltered again. A remembered filter would be a default nobody
+chose.
 
 Filtering the ready session corrupts no spacing — but in practice, always choosing chemistry
 leaves the German entries ready indefinitely: the system stays honest (no penalty, no counter,
@@ -274,16 +282,35 @@ default is a real advantage, not just a simpler UI.
   corrupting spacing.
 - Architecturally this is enforced by *absence*: free practice simply does not call the
   scheduler. There is no "practice mode" flag inside the scheduler that could be got wrong.
-- **Filterable by tag and by date.** "Just chemistry", "things I wrote this week", "anything
-  older than six months", or a combination. The date filter reads the entry's created-day; it is
-  not a tag. All of it is serving logic in the UI layer — the domain never learns that filtering
-  exists.
+- **It practises what the diary's list shows,** so filtering the list (below) is how to choose:
+  "just chemistry", "things I wrote this week", or everything. It asks one thing before it starts:
+  all of them, shuffled or by date, or a random handful.
+- **The latest answer can be undone here too.** Nothing was rescheduled, but the wrong button would
+  still leave a false record.
 - **Free practice IS recorded in review history (DECIDED).** History cannot be backfilled, and
   FSRS is trained on *every* exposure, not only the scheduled ones. A practice event is
   appended with `isPractice: true` and `boxBefore == boxAfter`.
   - **The flag lives on the persisted event, never in the domain.** It is a fact about what
     happened, readable only by a future FSRS trainer and by nothing else. If a
     `LeitnerScheduler` ever branches on it, enforcement-by-absence has been thrown away.
+
+### Filtering
+
+**One filter, wherever there is a list to narrow (DECIDED):** the diary's list, free practice, a
+ready session when asked for, and the readable export (§7). Search is the same thing: both ask which
+entries match.
+
+- **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
+  entry was written, the day its words last changed, and words in its title or body. The date reads
+  the entry's created-day; it is not a tag. What is asked of different things must all hold.
+- **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
+  beside the list. It is never saved: the app opens on the whole diary.
+- **An entry does not vanish while you work on it.** One that stops matching because it was edited or
+  tagged stays in the list until the filter changes. A new entry that does not match turns the
+  filter off, because what was just written must be in sight.
+- **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
+  number (§5).
+- **It is serving logic in the UI layer.** The domain never learns that filtering exists.
 
 ---
 
@@ -321,6 +348,10 @@ Two harder cases, kept because both are things a reasonable person will propose 
   communicates loudest is the empty squares, and consecutive runs are legible whether or not the
   UI names them. Rejected on the judgement that it cannot be rendered without becoming a streak,
   not on a finding that it is one.
+
+**No filter reads review history, for now.** "Failed recently" and "box 1" are lists, which the rule
+above allows, but each is a list of failures with a name on it, and "ready soon" is a forecast of
+work. None is needed to find or practise a subject. Reopen for a real use, one filter at a time.
 
 What may ship instead is **retrospect, not scoreboard**
 — a day resurfaced because the calendar came round to
@@ -541,7 +572,8 @@ stays.
 **One markdown file per entry (DECIDED):** its title, the day it was written, its tags and its body,
 in a new folder where the user chooses. It is what makes leaving easy for someone who does not
 read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
-offered. Nothing reads it back in.
+offered. Nothing reads it back in. While the diary's list is filtered (§4), the export can be of
+only what it shows, as a second button: exporting everything stays what the first one does.
 
 ### The format is written down
 
@@ -893,6 +925,11 @@ Settled on mockups before any of it was built. Which release brings which part i
   answer and only with it, because the subject is a hint too. The buttons sit in one small bar at
   the bottom, "done for now" among them. Pass is key 1 and Fail is key 2. Space reveals and keeps
   going, U undoes, and Escape is "done for now". Each key is shown on its button.
+- **The filter sits where its result is.** Search is above the list, with the rest of the filter
+  folded away behind a button beside it. The navigation names every tag, and a click there or on an
+  entry's own tag shows that tag alone. In review a tag is not a button, since a click would leave
+  the review.
+- **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
 ### Themes, not light and dark (DECIDED)
@@ -964,10 +1001,6 @@ undecided — if it appears below, no decision exists yet.
 - **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
   §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
   same cap is unexamined.
-- **How the foot-in-the-door batch hands over to "keep going".** §4 opens a large pool with a
-  tiny first batch (~2) and pulls more "in small steps", while "keep going" starts a full
-  session. Small steps after the first batch put a second number in the app; a full session
-  after it does not, but jumps from 2 to 10. Due before foot-in-the-door ships.
 - **`DayLog`'s JSON shape.** The file-level shape is settled (§7), the review-history event is
   settled (§7), and `Entry`'s is now a Data concern rather than a design one — Data owns a DTO per
   persisted type, so the shape is decided when Data is written (ARCHITECTURE). What remains is
