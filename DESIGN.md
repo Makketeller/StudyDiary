@@ -226,6 +226,17 @@ Two distinct mechanisms, kept separate on purpose.
   screen at every point. Stopping mid-session records nothing and counts nothing; what was not
   reached simply stays ready. A session is a finish line on offer, not a commitment that can be
   failed — which, more than the batch size, is what keeps a large pool from overwhelming.
+- **The latest answer can be undone (DECIDED).** Pass and Fail sit side by side, and pressing the
+  wrong one is expensive: a wrong Fail sends an entry back to box 1, a wrong Pass can put it out
+  of sight for a year. So after every answer the screen says what happened and when the entry
+  comes back ("Passed. Back in a year."), with **Undo** beside it. Undo brings the entry back with
+  its answer showing, in the box it was in, as if the button had not been pressed. It is offered
+  until the next answer or until review is left, the end of a session included, and reaches back
+  one answer only.
+  - **No "are you sure?", on any box.** A question that is nearly always answered yes is soon
+    clicked without reading, and costs a click every time. Undo costs nothing when it is not
+    needed. For the same reason it has no threshold: it appears after every answer, not only on
+    entries with long waits. Reopen if wrong answers still get through in real use.
 - **Review is always available.** With nothing ready, the session says so in one plain sentence
   and offers the way back. A hidden or disabled button would leave a new user wondering why on
   their first day, before anything is ready.
@@ -500,7 +511,9 @@ live rather than stored as images.
 
 Recorded from the first release that persists anything, though nothing reads it until FSRS.
 Append-only per entry: `reviewedOn` (`DateOnly`), `outcome` (Pass/Fail), `boxBefore`,
-`boxAfter`, `isPractice`.
+`boxAfter`, `isPractice`. **One exception: undoing the latest answer (§4) removes its event.** A
+misclick is not something the user recalled or forgot, so keeping it would make the log false.
+Nothing older is ever removed or changed.
 
 `boxBefore`/`boxAfter` are stored rather than recomputed because replaying the log under a
 *changed* ladder would reconstruct boxes that were never true — the log records what happened,
@@ -766,6 +779,34 @@ markdown syntax gives the Word gesture (select, click **B**) with none of that �
 - Choosing a content type or review shape must never feel like a commitment that changes how
   often an item is shown (§2 invariant).
 
+### The look (DECIDED)
+
+Settled on mockups before any of it was built. Which release brings which part is ROADMAP's.
+
+- **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
+  the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
+  entries, where one long page or a wall of cards does not.
+- **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
+  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it.
+- **Review is the diary page with its answer covered.** The date and the question stand at the top
+  as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
+  is the same size for every entry: its height must not hint at the answer. Tags come below the
+  answer and only with it, because the subject is a hint too. The buttons sit in one small bar at
+  the bottom, "done for now" among them. Pass is key 1 and Fail is key 2.
+- **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
+
+### Themes, not light and dark (DECIDED)
+
+The user picks one of a set of colour themes, some dark and some light, and the app keeps to it
+**whatever the system's setting is**. A new diary opens in Forest, a dark green, until another is
+picked. Following the system would mean choosing a pair of themes rather than one, and would
+change the look of the diary at times the user did not choose.
+
+- **A theme is colours and nothing else.** Layout, fonts and sizes are the same in all of them, so
+  a new screen is designed once.
+- **Every theme is readable:** at least 4.5:1 contrast between any text and what is behind it. A
+  theme that cannot meet that is not shipped.
+
 ### Tags, not decks
 
 A deck is an exclusive container — one card lives in exactly one place — and it is the single
@@ -915,3 +956,19 @@ reach until a second release exists. Writing it every time, first, needs neither
 second small write and rename per save.
 
 Reopen only if the extra write turns out to cost something measurable.
+
+### 2026-12-22 — The latest review event can be removed
+
+§7 made review history append-only without exception, so an answer counted the moment its button
+was pressed.
+
+The defect: Pass and Fail sit side by side, and a misclick could send an entry back to box 1 or
+away for a year with no way to say so. The log then also held a recall that never happened, which
+is the false record append-only exists to prevent.
+
+Asking before the answer counts was considered, on every entry or only on those with long waits.
+It keeps history strictly append-only, and was rejected because a question that is nearly always
+answered yes stops being read (§4). Undo removes the one latest event and nothing older. The cost
+is that "append-only" now has an exception to remember.
+
+Reopen if wrong answers still get through.
