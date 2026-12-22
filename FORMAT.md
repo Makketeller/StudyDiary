@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 6. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 7. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -35,7 +35,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 |---|---|
 | `id` | The entry's id. No two entries share one. |
 | `title` | Text, often a question. It may hold line breaks, and may be empty if `body` is not. |
-| `body` | Text, often the answer. It may be empty if `title` is not. |
+| `body` | Text, often the answer, in markdown (CommonMark), where a single line break is kept as one. Plain text before `schemaVersion` 7. It may be empty if `title` is not. |
 | `createdOn` | The day it was written, by the clock on the wall where it was written. |
 | `createdAt` | The moment it was written. |
 | `modifiedAt` | The moment its words were last changed, or `null` for never. Missing before `schemaVersion` 2. |
