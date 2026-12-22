@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Scheduling;
@@ -16,7 +17,8 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>
 /// A review session over the diary's ready entries: prompt, reveal, pass
 /// or fail, and never a count (DESIGN §4, §5). Made by the diary, which
-/// learns through <c>finished</c> that the user is done for now.
+/// learns through <c>tagged</c> that an entry's tags may have changed, and
+/// through <c>finished</c> that the user is done for now.
 /// </summary>
 public sealed class ReviewViewModel : ViewModelBase
 {
@@ -31,12 +33,14 @@ public sealed class ReviewViewModel : ViewModelBase
     private readonly LeitnerLadder _ladder;
     private readonly TimeProvider _clock;
     private readonly Random _random;
+    private readonly Action<Entry> _tagged;
     private readonly Action _finished;
     private readonly Queue<Entry> _session = new();
 
     private Entry? _currentEntry;
     private bool _isRevealed;
     private bool _canKeepGoing;
+    private TaggingViewModel? _tagging;
 
     internal ReviewViewModel(
         IReadOnlyCollection<Entry> entries,
@@ -45,6 +49,7 @@ public sealed class ReviewViewModel : ViewModelBase
         LeitnerLadder ladder,
         TimeProvider clock,
         Random random,
+        Action<Entry> tagged,
         Action finished)
     {
         _entries = entries;
@@ -53,6 +58,7 @@ public sealed class ReviewViewModel : ViewModelBase
         _ladder = ladder;
         _clock = clock;
         _random = random;
+        _tagged = tagged;
         _finished = finished;
 
         StartSession();
@@ -70,6 +76,7 @@ public sealed class ReviewViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsSessionOver));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
+            OnPropertyChanged(nameof(Tags));
         }
     }
 
@@ -94,6 +101,9 @@ public sealed class ReviewViewModel : ViewModelBase
 
     public string Answer => CurrentEntry?.Body ?? "";
 
+    /// <summary>Shown with the answer: before it, a tag is a hint (DESIGN §10).</summary>
+    public ImmutableArray<Tag> Tags => CurrentEntry?.Tags ?? [];
+
     public bool IsRevealed
     {
         get => _isRevealed;
@@ -109,6 +119,40 @@ public sealed class ReviewViewModel : ViewModelBase
     }
 
     public void Reveal() => IsRevealed = true;
+
+    // Tagging the entry on screen. It never touches the session, so the
+    // review carries on where it was.
+
+    /// <summary>
+    /// The tags being changed, or null. While they are, the view offers no
+    /// other button, so an answer can't drop a half-typed tag (ARCHITECTURE).
+    /// </summary>
+    public TaggingViewModel? Tagging
+    {
+        get => _tagging;
+        private set
+        {
+            if (SetField(ref _tagging, value))
+                OnPropertyChanged(nameof(IsTagging));
+        }
+    }
+
+    public bool IsTagging => Tagging is not null;
+
+    public void StartTagging()
+    {
+        var entry = CurrentEntry
+            ?? throw new InvalidOperationException("No entry is being reviewed.");
+
+        Tagging = new TaggingViewModel(entry, _store, finished: () => FinishTagging(entry));
+    }
+
+    private void FinishTagging(Entry entry)
+    {
+        Tagging = null;
+        OnPropertyChanged(nameof(Tags));
+        _tagged(entry);
+    }
 
     // Bound to the Pass and Fail buttons: each only awaits (ARCHITECTURE).
     public async void Pass() => await AnswerAsync(ReviewOutcome.Pass);

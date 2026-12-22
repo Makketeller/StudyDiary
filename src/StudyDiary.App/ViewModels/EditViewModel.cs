@@ -12,8 +12,8 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Editing one entry's words (DESIGN §2). Works on its own copies of the
-/// title and body, so the entry is untouched until they are saved. Made by
+/// Editing one entry's words and tags (DESIGN §2, §10). Works on its own
+/// copies of them, so the entry is untouched until they are saved. Made by
 /// the diary, which learns through <c>finished</c> that the edit is over,
 /// saved or not.
 /// </summary>
@@ -26,6 +26,7 @@ public sealed class EditViewModel : ViewModelBase
 
     private string _title;
     private string _body;
+    private string _tags;
 
     internal EditViewModel(Entry entry, IEntryStore store, TimeProvider clock, Action finished)
     {
@@ -35,6 +36,7 @@ public sealed class EditViewModel : ViewModelBase
         _finished = finished;
         _title = entry.Title;
         _body = entry.Body;
+        _tags = TagText.Write(entry.Tags);
     }
 
     public string Title
@@ -57,6 +59,13 @@ public sealed class EditViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The tags as typed, on one line.</summary>
+    public string Tags
+    {
+        get => _tags;
+        set => SetField(ref _tags, value);
+    }
+
     public bool CanSave => !Entry.IsBlank(Title, Body);
 
     // Bound to the Save button: it only awaits (ARCHITECTURE).
@@ -64,14 +73,25 @@ public sealed class EditViewModel : ViewModelBase
 
     public async Task SaveAsync()
     {
-        // Nothing changed, so nothing was edited: no write, no new date.
-        if (Title == _entry.Title && Body == _entry.Body)
+        var tags = TagText.Read(Tags);
+        var wordsChanged = Title != _entry.Title || Body != _entry.Body;
+        // Compared as text, since tags compare without capitals and a
+        // change of capitals is still a change.
+        var tagsChanged = TagText.Write(tags) != TagText.Write(_entry.Tags);
+
+        // Nothing changed, so nothing is written.
+        if (!wordsChanged && !tagsChanged)
         {
             _finished();
             return;
         }
 
-        _entry.Edit(Title, Body, _clock.GetLocalNow());
+        // Only new words are an edit with a date (DESIGN §10).
+        if (wordsChanged)
+            _entry.Edit(Title, Body, _clock.GetLocalNow());
+
+        if (tagsChanged)
+            _entry.SetTags(tags);
 
         // Closed before the save, like adding and deleting: a double click
         // finds nothing left to save.

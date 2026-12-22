@@ -9,6 +9,23 @@
         x:DataType="vm:MainWindowViewModel"
         Title="StudyDiary">
     <Window.DataTemplates>
+        <!-- Used wherever a tag is shown: the list and the review. -->
+        <DataTemplate DataType="entries:Tag">
+            <TextBlock Text="{Binding Name, StringFormat='{}#{0}'}" Classes="tag" Margin="0,0,8,0" />
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:TaggingViewModel">
+            <!-- The box sits where the Tags button was, so the second half of a
+                 double click there lands in it and not on Save. -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0">
+                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsDefault="True" />
+                    <Button Content="Cancel" Command="{Binding Cancel}" IsCancel="True" />
+                </StackPanel>
+                <TextBox Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january" />
+            </DockPanel>
+        </DataTemplate>
+
         <DataTemplate DataType="vm:OpeningViewModel">
             <StackPanel Margin="16" Spacing="12">
                 <ProgressBar IsIndeterminate="True" />
@@ -52,14 +69,17 @@
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
                         <TextBox Text="{Binding NewBody}" PlaceholderText="Body"
                                  AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="200" />
+                        <TextBox Text="{Binding NewTags}" PlaceholderText="Tags, such as chemistry exam-january" />
                         <Button Content="Add" Command="{Binding AddEntry}" IsEnabled="{Binding CanAddEntry}" Classes="accent" />
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="16" Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8"
-                                    IsVisible="{Binding !IsConfirmingDelete}">
+                                    IsVisible="{Binding CanChooseAction}">
                             <Button Content="Edit" Command="{Binding StartEdit}"
                                     IsEnabled="{Binding CanEditEntry}" />
+                            <Button Content="Tags" Command="{Binding StartTagging}"
+                                    IsEnabled="{Binding CanTagEntry}" />
                             <Button Content="Delete" Command="{Binding AskToDeleteEntry}"
                                     IsEnabled="{Binding CanDeleteEntry}" />
                         </StackPanel>
@@ -70,6 +90,8 @@
                             <Button Content="Delete" Command="{Binding DeleteEntry}" />
                             <Button Content="Cancel" Command="{Binding CancelDelete}" />
                         </StackPanel>
+                        <ContentControl Content="{Binding Tagging}"
+                                        IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
 
                     <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}">
@@ -79,6 +101,11 @@
                                     <TextBlock Text="{Binding CreatedOn, StringFormat='{}{0:yyyy-MM-dd}'}" />
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding Body}" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding !!Tags.Length}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -102,6 +129,8 @@
                             IsEnabled="{Binding CanSave}" />
                     <Button Content="Cancel" Command="{Binding Cancel}" />
                 </StackPanel>
+                <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" Margin="0,0,0,8"
+                         PlaceholderText="Tags, such as chemistry exam-january" />
                 <TextBox Text="{Binding Body}" PlaceholderText="Body" Margin="0,8"
                          AcceptsReturn="True" TextWrapping="Wrap" />
             </DockPanel>
@@ -116,9 +145,16 @@
                                 IsVisible="{Binding !IsRevealed}" />
                         <StackPanel Spacing="12" IsVisible="{Binding IsRevealed}">
                             <TextBlock Text="{Binding Answer}" TextWrapping="Wrap" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding !!Tags.Length}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <ContentControl Content="{Binding Tagging}" IsVisible="{Binding IsTagging}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsTagging}">
                                 <Button Content="Pass" Command="{Binding Pass}" Classes="accent" />
                                 <Button Content="Fail" Command="{Binding Fail}" />
+                                <Button Content="Tags" Command="{Binding StartTagging}" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
@@ -130,7 +166,7 @@
                                 IsVisible="{Binding CanKeepGoing}" />
                     </StackPanel>
 
-                    <Button Content="Done for now" Command="{Binding Finish}" />
+                    <Button Content="Done for now" Command="{Binding Finish}" IsVisible="{Binding !IsTagging}" />
                 </StackPanel>
             </ScrollViewer>
         </DataTemplate>
