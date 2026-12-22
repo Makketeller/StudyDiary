@@ -84,6 +84,10 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
+    <!-- At the shared 8 the small box would be a circle, like a choice of one. -->
+    <Style Selector="CheckBox">
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
     <!-- Dates as TimeText writes them, and weeks as the filter counts them. -->
     <Style Selector="CalendarDatePicker">
         <Setter Property="Padding" Value="12,0" />
