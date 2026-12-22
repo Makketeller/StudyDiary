@@ -33,8 +33,13 @@ internal static class TimeText
     public static string Day(DateOnly day) =>
         day.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture);
 
+    /// <summary>Such as "22 December 2026", for a day in the middle of a sentence.</summary>
+    public static string ShortDay(DateOnly day) =>
+        day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+
     /// <summary>
-    /// The same over a group of entries: "Today", and no year in this one.
+    /// The same as <see cref="Day"/>, over a group of entries: "Today", and no
+    /// year in this one.
     /// </summary>
     public static string DayHeading(DateOnly day, DateOnly today) =>
         day == today ? "Today"

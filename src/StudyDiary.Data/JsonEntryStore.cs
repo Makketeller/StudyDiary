@@ -26,7 +26,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 5;
+    internal const int CurrentSchemaVersion = 6;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -331,11 +331,14 @@ public sealed class JsonEntryStore : IProfileStore
         copy is BackupFile backup
         && AutomaticBackups.OfDiary(chosenFolder, _profileFolder, _header.Id).Contains(backup);
 
-    public async Task<string> ExportAsync(string chosenFolder)
+    public async Task<string> ExportAsync(string chosenFolder, IReadOnlySet<Guid>? only = null)
     {
         var exported = "";
         await InTurnAsync(async () => exported = await MarkdownExport.WriteAsync(
-            chosenFolder, EntryMapping.ToEntries(_payload.Entries), _clock));
+            chosenFolder,
+            EntryMapping.ToEntries(_payload.Entries)
+                .Where(entry => only is null || only.Contains(entry.Id)),
+            _clock));
         return exported;
     }
 

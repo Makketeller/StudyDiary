@@ -35,6 +35,11 @@ internal static class ThemeColours
         "ExpanderHeaderBorderBrush", "ExpanderHeaderBorderBrushPointerOver",
         "ExpanderHeaderBorderBrushPressed", "ExpanderContentBorderBrush",
         "MenuFlyoutPresenterBorderBrush", "FlyoutBorderThemeBrush", "ToolTipBorderBrush",
+        "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver", "ComboBoxBorderBrushPressed",
+        "ToggleButtonBorderBrush", "ToggleButtonBorderBrushPointerOver",
+        "ToggleButtonBorderBrushPressed", "CalendarDatePickerBorderBrush",
+        "CalendarDatePickerBorderBrushPointerOver", "CalendarDatePickerBorderBrushPressed",
+        "ComboBoxDropDownBorderBrush", "CalendarViewBorderBrush",
     ];
 
     private static readonly string[] AvaloniaInk =
@@ -46,6 +51,19 @@ internal static class ThemeColours
         "ExpanderHeaderForegroundPressed",
         "MenuFlyoutItemForeground", "MenuFlyoutItemForegroundPointerOver",
         "MenuFlyoutItemForegroundPressed", "ToolTipForeground",
+        "ComboBoxForeground", "ComboBoxForegroundFocused", "ComboBoxForegroundFocusedPressed",
+        "ComboBoxItemForeground", "ComboBoxItemForegroundPointerOver",
+        "ComboBoxItemForegroundPressed", "ComboBoxItemForegroundSelected",
+        "ComboBoxItemForegroundSelectedPointerOver", "ComboBoxItemForegroundSelectedPressed",
+        "ToggleButtonForeground", "ToggleButtonForegroundPointerOver",
+        "ToggleButtonForegroundPressed", "CheckBoxForegroundChecked",
+        "CheckBoxForegroundCheckedPointerOver", "CheckBoxForegroundCheckedPressed",
+        "CheckBoxForegroundUnchecked", "CheckBoxForegroundUncheckedPointerOver",
+        "CheckBoxForegroundUncheckedPressed", "CalendarDatePickerForeground",
+        "CalendarDatePickerTextForeground", "CalendarDatePickerTextForegroundSelected",
+        "CalendarViewForeground", "CalendarViewCalendarItemForeground",
+        "CalendarViewNavigationButtonForegroundPointerOver",
+        "CalendarViewNavigationButtonForegroundPressed",
     ];
 
     private static readonly string[] AvaloniaMuted =
@@ -57,6 +75,12 @@ internal static class ThemeColours
         "ExpanderChevronForeground", "ExpanderChevronForegroundPointerOver",
         "ExpanderChevronForegroundPressed", "MenuFlyoutItemForegroundDisabled",
         "MenuFlyoutItemKeyboardAcceleratorTextForeground",
+        "ComboBoxDropDownGlyphForeground", "ComboBoxDropDownGlyphForegroundFocused",
+        "ComboBoxDropDownGlyphForegroundFocusedPressed", "ComboBoxPlaceHolderForeground",
+        "CheckBoxCheckBackgroundStrokeUnchecked",
+        "CheckBoxCheckBackgroundStrokeUncheckedPointerOver",
+        "CheckBoxCheckBackgroundStrokeUncheckedPressed",
+        "CalendarDatePickerCalendarGlyphForeground", "CalendarViewOutOfScopeForeground",
     ];
 
     private static readonly string[] AvaloniaAccent =
@@ -66,12 +90,22 @@ internal static class ThemeColours
         "AccentButtonBorderBrushPointerOver", "AccentButtonBorderBrushPressed",
         "TextControlBorderBrushFocused", "SystemControlHighlightAccentBrush",
         "SystemControlFocusVisualPrimaryBrush",
+        "ToggleButtonForegroundChecked", "ToggleButtonForegroundCheckedPointerOver",
+        "ToggleButtonForegroundCheckedPressed", "CheckBoxCheckBackgroundFillChecked",
+        "CheckBoxCheckBackgroundFillCheckedPointerOver",
+        "CheckBoxCheckBackgroundFillCheckedPressed",
+        "CheckBoxCheckBackgroundStrokeCheckedPointerOver",
+        "CheckBoxCheckBackgroundStrokeCheckedPressed", "ComboBoxBackgroundBorderBrushFocused",
+        "CalendarViewTodayForeground", "CalendarViewSelectedBorderBrush",
+        "CalendarViewSelectedHoverBorderBrush", "CalendarViewSelectedPressedBorderBrush",
     ];
 
     private static readonly string[] AvaloniaOnAccent =
     [
         "AccentButtonForeground", "AccentButtonForegroundPointerOver",
         "AccentButtonForegroundPressed",
+        "CheckBoxCheckGlyphForegroundChecked", "CheckBoxCheckGlyphForegroundCheckedPointerOver",
+        "CheckBoxCheckGlyphForegroundCheckedPressed",
     ];
 
     private static readonly string[] AvaloniaSoft =
@@ -83,6 +117,13 @@ internal static class ThemeColours
         "SystemControlHighlightListAccentHighBrush", "SystemControlHighlightListMediumBrush",
         "ExpanderHeaderBackgroundPointerOver", "ExpanderHeaderBackgroundPressed",
         "MenuFlyoutItemBackgroundPointerOver", "MenuFlyoutItemBackgroundPressed",
+        "ToggleButtonBackgroundPointerOver", "ToggleButtonBackgroundPressed",
+        "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver",
+        "ToggleButtonBackgroundCheckedPressed", "ToggleButtonBorderBrushChecked",
+        "ToggleButtonBorderBrushCheckedPointerOver", "ToggleButtonBorderBrushCheckedPressed",
+        "ComboBoxItemBackgroundSelected", "ComboBoxItemBackgroundSelectedPointerOver",
+        "ComboBoxItemBackgroundSelectedPressed", "ComboBoxItemBackgroundPointerOver",
+        "ComboBoxItemBackgroundPressed",
     ];
 
     private static readonly string[] AvaloniaSide =
@@ -93,11 +134,18 @@ internal static class ThemeColours
         "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused",
         "ExpanderHeaderBackground", "MenuFlyoutPresenterBackground", "FlyoutPresenterBackground",
         "ToolTipBackground",
+        "ComboBoxBackground", "ComboBoxBackgroundPointerOver", "ComboBoxBackgroundPressed",
+        "CalendarDatePickerBackground", "CalendarDatePickerBackgroundPointerOver",
+        "CalendarDatePickerBackgroundPressed", "ComboBoxBackgroundUnfocused",
+        "CalendarDatePickerBackgroundFocused", "ComboBoxDropDownBackground",
+        "CalendarViewBackground", "CalendarViewOutOfScopeBackground",
+        "CalendarViewCalendarItemRevealBackground", "CalendarViewCalendarItemRevealBorderBrush",
+        "CalendarViewNavigationButtonBackground", "CalendarViewNavigationButtonBorderBrush",
     ];
 
     private static readonly string[] AvaloniaTransparent =
     [
-        "ButtonBackground", "ButtonBackgroundDisabled", "ExpanderChevronBackground",
+        "ButtonBackground", "ButtonBackgroundDisabled", "ToggleButtonBackground", "ExpanderChevronBackground",
         "ExpanderChevronBackgroundPointerOver", "ExpanderChevronBackgroundPressed",
     ];
 

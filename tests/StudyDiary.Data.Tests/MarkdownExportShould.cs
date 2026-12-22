@@ -93,6 +93,17 @@ public class MarkdownExportShould : IDisposable
     }
 
     [Fact]
+    public async Task ExportOnlyTheEntriesAskedFor()
+    {
+        var store = await _profile.CreateWithAsync("Phonons", "Magnons");
+        var phonons = (await store.GetAllAsync()).Single(entry => entry.Title == "Phonons");
+
+        var folder = await store.ExportAsync(_profile.Chosen, new HashSet<Guid> { phonons.Id });
+
+        Assert.EndsWith("Phonons.md", Assert.Single(Directory.GetFiles(folder)));
+    }
+
+    [Fact]
     public async Task NotCreateAMissingFolder()
     {
         var missing = Path.Combine(_profile.Chosen, "stick");

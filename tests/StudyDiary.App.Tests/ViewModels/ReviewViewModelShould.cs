@@ -31,23 +31,53 @@ public class ReviewViewModelShould
     public async Task ServeNoMoreThanTenInOneSession()
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        review.KeepGoing();
 
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
 
         Assert.Equal(10, served.Count);
     }
 
-    [Fact]
-    public async Task ServeTheLongestReadyHalfOfALargePool()
+    [Theory]
+    [InlineData(10, 10)]
+    [InlineData(11, 2)]
+    [InlineData(40, 2)]
+    public async Task OpenWithATinyBatchOnlyWhenMoreIsReadyThanASessionHolds(
+        int ready, int expected)
     {
-        // Entry #i was written i + 1 days ago, so #10 to #14 have waited longest.
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(ready)));
+
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        Assert.Equal(expected, served.Count);
+        Assert.Equal(ready > expected, review.CanKeepGoing);
+    }
+
+    [Fact]
+    public async Task PutTheLongestReadyEntryInTheTinyBatch()
+    {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
 
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
 
-        var titles = served.Select(entry => entry.Title).ToList();
-        foreach (var title in new[] { "#10", "#11", "#12", "#13", "#14" })
-            Assert.Contains(title, titles);
+        Assert.Contains("#14", served.Select(entry => entry.Title));
+    }
+
+    [Fact]
+    public async Task ServeTheLongestReadyHalfOfALargePool()
+    {
+        // Failed today, the tiny batch is not ready again, so 15 of 17 are left.
+        var entries = ReadyEntries(17);
+        var review = await AReview(new InMemoryEntryStore(entries));
+        var tiny = await AnswerTheWholeSession(review, ReviewOutcome.Fail);
+        review.KeepGoing();
+
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        // Entry #i was written i + 1 days ago, so the last have waited longest.
+        foreach (var entry in entries.Except(tiny).TakeLast(5))
+            Assert.Contains(entry, served);
     }
 
     [Fact]
@@ -59,6 +89,66 @@ public class ReviewViewModelShould
 
         Assert.True(review.IsSessionOver);
         Assert.False(review.CanKeepGoing);
+    }
+
+    [Fact]
+    public async Task ServeOnlyWhatTheListShowsWhenAskedTo()
+    {
+        var physics = AnEntry("Physics", daysAgo: 1);
+        physics.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([physics, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+
+        diary.StartFilteredReview();
+
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+        Assert.Equal("Filter: #physics", review.About);
+        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.Equal(new[] { "Physics" }, served.Select(entry => entry.Title));
+        Assert.Equal("Nothing here is ready right now", review.EndHeading);
+    }
+
+    // A filter that stayed on would be a default nobody chose (DESIGN §4).
+    [Fact]
+    public async Task StartWithEverythingAgainAfterAFilteredSession()
+    {
+        var physics = AnEntry("Physics", daysAgo: 1);
+        physics.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([physics, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+        diary.StartFilteredReview();
+        diary.Session!.Finish();
+
+        diary.StartReview();
+
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+        Assert.True(diary.Filter.IsOn);
+        Assert.Null(review.About);
+        Assert.Equal(2, (await AnswerTheWholeSession(review, ReviewOutcome.Pass)).Count);
+    }
+
+    [Fact]
+    public async Task OfferFreePracticeOnceNothingIsReady()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Q", daysAgo: 0)]));
+        diary.StartReview();
+        Assert.True(diary.Session!.OffersPractice);
+
+        diary.Session.Practise();
+
+        Assert.Null(diary.Session);
+        Assert.NotNull(diary.PracticeStart);
+    }
+
+    [Fact]
+    public async Task NotOfferFreePracticeWhileThereIsMoreToDoOrNothingToPractise()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(11)));
+        Assert.False(review.OffersPractice);
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.False(review.OffersPractice);
+
+        Assert.False((await AReview(new InMemoryEntryStore([]))).OffersPractice);
     }
 
     [Fact]
@@ -97,9 +187,9 @@ public class ReviewViewModelShould
         var diary = await ADiary(store);
         diary.StartReview();
 
-        diary.Review!.Finish();
+        diary.Session!.Finish();
 
-        Assert.Null(diary.Review);
+        Assert.Null(diary.Session);
         Assert.Empty(store.Calls);
     }
 
@@ -162,10 +252,10 @@ public class ReviewViewModelShould
         var redrawn = new List<object?>();
         diary.Entries.CollectionChanged += (_, e) => redrawn.Add(e.NewItems?[0]);
         diary.StartReview();
-        diary.Review!.StartTagging();
-        diary.Review.Tagging!.Tags = "chemistry";
+        diary.Session!.StartTagging();
+        diary.Session.Tagging!.Tags = "chemistry";
 
-        await diary.Review.Tagging.SaveAsync();
+        await diary.Session.Tagging.SaveAsync();
 
         Assert.Equal(new object?[] { diary.Entries[0] }, redrawn);
         Assert.Null(diary.SelectedEntry);
@@ -353,7 +443,7 @@ public class ReviewViewModelShould
     {
         var diary = await ADiary(store);
         diary.StartReview();
-        return diary.Review!;
+        return Assert.IsType<ReviewViewModel>(diary.Session);
     }
 
     private static async Task<List<Entry>> AnswerTheWholeSession(

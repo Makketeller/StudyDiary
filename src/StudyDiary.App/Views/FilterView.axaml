@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.FilterView"
+             x:DataType="vm:FilterViewModel">
+    <StackPanel Spacing="8">
+        <DockPanel>
+            <ToggleButton DockPanel.Dock="Right" Classes="tool" Margin="8,0,0,0"
+                          IsChecked="{Binding IsUnfolded}"
+                          ToolTip.Tip="Tags and dates" AutomationProperties.Name="Filter by tags and dates">
+                <Path Classes="icon" Data="{StaticResource IconFilter}" />
+            </ToggleButton>
+            <TextBox Text="{Binding Words}" PlaceholderText="Search or filter">
+                <TextBox.InnerLeftContent>
+                    <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0,-6,0"
+                          Stroke="{DynamicResource Muted}" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+        </DockPanel>
+
+        <ScrollViewer IsVisible="{Binding IsUnfolded}" MaxHeight="320">
+            <StackPanel Spacing="8" Margin="4,4,14,8">
+                <TextBlock Text="Written" Classes="muted" FontSize="13" />
+                <ContentControl Content="{Binding Written}" />
+                <TextBlock Text="Last edited" Classes="muted" FontSize="13" />
+                <ContentControl Content="{Binding Edited}" />
+
+                <!-- Last, because there can be any number of them. -->
+                <StackPanel Spacing="8" IsVisible="{Binding HasTags}">
+                    <TextBlock Text="Tags. Click twice to leave one out." Classes="muted" FontSize="13" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,0,-6">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TagChoice">
+                                <Button Content="{Binding Label}" Command="{Binding Turn}"
+                                        Classes="chip" Classes.on="{Binding IsWanted}" Classes.not="{Binding IsUnwanted}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <CheckBox Content="One of these tags is enough" IsChecked="{Binding AnyTagWillDo}"
+                              IsVisible="{Binding WantsSeveralTags}" />
+                    <CheckBox Content="Only entries without tags" IsChecked="{Binding IsUntagged}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </StackPanel>
+</UserControl>

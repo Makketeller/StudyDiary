@@ -61,8 +61,12 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
         return Task.CompletedTask;
     }
 
-    public Task<string> ExportAsync(string folder)
+    /// <summary>The ids the last export was narrowed to, or null.</summary>
+    public IReadOnlySet<Guid>? Exported { get; private set; }
+
+    public Task<string> ExportAsync(string folder, IReadOnlySet<Guid>? only = null)
     {
+        Exported = only;
         Do($"export to {folder}");
         return Task.FromResult(folder + "/export");
     }

@@ -15,15 +15,15 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// The review screen, and its keys: which key means what is decided here,
-/// and whether it may be done now by the view model (ARCHITECTURE).
+/// The page a session runs on, and its keys: which key means what is decided
+/// here, and whether it may be done now by the view model (ARCHITECTURE).
 /// </summary>
-public partial class ReviewView : UserControl
+public partial class SessionView : UserControl
 {
     private TopLevel? _window;
-    private ReviewViewModel? _review;
+    private SessionViewModel? _session;
 
-    public ReviewView()
+    public SessionView()
     {
         InitializeComponent();
     }
@@ -49,47 +49,47 @@ public partial class ReviewView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        Follow(DataContext as ReviewViewModel);
+        Follow(DataContext as SessionViewModel);
     }
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _review is null || e.KeyModifiers != KeyModifiers.None)
+        if (e.Handled || _session is null || e.KeyModifiers != KeyModifiers.None)
             return;
 
-        e.Handled = Do(e, _review);
+        e.Handled = Do(e, _session);
     }
 
     // By the key's place as well as its letter: on a French keyboard the key
     // marked 1 types "&".
-    private static bool Do(KeyEventArgs pressed, ReviewViewModel review)
+    private static bool Do(KeyEventArgs pressed, SessionViewModel session)
     {
         switch (pressed)
         {
-            case { Key: Key.Space } when review.CanReveal:
-                review.Reveal();
+            case { Key: Key.Space } when session.CanReveal:
+                session.Reveal();
                 return true;
 
             case { Key: Key.D1 or Key.NumPad1 } or { PhysicalKey: PhysicalKey.Digit1 }
-                when review.CanAnswer:
-                review.Pass();
+                when session.CanAnswer:
+                session.Pass();
                 return true;
 
             case { Key: Key.D2 or Key.NumPad2 } or { PhysicalKey: PhysicalKey.Digit2 }
-                when review.CanAnswer:
-                review.Fail();
+                when session.CanAnswer:
+                session.Fail();
                 return true;
 
-            case { Key: Key.U } when review.CanUndo:
-                review.Undo();
+            case { Key: Key.U } when session.CanUndo:
+                session.Undo();
                 return true;
 
-            case { Key: Key.Space } when review.CanKeepGoing:
-                review.KeepGoing();
+            case { Key: Key.Space } when session.CanKeepGoing:
+                session.KeepGoing();
                 return true;
 
-            case { Key: Key.Escape } when review.CanFinish:
-                review.Finish();
+            case { Key: Key.Escape } when session.CanFinish:
+                session.Finish();
                 return true;
 
             default:
@@ -99,31 +99,31 @@ public partial class ReviewView : UserControl
 
     // The focus goes where the next action is
 
-    private void Follow(ReviewViewModel? review)
+    private void Follow(SessionViewModel? session)
     {
-        if (_review is not null)
-            _review.PropertyChanged -= OnReviewChanged;
+        if (_session is not null)
+            _session.PropertyChanged -= OnSessionChanged;
 
-        _review = review;
-        if (review is null)
+        _session = session;
+        if (session is null)
             return;
 
-        review.PropertyChanged += OnReviewChanged;
+        session.PropertyChanged += OnSessionChanged;
         FocusOnce.Shown(NextAction);
     }
 
-    private void OnReviewChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_review is not null && e.PropertyName is nameof(ReviewViewModel.IsRevealed)
-            or nameof(ReviewViewModel.CurrentEntry) or nameof(ReviewViewModel.CanKeepGoing)
-            or nameof(ReviewViewModel.IsTagging))
+        if (_session is not null && e.PropertyName is nameof(SessionViewModel.IsRevealed)
+            or nameof(SessionViewModel.CurrentEntry) or nameof(SessionViewModel.CanKeepGoing)
+            or nameof(SessionViewModel.IsTagging))
             FocusOnce.Shown(NextAction);
     }
 
     // Two presses of Space must not go wrong. Once an answer shows the focus
     // is on the page itself, not on Pass; and when the last answer can still be
-    // undone it is on nothing, not on the way out of review.
-    private Control? NextAction() => _review switch
+    // undone it is on nothing, not on the way out.
+    private Control? NextAction() => _session switch
     {
         null or { IsTagging: true } => null,
         { CanReveal: true } => RevealButton,

@@ -21,6 +21,7 @@ public sealed class YourDataViewModel : ViewModelBase
     private readonly IDiaryKeeper _keeper;
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
+    private readonly ShownEntries? _shown;
     private readonly Action<Entry> _broughtBack;
     private readonly Action _finished;
 
@@ -30,6 +31,9 @@ public sealed class YourDataViewModel : ViewModelBase
     private string? _lostMessage;
     private bool _isBusy;
 
+    /// <param name="shown">
+    /// What the diary's list is narrowed to, or null when it shows everything.
+    /// </param>
     /// <param name="broughtBack">Told of each entry the diary holds again.</param>
     /// <param name="finished">Called when the user goes back to the diary.</param>
     public YourDataViewModel(
@@ -37,6 +41,7 @@ public sealed class YourDataViewModel : ViewModelBase
         IFilePicker files,
         TimeProvider clock,
         AutomaticBackupViewModel automaticBackup,
+        ShownEntries? shown,
         Action<Entry> broughtBack,
         Action finished)
     {
@@ -50,6 +55,7 @@ public sealed class YourDataViewModel : ViewModelBase
         _keeper = keeper;
         _files = files;
         _clock = clock;
+        _shown = shown;
         _broughtBack = broughtBack;
         _finished = finished;
 
@@ -142,16 +148,29 @@ public sealed class YourDataViewModel : ViewModelBase
             failure => OutMessage = $"The backup didn't work. {failure}");
     }
 
+    /// <summary>
+    /// The diary's filter in words while there is one, or null: the export can
+    /// then be of only what it shows (DESIGN §7).
+    /// </summary>
+    public string? Filter => _shown?.Filter;
+
     public async void Export() => await ExportAsync();
 
-    public async Task ExportAsync()
+    public Task ExportAsync() => ExportAsync(only: null);
+
+    public async void ExportShown() => await ExportShownAsync();
+
+    public Task ExportShownAsync() => ExportAsync(only: _shown?.Ids
+        ?? throw new InvalidOperationException("The diary's list is not filtered."));
+
+    private async Task ExportAsync(IReadOnlySet<Guid>? only)
     {
         if (await _files.ChooseFolderAsync("Choose where to put the text files") is not { } folder)
             return;
 
         await WhileBusyAsync(
             async () => OutMessage =
-                $"Your entries are text files in {await _keeper.ExportAsync(folder)}.",
+                $"Your entries are text files in {await _keeper.ExportAsync(folder, only)}.",
             failure => OutMessage = $"The export didn't work. {failure}");
     }
 

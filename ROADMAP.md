@@ -352,16 +352,8 @@ All of it is serving logic in the App layer. It never touches scheduling or the 
 how many of its entries are ready** — "#physics (12 ready)" is the backlog as a number (DESIGN
 §4 and §5).
 
-**Open before building this:**
-
-- **Filters on review history** — never reviewed, failed recently, failed repeatedly, by box,
-  ready soon. They are lists rather than counts, so DESIGN §5's "a list is not a score" may
-  allow some; but "box 1" and "failed this week" read as a list of failures, and "ready soon"
-  is a forecast of work. Decide in DESIGN §5 which, if any, exist and where.
-- **DESIGN §4 describes filtering for sessions only.** The diary list, the export and word
-  search extend it; record them there first.
-- **How the tiny first batch hands over to "keep going"** (DESIGN §12). A small step after it
-  puts a second number in the app; a full session after it does not.
+The decisions this needed are in DESIGN: a filter lasts for one session, and a session after the tiny
+first batch is an ordinary one (§4), and no filter reads review history for now (§5).
 
 *Done when:* drill every `#physics` entry without moving a box; review only `#physics` in the
 ready session, and the next session starts unfiltered.
