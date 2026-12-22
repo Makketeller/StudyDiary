@@ -80,6 +80,10 @@ filtering *which* entries you are handed is a serving concern (§4), whereas a p
 would make how often something is shown depend on its subject, which is exactly what the
 invariant forbids.
 
+**A source is not a fourth axis, and a paper is not an Entry.** A paper (§9) is a separate entity, as
+the DayLog is: no box, never reviewed. An Entry may name the paper it came from and a page, which is
+a plain attribute like a tag and never reaches the scheduler.
+
 **One entry, one ladder — always (DECIDED).** A future review shape that generates several
 prompts from one body (cloze deletion, image occlusion) still rides exactly one Leitner
 state. Per-prompt scheduling would mean choosing a review shape changed the *granularity* of
@@ -149,8 +153,8 @@ scheduler never reading the system clock.
     above. The ladder is the single source of truth. (Numerically identical today; that is the
     point — it stays correct when the ladder changes.)
 - **Cap (box 5)** repeats at 1 year forever. **No auto-retire** — you keep things you learned
-  years ago from silently rotting. A manual **archive** action exists for deliberate removal
-  from rotation.
+  years ago from silently rotting. **There is no archive either (DECIDED):** a course ends, and
+  what it taught should not. An entry that is no longer wanted is deleted.
 
 ### Why anchor to *actual* review date, never scheduled date
 
@@ -363,7 +367,8 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
-  `lock` file that says the diary is open, and an `attachments/` folder once images ship.
+  `lock` file that says the diary is open, an `attachments/` folder once images ship, and a
+  `papers/` folder once papers do.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
   data" action, a backup action — rather than making them hunt through app-data folders.
@@ -435,6 +440,9 @@ box 4, and review history is a record of *your* recall, not a property of the ma
 entries therefore enter box 1 with fresh ids and the recipient's creation dates — they are new to
 them. (Whether that date should be the recipient's or the sender's is unexamined — §12.)
 
+**A share never contains papers either.** Most are a publisher's copyright, and passing one on is not
+this app's to do. What becomes of an entry's source in a share is open (§12).
+
 **The share export must never contain DayLogs, and this is a UI rule as much as a format one.**
 Accidentally mailing someone your journal is the worst thing this app could do, and "I unticked
 the wrong box" is a real failure mode. Entries-only is what the share button *does*; including
@@ -460,9 +468,10 @@ yourself or dropped on a stick whole. It is an ordinary zip holding the profile'
 is, so any computer can open it and read the JSON inside without this app.
 
 - **Everything in the profile's folder is in it,** whatever later releases add, with three
-  exceptions. `recovery/` is left out: those copies protect against a mistake on this machine,
-  and thirty old versions of the diary would make every backup many times its size. The `lock`
-  file and half-written temporary files are left out because they mean nothing anywhere else.
+  exceptions, and one more in automatic backups (papers, below). `recovery/` is left out: those
+  copies protect against a mistake on this machine, and thirty old versions of the diary would make
+  every backup many times its size. The `lock` file and half-written temporary files are left out
+  because they mean nothing anywhere else.
   `damaged/` and `pre-upgrade/` are in it, because nothing else holds what they hold.
 - **It is checked before it counts.** A backup is read back with the same check a profile faces
   when it opens, and only then given its name, so a file with a backup's name is a whole backup.
@@ -490,6 +499,20 @@ service's doing and the user's choice.
   the backup did not work, why, and that the diary itself is saved. It never says how long ago
   the last good one was, because that figure only grows (§5). The date of the newest backup is
   on the "Your data" screen for whoever looks for it.
+
+### Automatic backups keep each paper once
+
+**DECIDED.** A paper never changes once it is added, and a few hundred of them outweigh the rest of
+the diary many times over: at 3 MB each, 200 papers are 600 MB, and in every one of up to 22
+automatic backups that is 13 GB.
+
+- **Automatic backups leave `papers/` out of the zip** and copy each paper once into a folder beside
+  the zips, in the same place. A paper in there is never deleted by the app.
+- **A backup made with the button holds everything,** papers included. It is the one to carry to
+  another computer.
+- **Restoring an automatic backup takes the papers from the folder beside it.** If one is missing the
+  restore still goes through, names it, and the entries written from it keep their words.
+- **A copy made before a restore leaves papers out,** because a restore deletes no paper.
 
 ### Restore is not the same as import
 
@@ -854,7 +877,7 @@ it. Plain text is valid markdown, so nothing written before markdown lands needs
 | LaTeX cheat sheet / **insertion palette** | **MVP** | Searchable panel of common maths and mhchem commands. Clicking a symbol inserts the command at the cursor (`\frac{}{}` with the cursor parked in the first blank). Extends the markdown toolbar rather than adding a second mechanism. Delivers most of a visual editor's value cheaply, and teaches LaTeX by osmosis. |
 | Syntax-highlighted code blocks | **MVP** | Fenced markdown code with per-language highlighting, for code and pseudocode entries. |
 | Visual (WYSIWYG) maths editor | **Deferred** | A project in itself. The insertion palette is the stepping stone. |
-| Inline PDF rendering | **Deferred** | Needs a PDF rendering engine (heavy). MVP: attach a PDF, open in the system viewer. |
+| Papers (PDF) | **Decided** | Read inside the app, with entries made straight from the page. See below. |
 | Chemical structure diagrams | **Deferred** | Benzene rings and similar, e.g. from SMILES. Use an image for now. |
 
 ### Formatting is markdown + a toolbar, not WYSIWYG (DECIDED)
@@ -864,6 +887,31 @@ requiring a licence key**, which a free GPL app cannot use; building a rich text
 same size of project as the deferred visual maths editor. A toolbar that wraps the selection in
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
+
+### Papers (DECIDED)
+
+Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
+Settled on mockups before any of it was built.
+
+- **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
+  so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
+  app; nothing is ever looked up online.
+- **An entry can name its source,** a paper and a page. **In review it appears with the answer, never
+  before,** for the reason tags do (§10): where something comes from is a hint.
+- **Your own words come first.** An entry made from a page asks for the question and an answer in your
+  own words, with the passage below them. Writing the entry is the first act of learning it, and an app
+  that turned a paragraph into an entry with one click would have taken that part away.
+- **The passage is the user's choice each time:** included as text, included as a picture, or left out,
+  with only the source kept. It is included unless they say otherwise.
+- **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
+  fraction comes out as scattered symbols.
+- **A paper reopens where it was left.**
+- **A paper has one optional question:** *What did this paper show, and do I believe it?* Answered, it
+  is an ordinary entry. Unanswered, nothing asks again.
+- **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
+
+**The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is
+stated in §13.
 
 ---
 
@@ -942,7 +990,6 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 
 - FSRS / SM-2 scheduling (behind the scheduler interface).
 - Visual WYSIWYG maths editor.
-- Inline PDF rendering.
 - **Sync / merge** of divergent review histories across machines (conflict resolution).
 - **Encryption-at-rest + optional per-profile password.**
 - Extra ladder steps if the retention curve wants them (trivial — the ladder is data).
@@ -985,6 +1032,9 @@ undecided — if it appears below, no decision exists yet.
 - **Does a DayLog post have a title?** A blog-like model implies one; a diary implies not. Free
   to decide before the schema exists, annoying afterwards — so it belongs with the per-entity
   schema question above.
+- **What becomes of a source in a share?** The paper itself never travels (§7). Its title and page
+  could, as plain text, or the source could be dropped. Nothing depends on it before shared export
+  ships.
 - **What creation date does a shared entry get?** A share file carries no box state or history, so
   imported entries start fresh — but §7 currently gives them the *recipient's* creation date,
   which means an entry claims to have been written the day it was imported. That silently links it
@@ -1083,3 +1133,48 @@ answered yes stops being read (§4). Undo removes the one latest event and nothi
 is that "append-only" now has an exception to remember.
 
 Reopen if wrong answers still get through.
+
+### 2026-12-22 — PDFs are read inside the app
+
+§9 and §11 deferred showing a PDF in the app, because a PDF engine is a heavy dependency, and had
+the user open it in their own viewer.
+
+The defect: the wish turned out to be making an entry from a paragraph or a figure while reading, and
+that cannot be done from someone else's window. The weight was also assumed and never measured. In a
+trial PDFium added 8 MB to the download, drew most pages in under 40 ms, and found the right paragraph
+in a two-column paper.
+
+Two others were considered. PdfPig is written in C# and would need no native library, but took 120 ms
+or more a page, and its drawing part was still an alpha. Firefox's engine, pdf.js, needs a web
+browser inside the app, and on Windows that one sends its maker data nobody can switch off, which §1
+forbids.
+
+The cost is upkeep. PDFium opens files written by strangers and regularly has memory bugs fixed, so
+every release must take its newest version, and a copy of the app that is never updated keeps an old
+one. The ready-made builds come from one volunteer's project rather than from Google. The builds
+tried import no network functions, which is checked again whenever the version changes.
+
+Reopen if keeping it current becomes a burden, or if the builds stop.
+
+### 2026-12-22 — There is no archive
+
+§3 had a manual archive action, to take an entry out of review without deleting it.
+
+The defect: its main use was entries from a finished course, and those are exactly what this app
+exists to keep. An entry that is remembered soon comes back only once or twice a year, so archiving
+would save little time and lose the point.
+
+Reopen if a real user has entries they want kept and never asked about.
+
+### 2026-12-22 — An automatic backup is no longer all in one file
+
+§7 had every backup be one zip holding the whole profile, so that half of one could not be copied.
+
+The defect: with papers in the folder, each automatic backup would hold every paper again (§7 has the
+numbers), and a full disk is how backups stop.
+
+Keeping fewer backups was considered, and rejected because it trades away the diary's own history to
+make room for files that never change. The cost is that an automatic backup moved by hand without the
+folder beside it arrives without its papers. The one made with the button is still whole.
+
+Reopen if anyone loses a paper to it.

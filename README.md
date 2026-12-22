@@ -51,8 +51,9 @@ tests check that every one of them still opens.
 The app covers the basics: write, tag, browse, edit, delete, review, back up and restore, in any
 of sixteen colour themes, with the whole review on the keyboard if you like. Next come the
 things that make it a real study tool: free practice outside the schedule, Markdown, LaTeX and
-chemistry notation, code blocks, images, and an optional daily log. [ROADMAP.md](ROADMAP.md) has
-the order and the reasoning.
+chemistry notation, code blocks and images. Then comes what a PhD needs: an optional daily log,
+reading papers in the app and making entries straight from the page, and one search across all of
+it. [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
