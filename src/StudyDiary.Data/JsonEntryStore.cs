@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IEntryStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 2;
+    internal const int CurrentSchemaVersion = 3;
 
     // DESIGN §7's numbers: constants, not format, so changing them changes
     // no file.

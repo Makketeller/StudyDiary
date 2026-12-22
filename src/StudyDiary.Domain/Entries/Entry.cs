@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Domain.Scheduling;
 
 namespace StudyDiary.Domain.Entries;
@@ -31,6 +32,12 @@ public sealed class Entry
     public DateTimeOffset? ModifiedAt { get; private set; }
 
     /// <summary>
+    /// Its labels, each once, in the order given. Empty is the normal case,
+    /// not a gap to fill (DESIGN §10). Never read by scheduling (DESIGN §2).
+    /// </summary>
+    public ImmutableArray<Tag> Tags { get; private set; }
+
+    /// <summary>
     /// Rebuilds an entry that already exists, e.g. when loading from storage.
     /// To write a new one, use <see cref="Create"/>.
     /// </summary>
@@ -41,7 +48,8 @@ public sealed class Entry
         DateOnly createdOn,
         DateTimeOffset createdAt,
         ReviewState reviewState,
-        DateTimeOffset? modifiedAt)
+        DateTimeOffset? modifiedAt,
+        IEnumerable<Tag> tags)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("An entry needs an id.", nameof(id));
@@ -56,11 +64,12 @@ public sealed class Entry
         CreatedAt = createdAt;
         ReviewState = reviewState;
         ModifiedAt = modifiedAt;
+        Tags = WithoutRepeats(tags);
     }
 
     /// <summary>
     /// A newly written entry: fresh id, box 1, entered on its creation day
-    /// (DESIGN §3). Both dates arrive from the App layer's TimeProvider.
+    /// (DESIGN §3), no tags. Both dates arrive from the App layer's TimeProvider.
     /// </summary>
     public static Entry Create(
         string title,
@@ -73,7 +82,8 @@ public sealed class Entry
             createdOn,
             createdAt,
             new ReviewState(1, createdOn),
-            modifiedAt: null);
+            modifiedAt: null,
+            tags: []);
 
     /// <summary>
     /// True when neither title nor body holds anything but whitespace: the
@@ -95,11 +105,29 @@ public sealed class Entry
         ModifiedAt = modifiedAt;
     }
 
+    /// <summary>
+    /// Replaces every tag and changes nothing else. Tagging is not editing,
+    /// so <see cref="ModifiedAt"/> stays (DESIGN §10).
+    /// </summary>
+    public void SetTags(IEnumerable<Tag> tags) => Tags = WithoutRepeats(tags);
+
     /// <summary>Replaces scheduling state with the scheduler's result.</summary>
     public void ApplyReview(ReviewState newState)
     {
         ArgumentNullException.ThrowIfNull(newState);
         ReviewState = newState;
+    }
+
+    // One rule with two ways in, the constructor and SetTags.
+    private static ImmutableArray<Tag> WithoutRepeats(IEnumerable<Tag> tags)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+
+        var distinct = tags.Distinct().ToImmutableArray();
+        if (distinct.Contains(null!))
+            throw new ArgumentException("A tag is null.", nameof(tags));
+
+        return distinct;
     }
 
     // One rule with two ways in, the constructor and Edit.

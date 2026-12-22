@@ -61,6 +61,9 @@ public class GoldenProfileShould : IDisposable
         Assert.Equal((string?)onDisk["createdOn"], entry.CreatedOn.ToString("yyyy-MM-dd"));
         Assert.Equal((DateTimeOffset)onDisk["createdAt"]!, entry.CreatedAt);
         Assert.Equal((DateTimeOffset?)onDisk["modifiedAt"], entry.ModifiedAt);
+        Assert.Equal(
+            onDisk["tags"]?.AsArray().Select(tag => (string?)tag) ?? [],
+            entry.Tags.Select(tag => tag.Name));
         Assert.Equal((int)onDisk["reviewState"]!["box"]!, entry.ReviewState.Box);
         Assert.Equal(
             (string?)onDisk["reviewState"]!["enteredOn"],
