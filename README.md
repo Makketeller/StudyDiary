@@ -28,7 +28,8 @@ nothing is lost in a pile, and nothing is thrown in your face either.
 ## Your data, for years
 
 Your diary is a pair of plain JSON files in a folder on your computer, readable in any text
-editor. There is no account, nothing to sign into, and the app has no network code at all.
+editor. There is no account, nothing to sign into, and nothing in the app's own code connects to a
+network.
 
 Every save is written to the side, read back and checked, and only then swapped in, so a crash
 or a power cut cannot leave you with a half-written diary. After every save the app keeps a
@@ -71,25 +72,28 @@ I needed it: one place to keep what I learn, and to still know it five years fro
 why it's designed for a five-year horizon rather than a demo. I intend to be the user with the
 oldest data in it.
 
-This is free-time work, an hour a day, and it will take hundreds of hours. The design documents
-in this repository, [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
-[ROADMAP.md](ROADMAP.md), record every decision and the reasoning behind it, if you want to see
-how it's thought through.
+This is free-time work, and my PhD comes first. The design documents in this repository,
+[DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [ROADMAP.md](ROADMAP.md), record
+every decision and the reasoning behind it, if you want to see how it's thought through.
 
 ## How it's built
 
-I'm new to C#, and this project is also how I'm learning it. I work with Claude in conversation
-as a design partner: it challenges my decisions, explains the language, and often drafts the
-code we've agreed on. I type that code in myself, in small pieces, and ask until I understand
-it. Where I've pasted something before understanding it, it is listed openly as understanding
-debt in [STATUS.md](STATUS.md) and worked off on fixed days each week. A line I don't
-understand is a line I can't maintain in year three.
+Since December 2026, Claude writes the code. I decide what gets built, try each version before the
+next one starts, and approve what goes in. I haven't read every line.
 
-I don't use coding agents, tools that write and commit code on their own, and I won't. Partly
-because nothing here is meant to be rushed, and partly because of the telemetry promise: I can
-only promise there is none because I have read every line that ships, and there is no network
-code to send anything with. The dependencies are few, and they are large, well-known
-open-source projects: .NET and Avalonia.
+It didn't start that way. Up to and including 0.1.0 I typed almost all of the code myself, in small
+pieces, with Claude as a design partner, because I was also learning C#. I wish this was still the
+case, and this page used to say I would never use a coding agent. I wish I could say that I didn't
+change my mind, but the time this project took was becoming too much. Unfortunately my PhD has to
+come first, and I would rather have a study diary I can use than one I never have time to finish.
+
+What the app promises hasn't changed: no telemetry, no cloud, no login. I used to back the
+telemetry promise by saying I had read every line. Now it rests on something you can check for
+yourself: the source is public, and nothing in StudyDiary's own code connects to a network. The
+dependencies are few, and they are large, well-known open-source projects: .NET and Avalonia.
+The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
+send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
+off.
 
 ## License
 

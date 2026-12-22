@@ -73,8 +73,13 @@ Open, not blocking:
 
 ## Understanding debt
 
+A record of 0.1.0, and no longer a list to work through: since 2026-12-22 Claude writes the code
+and Markus decides, tries and approves each version.
+
 Steps 1–7 of the unhappy path were both typed and pasted rather than only typed, and are about
-half understood. That code ships in every binary, so it comes first. In the app, the tests from
-the damaged screen on, and any others pasted, were pasted rather than typed; tests do not ship,
-but they are what proves the rules. Also, split `JsonEntryStoreShould` (about 840 lines) by
-topic, and consider moving the four recovery-copy methods out of `JsonEntryStore`.
+half understood. That code ships in every binary. In the app, the tests from the damaged screen
+on, and any others pasted, were pasted rather than typed; tests do not ship, but they are what
+proves the rules.
+
+Still worth tidying: split `JsonEntryStoreShould` (about 840 lines) by topic, and consider moving
+the four recovery-copy methods out of `JsonEntryStore`.
