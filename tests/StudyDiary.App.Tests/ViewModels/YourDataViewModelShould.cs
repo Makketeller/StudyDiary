@@ -23,13 +23,13 @@ public class YourDataViewModelShould
 
     private int _finished;
 
-    private async Task<YourDataViewModel> YourDataAsync()
+    private async Task<YourDataViewModel> YourDataAsync(ShownEntries? shown = null)
     {
         _keeper.Copies.Add(new KeptCopy(
             BackupFile.At("/copies/2026-12-21_09-05-00+0100.zip"), "Automatic backup"));
         var yourData = new YourDataViewModel(
             _keeper, _files, _clock, new AutomaticBackupViewModel(_keeper, _files, _clock),
-            _broughtBack.Add, finished: () => _finished++);
+            shown, _broughtBack.Add, finished: () => _finished++);
         await yourData.LoadAsync();
         return yourData;
     }
@@ -75,6 +75,30 @@ public class YourDataViewModelShould
         await yourData.ExportAsync();
 
         Assert.Equal("Your entries are text files in /chosen/export.", yourData.OutMessage);
+        Assert.Null(_keeper.Exported);
+    }
+
+    [Fact]
+    public async Task ExportOnlyWhatTheListShowsWhenAsked()
+    {
+        var ids = new HashSet<Guid> { Guid.NewGuid() };
+        var yourData = await YourDataAsync(new ShownEntries("Filter: #physics", ids));
+        Assert.Equal("Filter: #physics", yourData.Filter);
+
+        await yourData.ExportShownAsync();
+
+        Assert.Equal(ids, _keeper.Exported);
+    }
+
+    // The plain button keeps its meaning whatever the list shows.
+    [Fact]
+    public async Task ExportEverythingFromAFilteredListToo()
+    {
+        var yourData = await YourDataAsync(new ShownEntries("Filter: #physics", new HashSet<Guid>()));
+
+        await yourData.ExportAsync();
+
+        Assert.Null(_keeper.Exported);
     }
 
     [Fact]

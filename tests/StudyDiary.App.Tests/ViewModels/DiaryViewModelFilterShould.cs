@@ -212,6 +212,25 @@ public class DiaryViewModelFilterShould
     }
 
     [Fact]
+    public async Task HandYourDataWhatTheListShows()
+    {
+        var keeper = new FakeDiaryKeeper();
+        var diary = await ADiary(keeper);
+        await diary.OpenYourDataAsync();
+        Assert.Null(diary.YourData!.Filter);
+        diary.YourData.Finish();
+        diary.ShowTag(new Tag("physics"));
+
+        await diary.OpenYourDataAsync();
+        await diary.YourData.ExportShownAsync();
+
+        Assert.Equal("Filter: #physics", diary.YourData.Filter);
+        Assert.Equal(
+            [_entries[0].Id, _entries[2].Id],
+            _entries.Select(entry => entry.Id).Where(keeper.Exported!.Contains));
+    }
+
+    [Fact]
     public async Task PutAnEntryThatCameBackAmongTheOnesShown()
     {
         var back = AnEntry("Back", Now.AddHours(-5), "physics");

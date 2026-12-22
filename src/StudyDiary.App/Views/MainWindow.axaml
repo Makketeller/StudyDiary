@@ -95,6 +95,13 @@
                             <Button Content="Export as text files…" Command="{Binding Export}"
                                     IsEnabled="{Binding CanAct}" />
                         </StackPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding Filter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock TextWrapping="Wrap">
+                                <Run Text="The diary's list is narrowed. " /><Run Text="{Binding Filter, Mode=OneWay}" />
+                            </TextBlock>
+                            <Button Content="Export only these as text files…" Command="{Binding ExportShown}"
+                                    IsEnabled="{Binding CanAct}" />
+                        </StackPanel>
                         <TextBlock TextWrapping="Wrap"
                                    Text="A backup is one file holding everything. The text files are for reading: they can't be brought back into StudyDiary." />
                         <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"

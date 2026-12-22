@@ -331,11 +331,14 @@ public sealed class JsonEntryStore : IProfileStore
         copy is BackupFile backup
         && AutomaticBackups.OfDiary(chosenFolder, _profileFolder, _header.Id).Contains(backup);
 
-    public async Task<string> ExportAsync(string chosenFolder)
+    public async Task<string> ExportAsync(string chosenFolder, IReadOnlySet<Guid>? only = null)
     {
         var exported = "";
         await InTurnAsync(async () => exported = await MarkdownExport.WriteAsync(
-            chosenFolder, EntryMapping.ToEntries(_payload.Entries), _clock));
+            chosenFolder,
+            EntryMapping.ToEntries(_payload.Entries)
+                .Where(entry => only is null || only.Contains(entry.Id)),
+            _clock));
         return exported;
     }
 

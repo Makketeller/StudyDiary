@@ -554,6 +554,9 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         var yourData = new YourDataViewModel(
             _keeper, _files, _clock, AutomaticBackup,
+            shown: Filter.Description is { } filter
+                ? new ShownEntries(filter, EntriesShown().Select(entry => entry.Id).ToHashSet())
+                : null,
             broughtBack: Show,
             finished: () => YourData = null);
 

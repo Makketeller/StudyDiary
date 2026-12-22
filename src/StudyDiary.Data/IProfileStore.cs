@@ -65,10 +65,11 @@ public interface IProfileStore : IEntryStore
     bool IsOwnAutomaticBackup(DiaryCopy copy, string chosenFolder);
 
     /// <summary>
-    /// Writes every entry as a markdown file, into a new folder inside
+    /// Writes each entry as a markdown file, into a new folder inside
     /// <paramref name="chosenFolder"/>. Returns the new folder.
     /// </summary>
-    Task<string> ExportAsync(string chosenFolder);
+    /// <param name="only">The ids to write, or null for every entry.</param>
+    Task<string> ExportAsync(string chosenFolder, IReadOnlySet<Guid>? only = null);
 
     /// <summary>
     /// Waits for whatever is being written, then refuses every later change:

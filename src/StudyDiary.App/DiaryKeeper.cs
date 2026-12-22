@@ -164,7 +164,8 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     public Task BackUpAsync(string file) => Task.Run(() => Store.BackUpAsync(file));
 
-    public Task<string> ExportAsync(string folder) => Task.Run(() => Store.ExportAsync(folder));
+    public Task<string> ExportAsync(string folder, IReadOnlySet<Guid>? only = null) =>
+        Task.Run(() => Store.ExportAsync(folder, only));
 
     public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
         [.. (await Store.FindLostEntriesAsync(copy))
