@@ -1,0 +1,87 @@
+{
+  "entries": [
+    {
+      "id": "7aafc822-332b-4d22-adac-cd64573789de",
+      "title": "What does Bloch's theorem say about electrons?",
+      "body": "ψ(r + R) = e^{ik·R} ψ(r) for every lattice vector R.\nψ is a plane wave times something with the lattice's period.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:26:20.3162934+00:00",
+      "modifiedAt": "2026-12-22T18:27:14.9304419+00:00",
+      "tags": [
+        "solid-state",
+        "exam-january"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "a5c4d895-26f2-4409-a698-79e73ebee3bd",
+      "title": "State the Pauli exclusion principle.",
+      "body": "No two identical fermions can share one quantum state.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:26:23.3959002+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "9bbd81d6-0fe1-45e2-b210-d1a33bb6036e",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:26:25.9886129+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "Labb",
+        "C#",
+        "dft"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "327393a3-1e1f-4281-bbd9-8ba0cc715037",
+      "title": "What does DFT approximate?",
+      "body": "The exchange & correlation energy.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T18:26:28.852263+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "DFT",
+        "electrons"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
