@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 745 green · **Repo:** 304 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 747 green · **Repo:** 309 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after markdown (0.7.0) in ROADMAP.
-- 0.6.0's and 0.7.0's golden profiles, each saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+- 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code

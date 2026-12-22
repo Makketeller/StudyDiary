@@ -1,0 +1,102 @@
+{
+  "entries": [
+    {
+      "id": "aef666a5-06a9-417e-bbb3-0c0f220ea4cf",
+      "title": "What does DFT approximate?",
+      "body": "The exchange & correlation energy.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T23:32:48.6641845+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "DFT",
+        "electrons"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        },
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": true
+        }
+      ]
+    },
+    {
+      "id": "ee999063-a5e7-42b5-85e9-ffb00e232b41",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T23:32:54.4508884+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "Labb",
+        "C#",
+        "dft"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": true
+        }
+      ]
+    },
+    {
+      "id": "d5eb9b62-f612-46d7-8e98-cde470987084",
+      "title": "State the Pauli exclusion principle.",
+      "body": "No two identical fermions can share one quantum state. Not even in a metal.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T23:33:00.7989141+00:00",
+      "modifiedAt": "2026-12-22T23:34:52.3152703+00:00",
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "45003cfa-1f86-4214-aead-16b7aaab2e77",
+      "title": "What does Bloch's theorem say about electrons?",
+      "body": "ψ(r + R) = e^{ik·R} ψ(r) for every lattice vector R.\nψ is a plane wave times something with the lattice's period.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T23:33:10.0219341+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "solid-state",
+        "exam-january"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
