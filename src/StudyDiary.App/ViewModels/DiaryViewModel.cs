@@ -30,6 +30,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IThemeKeeper _themes;
     private readonly NewEntryViewModel _newEntry;
 
+    private ObservableCollection<EntryRow> _rows = [];
     private DateOnly _today;
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
@@ -66,10 +67,15 @@ public sealed class DiaryViewModel : ViewModelBase
             store, clock, added: ShowNewEntry, closed: () => Writing = null);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
-        Rows = new ObservableCollection<EntryRow>(
-            Enumerable.Range(0, Entries.Count).Select(RowAt));
-        Entries.CollectionChanged += (_, change) => FollowInRows(change);
-        _selectedEntry = Entries.FirstOrDefault();
+        Filter = new FilterViewModel(clock, changed: ShowWhatMatches);
+        Filter.OfferTagsOf(Entries);
+        ShowWhatMatches();
+        Entries.CollectionChanged += (_, change) =>
+        {
+            FollowInRows(change);
+            Filter.OfferTagsOf(Entries);
+            OnPropertyChanged(nameof(EmptyPageText));
+        };
     }
 
     /// <param name="notice">
@@ -101,14 +107,21 @@ public sealed class DiaryViewModel : ViewModelBase
             entries.OrderByDescending(entry => entry.CreatedAt));
     }
 
+    /// <summary>Every entry, also the ones the filter hides.</summary>
     public ObservableCollection<Entry> Entries { get; }
 
     // The entries as rows, for the list
 
     /// <summary>
-    /// One row for each of <see cref="Entries"/>, in the same order.
+    /// One row for each of <see cref="Entries"/> that is shown, in the same
+    /// order. A new collection each time the filter changes, so a long list is
+    /// drawn once and not row by row.
     /// </summary>
-    public ObservableCollection<EntryRow> Rows { get; }
+    public ObservableCollection<EntryRow> Rows
+    {
+        get => _rows;
+        private set => SetField(ref _rows, value);
+    }
 
     /// <summary>
     /// The row of <see cref="SelectedEntry"/>, and what the page shows.
@@ -127,22 +140,24 @@ public sealed class DiaryViewModel : ViewModelBase
         if (_today == Today())
             return;
 
-        KeepSelection(() =>
-        {
-            _today = Today();
-            for (var i = 0; i < Rows.Count; i++)
-                RenewHeading(i);
-        });
+        // "This week" may let other entries through than it did yesterday.
+        _today = Today();
+        ShowWhatMatches();
     }
 
-    private EntryRow RowAt(int index)
-    {
-        var day = Entries[index].CreatedOn;
-        var isFirstOfItsDay = index == 0 || Entries[index - 1].CreatedOn != day;
+    /// <summary>What the page says while no entry is on it.</summary>
+    public string EmptyPageText =>
+        Entries.Count == 0 ? "Your first entry starts with New entry."
+        : Rows.Count == 0 ? "No entry matches the filter."
+        : "Choose an entry to read it here.";
 
-        return new EntryRow(
-            Entries[index], isFirstOfItsDay ? TimeText.DayHeading(day, _today) : null);
-    }
+    private EntryRow RowOf(Entry entry, Entry? above) => new(
+        entry,
+        above?.CreatedOn == entry.CreatedOn
+            ? null
+            : TimeText.DayHeading(entry.CreatedOn, _today));
+
+    private Entry? EntryAbove(int row) => row == 0 ? null : Rows[row - 1].Entry;
 
     // Keeps Rows in step with Entries. An entry that comes or goes can also
     // move the day's heading to or from the one below it.
@@ -151,17 +166,26 @@ public sealed class DiaryViewModel : ViewModelBase
         switch (change.Action)
         {
             case NotifyCollectionChangedAction.Add:
-                Rows.Insert(change.NewStartingIndex, RowAt(change.NewStartingIndex));
-                RenewHeading(change.NewStartingIndex + 1);
+                ShowIfItMatches((Entry)change.NewItems![0]!, change.NewStartingIndex);
+                break;
+
+            case NotifyCollectionChangedAction.Remove
+                when IndexOfRow((Entry)change.OldItems![0]!) is var gone and >= 0:
+                Rows.RemoveAt(gone);
+                RenewHeading(gone);
                 break;
 
             case NotifyCollectionChangedAction.Remove:
-                Rows.RemoveAt(change.OldStartingIndex);
-                RenewHeading(change.OldStartingIndex);
                 break;
 
+            // An entry that no longer matches keeps its row until the filter
+            // changes: it must not vanish while it is worked on (DESIGN §4).
             case NotifyCollectionChangedAction.Replace:
-                Rows[change.NewStartingIndex] = RowAt(change.NewStartingIndex);
+                var entry = (Entry)change.NewItems![0]!;
+                if (IndexOfRow(entry) is var changed and >= 0)
+                    Rows[changed] = RowOf(entry, EntryAbove(changed));
+                else
+                    ShowIfItMatches(entry, change.NewStartingIndex);
                 break;
 
             default:
@@ -169,9 +193,35 @@ public sealed class DiaryViewModel : ViewModelBase
         }
     }
 
+    private int IndexOfRow(Entry entry)
+    {
+        for (var i = 0; i < Rows.Count; i++)
+        {
+            if (Rows[i].Entry == entry)
+                return i;
+        }
+
+        return -1;
+    }
+
+    private void ShowIfItMatches(Entry entry, int indexInEntries)
+    {
+        if (!Filter.Matches(entry))
+            return;
+
+        // Below every row whose entry comes before it.
+        var before = Entries.Take(indexInEntries).ToHashSet();
+        var index = Rows.TakeWhile(row => before.Contains(row.Entry)).Count();
+
+        Rows.Insert(index, RowOf(entry, EntryAbove(index)));
+        RenewHeading(index + 1);
+    }
+
     private void RenewHeading(int index)
     {
-        if (index < Rows.Count && RowAt(index) is var row && row.DayHeading != Rows[index].DayHeading)
+        if (index < Rows.Count
+            && RowOf(Rows[index].Entry, EntryAbove(index)) is var row
+            && row.DayHeading != Rows[index].DayHeading)
             Rows[index] = row;
     }
 
@@ -183,6 +233,38 @@ public sealed class DiaryViewModel : ViewModelBase
         change();
         SelectedEntry = selected;
         OnPropertyChanged(nameof(SelectedRow));
+    }
+
+    // Filtering the list (DESIGN §4)
+
+    public FilterViewModel Filter { get; }
+
+    /// <summary>Back to every entry, with nothing in front of the list.</summary>
+    public void ShowWholeDiary()
+    {
+        ThemePicker = null;
+        Filter.Clear();
+    }
+
+    // Bound to the tags on the page.
+    public void ShowTag(Tag tag) => Filter.ShowAlone(tag);
+
+    // The entry on the page stays if it is still in the list. Otherwise the
+    // first that matches takes its place, so a search shows what it found.
+    private void ShowWhatMatches()
+    {
+        var selected = SelectedEntry;
+
+        var rows = new ObservableCollection<EntryRow>();
+        foreach (var entry in Entries.Where(Filter.Matches))
+            rows.Add(RowOf(entry, rows.LastOrDefault()?.Entry));
+        Rows = rows;
+
+        SelectedEntry = selected is not null && IndexOfRow(selected) >= 0
+            ? selected
+            : Rows.FirstOrDefault()?.Entry;
+        OnPropertyChanged(nameof(SelectedRow));
+        OnPropertyChanged(nameof(EmptyPageText));
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
@@ -274,6 +356,10 @@ public sealed class DiaryViewModel : ViewModelBase
 
     private void ShowNewEntry(Entry entry)
     {
+        // What was just written must be in sight.
+        if (!Filter.Matches(entry))
+            Filter.Clear();
+
         Entries.Insert(0, entry);
         SelectedEntry = entry;
     }
