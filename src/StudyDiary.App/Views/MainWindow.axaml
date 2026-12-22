@@ -45,7 +45,7 @@
 
         <DataTemplate DataType="vm:DiaryViewModel">
             <Panel>
-                <DockPanel IsVisible="{Binding !IsReviewing}">
+                <DockPanel IsVisible="{Binding IsBrowsing}">
                     <StackPanel DockPanel.Dock="Top" Margin="16" Spacing="8">
                         <Button Content="Review" Command="{Binding StartReview}" Classes="accent" />
                         <TextBox Text="{Binding NewTitle}" PlaceholderText="Title"
@@ -56,9 +56,13 @@
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="16" Spacing="8">
-                        <Button Content="Delete" Command="{Binding AskToDeleteEntry}"
-                                IsEnabled="{Binding CanDeleteEntry}"
-                                IsVisible="{Binding !IsConfirmingDelete}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8"
+                                    IsVisible="{Binding !IsConfirmingDelete}">
+                            <Button Content="Edit" Command="{Binding StartEdit}"
+                                    IsEnabled="{Binding CanEditEntry}" />
+                            <Button Content="Delete" Command="{Binding AskToDeleteEntry}"
+                                    IsEnabled="{Binding CanDeleteEntry}" />
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8"
                                     IsVisible="{Binding IsConfirmingDelete}">
                             <TextBlock Text="Delete this entry? This can't be undone."
@@ -82,7 +86,25 @@
                 </DockPanel>
 
                 <ContentControl Content="{Binding Review}" />
+                <ContentControl Content="{Binding Edit}" />
             </Panel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:EditViewModel">
+            <DockPanel Margin="16">
+                <TextBox DockPanel.Dock="Top" Text="{Binding Title}" PlaceholderText="Title"
+                         AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
+                <!-- Right, away from where the list has Edit: the second half of a
+                     double click there must not land on Save. -->
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8"
+                            HorizontalAlignment="Right">
+                    <Button Content="Save" Command="{Binding Save}" Classes="accent"
+                            IsEnabled="{Binding CanSave}" />
+                    <Button Content="Cancel" Command="{Binding Cancel}" />
+                </StackPanel>
+                <TextBox Text="{Binding Body}" PlaceholderText="Body" Margin="0,8"
+                         AcceptsReturn="True" TextWrapping="Wrap" />
+            </DockPanel>
         </DataTemplate>
 
         <DataTemplate DataType="vm:ReviewViewModel">
