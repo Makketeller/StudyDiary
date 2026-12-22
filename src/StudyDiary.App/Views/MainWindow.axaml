@@ -48,9 +48,10 @@
                 <DockPanel IsVisible="{Binding !IsReviewing}">
                     <StackPanel DockPanel.Dock="Top" Margin="16" Spacing="8">
                         <Button Content="Review" Command="{Binding StartReview}" Classes="accent" />
-                        <TextBox Text="{Binding NewTitle}" PlaceholderText="Title" />
+                        <TextBox Text="{Binding NewTitle}" PlaceholderText="Title"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
                         <TextBox Text="{Binding NewBody}" PlaceholderText="Body"
-                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" />
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="200" />
                         <Button Content="Add" Command="{Binding AddEntry}" IsEnabled="{Binding CanAddEntry}" Classes="accent" />
                     </StackPanel>
 
