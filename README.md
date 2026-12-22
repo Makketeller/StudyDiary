@@ -43,8 +43,8 @@ tests check that every one of them still opens.
 ## Where it's going
 
 The app is still deliberately bare: write, browse, edit, delete, review. Next come tags, then the
-foundations: backup and restore you can trust, and a proper look that follows your system's light
-or dark setting. After that come the things that make it a real study tool: free practice outside
+foundations: backup and restore you can trust, and a proper look with a set of colour themes to
+choose from. After that come the things that make it a real study tool: free practice outside
 the schedule, Markdown, LaTeX and chemistry notation, code blocks, images, and
 an optional daily log. [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
