@@ -920,6 +920,23 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
+The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
+
+### How an entry's markdown is read (DECIDED)
+
+- **The body is markdown, and the title is not.** A title is a question, shown as it was typed.
+- **A single line break stays a line break.** Standard markdown makes it a space, which would run
+  together every entry written while the body was plain text.
+- **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
+  as it was typed.
+- **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
+  user's own browser, only when clicked, and says where it goes before that. Only web and mail
+  addresses are links: a click must not start a file on the computer.
+- **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
+  and nothing else is added. The ready-made controls for Avalonia were tried and rejected: each brings
+  code that loads images from the web, and two of the three could not draw chemistry.
+
 ### Papers (DECIDED)
 
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.

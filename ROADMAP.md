@@ -366,13 +366,12 @@ Markdown becomes the body format: bold, italic, headings, lists, links, fenced c
 rendered monospace. A toolbar and keyboard shortcuts wrap the selection in the corresponding
 syntax (DESIGN §9 for why not WYSIWYG).
 
-**Try the maths renderers before choosing the markdown one.** The two are coupled: most markdown
-renderers come with one particular maths integration, and mhchem (0.8.0) is the requirement
-hardest to meet. So this release starts with a small throwaway trial of both together. Candidates
-as of 2026-12, none tried yet: `Markdown.Avalonia`, `CodeWF.Markdown`, `LiveMarkdown.Avalonia`
-and `MarkView.Avalonia`. `LiveMarkdown.Avalonia` draws maths with RaTeX, whose own documentation
-claims full mhchem, but its .NET package dates from October 2026. All are small community
-projects, so weigh them properly against the maintenance-cost rule.
+**The maths renderers were tried first,** because they come tied to a markdown one and mhchem (0.8.0)
+is the requirement hardest to meet. One entry with formulas and chemistry was drawn four ways
+(2026-12-22, on Linux). RaTeX drew all of it, `\ce` included, both inside `LiveMarkdown.Avalonia` and on
+its own beside Markdig. `MarkView.Avalonia` could not read `\ce`, and `Markdown.Avalonia` drew no
+formulas. So nothing ties the two together, and the markdown one was chosen by itself: Markdig, with
+the app's own drawing (DESIGN §9).
 
 *Plain text is valid markdown*, so entries written in 0.1.0–0.6.0 need no migration. But standard
 markdown joins lines separated by a single line break, which would run old entries together, so
@@ -387,7 +386,10 @@ An old entry written over several lines still shows them as separate lines.
 Inline and block maths embedded in markdown with live preview beside the input. **mhchem support
 is a hard selection criterion for the renderer** (DESIGN §9).
 
-The renderer itself was chosen in 0.7.0's trial, together with the markdown one.
+The renderer is RaTeX, the only one in 0.7.0's trial that drew chemistry. Settle these before relying
+on it: its .NET package (`RaTeX.Avalonia`) is from October 2026 and has one author, and its Windows
+library needs `VCRUNTIME140.dll`, which a fresh Windows may not have. Neither the Windows nor the Linux
+library contains calls to the network.
 
 *Done when:* type `$E = mc^2$` in a sentence and a matrix or an integral on its own line, and both
 are drawn beside the input as you type. `\ce{H2SO4}` and `\ce{CO2 + C <=> 2CO}` come out as proper
