@@ -1,0 +1,49 @@
+# Runs every test on Linux and on Windows. The result shows up as a green tick or a red
+# cross on the pull request.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: # lets release.yml run these same tests before it drafts a release
+
+# The jobs may read the repository and nothing else.
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  test:
+    name: Tests on ${{ matrix.os }}
+    # A matrix runs the same job once per value, each on its own fresh machine.
+    strategy:
+      fail-fast: false # a failure on one system must not hide the result on the other
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build StudyDiary.slnx -c Release
+      - run: dotnet test --solution StudyDiary.slnx -c Release --no-build
+
+  clock:
+    name: Only TimeProvider reads the clock
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # ARCHITECTURE §4. grep prints any offending line and succeeds when it finds one.
+      - run: |
+          if grep -rnE --include='*.cs' 'DateTime(Offset)?\.(UtcNow|Now|Today)' src tests; then
+            echo "::error::Take the time from TimeProvider instead (ARCHITECTURE §4)."
+            exit 1
+          fi
