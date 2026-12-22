@@ -186,7 +186,7 @@ public class ReviewViewModelShould
     private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1));
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker());
 
     private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store)
     {
