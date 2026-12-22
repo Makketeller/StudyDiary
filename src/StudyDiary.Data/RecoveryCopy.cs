@@ -14,34 +14,24 @@ namespace StudyDiary.Data;
 /// read when it was taken and hand it back, but only Data can make one, so
 /// nothing can point Restore at a folder of its own (ARCHITECTURE).
 /// </summary>
-public sealed record RecoveryCopy
+public sealed record RecoveryCopy : DiaryCopy
 {
-    private RecoveryCopy(string folder, DateTime takenAt, int counter)
+    private RecoveryCopy(string folder, TimestampedName name) : base(name.Time)
     {
         Folder = folder;
-        TakenAt = takenAt;
-        Counter = counter;
+        Name = name;
     }
-
-    /// <summary>
-    /// When it was taken, as the clock on the wall read: the name records
-    /// no offset, so none is claimed.
-    /// </summary>
-    public DateTime TakenAt { get; }
 
     internal string Folder { get; }
 
-    // Orders copies taken in the same second: 1 for the first, then 2, 3
-    // for _2, _3.
-    internal int Counter { get; }
+    // Orders the copies, those taken in the same second included.
+    internal TimestampedName Name { get; }
 
     // Null unless the folder's name is one of ours (ARCHITECTURE).
-    internal static RecoveryCopy? FromFolder(string folder)
-    {
-        var name = DataLayout.ReadTimestampedName(Path.GetFileName(folder));
+    internal static RecoveryCopy? FromFolder(string folder) =>
+        TimestampedName.Read(Path.GetFileName(folder)) is { } name
+            ? new RecoveryCopy(folder, name)
+            : null;
 
-        return name is null
-            ? null
-            : new RecoveryCopy(folder, name.Value.Time, name.Value.Counter);
-    }
+    internal override Task<ProfileFiles> ReadFilesAsync() => ProfileFiles.ReadAsync(Folder);
 }

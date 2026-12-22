@@ -14,7 +14,7 @@ namespace StudyDiary.Data;
 /// What System.Text.Json needs to know about the two files' types,
 /// written by the compiler at build time instead of looked up while
 /// the app runs (ARCHITECTURE). Listed: the two files' top-level types,
-/// whose nested types follow, and the version probe, which reads
+/// whose nested types follow, the settings, and the version probe, which reads
 /// <c>profile.json</c> before <c>ProfileDto</c> does. Never use
 /// <c>Default</c>: it carries none of the file's rules. Go through
 /// <see cref="StudyDiaryJson"/>.
@@ -23,6 +23,7 @@ namespace StudyDiary.Data;
 [JsonSerializable(typeof(ProfileDto))]
 [JsonSerializable(typeof(PayloadDto))]
 [JsonSerializable(typeof(VersionProbeDto))]
+[JsonSerializable(typeof(SettingsDto))]
 internal sealed partial class StudyDiaryJsonContext : JsonSerializerContext
 {
 }

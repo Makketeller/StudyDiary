@@ -16,8 +16,11 @@ public abstract record OpenOutcome
 {
     private OpenOutcome() { }
 
-    /// <summary>The profile loaded and passed every check.</summary>
-    public sealed record Opened(IEntryStore Store) : OpenOutcome;
+    /// <summary>
+    /// The profile loaded and passed every check. <see cref="Change"/> is how
+    /// it differs from the app's last save, or null when it does not.
+    /// </summary>
+    public sealed record Opened(IProfileStore Store, OutsideChange? Change) : OpenOutcome;
 
     /// <summary>Nothing of ours in the folder: a first run.</summary>
     public sealed record NoProfile : OpenOutcome;
