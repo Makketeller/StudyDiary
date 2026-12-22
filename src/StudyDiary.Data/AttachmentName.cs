@@ -1,0 +1,40 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+
+namespace StudyDiary.Data;
+
+/// <summary>
+/// The names the app gives attachments: twelve random hexadecimal digits and
+/// an extension, such as <c>a3f2c9d1b07e.png</c>. An entry's body refers to
+/// one by this name alone, never by a path (DESIGN §7), and nothing that is
+/// not such a name is ever looked up.
+/// </summary>
+public static partial class AttachmentName
+{
+    private const int RandomBytes = 6;
+
+    [GeneratedRegex(@"(?<![0-9A-Za-z])[0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?![0-9A-Za-z])")]
+    private static partial Regex Pattern();
+
+    public static bool IsOne(string? text) =>
+        text is not null && Pattern().Match(text) is { Success: true } match && match.Length == text.Length;
+
+    /// <summary>Every name in a text, each once, in the order they come.</summary>
+    public static IReadOnlyList<string> In(string text) =>
+        [.. Pattern().Matches(text).Select(match => match.Value).Distinct()];
+
+    /// <summary>The text with every name in it exchanged for another.</summary>
+    public static string Replace(string text, IReadOnlyDictionary<string, string> newNames) =>
+        Pattern().Replace(text, match => newNames.GetValueOrDefault(match.Value, match.Value));
+
+    internal static string New(string extension) =>
+        Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(RandomBytes)) + extension;
+}

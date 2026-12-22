@@ -25,6 +25,9 @@ public interface IEntryStore
     /// </summary>
     Task<IReadOnlyList<Entry>> GetAllAsync();
 
+    /// <summary>The images the entries' bodies refer to.</summary>
+    IAttachments Attachments { get; }
+
     /// <summary>Keeps a new entry, with an empty review history.</summary>
     /// <exception cref="InvalidOperationException">
     /// An entry with this id is already held. Nothing is changed.

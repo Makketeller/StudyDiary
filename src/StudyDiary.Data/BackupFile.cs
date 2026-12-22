@@ -24,6 +24,8 @@ public sealed record BackupFile : DiaryCopy
     // next backup rather than piling up.
     private const string UnfinishedFileName = "studydiary-unfinished" + DataLayout.TempFileSuffix;
 
+    private const int PieceLength = 81920;
+
     private BackupFile(string file, DateTime takenAt, TimestampedName? name) : base(takenAt)
     {
         FilePath = file;
@@ -102,11 +104,14 @@ public sealed record BackupFile : DiaryCopy
     internal override Task<ProfileFiles> ReadFilesAsync() => ReadFilesAsync(FilePath);
 
     /// <summary>
-    /// Adds the backup's other files to the profile, <c>damaged/</c> and
-    /// <c>pre-upgrade/</c> today. One already there is left as it is: these
-    /// only ever grow (DESIGN §7).
+    /// Adds the backup's other files to the profile: <c>attachments/</c>,
+    /// <c>damaged/</c> and <c>pre-upgrade/</c> today. One already there is left
+    /// as it is: these folders only ever grow (DESIGN §7).
     /// </summary>
-    internal async Task AddArchivesToAsync(string profileFolder)
+    /// <param name="isWanted">
+    /// Asked about each file by its name inside the profile. Null for all.
+    /// </param>
+    internal async Task AddOtherFilesToAsync(string profileFolder, Func<string, bool>? isWanted = null)
     {
         using var zip = ZipFile.OpenRead(FilePath);
         var prefix = ProfilePrefix(zip, FilePath);
@@ -118,7 +123,8 @@ public sealed record BackupFile : DiaryCopy
         {
             var relative = entry.FullName[prefix.Length..];
             if (!BelongsInABackup(relative)
-                || relative is DataLayout.HeaderFileName or DataLayout.PayloadFileName)
+                || relative is DataLayout.HeaderFileName or DataLayout.PayloadFileName
+                || isWanted?.Invoke(relative) == false)
                 continue;
 
             // A name such as ../../file would land outside the profile. No
@@ -141,6 +147,26 @@ public sealed record BackupFile : DiaryCopy
         }
     }
 
+    /// <summary>
+    /// Whether every attachment in the profile is in this backup too. By name
+    /// and size, since the app never changes one. One that is only in the
+    /// backup does not count: a file lost here is no reason for a new backup.
+    /// </summary>
+    internal bool HoldsAttachmentsOf(string profileFolder)
+    {
+        var folder = new DirectoryInfo(Path.Combine(profileFolder, DataLayout.AttachmentsFolderName));
+        if (!folder.Exists)
+            return true;
+
+        using var zip = ZipFile.OpenRead(FilePath);
+        var prefix = ProfilePrefix(zip, FilePath);
+
+        return folder.EnumerateFiles()
+            .Select(file => (Name: DataLayout.AttachmentInBackup(file.Name), file.Length))
+            .Where(file => BelongsInABackup(file.Name))
+            .All(file => zip.GetEntry(prefix + file.Name)?.Length == file.Length);
+    }
+
     private static BackupFile? Named(string file) =>
         TimestampedName.Read(Path.GetFileName(file), DataLayout.BackupFileSuffix) is { } name
             ? new BackupFile(file, name.Time, name)
@@ -157,7 +183,10 @@ public sealed record BackupFile : DiaryCopy
             await DiskSteps.WriteAsync(temp, stream => FillAsync(stream, profileFolder, clock));
 
             if (checkAgainst is not null)
+            {
                 await RequireSameFilesAsync(temp, checkAgainst);
+                await RequireSameAttachmentsAsync(temp, profileFolder);
+            }
 
             await DiskSteps.ReplaceAsync(temp, file);
         }
@@ -183,7 +212,10 @@ public sealed record BackupFile : DiaryCopy
             if (!BelongsInABackup(relative))
                 continue;
 
-            var entry = zip.CreateEntry(prefix + relative);
+            // Images are compressed already, and trying again takes long.
+            var entry = zip.CreateEntry(prefix + relative, IsAttachment(relative)
+                ? CompressionLevel.NoCompression
+                : CompressionLevel.Optimal);
             entry.LastWriteTime = clock.GetLocalNow();
 
             await using var content = await entry.OpenAsync();
@@ -208,6 +240,48 @@ public sealed record BackupFile : DiaryCopy
         }
 
         throw new IOException("The backup is not the same as the diary after writing it.");
+    }
+
+    // Compared piece by piece: all the images together can be large.
+    private static async Task RequireSameAttachmentsAsync(string file, string profileFolder)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(file);
+            var prefix = ProfilePrefix(zip, file);
+
+            foreach (var entry in zip.Entries)
+            {
+                var relative = entry.FullName[prefix.Length..];
+                if (!IsAttachment(relative))
+                    continue;
+
+                await using var written = await entry.OpenAsync();
+                await using var original = File.OpenRead(Path.Combine(profileFolder, relative));
+                if (!await AreSameAsync(written, original))
+                    throw new IOException($"{relative} is not the same in the backup after writing it.");
+            }
+        }
+        catch (InvalidDataException e)
+        {
+            throw new IOException("The backup could not be read back after writing it.", e);
+        }
+    }
+
+    private static async Task<bool> AreSameAsync(Stream one, Stream other)
+    {
+        var (first, second) = (new byte[PieceLength], new byte[PieceLength]);
+
+        while (true)
+        {
+            var length = await one.ReadAtLeastAsync(first, PieceLength, throwOnEndOfStream: false);
+            var otherLength = await other.ReadAtLeastAsync(second, PieceLength, throwOnEndOfStream: false);
+
+            if (!first.AsSpan(0, length).SequenceEqual(second.AsSpan(0, otherLength)))
+                return false;
+            if (length < PieceLength)
+                return true;
+        }
     }
 
     private static async Task<ProfileFiles> ReadFilesAsync(string file)
@@ -257,6 +331,9 @@ public sealed record BackupFile : DiaryCopy
         new(file, new JsonException(
             $"{Path.GetFileName(file)} is not a StudyDiary backup.",
             path: null, lineNumber: null, bytePositionInLine: null, inner));
+
+    private static bool IsAttachment(string relative) =>
+        relative.StartsWith(DataLayout.AttachmentsFolderName + Separator, StringComparison.Ordinal);
 
     // Everything in the profile's folder, whatever a later version adds,
     // except what DESIGN §7 names.
