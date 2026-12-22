@@ -1,0 +1,69 @@
+{
+  "entries": [
+    {
+      "id": "403c01ff-3d35-47f1-b252-9aaa42516d4d",
+      "title": "Why does the longitudinal resistance vanish where the Hall resistance sits on a plateau?\n\na) in terms of edge states\nb) in terms of the bulk",
+      "body": "Backscattering between opposite edges is suppressed, and the bulk states are localised.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T14:19:56.7748106+00:00",
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "d7f23ed6-7916-4f26-b885-cdaa5cf056bb",
+      "title": "",
+      "body": "The Fermi level is where an electron state has a 50% chance of being occupied.",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T14:19:58.5701581+00:00",
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "6beed691-c7e4-4e0a-9d68-76dfa3f77a65",
+      "title": "Write down Maxwell's four equations.",
+      "body": "",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T14:20:00.3692571+00:00",
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-21"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "f694e1f2-cf3b-48d4-b6e8-dbdb2b25e0dd",
+      "title": "Tecken och symboler",
+      "body": "Rad ett: åäö ÅÄÖ\nRad två: ε₀ ≈ 8.854×10⁻¹² F/m\nRad tre: \uD83C\uDF89",
+      "createdOn": "2026-12-21",
+      "createdAt": "2026-12-21T14:20:02.7090526+00:00",
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-22",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
