@@ -97,6 +97,18 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | Key | Value |
 |---|---|
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
+| `theme` | The name of the theme picked, or `null` for none. |
+| `window` | Where the app's window was last, below, or `null`. |
+
+### `window`
+
+| Key | Value |
+|---|---|
+| `x` | How far the left edge is from the left of the main screen, in pixels. |
+| `y` | How far the top edge is from its top. |
+| `width` | The width, before the system's scaling. |
+| `height` | The height, likewise. |
+| `isMaximized` | `true` when it filled the screen. The rest is then where it goes back to. |
 
 ## Reading a diary with Python
 
