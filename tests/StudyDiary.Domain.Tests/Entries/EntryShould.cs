@@ -18,6 +18,8 @@ public class EntryShould
     private static readonly DateOnly CreatedOn = new(2026, 9, 7);
     private static readonly DateTimeOffset CreatedAt = 
         new(2026, 9, 7, 14, 30, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset ModifiedAt =
+        new(2026, 9, 9, 8, 15, 0, TimeSpan.Zero);
     private static readonly ReviewState State = new(1, CreatedOn);
 
     [Fact]
@@ -26,7 +28,7 @@ public class EntryShould
         var state = new ReviewState(3, CreatedOn);
 
         var entry = new Entry(
-            SharedId, "Title", "Body", CreatedOn, CreatedAt, state);
+            SharedId, "Title", "Body", CreatedOn, CreatedAt, state, ModifiedAt);
 
         Assert.Equal(SharedId, entry.Id);
         Assert.Equal("Title", entry.Title);
@@ -69,25 +71,25 @@ public class EntryShould
     public void RejectAnEmptyId() =>
         Assert.Throws<ArgumentException>(
             () => new Entry(
-                Guid.Empty, "Q", "A", CreatedOn, CreatedAt, State));
+                Guid.Empty, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null));
     
     [Fact]
     public void RejectANullTitle() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, null!, "A", CreatedOn, CreatedAt, State));
+                SharedId, null!, "A", CreatedOn, CreatedAt, State, modifiedAt: null));
 
     [Fact]
     public void RejectANullBody() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, "Q", null!, CreatedOn, CreatedAt, State));
+                SharedId, "Q", null!, CreatedOn, CreatedAt, State, modifiedAt: null));
 
     [Fact]
     public void RejectANullReviewState() =>
         Assert.Throws<ArgumentNullException>(
             () => new Entry(
-                SharedId, "Q", "A", CreatedOn, CreatedAt, null!));
+                SharedId, "Q", "A", CreatedOn, CreatedAt, null!, modifiedAt: null));
 
     [Theory]
     [InlineData("", "")]
@@ -97,7 +99,7 @@ public class EntryShould
     public void RejectAnEntryWithNeitherTitleNorBody(string title, string body) =>
         Assert.Throws<ArgumentException>(
             () => new Entry(
-                SharedId, title, body, CreatedOn, CreatedAt, State));
+                SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null));
 
     [Theory]
     [InlineData("Q", "")]
@@ -106,7 +108,7 @@ public class EntryShould
     public void AcceptAnEntryWithAtLeastOneOfTitleOrBody(string title, string body)
     {
         var entry = new Entry(
-            SharedId, title, body, CreatedOn, CreatedAt, State);
+            SharedId, title, body, CreatedOn, CreatedAt, State, modifiedAt: null);
         
         Assert.Equal(title, entry.Title);
         Assert.Equal(body, entry.Body);
@@ -116,7 +118,7 @@ public class EntryShould
     public void ReplaceOnlyItsStateOnApplyReview()
     {
         var entry = new Entry(
-            SharedId, "Q", "A", CreatedOn, CreatedAt, State);
+            SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
         var promoted = new ReviewState(2, CreatedOn.AddDays(7));
 
         entry.ApplyReview(promoted);
@@ -139,8 +141,8 @@ public class EntryShould
     [Fact]
     public void NotEqualAnotherEntryWithIdenticalContents()
     {
-        var a = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State);
-        var b = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State);
+        var a = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
+        var b = new Entry(SharedId, "Q", "A", CreatedOn, CreatedAt, State, modifiedAt: null);
 
         Assert.NotEqual(a, b);
     }

@@ -38,7 +38,7 @@ public class JsonEntryStoreShould : IDisposable
     private static Entry AnEntry() => new(
         Guid.NewGuid(), "Bloch's theorem", "ψ(r + R) = e^{ik·R} ψ(r)",
         new DateOnly(2026, 10, 6), Instant,
-        new ReviewState(3, new DateOnly(2026, 10, 20)));
+        new ReviewState(3, new DateOnly(2026, 10, 20)), Instant.AddDays(15));
 
     private Task<IEntryStore> CreateStoreAsync() =>
         JsonEntryStore.CreateAsync(_folder, "Physics", _clock);
