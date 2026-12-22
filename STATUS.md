@@ -3,8 +3,8 @@
 ## Does not exist yet
 
 - Everything after tags (0.3.0) in ROADMAP.
-- 0.2.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
-  an edited entry in it. The test picks up a new folder by itself.
+- 0.3.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released, with
+  a tagged entry in it. The test picks up a new folder by itself.
 
 ## Known defects in committed code
 
