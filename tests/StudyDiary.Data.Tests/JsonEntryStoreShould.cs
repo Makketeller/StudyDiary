@@ -75,6 +75,18 @@ public class JsonEntryStoreShould : IDisposable
             EditHeader("colour", "blue");
     }
 
+    // A profile one version back holding one entry, as that version left it.
+    private async Task<Guid> SaveAProfileAsAnOlderVersionAsync()
+    {
+        var store = await CreateStoreAsync();
+        var entry = AnEntry();
+        await store.AddAsync(entry);
+        EditHeader("schemaVersion", JsonEntryStore.CurrentSchemaVersion - 1);
+        return entry.Id;
+    }
+
+    private string PreUpgradePath => Path.Combine(_folder, "pre-upgrade");
+
     // Runs one hand-edit on a saved file and writes it back.
     private static void EditFile(string path, Action<JsonNode> edit)
     {
@@ -719,6 +731,101 @@ public class JsonEntryStoreShould : IDisposable
     }
 
     [Fact]
+    public async Task StampItsOwnVersionWhenSavingOverAnOlderOne()
+    {
+        await SaveAProfileAsAnOlderVersionAsync();
+        var store = await ReopenAsync();
+
+        await store.AddAsync(AnEntry());
+
+        var version = JsonEntryStore.ReadSchemaVersion(File.ReadAllBytes(HeaderPath), HeaderPath);
+        Assert.Equal(JsonEntryStore.CurrentSchemaVersion, version);
+    }
+
+    [Fact]
+    public async Task KeepAnOlderVersionsFilesBeforeTheFirstSave()
+    {
+        await SaveAProfileAsAnOlderVersionAsync();
+        var header = File.ReadAllBytes(HeaderPath);
+        var payload = File.ReadAllBytes(PayloadPath);
+        var store = await ReopenAsync();
+
+        await store.AddAsync(AnEntry());
+
+        var kept = Path.Combine(PreUpgradePath, "2026-10-06_00-30-00");
+        Assert.Equal(header, File.ReadAllBytes(Path.Combine(kept, "profile.json")));
+        Assert.Equal(payload, File.ReadAllBytes(Path.Combine(kept, "payload.json")));
+    }
+
+    [Fact]
+    public async Task KeepAnOlderVersionsFilesOnlyOnce()
+    {
+        await SaveAProfileAsAnOlderVersionAsync();
+        var store = await ReopenAsync();
+        await store.AddAsync(AnEntry());
+        await store.AddAsync(AnEntry());
+
+        await (await ReopenAsync()).AddAsync(AnEntry());
+
+        Assert.Single(Directory.GetDirectories(PreUpgradePath));
+    }
+
+    [Fact]
+    public async Task CopyNothingWhenAnOlderVersionsProfileIsOnlyOpened()
+    {
+        await SaveAProfileAsAnOlderVersionAsync();
+
+        await ReopenAsync();
+
+        Assert.False(Directory.Exists(PreUpgradePath));
+    }
+
+    [Fact]
+    public async Task KeepNoPreUpgradeCopyOfItsOwnVersion()
+    {
+        await (await CreateStoreAsync()).AddAsync(AnEntry());
+
+        await (await ReopenAsync()).AddAsync(AnEntry());
+
+        Assert.False(Directory.Exists(PreUpgradePath));
+    }
+
+    // Enough saves on enough days to prune every old recovery copy.
+    [Fact]
+    public async Task NeverPruneAPreUpgradeCopy()
+    {
+        await SaveAProfileAsAnOlderVersionAsync();
+        var store = await ReopenAsync();
+
+        for (var day = 0; day < 40; day++)
+            await SaveAfterAsync(store, TimeSpan.FromDays(1));
+
+        Assert.Single(Directory.GetDirectories(PreUpgradePath));
+        Assert.DoesNotContain("2026-10-06_00-30-00", RecoveryCopyNames());
+    }
+
+    // The live files are the damaged ones, so what is worth keeping is the
+    // copy the older version made.
+    [Fact]
+    public async Task KeepTheRestoredCopyWhenAnOlderVersionMadeIt()
+    {
+        var id = await SaveAProfileAsAnOlderVersionAsync();
+        var newest = RecoveryCopyFolder("2026-10-06_00-30-00_2");
+        File.Copy(HeaderPath, Path.Combine(newest, "profile.json"), overwrite: true);
+        BreakThePayload();
+        var copy = (await OpenDamagedAsync()).NewestPassingCopy;
+        Assert.NotNull(copy);
+
+        await JsonEntryStore.RestoreAsync(_folder, copy, _clock);
+
+        var kept = Assert.Single(Directory.GetDirectories(PreUpgradePath));
+        var (header, payload) = await JsonEntryStore.ReadAndCheckAsync(
+            Path.Combine(kept, "profile.json"), Path.Combine(kept, "payload.json"));
+        Assert.Equal(JsonEntryStore.CurrentSchemaVersion - 1, header.SchemaVersion);
+        Assert.Equal(id, Assert.Single(payload.Entries).Id);
+    }
+
+    [Fact]
     public async Task RefuseToOpenAFolderThatIsNotAFullPath() =>
         await Assert.ThrowsAsync<ArgumentException>(
             () => JsonEntryStore.OpenAsync(Path.Combine("relative", "folder"), _clock));
@@ -740,6 +847,24 @@ public class JsonEntryStoreShould : IDisposable
         Assert.Equal(entry.CreatedAt, loaded.CreatedAt);
         Assert.Equal(entry.CreatedAt.Offset, loaded.CreatedAt.Offset);
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
+        Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
+    }
+
+    [Fact]
+    public async Task ReturnTheEditedWordsAfterReopening()
+    {
+        var store = await CreateStoreAsync();
+        var entry = AnEntry();
+        await store.AddAsync(entry);
+        var editedAt = Instant.AddDays(20);
+
+        entry.Edit("Bloch waves", "ψ = u e^{ik·r}", editedAt);
+        await store.UpdateAsync(entry);
+
+        var loaded = Assert.Single(await (await ReopenAsync()).GetAllAsync());
+        Assert.Equal("Bloch waves", loaded.Title);
+        Assert.Equal("ψ = u e^{ik·r}", loaded.Body);
+        Assert.Equal(editedAt, loaded.ModifiedAt);
     }
 
     [Fact]

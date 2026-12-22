@@ -101,6 +101,15 @@ public class StudyDiaryJsonShould
         Assert.Equal(ReviewOutcome.Pass, record.Outcome);
     }
 
+    // ValidPayload is what schemaVersion 1 wrote, which had no modifiedAt.
+    [Fact]
+    public void ReadAnEntryWithoutAModifiedDateAsNeverEdited()
+    {
+        var payload = ReadPayload(ValidPayload)!;
+
+        Assert.Null(Assert.Single(payload.Entries).ModifiedAt);
+    }
+
     [Fact]
     public void WriteAnOutcomeAsItsName()
     {

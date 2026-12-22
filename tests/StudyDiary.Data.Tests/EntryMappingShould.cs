@@ -45,6 +45,7 @@ public class EntryMappingShould
         Assert.Equal(entry.CreatedOn, loaded.CreatedOn);
         Assert.Equal(entry.CreatedAt, loaded.CreatedAt);
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
+        Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
     }
 
     [Fact]
