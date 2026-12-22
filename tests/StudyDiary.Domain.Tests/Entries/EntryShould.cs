@@ -36,6 +36,7 @@ public class EntryShould
         Assert.Equal(CreatedOn, entry.CreatedOn);
         Assert.Equal(CreatedAt, entry.CreatedAt);
         Assert.Equal(state, entry.ReviewState);
+        Assert.Equal(ModifiedAt, entry.ModifiedAt);
     }
 
     [Fact]
@@ -56,6 +57,14 @@ public class EntryShould
 
         Assert.Equal(1, entry.ReviewState.Box);
         Assert.Equal(CreatedOn, entry.ReviewState.EnteredOn);
+    }
+
+    [Fact]
+    public void StartAsNeverEdited()
+    {
+        var entry = Entry.Create("Q", "A", CreatedOn, CreatedAt);
+
+        Assert.Null(entry.ModifiedAt);
     }
 
     [Fact]
@@ -129,6 +138,39 @@ public class EntryShould
         Assert.Equal("A", entry.Body);
         Assert.Equal(CreatedOn, entry.CreatedOn);
         Assert.Equal(CreatedAt, entry.CreatedAt);
+        Assert.Null(entry.ModifiedAt);
+    }
+
+    [Fact]
+    public void ReplaceOnlyItsWordsOnEdit()
+    {
+        var state = new ReviewState(3, CreatedOn.AddDays(8));
+        var entry = new Entry(
+            SharedId, "Q", "A", CreatedOn, CreatedAt, state, modifiedAt: null);
+
+        entry.Edit("New Q", "New A", ModifiedAt);
+
+        Assert.Equal("New Q", entry.Title);
+        Assert.Equal("New A", entry.Body);
+        Assert.Equal(ModifiedAt, entry.ModifiedAt);
+        Assert.Equal(SharedId, entry.Id);
+        Assert.Equal(CreatedOn, entry.CreatedOn);
+        Assert.Equal(CreatedAt, entry.CreatedAt);
+        Assert.Equal(state, entry.ReviewState);
+    }
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("   ", "\n")]
+    public void StayUnchangedWhenAnEditLeavesNeitherTitleNorBody(string title, string body)
+    {
+        var entry = Entry.Create("Q", "A", CreatedOn, CreatedAt);
+
+        Assert.Throws<ArgumentException>(() => entry.Edit(title, body, ModifiedAt));
+
+        Assert.Equal("Q", entry.Title);
+        Assert.Equal("A", entry.Body);
+        Assert.Null(entry.ModifiedAt);
     }
 
     [Fact]
