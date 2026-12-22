@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 4. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 5. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -41,7 +41,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | `modifiedAt` | The moment its words were last changed, or `null` for never. Missing before `schemaVersion` 2. |
 | `tags` | A list of words without `#`. Two that differ only in capitals are the same tag. Missing before `schemaVersion` 3. |
 | `reviewState` | Where it stands in the review schedule, below. |
-| `reviewHistory` | A list of its reviews, below, oldest first. |
+| `reviewHistory` | A list of its reviews, below, oldest first. An answer that was undone is not in it. |
 
 ### `reviewState`
 

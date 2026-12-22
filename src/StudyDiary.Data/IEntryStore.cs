@@ -50,5 +50,19 @@ public interface IEntryStore
     /// No entry with this id is held. Nothing is changed.
     /// </exception>
     Task AppendReviewAsync(Guid entryId, ReviewRecord record);
+
+    /// <summary>
+    /// Takes back the latest review: replaces the held entry like
+    /// <see cref="UpdateAsync"/> and removes <paramref name="record"/> from
+    /// the end of its history, both in one save. The one way anything
+    /// leaves a history (DESIGN §7).
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">
+    /// No entry with this id is held. Nothing is changed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="record"/> is not the latest review. Nothing is changed.
+    /// </exception>
+    Task UndoReviewAsync(Entry entry, ReviewRecord record);
 }
 
