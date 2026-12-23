@@ -30,6 +30,8 @@ public abstract class PaperTests
 
     private protected FakeFilePicker Files { get; } = new();
 
+    private protected FakePaperOpener Opener { get; } = new();
+
     private protected FakeDiaryKeeper Keeper { get; } = new();
 
     protected static Paper APaper(string title, string? bibTeX = null, PdfFile? pdf = null, int daysAgo = 0) =>
@@ -52,7 +54,7 @@ public abstract class PaperTests
     private protected Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), Keeper, Files, new FakeThemeKeeper());
+            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener);
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>
         new(label, () => Task.FromResult<Stream>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content))));

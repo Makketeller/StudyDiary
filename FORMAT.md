@@ -150,6 +150,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
 | `theme` | The name of the theme picked, or `null` for none. |
 | `window` | Where the app's window was last, below, or `null`. |
+| `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
 
 ### `window`
 
@@ -160,6 +161,14 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `width` | The width, before the system's scaling. |
 | `height` | The height, likewise. |
 | `isMaximized` | `true` when it filled the screen. The rest is then where it goes back to. |
+
+### One of `readingPlaces`
+
+| Key | Value |
+|---|---|
+| `page` | The page being read, from 1. |
+| `down` | Where on it the window began, as a part of the page's height. Less than 0 when it began above the page. |
+| `zoom` | 1 for the size on paper, or `null` to fill the width. |
 
 ## Reading a diary with Python
 

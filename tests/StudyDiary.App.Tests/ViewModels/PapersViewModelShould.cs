@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Papers;
 
@@ -229,26 +230,56 @@ public class PapersViewModelShould : PaperTests
     // The PDF
 
     [Fact]
-    public async Task OpenThePdfInTheSystemsProgram()
+    public async Task ReadThePdfInTheApp()
     {
-        var store = new InMemoryEntryStore([], papers: [APaper("Edge", pdf: new PdfFile("one.pdf", "edge.pdf"))]);
-        store.PaperFiles.Kept.Add("one.pdf");
-        var diary = await ADiary(store);
+        var diary = await ADiary(WithPdf());
 
-        await diary.Papers.OpenPdfAsync();
+        await diary.Papers.ReadPdfAsync();
 
-        Assert.Equal("/diary/papers/one.pdf", Files.OpenedFile);
+        Assert.Equal("/diary/papers/one.pdf", Opener.Opened);
+        Assert.Equal("Edge", diary.Reader?.Title);
         Assert.Null(diary.Papers.Problem);
+        Assert.Null(Files.OpenedFile);
     }
 
     [Fact]
-    public async Task SayWhichFileIsMissing()
+    public async Task SayWhereThePaperWasLeft()
+    {
+        var store = WithPdf();
+        var diary = await ADiary(store);
+        Assert.Null(diary.Papers.PlaceText);
+
+        await diary.Papers.ReadPdfAsync();
+        diary.Reader!.Place = new ReadingPlace(3);
+        await diary.Reader.CloseAsync();
+
+        Assert.Null(diary.Reader);
+        Assert.Equal("You were on page 3", diary.Papers.PlaceText);
+    }
+
+    [Fact]
+    public async Task OpenThePdfInTheSystemsProgram()
+    {
+        var diary = await ADiary(WithPdf());
+
+        await diary.Papers.OpenPdfElsewhereAsync();
+
+        Assert.Equal("/diary/papers/one.pdf", Files.OpenedFile);
+        Assert.Null(diary.Papers.Problem);
+        Assert.Null(diary.Reader);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SayWhichFileIsMissing(bool isReadHere)
     {
         var diary = await ADiary([], APaper("Edge", pdf: new PdfFile("one.pdf", "edge.pdf")));
 
-        await diary.Papers.OpenPdfAsync();
+        await (isReadHere ? diary.Papers.ReadPdfAsync() : diary.Papers.OpenPdfElsewhereAsync());
 
         Assert.Null(Files.OpenedFile);
+        Assert.Null(diary.Reader);
         Assert.Contains("edge.pdf is missing", diary.Papers.Problem);
         Assert.Contains("one.pdf", diary.Papers.Problem);
     }
@@ -256,14 +287,19 @@ public class PapersViewModelShould : PaperTests
     [Fact]
     public async Task SayWhereThePdfIsWhenNothingOpensIt()
     {
-        var store = new InMemoryEntryStore([], papers: [APaper("Edge", pdf: new PdfFile("one.pdf", "edge.pdf"))]);
-        store.PaperFiles.Kept.Add("one.pdf");
         Files.CanOpenFiles = false;
-        var diary = await ADiary(store);
+        var diary = await ADiary(WithPdf());
 
-        await diary.Papers.OpenPdfAsync();
+        await diary.Papers.OpenPdfElsewhereAsync();
 
         Assert.Contains("/diary/papers/one.pdf", diary.Papers.Problem);
+    }
+
+    private static InMemoryEntryStore WithPdf()
+    {
+        var store = new InMemoryEntryStore([], papers: [APaper("Edge", pdf: new PdfFile("one.pdf", "edge.pdf"))]);
+        store.PaperFiles.Kept.Add("one.pdf");
+        return store;
     }
 
     // Deleting

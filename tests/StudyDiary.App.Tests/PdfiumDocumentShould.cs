@@ -1,0 +1,175 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+
+using System.Runtime.InteropServices;
+using SkiaSharp;
+using StudyDiary.App.ViewModels;
+
+namespace StudyDiary.App.Tests;
+
+/// <summary>
+/// Reads real files with the real engine. This is also what shows that the
+/// engine is there and works on each system the tests run on.
+/// </summary>
+public sealed class PdfiumDocumentShould : IDisposable
+{
+    private readonly string _file = Path.Combine(Path.GetTempPath(), $"studydiary-{Guid.NewGuid():N}.pdf");
+
+    public void Dispose() => File.Delete(_file);
+
+    private async Task<PdfOpening> OpenAsync(byte[] content)
+    {
+        await File.WriteAllBytesAsync(_file, content, TestContext.Current.CancellationToken);
+        return await PdfiumDocument.OpenAsync(_file);
+    }
+
+    private async Task<IPdfDocument> ADocument(params SmallPdf.Page[] pages) =>
+        Assert.IsType<PdfOpening.Opened>(await OpenAsync(SmallPdf.Write(pages))).Document;
+
+    private static Task<PageText> ReadAsync(IPdfDocument document, int page = 1) =>
+        document.ReadTextAsync(page, TestContext.Current.CancellationToken);
+
+    // A black square of 100 points, 50 from the left and the top.
+    private static readonly SmallPdf.Page ASquare = new("50 250 100 100 re f");
+
+    [Fact]
+    public async Task ReadTheTextOfAPageAndWhereItIs()
+    {
+        using var document = await ADocument(
+            SmallPdf.Text("The edge of a film carries a", "current that lasts."), SmallPdf.Text("Two"));
+
+        Assert.Equal([new PageSize(300, 400), new PageSize(300, 400)], document.Pages);
+        var text = await ReadAsync(document);
+        var found = Assert.Single(text.Find("current"));
+        var place = Assert.Single(text.PlacesOf(found));
+        Assert.Equal(50, place.Left, tolerance: 1);
+        Assert.InRange(place.CentreY, 60, 72);
+        Assert.Equal(
+            "The edge of a film carries a current that lasts.",
+            text.Read(text.ParagraphAt(text.LetterAt(new(60, place.CentreY))!.Value)));
+        Assert.Single((await ReadAsync(document, page: 2)).Find("two"));
+    }
+
+    [Fact]
+    public async Task MakeAWordWholeThatThePageBreaks()
+    {
+        using var document = await ADocument(SmallPdf.Text("The edge of a film carries a cur-", "rent that lasts."));
+
+        var text = await ReadAsync(document);
+
+        Assert.Single(text.Find("current that"));
+    }
+
+    [Theory]
+    [InlineData("/Rotate 90", 400, 300)]
+    [InlineData("/CropBox [20 20 280 380]", 260, 360)]
+    public async Task PlaceTheTextOfATurnedOrCutPageWhereItIsShown(string more, double width, double height)
+    {
+        using var document = await ADocument(SmallPdf.Text("Text") with { more = more });
+
+        var text = await ReadAsync(document);
+
+        Assert.Equal(new PageSize(width, height), document.Pages[0]);
+        var area = text.AreaOf(text.Find("Text").Single())!.Value;
+        var expected = more.StartsWith("/Rotate", StringComparison.Ordinal)
+            ? new PagePoint(400 - 54, 60) // what was at the top is at the right
+            : new PagePoint(40, 34);
+        Assert.True(area.Grow(4).Contains(expected), $"{expected} is not in {area}.");
+    }
+
+    [Fact]
+    public async Task DrawAPartOfAPage()
+    {
+        using var document = await ADocument(ASquare);
+        using var bitmap = new SKBitmap(new SKImageInfo(100, 100, SKColorType.Bgra8888, SKAlphaType.Opaque));
+
+        // The corner of the square is in the middle of this part.
+        await document.DrawAsync(
+            1, new PageRect(25, 25, 75, 75), new Pixels(bitmap.GetPixels(), 100, 100, bitmap.RowBytes),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(SKColors.White, bitmap.GetPixel(40, 40));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(60, 40));
+        Assert.Equal(SKColors.Black, bitmap.GetPixel(60, 60));
+    }
+
+    [Fact]
+    public async Task CutOutASharpPictureThatKnowsItsSize()
+    {
+        using var document = await ADocument(ASquare);
+
+        var png = await document.CutOutAsync(
+            1, new PageRect(40, 40, 160, 100), TestContext.Current.CancellationToken);
+
+        using var picture = SKBitmap.Decode(png);
+        Assert.Equal((600, 300), (picture.Width, picture.Height));
+        Assert.Equal(SKColors.White, picture.GetPixel(20, 20));
+        Assert.Equal(SKColors.Black, picture.GetPixel(300, 200));
+        // 120 points are 160 units on a screen, and it is shown a quarter larger.
+        Assert.Equal(200, PngPicture.WidthOf(png)!.Value, tolerance: 0.1);
+    }
+
+    [Fact]
+    public async Task FindNoTextOnAPageThatIsAPicture()
+    {
+        using var document = await ADocument(ASquare);
+
+        Assert.False((await ReadAsync(document)).HasText);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("no PDF at all")]
+    [InlineData("%PDF-1.4\n% and nothing more")]
+    public async Task RefuseWhatIsNoPdf(string content)
+    {
+        var refused = Assert.IsType<PdfOpening.Refused>(await OpenAsync(System.Text.Encoding.ASCII.GetBytes(content)));
+
+        Assert.Equal("It is damaged, or no PDF.", refused.Reason);
+    }
+
+    // The file is read whole when it opens: a backup, or someone who replaces
+    // it, never waits for the paper to be closed.
+    [Fact]
+    public async Task LeaveTheFileFreeWhileItIsRead()
+    {
+        using var document = await ADocument(SmallPdf.Text("One"), SmallPdf.Text("Two"));
+
+        File.Delete(_file);
+
+        Assert.Single((await ReadAsync(document, page: 2)).Find("Two"));
+    }
+
+    [Fact]
+    public async Task GiveUpWhatIsAskedOfAClosedDocument()
+    {
+        var document = await ADocument(SmallPdf.Text("One"));
+
+        document.Dispose();
+        document.Dispose();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ReadAsync(document));
+    }
+
+    // The engine does one thing at a time, and its documents are read from
+    // many threads at once.
+    [Fact]
+    public async Task KeepPagesApartWhenManyAreAskedForAtOnce()
+    {
+        using var document = await ADocument([.. Enumerable.Range(1, 30).Select(i => SmallPdf.Text($"Page {i}."))]);
+
+        var texts = await Task.WhenAll(Enumerable.Range(1, 30).Select(page => ReadAsync(document, page)));
+
+        Assert.All(texts, (text, i) => Assert.Single(text.Find($"Page {i + 1}.")));
+    }
+
+    [Fact]
+    public void KnowWhereTheEngineIs() => Assert.True(
+        NativeLibrary.TryLoad("pdfium", typeof(PdfiumDocument).Assembly, searchPath: null, out _));
+}

@@ -291,21 +291,25 @@ public sealed partial class PageText
 
         var size = _lines[first].Size;
         var lines = _lines[first..(last + 1)];
-        var left = MostCommon(lines.Select(line => line.Box.Left), within: 0.4 * size);
         var right = MostCommon(lines.Select(line => line.Box.Right), within: 0.4 * size);
         var isJustified = lines.Count(line => Math.Abs(line.Box.Right - right) < 0.4 * size) > lines.Length / 2;
+        // What follows a full line goes on with it, so those lines show where
+        // text goes on. In a list of references of two lines each, as many
+        // begin at the one place as at the other.
+        var goingOn = lines.Where((_, i) => i > 0 && !EndedEarly(first + i)).Select(line => line.Box.Left);
+        var left = MostCommon(goingOn.DefaultIfEmpty(lines[0].Box.Left), within: 0.4 * size);
 
         for (var i = first + 1; i <= last; i++)
         {
             var isOutOfLine = Math.Abs(_lines[i].Box.Left - left) > 0.4 * size;
             var wasOutOfLine = Math.Abs(_lines[i - 1].Box.Left - left) > 0.4 * size;
+            var step = _lines[i].Box.Left - _lines[i - 1].Box.Left;
+            var goesOnAfterAMark = step > 0.4 * size && HasListMark(i - 1) && !HasListMark(i);
             // Two in a row at another place are a list's text and not two
             // paragraphs of one line, unless the first of them ended early.
-            var endedEarly = isJustified && _lines[i - 1].Box.Right < right - 2 * size;
-
-            if ((isOutOfLine && (!wasOutOfLine || endedEarly || HasListMark(i)
-                    || Math.Abs(_lines[i].Box.Left - _lines[i - 1].Box.Left) > 0.4 * size))
-                || (endedEarly && StartsLikeASentence(i))
+            if ((isOutOfLine && !goesOnAfterAMark
+                    && (!wasOutOfLine || EndedEarly(i) || HasListMark(i) || Math.Abs(step) > 0.4 * size))
+                || (EndedEarly(i) && StartsLikeASentence(i))
                 || (HasListMark(i) && HasListMark(starts[^1])
                     // A sentence can go on with "4." on a new line, but not under the mark.
                     && _lines[i].Box.Left < _lines[starts[^1]].Box.Left + 0.4 * size))
@@ -313,6 +317,9 @@ public sealed partial class PageText
         }
 
         return starts;
+
+        // Whether the line before this one did, with room left for a word.
+        bool EndedEarly(int line) => isJustified && _lines[line - 1].Box.Right < right - 2 * size;
     }
 
     private static double MostCommon(IEnumerable<double> values, double within)
