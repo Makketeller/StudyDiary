@@ -27,11 +27,18 @@ internal static class SmallPdf
     public static Page Text(params string[] lines) => new(
         "BT /F 10 Tf 12 TL 50 342 Td " + string.Join(' ', lines.Select(line => $"({line}) Tj T*")) + " ET");
 
-    public static byte[] Write(params Page[] pages)
+    /// <summary>The number of a page's object, for something that points to it.</summary>
+    public static int NumberOf(int page) => 2 + 2 * page;
+
+    public static byte[] Write(params Page[] pages) => Write(pages, "");
+
+    /// <param name="catalog">More about the whole, such as "/Outlines 6 0 R".</param>
+    /// <param name="more">Other objects. The first comes after the last page's two.</param>
+    public static byte[] Write(Page[] pages, string catalog, params string[] more)
     {
         var parts = new List<string>
         {
-            "<< /Type /Catalog /Pages 2 0 R >>",
+            $"<< /Type /Catalog /Pages 2 0 R {catalog} >>",
             $"<< /Type /Pages /Count {pages.Length} /Kids [{string.Join(' ', pages.Select((_, i) => $"{4 + 2 * i} 0 R"))}] >>",
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         };
@@ -41,6 +48,8 @@ internal static class SmallPdf
                 + $"/Resources << /Font << /F 3 0 R >> >> {pages[i].more} >>");
             parts.Add($"<< /Length {pages[i].content.Length} >>\nstream\n{pages[i].content}\nendstream");
         }
+
+        parts.AddRange(more);
 
         var file = new StringBuilder("%PDF-1.4\n");
         var places = new List<int>();

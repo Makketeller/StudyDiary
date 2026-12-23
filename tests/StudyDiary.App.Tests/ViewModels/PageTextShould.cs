@@ -127,6 +127,42 @@ public class PageTextShould
         Assert.Contains("just 1 dk . It is learned", paragraph);
     }
 
+    // As the engine gives a sum with its limits: the line up to the sum, what
+    // is over it and under it, and the rest of the line. It pushes the lines
+    // around it apart.
+    [Theory]
+    [InlineData("edge")]
+    [InlineData("every channel")]
+    [InlineData("a film")]
+    public void GoOnPastASumWithLimitsInALine(string words)
+    {
+        var page = new PageWriter()
+            .Lines(50, 100, "The current at the edge of the thin film", "is found in the way that is shown here")
+            .Part("and is the sum ", 50, 134).Line("S", 125, 134, isMath: true)
+            .Line("N", 126, 124, size: 7, isMath: true)
+            .Line("n=1", 122, 146, size: 7, isMath: true)
+            .Line("over every channel of the", 135, 134)
+            .Lines(50, 156, "conductor, which is as wide as the rest", "of a film.");
+
+        Assert.EndsWith("over every channel of the conductor, which is as wide as the rest of a film.",
+            ParagraphAt(page, words), StringComparison.Ordinal);
+        Assert.StartsWith("The current at the edge", ParagraphAt(page, words), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GoOnPastTwoSmallNumbersAboveEachOther()
+    {
+        var page = new PageWriter()
+            .Line("The film is as wide as was planned, or", 50, 100)
+            .Part("so: it is 410", 50, 112).Line("+160", 115, 107, size: 7)
+            .Part("-180", 115, 115, size: 7).Line(" nanometres wide", 129, 112)
+            .Line("at its end.", 50, 124);
+
+        Assert.Equal(
+            "The film is as wide as was planned, or so: it is 410+160 -180 nanometres wide at its end.",
+            ParagraphAt(page, "planned"));
+    }
+
     [Fact]
     public void TakeInALastWordThatIsShorterThanTheFirstLineIsPushedIn()
     {
@@ -237,5 +273,85 @@ public class PageTextShould
         Assert.Null(PageText.Empty.NearestLetter(new(100, 100)));
         Assert.Empty(PageText.Empty.Find("one"));
         Assert.True(TwoColumns().Read().HasText);
+    }
+
+    // Formulas
+
+    // G = 2e/h (1), as the engine gives it, between two lines of text.
+    private static PageWriter AFormula(string number = "(1)") => new PageWriter()
+        .Lines(50, 100, "The conductance of the film is found from", "the charge as")
+        .Line("G =", 120, 140, isMath: true)
+        .Line("2e", 142, 133, isMath: true)
+        .Line("h", 145, 147, isMath: true)
+        .Line(number, 240, 140)
+        .Lines(50, 170, "where the last is Planck's constant, and", "is the same for all.");
+
+    private static PageRect? FormulaAt(PageWriter page, string words) => page.Read().FormulaAt(page.IndexOf(words));
+
+    [Theory]
+    [InlineData("G =")]
+    [InlineData("2e")]
+    [InlineData("h\n")]
+    public void FindTheWholeFormulaFromAnyPartOfIt(string part) =>
+        Assert.Equal(new PageRect(120, 133, 152, 157), FormulaAt(AFormula(), part));
+
+    [Theory]
+    [InlineData("conductance")]
+    [InlineData("where")]
+    public void FindNoFormulaInText(string words) => Assert.Null(FormulaAt(AFormula(), words));
+
+    [Fact]
+    public void FindNoFormulaInALineOfText()
+    {
+        var page = new PageWriter()
+            .Lines(50, 100, "The conductance of the film is found from", "the charge as in the others, and here")
+            .Line("G = 2e / h.", 50, 124, isMath: true);
+
+        Assert.Null(FormulaAt(page, "G ="));
+        Assert.EndsWith("and here G = 2e / h.", ParagraphAt(page, "conductance"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FindNoFormulaInANumber() => Assert.Null(FormulaAt(new PageWriter().Line("12", 300, 780), "12"));
+
+    // The name of a function is a word, and no text.
+    [Fact]
+    public void FindAFormulaWithTheNamesOfFunctions() => Assert.NotNull(FormulaAt(
+        new PageWriter().Part("Attention(", 120, 100).Part("Q", 170, 100, isMath: true).Part(") = softmax(", 175, 100)
+            .Part("QK", 235, 100, isMath: true).Line(")", 245, 100),
+        "Attention"));
+
+    [Fact]
+    public void TellTwoNumberedFormulasApart()
+    {
+        var page = new PageWriter()
+            .Part("a = b + c", 120, 100, isMath: true).Line("(1)", 240, 100)
+            .Part("d = e + f", 120, 118, isMath: true).Line("(2)", 240, 118);
+
+        Assert.Equal(new PageRect(120, 100, 165, 110), FormulaAt(page, "a ="));
+        Assert.Equal(new PageRect(120, 118, 165, 128), FormulaAt(page, "d ="));
+    }
+
+    [Fact]
+    public void KeepAFormulaTogetherThatGoesOnWithASign()
+    {
+        var page = new PageWriter()
+            .Part("a = b + c", 120, 100, isMath: true).Line("(1)", 240, 100)
+            .Line("+ d + e", 130, 118, isMath: true);
+
+        Assert.Equal(new PageRect(120, 100, 165, 128), FormulaAt(page, "a ="));
+        Assert.Equal(new PageRect(120, 100, 165, 128), FormulaAt(page, "+ d"));
+    }
+
+    // The font of large brackets is many times as high as they are.
+    [Fact]
+    public void MeasureTheLargestSignsByWhatIsDrawn()
+    {
+        var box = new PageRect(120, 90, 130, 140);
+        var ink = new PageRect(121, 96, 129, 114);
+        var text = new PageText([
+            new('[', box, 100, IsMath: true, Ink: ink), new('a', new(130, 100, 135, 110), 108, IsMath: true)]);
+
+        Assert.Equal(new PageRect(121, 96, 135, 114), text.FormulaAt(0));
     }
 }
