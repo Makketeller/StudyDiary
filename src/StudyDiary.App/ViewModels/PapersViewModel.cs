@@ -132,14 +132,14 @@ public sealed class PapersViewModel : ViewModelBase, ISources
     public bool HasEntries => !EntriesFromIt.IsEmpty;
 
     /// <summary>
-    /// True until the paper's one question is answered. Answered, it is an
-    /// entry like any other, and is offered again only if that is deleted.
+    /// True until the paper has its summary entry: the one that answers what
+    /// it showed. Offered again only if that entry is deleted.
     /// </summary>
-    public bool OffersQuestion =>
+    public bool OffersSummary =>
         _selected is not null && !WrittenFrom(_selected).Any(entry => entry.Source!.IsAnswer);
 
     /// <summary>
-    /// The paper's question as an entry asks it. It names the paper, because a
+    /// The question a summary entry starts with. It names the paper, because a
     /// review shows the source only with the answer.
     /// </summary>
     internal static string QuestionAbout(Paper paper) =>
@@ -150,12 +150,12 @@ public sealed class PapersViewModel : ViewModelBase, ISources
     {
         OnPropertyChanged(nameof(EntriesFromIt));
         OnPropertyChanged(nameof(HasEntries));
-        OnPropertyChanged(nameof(OffersQuestion));
+        OnPropertyChanged(nameof(OffersSummary));
     }
 
     public void WriteFromIt() => _actions.Write(OnThePage, false);
 
-    public void AnswerQuestion() => _actions.Write(OnThePage, true);
+    public void WriteSummary() => _actions.Write(OnThePage, true);
 
     /// <summary>Lists what was written from it in the diary, to practise or export.</summary>
     public void ShowInDiary() => _actions.ShowEntriesFrom(OnThePage);

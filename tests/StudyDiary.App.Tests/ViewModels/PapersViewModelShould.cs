@@ -179,49 +179,49 @@ public class PapersViewModelShould : PaperTests
         Assert.NotNull(diary.Writing.Source.Selected?.Paper);
     }
 
-    // The question
+    // The summary entry
 
     [Fact]
-    public async Task AskItsQuestionByNameUntilItIsAnswered()
+    public async Task OfferASummaryThatAsksAboutThePaperByNameUntilItIsWritten()
     {
         var paper = APaper("Edge");
         var diary = await ADiary([AnEntry("Other", From(paper))], paper);
-        Assert.True(diary.Papers.OffersQuestion);
+        Assert.True(diary.Papers.OffersSummary);
 
-        diary.Papers.AnswerQuestion();
+        diary.Papers.WriteSummary();
         Assert.Equal("What did “Edge” show, and do I believe it?", diary.Writing!.Title);
         diary.Writing.Body = "Not yet.";
         await diary.Writing.SaveAsync();
 
-        Assert.False(diary.Papers.OffersQuestion);
+        Assert.False(diary.Papers.OffersSummary);
         Assert.True(diary.Entries[0].Source!.IsAnswer);
         Assert.Equal(1, diary.Entries[0].ReviewState.Box);
     }
 
     [Fact]
-    public async Task OfferTheQuestionAgainOnceItsAnswerIsDeleted()
+    public async Task OfferTheSummaryAgainOnceItIsDeleted()
     {
         var paper = APaper("Edge");
         var diary = await ADiary([AnEntry("What did it show?", From(paper, isAnswer: true))], paper);
-        Assert.False(diary.Papers.OffersQuestion);
+        Assert.False(diary.Papers.OffersSummary);
 
         diary.AskToDeleteEntry();
         await diary.DeleteEntryAsync();
 
-        Assert.True(diary.Papers.OffersQuestion);
+        Assert.True(diary.Papers.OffersSummary);
     }
 
     [Fact]
     public async Task AskByTheNewNameAfterThePaperIsRenamed()
     {
         var diary = await ADiary([], APaper("Tpyo"));
-        diary.Papers.AnswerQuestion();
+        diary.Papers.WriteSummary();
         diary.Writing!.Cancel();
         diary.Papers.Edit();
         diary.PaperSheet!.Title = "Typo";
         await diary.PaperSheet.SaveAsync();
 
-        diary.Papers.AnswerQuestion();
+        diary.Papers.WriteSummary();
 
         Assert.Contains("“Typo”", diary.Writing!.Title);
     }
