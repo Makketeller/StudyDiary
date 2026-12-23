@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 764 green · **Repo:** 313 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released · **Tests:** 766 green · **Repo:** 317 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP, except coloured code (0.10.0).
-- 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
+- Everything after markdown (0.7.0) in ROADMAP.
 
 ## Known defects in committed code
 
@@ -129,7 +127,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.7.0 and release it.** Then 0.8.0 (ROADMAP).
+**0.8.0, LaTeX and chemistry** (ROADMAP).
 
 Open, not blocking:
 
