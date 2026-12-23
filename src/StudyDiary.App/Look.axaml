@@ -128,6 +128,19 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
+    <!-- A list beside the page of what is chosen in it. With nothing to list
+         there is only the page, which says how to begin. -->
+    <Style Selector="Grid.panes > :is(Control).page">
+        <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="Grid.panes.empty > :is(Control).page">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="Grid.panes.empty > :is(Control).list, Grid.panes.empty > GridSplitter">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <!-- Rows with a heading over some of them: only the row lights up. -->
     <Style Selector="ListBox.rows Border.row">
         <Setter Property="CornerRadius" Value="8" />
