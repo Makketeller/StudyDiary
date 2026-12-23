@@ -461,7 +461,7 @@ studydiary/
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
         ├── captured/       thoughts from quick capture, until taken in (DESIGN §9)
-        ├── attachments/    the images in entries (DESIGN §7)
+        ├── attachments/    the images in entries and log posts (DESIGN §7)
         └── papers/         the PDFs of papers (DESIGN §7)
 ```
 
@@ -880,8 +880,8 @@ images. `AttachmentName` says what such a name looks like, and `Open` refuses an
 pasted from anywhere cannot point at another file on the computer.
 
 **Images are reached through `IEntryStore.Attachments`.** They belong to entries, so whatever is handed
-the store has them, and nothing else had to be passed around. Data looks at how a file begins to see
-that it is an image, and never decodes one.
+the store has them, and only the daily log is handed them beside its own. Data looks at how a file
+begins to see that it is an image, and never decodes one.
 
 **Attachments are never shared between owners, and orphans are never collected.** The same image
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No
@@ -1023,8 +1023,10 @@ list and a test. It knows no grammar, and so cannot tell a type from a variable.
 together are always the code itself, which a test holds it to with long and broken input.
 
 **`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
-is the only class that names it but `PngPicture`, which writes the pictures cut out of papers. Avalonia's own reader ignores how the camera was held, so phone
-photos would lie on their side. `AttachedImage` reads its file on another thread each time it comes on
+is the only class that names it but `PngPicture`, which writes the pictures cut out of papers. Avalonia's
+own reader ignores how the camera was held, so phone photos would lie on their side. It also puts paper
+under a figure with a clear background, choosing white or dark by what is drawn on it and not by the
+theme. `AttachedImage` reads its file on another thread each time it comes on
 screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
 to.
 

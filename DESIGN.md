@@ -306,8 +306,8 @@ entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
   entry was written, the day its words last changed, the paper it came from (§9), and words in its title
-  or body. The date reads
-  the entry's created-day; it is not a tag. What is asked of different things must all hold.
+  or body. Of an image that is its label, never its file name. The date reads the entry's
+  created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
@@ -441,7 +441,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      the images in entries, once there are any
+attachments/      the images in entries and log posts, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -696,7 +696,7 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 - **Backups hold the images** and check them like the rest. An automatic backup is also made when an
   image has come back that the newest one lacks. An entry brought back from a backup brings its images.
 - **The readable export copies each entry's images beside its text,** under the same names, so any
-  markdown program shows them.
+  markdown program shows them. The daily log's export does the same.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.
@@ -1052,6 +1052,8 @@ same one again takes the block away. Its key does what fits the text without ask
 - **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
   both sides of it end up above and below.
 - **A photo is shown the way the camera was held.**
+- **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
+  theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
   answer, like the rest of the question.
 
