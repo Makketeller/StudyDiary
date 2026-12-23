@@ -107,13 +107,13 @@
                 <ContentControl Content="{Binding DailyLog}" IsVisible="{Binding ShowsDailyLog}" />
                 <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
                 <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
-                <Grid x:Name="Panes" IsVisible="{Binding ShowsEntries}">
+                <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !Entries.Count}" IsVisible="{Binding ShowsEntries}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="320" MinWidth="240" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" MinWidth="340" />
                     </Grid.ColumnDefinitions>
-                    <DockPanel>
+                    <DockPanel Classes="list">
                         <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4" Spacing="8">
                             <ContentControl Content="{Binding Filter}" />
                             <!-- A filter that is on always says so (DESIGN §4). -->
@@ -146,7 +146,7 @@
                         </ListBox>
                     </DockPanel>
 
-                    <Panel Grid.Column="2">
+                    <Panel Classes="page">
                         <TextBlock Text="{Binding EmptyPageText}" Classes="muted"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}" />
