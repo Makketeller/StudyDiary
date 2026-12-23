@@ -37,19 +37,26 @@
                     <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
                 </StackPanel>
             </Border>
-            <Grid ColumnDefinitions="*,*">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
                 <!-- The question is as high as its text, up to five lines, until the
                      line under it is dragged. -->
                 <Grid x:Name="Boxes">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" MinHeight="93" />
+                        <RowDefinition Height="Auto" MinHeight="100" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" MinHeight="84" />
                     </Grid.RowDefinitions>
                     <DockPanel Margin="28,20,28,8"
                                TabIndex="1" KeyboardNavigation.TabNavigation="Local">
                         <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
-                                 MinHeight="24" Margin="0,12,0,0" TabIndex="2" />
+                                 MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
+                        <!-- So that nobody takes the tags for the question. -->
+                        <Line DockPanel.Dock="Bottom" Classes="dashed" Margin="0,10,0,0" />
                         <TextBox x:Name="TitleBox" Text="{Binding Title}" FontFeatures="-calt" PlaceholderText="Question or title"
                                  FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
@@ -59,20 +66,21 @@
                              FontSize="17" LineHeight="28" Margin="28,10,12,18"
                              AcceptsReturn="True" TextWrapping="Wrap" />
                 </Grid>
-                <Border Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
-                    <Panel>
-                        <TextBlock Text="How it will look" Classes="reading" Foreground="{DynamicResource Muted}" Margin="24,18"
-                                   IsVisible="{Binding !CanSave}" />
-                        <ScrollViewer x:Name="Preview">
-                            <!-- As on the diary's page. -->
-                            <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                                <views:EntryText x:Name="PreviewTitle" Look="title"
-                                                 IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                <views:EntryText x:Name="PreviewText" />
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Panel>
-                </Border>
+                <Panel Grid.Column="2">
+                    <TextBlock Text="How it will look" Classes="reading" Foreground="{DynamicResource Muted}" Margin="24,18"
+                               IsVisible="{Binding !CanSave}" />
+                    <ScrollViewer x:Name="Preview">
+                        <!-- As on the diary's page. -->
+                        <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
+                            <views:EntryText x:Name="PreviewTitle" Look="title"
+                                             IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <views:EntryText x:Name="PreviewText" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+                <!-- Lies over the edges of both sides, so that its line meets the
+                     one under the question. -->
+                <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
             </Grid>
         </DockPanel>
     </Border>
