@@ -13,4 +13,12 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>The way from an old day to the one written before or after it.</summary>
 /// <param name="Name">How far it is, such as "Two days later".</param>
 /// <param name="Preview">The first line written on it.</param>
-public sealed record DayStep(DateOnly Day, string Name, ImmutableArray<TextPiece> Preview);
+public sealed record DayStep(DateOnly Day, string Name, ImmutableArray<TextPiece> Preview)
+{
+    // A record compares its parts, but an ImmutableArray only tells whether it
+    // is the very same array and not whether it holds the same.
+    public bool Equals(DayStep? other) =>
+        other is not null && Day == other.Day && Name == other.Name && Preview.SequenceEqual(other.Preview);
+
+    public override int GetHashCode() => HashCode.Combine(Day, Name);
+}

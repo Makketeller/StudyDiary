@@ -221,6 +221,25 @@ public class LogReadingViewModelShould
         Assert.Equal([true, false], day.Entries.OrderByDescending(row => row.Title).Select(row => row.IsOpen));
     }
 
+    // An image drawn again loses the reader's place.
+    [Fact]
+    public async Task KeepTheRowsOfEntriesThatDidNotChange()
+    {
+        var diary = await ADiaryOnItsLog(new InMemoryEntryStore(
+            [AnEntry("Kept", 5), AnEntry("Alone", 2)], [APost("Words", 5), APost("More words", 2)]));
+        ReadFrom(diary.DailyLog, daysAgo: 5);
+        var days = diary.DailyLog.Reading!.Days;
+        var kept = days[0].Entries[0];
+        var announced = new List<string?>();
+        days[1].PropertyChanged += (_, change) => announced.Add(change.PropertyName);
+
+        diary.Entries.Insert(0, AnEntry("Added", 5));
+
+        Assert.Equal(2, days[0].Entries.Length);
+        Assert.Contains(kept, days[0].Entries);
+        Assert.Empty(announced);
+    }
+
     [Fact]
     public async Task DropAnEntryThatIsDeleted()
     {

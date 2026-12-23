@@ -35,14 +35,19 @@ public sealed class LogReadingDay : ViewModelBase
 
     /// <summary>
     /// What was written in the diary that day. A line that is unfolded stays so
-    /// when they are brought up to date.
+    /// when they are brought up to date, and what did not change is not
+    /// announced.
     /// </summary>
     public ImmutableArray<UnfoldingEntryRow> Entries
     {
         get => _entries;
         internal set
         {
-            _entries = UnfoldingEntryRow.UnfoldedAs(_entries, value);
+            var updated = UnfoldingEntryRow.Updated(_entries, value);
+            if (updated == _entries)
+                return;
+
+            _entries = updated;
             OnPropertyChanged(nameof(Entries));
             OnPropertyChanged(nameof(HasEntries));
         }

@@ -25,6 +25,8 @@ public sealed class UnfoldingEntryRow : ViewModelBase
     internal UnfoldingEntryRow(Entry entry, string note, Action openInDiary)
     {
         _row = new EntryRow(entry, dayHeading: null);
+        Title = entry.Title;
+        Body = entry.Body;
         Note = note;
         _openInDiary = openInDiary;
     }
@@ -34,19 +36,27 @@ public sealed class UnfoldingEntryRow : ViewModelBase
         new(entry, TagText.Show(entry.Tags), openInDiary);
 
     /// <summary>
-    /// Unfolds those of the new rows whose entry was unfolded before. An entry
-    /// announces no changes, so its row is made anew (ARCHITECTURE).
+    /// The new rows, with the old one kept wherever it shows the same, and the
+    /// old array when they all do: drawing an image again loses the place on the
+    /// page. An entry announces no changes, so a changed one gets a new row
+    /// (ARCHITECTURE), unfolded if the old one was.
     /// </summary>
-    internal static ImmutableArray<UnfoldingEntryRow> UnfoldedAs(
+    internal static ImmutableArray<UnfoldingEntryRow> Updated(
         ImmutableArray<UnfoldingEntryRow> before, ImmutableArray<UnfoldingEntryRow> rows)
     {
-        foreach (var row in rows)
-        {
-            if (before.Any(old => old.Entry == row.Entry && old.IsOpen))
-                row.Toggle();
-        }
+        ImmutableArray<UnfoldingEntryRow> updated = [.. rows.Select(row => UpdatedRow(before, row))];
+        return updated.SequenceEqual(before) ? before : updated;
+    }
 
-        return rows;
+    private static UnfoldingEntryRow UpdatedRow(ImmutableArray<UnfoldingEntryRow> before, UnfoldingEntryRow row)
+    {
+        var old = before.FirstOrDefault(old => old.Entry == row.Entry);
+        if (old is not null && old.ShowsTheSameAs(row))
+            return old;
+
+        if (old is { IsOpen: true })
+            row.Toggle();
+        return row;
     }
 
     internal Entry Entry => _row.Entry;
@@ -55,9 +65,9 @@ public sealed class UnfoldingEntryRow : ViewModelBase
 
     public string Note { get; }
 
-    public string Title => _row.Title;
+    public string Title { get; }
 
-    public string Body => _row.Body;
+    public string Body { get; }
 
     /// <summary>
     /// True when the line shows less than the title is, such as an image by its
@@ -72,6 +82,10 @@ public sealed class UnfoldingEntryRow : ViewModelBase
         get => _isOpen;
         private set => SetField(ref _isOpen, value);
     }
+
+    /// <summary>False once the entry has been changed since the other row.</summary>
+    internal bool ShowsTheSameAs(UnfoldingEntryRow other) =>
+        Entry == other.Entry && Title == other.Title && Body == other.Body && Note == other.Note;
 
     public void Toggle() => IsOpen = !IsOpen;
 

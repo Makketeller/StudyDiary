@@ -106,14 +106,15 @@ public sealed class SearchViewModel : ViewModelBase
     {
         Opened?.Invoke();
         _texts.ForgetProblems();
-        await Task.WhenAll(NoticeChangesAsync(), PrepareAsync());
+        await Task.WhenAll(TakeInWhatIsWrittenAsync(), PrepareAsync());
     }
 
-    // Called when someone comes back to it, so it only awaits (ARCHITECTURE).
-    internal async void NoticeChanges() => await NoticeChangesAsync();
+    // Called when an entry changed behind a review, a paper or "Your data", so
+    // it only awaits (ARCHITECTURE).
+    internal async void NoticeChangedEntries() => await TakeInWhatIsWrittenAsync();
 
-    /// <summary>Takes in what was written since, and searches again.</summary>
-    internal Task NoticeChangesAsync()
+    // Searches again too, and not only when more is typed.
+    private Task TakeInWhatIsWrittenAsync()
     {
         // Copied here and read on another thread, where an entry that is
         // changed meanwhile cannot be met half done.

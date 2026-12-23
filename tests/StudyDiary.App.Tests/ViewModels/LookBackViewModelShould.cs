@@ -194,7 +194,7 @@ public class LookBackViewModelShould : PaperTests
     [Fact]
     public async Task StayAsItIsReadWhenAnotherEntryComes()
     {
-        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")]);
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")], APost("Post", AYear), APost("Next", AYear - 1));
         var page = diary.LookBack;
         page.EntriesOfTheDay[0].Toggle();
         page.StillWithYou[0].Toggle();
@@ -204,9 +204,30 @@ public class LookBackViewModelShould : PaperTests
 
         Assert.True(page.EntriesOfTheDay[0].IsOpen);
         Assert.True(page.StillWithYou[0].IsOpen);
-        // The view goes to the top of the page with every date it hears of.
+        // The view goes to the top of the page with every date it hears of, and
+        // draws anew whatever else it does.
         Assert.DoesNotContain(nameof(page.Date), announced);
+        Assert.DoesNotContain(nameof(page.Posts), announced);
+        Assert.DoesNotContain(nameof(page.EntriesOfTheDay), announced);
+        Assert.DoesNotContain(nameof(page.StillWithYou), announced);
+        Assert.DoesNotContain(nameof(page.Later), announced);
         Assert.Contains(nameof(page.SinceText), announced);
+    }
+
+    [Fact]
+    public async Task ShowAnEntryThatChangedAndKeepItUnfolded()
+    {
+        var entry = AnEntry("Day", daysAgo: AYear);
+        var diary = await LookBackAt([AnEntry("Day too", daysAgo: AYear), entry]);
+        var before = diary.LookBack.EntriesOfTheDay;
+        before[1].Toggle();
+
+        entry.SetTags([new Tag("lab")]);
+        diary.LookBack.NoticeChangedEntries();
+
+        var after = diary.LookBack.EntriesOfTheDay;
+        Assert.Same(before[0], after[0]);
+        Assert.Equal(("#lab", true), (after[1].Note, after[1].IsOpen));
     }
 
     [Fact]
