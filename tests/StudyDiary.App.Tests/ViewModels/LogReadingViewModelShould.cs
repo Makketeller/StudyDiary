@@ -203,6 +203,25 @@ public class LogReadingViewModelShould
     }
 
     [Fact]
+    public async Task StayWhereItIsWhenAnEntryIsAdded()
+    {
+        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Open", 5)], [APost("Words", 5)]));
+        ReadFrom(diary.DailyLog, daysAgo: 5);
+        var reading = diary.DailyLog.Reading!;
+        var day = reading.Days[0];
+        day.Entries[0].Toggle();
+        var announced = new List<string?>();
+        reading.PropertyChanged += (_, change) => announced.Add(change.PropertyName);
+
+        diary.Entries.Insert(0, AnEntry("Added", 5));
+
+        // The view goes to the top when the beginning is announced.
+        Assert.Empty(announced);
+        Assert.Same(day, Assert.Single(reading.Days));
+        Assert.Equal([true, false], day.Entries.OrderByDescending(row => row.Title).Select(row => row.IsOpen));
+    }
+
+    [Fact]
     public async Task DropAnEntryThatIsDeleted()
     {
         var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Gone", 5)], [APost("Words", 5)]));
