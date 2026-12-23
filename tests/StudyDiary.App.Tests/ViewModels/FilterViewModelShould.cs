@@ -199,6 +199,21 @@ public class FilterViewModelShould
         Assert.Equal(expected, filter.Matches(entry));
     }
 
+    // Where the parts are is written after the file name, in percent.
+    [Theory]
+    [InlineData("phases", true)]
+    [InlineData("hidden", false)]
+    [InlineData("25", false)]
+    public void PassOverTheHiddenPartsOfAnImage(string words, bool expected)
+    {
+        var filter = AFilter();
+        var entry = AnEntry("Which?", "![phases](a3f2c9d1b07e.png \"hidden: 12.5 25 20 8\")", tags: []);
+
+        filter.Words = words;
+
+        Assert.Equal(expected, filter.Matches(entry));
+    }
+
     [Theory]
     [InlineData(DayRange.Today, "2026-10-09", "2026-10-08")]
     [InlineData(DayRange.ThisWeek, "2026-10-05", "2026-10-04")]
