@@ -103,7 +103,7 @@
                                     IsEnabled="{Binding CanAct}" />
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap"
-                                   Text="A backup is one file holding everything. The text files are for reading: they can't be brought back into StudyDiary." />
+                                   Text="A backup is one file holding everything, images too. The text files are for reading, with your images beside them: they can't be brought back into StudyDiary." />
                         <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"
                                              IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
@@ -150,7 +150,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="Kept until you delete it" Classes="heading" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can." />
+                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can, but take care with the images: an entry can't show one you have deleted." />
                         <ItemsControl ItemsSource="{Binding KeptFolders}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

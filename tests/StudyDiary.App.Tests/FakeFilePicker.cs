@@ -23,6 +23,12 @@ internal sealed class FakeFilePicker : IFilePicker
 
     public Task<string?> ChooseFolderAsync(string title) => Task.FromResult(Choice);
 
+    /// <summary>The images the user picks.</summary>
+    public List<NewImage> Images { get; } = [];
+
+    public Task<IReadOnlyList<NewImage>> ChooseImagesAsync() =>
+        Task.FromResult<IReadOnlyList<NewImage>>([.. Images]);
+
     public Task<string?> ChooseBackupAsync() => Task.FromResult(Choice);
 
     public Task<string?> ChooseWhereToSaveBackupAsync(string suggestedName)

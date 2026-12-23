@@ -19,6 +19,9 @@ public interface IFilePicker
 
     Task<string?> ChooseBackupAsync();
 
+    /// <summary>The images chosen, or none when cancelled.</summary>
+    Task<IReadOnlyList<NewImage>> ChooseImagesAsync();
+
     Task<string?> ChooseWhereToSaveBackupAsync(string suggestedName);
 
     /// <summary>

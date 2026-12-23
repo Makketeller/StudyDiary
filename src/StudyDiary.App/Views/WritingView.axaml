@@ -36,6 +36,7 @@
                             <Path Classes="icon" Data="{StaticResource IconMore}" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
                     <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
                                   IsChecked="{Binding Symbols.IsOpen}" />
                 </StackPanel>
@@ -50,6 +51,8 @@
                     <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
                 </StackPanel>
             </Border>
+            <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,12,28,0"
+                                 IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="280" />
@@ -85,9 +88,9 @@
                     <ScrollViewer x:Name="Preview">
                         <!-- As on the diary's page. -->
                         <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                            <views:EntryText x:Name="PreviewTitle" Look="title"
+                            <views:EntryText x:Name="PreviewTitle" Attachments="{Binding Attachments}" Look="title"
                                              IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            <views:EntryText x:Name="PreviewText" />
+                            <views:EntryText x:Name="PreviewText" Attachments="{Binding Attachments}" />
                         </StackPanel>
                     </ScrollViewer>
                 </Panel>

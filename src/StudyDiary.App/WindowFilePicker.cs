@@ -24,6 +24,30 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
         AppleUniformTypeIdentifiers = ["public.zip-archive"],
     };
 
+    // Every kind the app shows (IAttachments).
+    private static readonly FilePickerFileType ImageType = new("Images")
+    {
+        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.bmp"],
+        MimeTypes = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"],
+        AppleUniformTypeIdentifiers = ["public.image"],
+    };
+
+    /// <summary>A file from a window of the system's, or from its clipboard.</summary>
+    public static NewImage ToNewImage(IStorageFile file) => new(file.Name, file.OpenReadAsync);
+
+    public async Task<IReadOnlyList<NewImage>> ChooseImagesAsync()
+    {
+        var files = await window.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Choose images",
+                AllowMultiple = true,
+                FileTypeFilter = [ImageType],
+            });
+
+        return [.. files.Select(ToNewImage)];
+    }
+
     public async Task<string?> ChooseFolderAsync(string title)
     {
         var folders = await window.StorageProvider.OpenFolderPickerAsync(

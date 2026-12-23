@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released · **Tests:** 1400 green · **Repo:** 367 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.11.0 released · **Tests:** 1500 green · **Repo:** 390 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after coloured code (0.10.0) in ROADMAP.
+- Everything after images (0.11.0) in ROADMAP.
 
 ## Known defects in committed code
 
@@ -45,11 +45,24 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
+the square brackets can be changed by hand.
+
+**An animated GIF shows its first picture only.**
+
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
 
 ## Decided this session
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 10 to 11,** though no key is new: an older version would back up without the images.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
 **0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
 §10, and how it is built is in ARCHITECTURE §6:

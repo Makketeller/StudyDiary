@@ -3,7 +3,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.10.0 is out for Linux and Windows.
+Status: early development. Version 0.11.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -27,8 +27,8 @@ nothing is lost in a pile, and nothing is thrown in your face either.
 
 ## Your data, for years
 
-Your diary is a pair of plain JSON files in a folder on your computer, readable in any text
-editor. There is no account, nothing to sign into, and nothing in the app's own code connects to a
+Your diary is a folder on your computer: a pair of plain JSON files, readable in any text editor,
+with your images beside them as ordinary image files. There is no account, nothing to sign into, and nothing in the app's own code connects to a
 network.
 
 Every save is written to the side, read back and checked, and only then swapped in, so a crash
@@ -52,14 +52,15 @@ The app covers the basics: write, tag, search, edit, delete, review, back up and
 of sixteen colour themes, with the whole review on the keyboard if you like. Free practice goes
 through any part of the diary without touching the schedule. Questions and answers are Markdown,
 with buttons for headings, lists, links and code, and LaTeX and chemistry notation are drawn as you
-type. A panel of symbols writes the formulas for anyone who does not know LaTeX, and code is coloured
-for its language. Next come images. Then comes what a PhD needs: an optional daily log, reading papers
-in the app and making entries straight from the page, and one search across all of it.
+type. A panel of symbols writes the formulas for anyone who does not know LaTeX, code is coloured for
+its language, and images can be pasted into questions and answers. Next comes what a PhD needs: an
+optional daily log, reading papers in the app and making entries straight from the page, and one
+search across all of it.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.10.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.11.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `StudyDiary.exe` and double-click it. The file isn't signed, so Windows
@@ -72,7 +73,8 @@ get it in your app menu, download `studydiary.desktop` too, change its `Exec=` l
 path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on
-Linux. Copy that folder and you have copied everything.
+Linux. Copy that whole folder and you have copied everything. The JSON files alone leave your images
+behind.
 
 ## Why this exists
 

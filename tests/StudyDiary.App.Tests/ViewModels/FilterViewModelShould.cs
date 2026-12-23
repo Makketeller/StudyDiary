@@ -181,6 +181,24 @@ public class FilterViewModelShould
         Assert.Equal(expected, filter.Matches(entry));
     }
 
+    // Its file name is random digits, which nobody sees.
+    [Theory]
+    [InlineData("plot", true)]
+    [InlineData("sketch", true)]
+    [InlineData("around", true)]
+    [InlineData("9d1", false)]
+    [InlineData("png", false)]
+    public void FindAnImageByItsLabelOnly(string words, bool expected)
+    {
+        var filter = AFilter();
+        var entry = AnEntry(
+            "Which ![sketch](b4f2c9d1b07e.png)?", @"Words around ![plot \[final\]](a3f2c9d1b07e.png) it.", tags: []);
+
+        filter.Words = words;
+
+        Assert.Equal(expected, filter.Matches(entry));
+    }
+
     [Theory]
     [InlineData(DayRange.Today, "2026-10-09", "2026-10-08")]
     [InlineData(DayRange.ThisWeek, "2026-10-05", "2026-10-04")]
