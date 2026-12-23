@@ -1,11 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.WritingView"
              x:DataType="vm:WritingViewModel">
-    <!-- The preview and the symbols join it here, beside the text (DESIGN §10).
+    <!-- The symbols join it here, beside the text (DESIGN §10). In both boxes
+         the font may not make an arrow of "->": they show what was typed.
          The Tab key goes down the sheet, so to the buttons last. -->
-    <Border Classes="sheet" MaxWidth="820" Margin="24"
+    <Border Classes="sheet" MaxWidth="1240" Margin="24"
             KeyboardNavigation.TabNavigation="Cycle">
         <DockPanel>
             <!-- Over both boxes, because it writes in both. Its buttons are not
@@ -38,26 +40,50 @@
             </Border>
             <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,12,28,0"
                                  IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <!-- The question is as high as its text, up to five lines, until the
-                 line under it is dragged. -->
-            <Grid x:Name="Boxes">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" MinHeight="93" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" MinHeight="84" />
-                </Grid.RowDefinitions>
-                <DockPanel Margin="28,20,28,8"
-                           TabIndex="1" KeyboardNavigation.TabNavigation="Local">
-                    <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
-                             MinHeight="24" Margin="0,12,0,0" TabIndex="2" />
-                    <TextBox x:Name="TitleBox" Text="{Binding Title}" PlaceholderText="Question or title"
-                             FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
-                             AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
-                </DockPanel>
-                <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False" />
-                <TextBox x:Name="BodyBox" Grid.Row="2" Text="{Binding Body}" PlaceholderText="What did you learn?" TabIndex="2"
-                         FontSize="17" LineHeight="28" Margin="28,10,12,18"
-                         AcceptsReturn="True" TextWrapping="Wrap" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
+                <!-- The question is as high as its text, up to five lines, until the
+                     line under it is dragged. -->
+                <Grid x:Name="Boxes">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" MinHeight="100" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="84" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="28,20,28,8"
+                               TabIndex="1" KeyboardNavigation.TabNavigation="Local">
+                        <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
+                                 MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
+                        <!-- So that nobody takes the tags for the question. -->
+                        <Line DockPanel.Dock="Bottom" Classes="dashed" Margin="0,10,0,0" />
+                        <TextBox x:Name="TitleBox" Text="{Binding Title}" FontFeatures="-calt" PlaceholderText="Question or title"
+                                 FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
+                    </DockPanel>
+                    <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False" />
+                    <TextBox x:Name="BodyBox" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="What did you learn?" TabIndex="2"
+                             FontSize="17" LineHeight="28" Margin="28,10,12,18"
+                             AcceptsReturn="True" TextWrapping="Wrap" />
+                </Grid>
+                <Panel Grid.Column="2">
+                    <TextBlock Text="How it will look" Classes="reading" Foreground="{DynamicResource Muted}" Margin="24,18"
+                               IsVisible="{Binding !CanSave}" />
+                    <ScrollViewer x:Name="Preview">
+                        <!-- As on the diary's page. -->
+                        <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
+                            <views:EntryText x:Name="PreviewTitle" Attachments="{Binding Attachments}" Look="title"
+                                             IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <views:EntryText x:Name="PreviewText" Attachments="{Binding Attachments}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+                <!-- Lies over the edges of both sides, so that its line meets the
+                     one under the question. -->
+                <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
             </Grid>
         </DockPanel>
     </Border>

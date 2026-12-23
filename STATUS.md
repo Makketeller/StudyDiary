@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.11.0 built · **Tests:** 838 green · **Repo:** 329 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.11.0 built · **Tests:** 914 green · **Repo:** 342 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- 0.8.0 to 0.10.0, which are being built, and everything after images (0.11.0) in ROADMAP.
+- 0.9.0 and 0.10.0, which are being built, and everything after images (0.11.0) in ROADMAP.
+- 0.8.0's golden profile, which its own thread adds to `tests/StudyDiary.Data.Tests/Golden/`. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -32,6 +34,11 @@ labelled for a bug report. Separate wording is deferred (DESIGN §11).
 **A selection stays within one part of an entry.** It reaches across paragraphs, but not from a
 paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select everything.
 
+**A formula on lines of its own cannot be selected.** Its LaTeX is reached with *Edit*.
+
+**A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
+belongs on lines of its own, where it scrolls.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
@@ -44,10 +51,20 @@ the square brackets can be changed by hand.
 **0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
 ARCHITECTURE §5 and §6:
 
-- **`schemaVersion` goes from 7 to 11,** the numbers between being for 0.8.0 to 0.10.0.
+- **`schemaVersion` goes from 8 to 11,** the numbers between being for 0.9.0 and 0.10.0.
 - **The export copies images beside the text files,** which ROADMAP left open.
 - **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
 - **No image is opened larger by clicking it.** Wait for a figure that needs it.
+
+**0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
+in ARCHITECTURE §3 and §6:
+
+- **RaTeX draws, and the release builds its Windows library,** so nothing needs installing.
+- **`$…$` and `$$…$$`,** with rules that keep amounts of money as text.
+- **The preview stands beside the text** at all times, and the sheet is wider for it. The line
+  between them can be dragged.
+- **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
+- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -128,7 +145,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.8.0, LaTeX and chemistry** (ROADMAP).
+**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
+without Visual C++ installed. Then 0.9.0 (ROADMAP).
 
 Open, not blocking:
 

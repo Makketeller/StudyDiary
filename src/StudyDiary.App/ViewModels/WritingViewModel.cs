@@ -18,7 +18,6 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public abstract class WritingViewModel : ViewModelBase
 {
-    private readonly IAttachments _attachments;
     private readonly IFilePicker _files;
 
     private string _title;
@@ -30,7 +29,7 @@ public abstract class WritingViewModel : ViewModelBase
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags)
     {
-        _attachments = attachments;
+        Attachments = attachments;
         _files = files;
         _title = title;
         _body = body;
@@ -72,6 +71,9 @@ public abstract class WritingViewModel : ViewModelBase
 
     // Images. Each is kept as a file at once, and the body gets a line that
     // names it. The view knows where the cursor is, so it is given the line.
+
+    /// <summary>Where the preview finds the images.</summary>
+    public IAttachments Attachments { get; }
 
     /// <summary>Why an image could not be added, or null.</summary>
     public string? ImageProblem
@@ -136,7 +138,7 @@ public abstract class WritingViewModel : ViewModelBase
             {
                 try
                 {
-                    await using var content = _attachments.Open(name);
+                    await using var content = Attachments.Open(name);
                     if (content is not null && await KeepAsync(content) is { } newName)
                         newNames[name] = newName;
                 }
@@ -151,7 +153,7 @@ public abstract class WritingViewModel : ViewModelBase
     }
 
     // On another thread: a photo from a slow stick must not freeze the window.
-    private Task<string?> KeepAsync(Stream image) => Task.Run(() => _attachments.AddAsync(image));
+    private Task<string?> KeepAsync(Stream image) => Task.Run(() => Attachments.AddAsync(image));
 
     private async Task WhileAddingAsync(Func<Task> action)
     {

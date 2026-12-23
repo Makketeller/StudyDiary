@@ -110,6 +110,89 @@ public class MarkdownReaderShould
     }
 
     [Theory]
+    [InlineData("so $E = mc^2$ holds", "$E = mc^2$", "E = mc^2")]
+    [InlineData("the $n$th level", "$n$", "n")]
+    [InlineData("a 5$\\mu$m gap", "$\\mu$", "\\mu")]
+    [InlineData("**bold $x$**", "$x$", "x")]
+    [InlineData("$a_b*c$ and *d*", "$a_b*c$", "a_b*c")]
+    [InlineData("it costs $5, not $x$", "$x$", "x")]
+    [InlineData("\\$5 and $x$", "$x$", "x")]
+    [InlineData("$\\text{\\$5}$", "$\\text{\\$5}$", "\\text{\\$5}")]
+    [InlineData("so $$ x $$ holds", "$$ x $$", "x")]
+    [InlineData("$\\ce{CO2 + C <=> 2CO}$", "$\\ce{CO2 + C <=> 2CO}$", "\\ce{CO2 + C <=> 2CO}")]
+    public void FindAFormulaWithinALine(string body, string typed, string latex)
+    {
+        var formula = Assert.Single(Prose(body), piece => piece.Latex is not null);
+
+        Assert.Equal((typed, latex), (formula.Text, formula.Latex));
+    }
+
+    [Theory]
+    [InlineData("costs $5 and $6")]
+    [InlineData("$5-$10")]
+    [InlineData("US$5 or AU$6")]
+    [InlineData("$HOME and $PATH")]
+    [InlineData("$a\nb$")]
+    [InlineData("$x")]
+    [InlineData("$")]
+    [InlineData("$$")]
+    [InlineData("$$$$")]
+    [InlineData("$$x")]
+    [InlineData("$\\frac{1")]
+    [InlineData("$x\\")]
+    [InlineData("$$$x$$$")]
+    [InlineData("$a$$b$")]
+    [InlineData("$$\n$$")]
+    public void LeaveOtherDollarSignsAsTheyWereTyped(string body) => Assert.Equal([new(body)], Prose(body));
+
+    [Fact]
+    public void LeaveADollarSignInCodeAlone() =>
+        Assert.Equal([new("$x$", TextStyle.Code)], Prose("`$x$`"));
+
+    [Theory]
+    [InlineData("$$x$$", "x")]
+    [InlineData("$$\nx\n$$", "x")]
+    [InlineData("  $$\r\n  x\r\n  $$  \r\n", "x")]
+    [InlineData("$$ \\begin{pmatrix}\n1 & 2 \\\\\n3 & 4\n\\end{pmatrix} $$", "\\begin{pmatrix}\n1 & 2 \\\\\n3 & 4\n\\end{pmatrix}")]
+    [InlineData("$$\\begin{aligned}\na &= 1 \\\\\n- b &= 2\n# c\n\\end{aligned}$$", "\\begin{aligned}\na &= 1 \\\\\n- b &= 2\n# c\n\\end{aligned}")]
+    public void FindAFormulaOnLinesOfItsOwn(string body, string latex) =>
+        Assert.Equal(latex, Assert.IsType<FormulaPart>(Assert.Single(MarkdownReader.Read(body))).Latex);
+
+    [Fact]
+    public void KeepTheWordsAroundAFormulaOfItsOwn() =>
+        Assert.Equal(
+            ["before", "x", "after"],
+            MarkdownReader.Read("before\n$$\nx\n$$\nafter").Select(part =>
+                part is FormulaPart formula ? formula.Latex : ((ProsePart)part).Pieces[0].Text));
+
+    [Fact]
+    public void FindFormulasInListsAndQuotes()
+    {
+        var parts = MarkdownReader.Read("- item\n  $$\n  x\n  $$\n\n> $$\n> y\n> $$");
+
+        var item = Assert.Single(Assert.IsType<ListPart>(parts[0]).Items);
+        Assert.Equal(new FormulaPart("x", "$$\n  x\n  $$"), item.Parts[1]);
+        Assert.Equal("y", Assert.IsType<FormulaPart>(Assert.Single(Assert.IsType<QuotePart>(parts[1]).Parts)).Latex);
+    }
+
+    // What the preview meets while a formula is being typed.
+    [Theory]
+    [InlineData("$$\n\\frac{1")]
+    [InlineData("$$")]
+    [InlineData("$$\nx\n$")]
+    [InlineData("$$ \\begin{pmatrix}\n1")]
+    [InlineData("> $$\nx")]
+    [InlineData("- $$\nx\n$$")]
+    public void NotLetAnUnfinishedFormulaTakeTheRest(string unfinished)
+    {
+        var parts = MarkdownReader.Read(unfinished + "\n\n## Next\n\n$$y$$");
+
+        Assert.Equal("Next", Assert.IsType<HeadingPart>(parts[^2]).Pieces[0].Text);
+        Assert.Equal("y", Assert.IsType<FormulaPart>(parts[^1]).Latex);
+        Assert.Contains("$$", string.Concat(MarkdownReader.PlainLines(unfinished)));
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("  \n ")]
     public void FindNothingInAnEmptyBody(string body) => Assert.Empty(MarkdownReader.Read(body));
@@ -128,6 +211,26 @@ public class MarkdownReaderShould
         Assert.Equal(
             ["Why", "a bold word", "one", "two", "x = 1"],
             MarkdownReader.PlainLines("# Why\n\na **bold** word\n\n- one\n- [two](https://example.org)\n\n---\n```\nx = 1\n```"));
+    }
+
+    // What the preview keeps while something else is being typed.
+    [Theory]
+    [InlineData("a **b** $c$", "a **b** $d$")]
+    [InlineData("# a", "## a")]
+    [InlineData("- a\n- b", "- a\n- c")]
+    [InlineData("- a\n- b", "- a")]
+    [InlineData("- a", "1. a")]
+    [InlineData("> a", "> b")]
+    [InlineData("$$x$$", "$$y$$")]
+    [InlineData("```\na\n```", "```\nb\n```")]
+    [InlineData("![p](a3f2c9d1b07e.png)", "![q](a3f2c9d1b07e.png)")]
+    [InlineData("![p](a3f2c9d1b07e.png)", "![p](b4f2c9d1b07e.png)")]
+    public void KnowWhichPartsSayTheSame(string body, string other)
+    {
+        var part = Assert.Single(MarkdownReader.Read(body));
+
+        Assert.True(part.IsSameAs(Assert.Single(MarkdownReader.Read(body))));
+        Assert.False(part.IsSameAs(Assert.Single(MarkdownReader.Read(other))));
     }
 
     [Fact]
@@ -167,6 +270,14 @@ public class MarkdownReaderShould
             [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
 
     [Fact]
+    public void KeepAFormulaInAnImagesLabelAsTyped() =>
+        Assert.Equal([new ImagePart(Image, "$E$ over $k$")], MarkdownReader.Read($"![$E$ over $k$]({Image})"));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereIsAFormula() =>
+        Assert.Equal(["E = mc^2"], MarkdownReader.PlainLines($"![plot.png]({Image})\n\n$$E = mc^2$$"));
+
+    [Fact]
     public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
         Assert.Equal(["What is this?"], MarkdownReader.PlainLines($"What is this?\n![plot.png]({Image})"));
 
@@ -186,7 +297,8 @@ public class MarkdownReaderShould
         var joined = new List<TextPiece>();
         foreach (var piece in prose.Pieces)
         {
-            if (joined.Count > 0 && joined[^1] is var last && last with { Text = "" } == piece with { Text = "" })
+            if (joined.Count > 0 && joined[^1] is var last && last.Latex is null
+                && last with { Text = "" } == piece with { Text = "" })
                 joined[^1] = last with { Text = last.Text + piece.Text };
             else
                 joined.Add(piece);

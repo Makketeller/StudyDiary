@@ -12,6 +12,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
 
@@ -42,6 +43,12 @@ public sealed class EntryText : Decorator
         set => SetValue(LookProperty, value);
     }
 
+    private StackPanel _column;
+    private ImmutableArray<TextBlockPart> _parts = [];
+    private List<AttachedImage> _imagesTakenOff = [];
+
+    public EntryText() => Child = _column = Column([]);
+
     public string? Text
     {
         get => GetValue(TextProperty);
@@ -58,13 +65,40 @@ public sealed class EntryText : Decorator
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == LookProperty || change.Property == AttachmentsProperty)
+        {
+            Child = _column = Column([]);
+            _parts = [];
+        }
+
         if (change.Property == TextProperty || change.Property == LookProperty || change.Property == AttachmentsProperty)
-            Child = Column(MarkdownReader.Read(Text ?? ""));
+            Show(MarkdownReader.Read(Text ?? ""));
+    }
+
+    // Parts that stay the same at the beginning and the end keep their
+    // controls. Making them all anew at every key would hold up the typing.
+    private void Show(ImmutableArray<TextBlockPart> parts)
+    {
+        var shorter = Math.Min(parts.Length, _parts.Length);
+        var before = 0;
+        while (before < shorter && parts[before].IsSameAs(_parts[before]))
+            before++;
+        var after = 0;
+        while (after < shorter - before && parts[^(after + 1)].IsSameAs(_parts[^(after + 1)]))
+            after++;
+
+        var count = _parts.Length - before - after;
+        _imagesTakenOff = [.. _column.Children.Skip(before).Take(count)
+            .SelectMany(control => control.GetSelfAndLogicalDescendants()).OfType<AttachedImage>()];
+        _column.Children.RemoveRange(before, count);
+        _column.Children.InsertRange(before, parts[before..^after].Select(ControlFor));
+        _imagesTakenOff = [];
+        _parts = parts;
     }
 
     private StackPanel Column(ImmutableArray<TextBlockPart> parts)
     {
-        var column = new StackPanel { Classes = { "parts" } };
+        var column = new StackPanel { Classes = { "parts", Look } };
         column.Children.AddRange(parts.Select(ControlFor));
         return column;
     }
@@ -78,8 +112,9 @@ public sealed class EntryText : Decorator
         ListPart list => List(list),
         QuotePart quote => new Border { Classes = { "quote" }, Child = Column(quote.Parts) },
         CodePart code => Code(code),
+        FormulaPart formula => FormulaOnItsOwn(formula),
         // Drawn again as soon as it is known where the images are.
-        ImagePart image => Attachments is null ? new Panel() : new AttachedImage(image, Attachments),
+        ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -89,6 +124,19 @@ public sealed class EntryText : Decorator
         var words = new LinkedText { Classes = { look } };
         words.Show(pieces);
         return words;
+    }
+
+    // An image already on screen is used again, or it would blink at every key
+    // while its name or the list around it is written.
+    private AttachedImage Image(ImagePart part, IAttachments attachments)
+    {
+        if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
+            return new AttachedImage(part, attachments);
+
+        _imagesTakenOff.Remove(shown);
+        (shown.Parent as Panel)?.Children.Remove(shown);
+        shown.Part = part;
+        return shown;
     }
 
     // Two columns, so that a long item's second line starts under its first.
@@ -113,15 +161,35 @@ public sealed class EntryText : Decorator
         return grid;
     }
 
-    // Code keeps its lines: a long one is scrolled to, never folded.
     private static Border Code(CodePart code) => new()
     {
         Classes = { "code" },
-        Child = new ScrollViewer
+        Child = Sideways(new SelectableTextBlock { Classes = { "code" }, Text = code.Code }),
+    };
+
+    // One that is wrong is shown as it was typed, and why.
+    private static Control FormulaOnItsOwn(FormulaPart part)
+    {
+        if (Formula.TryDraw(part.Latex, isOnItsOwn: true, out var problem) is { } formula)
+            return new Border { Classes = { "formula" }, Child = Sideways(formula) };
+
+        return new StackPanel
         {
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new SelectableTextBlock { Classes = { "code" }, Text = code.Code },
-        },
+            Classes = { "problem" },
+            Children =
+            {
+                Code(new CodePart(part.Typed)),
+                new TextBlock { Classes = { "muted", "problem" }, Text = LinkedText.CannotDraw(problem) },
+            },
+        };
+    }
+
+    // Code and formulas keep their lines: a long one is scrolled to, never
+    // folded.
+    private static ScrollViewer Sideways(Control content) => new()
+    {
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        Content = content,
     };
 }

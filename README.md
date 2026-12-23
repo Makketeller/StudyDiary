@@ -99,8 +99,8 @@ come first, and I would rather have a study diary I can use than one I never hav
 What the app promises hasn't changed: no telemetry, no cloud, no login. I used to back the
 telemetry promise by saying I had read every line. Now it rests on something you can check for
 yourself: the source is public, and nothing in StudyDiary's own code connects to a network. A
-link in an entry opens in your own browser, and only when you click it. The dependencies are few, and
-they are well-known open-source projects: .NET, Avalonia, and Markdig, which reads the Markdown.
+link in an entry opens in your own browser, and only when you click it. The dependencies are few
+and open source: .NET, Avalonia, Markdig, which reads the Markdown, and RaTeX, which draws the formulas.
 The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
 send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
 off.
@@ -119,3 +119,6 @@ this software — but anyone who distributes a modified version must
 publish their source under the same terms. That makes it impossible to
 quietly fork this into something with telemetry, dark patterns or
 adware, which is the specific outcome this project exists to avoid.
+
+The files you download also contain the work of others.
+[THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt) lists it, with the licences.
