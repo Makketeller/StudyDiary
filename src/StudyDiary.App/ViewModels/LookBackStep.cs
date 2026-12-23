@@ -6,9 +6,11 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
+
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>The way from an old day to the one written before or after it.</summary>
 /// <param name="Name">How far it is, such as "Two days later".</param>
 /// <param name="Preview">The first line written on it.</param>
-public sealed record LookBackStep(DateOnly Day, string Name, string Preview);
+public sealed record LookBackStep(DateOnly Day, string Name, ImmutableArray<TextPiece> Preview);

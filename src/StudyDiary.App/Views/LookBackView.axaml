@@ -11,7 +11,7 @@
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Classes="muted" FontSize="13"
                                    Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Headline}" FontFeatures="-calt" TextWrapping="Wrap" MaxLines="2"
+                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
                                    TextTrimming="CharacterEllipsis" />
                     </DockPanel>
                 </Button>
@@ -28,7 +28,7 @@
         <DataTemplate DataType="vm:LookBackStep">
             <StackPanel Spacing="4">
                 <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" />
-                <TextBlock Text="{Binding Preview}" FontFeatures="-calt" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                <views:ListLine Pieces="{Binding Preview}" MaxLines="1" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DataTemplate>
     </UserControl.DataTemplates>

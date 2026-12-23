@@ -60,4 +60,6 @@ public abstract class PaperTests
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>
         new(label, () => Task.FromResult<Stream>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content))));
+
+    protected static string TextOf(IEnumerable<TextPiece> pieces) => string.Concat(pieces.Select(piece => piece.Text));
 }

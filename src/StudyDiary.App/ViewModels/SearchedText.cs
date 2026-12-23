@@ -6,10 +6,14 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 
 namespace StudyDiary.App.ViewModels;
+
+/// <summary>A formula in a text: where it is as typed, and its LaTeX.</summary>
+public readonly record struct SearchedFormula(TextRange Range, string Latex);
 
 /// <summary>
 /// A text made ready to be searched. Beside it stands the same text without
@@ -26,7 +30,26 @@ public sealed class SearchedText
         Folded = Fold(text);
     }
 
+    /// <summary>A text with formulas in it, which are searched as they were typed.</summary>
+    public SearchedText(ImmutableArray<TextPiece> pieces)
+        : this(string.Concat(pieces.Select(piece => piece.Text)))
+    {
+        var formulas = ImmutableArray.CreateBuilder<SearchedFormula>();
+        var at = 0;
+        foreach (var piece in pieces)
+        {
+            if (piece.Latex is not null)
+                formulas.Add(new(new(at, at + piece.Text.Length), piece.Latex));
+            at += piece.Text.Length;
+        }
+
+        Formulas = formulas.ToImmutable();
+    }
+
     public string Text { get; }
+
+    /// <summary>Where its formulas are, in order.</summary>
+    public ImmutableArray<SearchedFormula> Formulas { get; } = [];
 
     public string Folded { get; }
 

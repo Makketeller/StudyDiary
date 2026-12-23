@@ -39,7 +39,7 @@ public class LookBackViewModelShould : PaperTests
     }
 
     private static IEnumerable<string> Headlines(IEnumerable<LookBackEntryRow> rows) =>
-        rows.Select(row => row.Headline);
+        rows.Select(row => TextOf(row.Headline));
 
     // The day
 
@@ -58,7 +58,7 @@ public class LookBackViewModelShould : PaperTests
         Assert.Equal(("A year ago today", "Monday 22 December 2025"), (page.Heading, page.Date));
         Assert.Equal(["12:00 Morning", "18:00 Evening"], page.Posts.Select(post => $"{post.Time} {post.Body}"));
         var row = Assert.Single(page.EntriesOfTheDay);
-        Assert.Equal(("Bragg", "#lab #xrd"), (row.Headline, row.Note));
+        Assert.Equal(("Bragg", "#lab #xrd"), (TextOf(row.Headline), row.Note));
     }
 
     [Fact]
@@ -146,8 +146,8 @@ public class LookBackViewModelShould : PaperTests
             [AnEntry("Untitled below", daysAgo: AYear), AnEntry("", body: "Words of **its** own\nMore", daysAgo: AYear - 14)],
             APost("Two peaks", AYear), APost("On a Saturday\n\nMore", AYear + 2))).LookBack;
 
-        Assert.Equal(("Two days earlier", "On a Saturday"), (page.Earlier?.Name, page.Earlier?.Preview));
-        Assert.Equal(("Two weeks later", "Words of its own"), (page.Later?.Name, page.Later?.Preview));
+        Assert.Equal(("Two days earlier", "On a Saturday"), (page.Earlier?.Name, TextOf(page.Earlier!.Preview)));
+        Assert.Equal(("Two weeks later", "Words of its own"), (page.Later?.Name, TextOf(page.Later!.Preview)));
 
         page.ShowLater();
         Assert.Equal("Monday 5 January 2026", page.Date);
@@ -179,13 +179,14 @@ public class LookBackViewModelShould : PaperTests
     }
 
     [Theory]
-    [InlineData("Why is **this** so?")]
-    [InlineData("What is $S(q)$?")]
-    public async Task RepeatATitleTheLineCannotShow(string title)
+    [InlineData("What is ![this](a3f2c9d1b07e.png)?", true)]
+    [InlineData("Why is **this** so?", true)]
+    [InlineData("What is $S(q)$?", false)]
+    public async Task RepeatATitleTheLineCannotShow(string title, bool expected)
     {
         var page = (await LookBackAt([AnEntry(title, daysAgo: AYear)])).LookBack;
 
-        Assert.True(page.EntriesOfTheDay[0].RepeatsTitle);
+        Assert.Equal(expected, page.EntriesOfTheDay[0].RepeatsTitle);
     }
 
     // Still with you

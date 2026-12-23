@@ -186,7 +186,7 @@ public sealed class LookBackViewModel : ViewModelBase
         ? null
         : new LookBackStep(other, TimeText.Step(from, other), FirstLineOf(other));
 
-    private string FirstLineOf(DateOnly day) =>
+    private ImmutableArray<TextPiece> FirstLineOf(DateOnly day) =>
         _log.PostsOf(day) is [var first, ..]
             ? MarkdownReader.FirstLine(first.Body)
             : new EntryRow(EntriesOf(day).First(), dayHeading: null).Headline;

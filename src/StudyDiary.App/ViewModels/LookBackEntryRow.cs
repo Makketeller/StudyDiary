@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.App.ViewModels;
@@ -30,7 +31,7 @@ public sealed class LookBackEntryRow : ViewModelBase
 
     internal Entry Entry => _row.Entry;
 
-    public string Headline => _row.Headline;
+    public ImmutableArray<TextPiece> Headline => _row.Headline;
 
     public string Note { get; }
 
@@ -39,11 +40,10 @@ public sealed class LookBackEntryRow : ViewModelBase
     public string Body => _row.Body;
 
     /// <summary>
-    /// True when the line shows less than the title is: a formula is only its
-    /// LaTeX there, and an image only its name.
+    /// True when the line shows less than the title is, such as an image by its
+    /// name only.
     /// </summary>
-    public bool RepeatsTitle => _row.HasTitle
-        && (Title.Trim() != Headline || MarkdownReader.FormulasIn(Title).Any());
+    public bool RepeatsTitle => _row.HasTitle && Title.Trim() != string.Concat(Headline.Select(piece => piece.Text));
 
     public bool HasBody => _row.HasBody;
 
