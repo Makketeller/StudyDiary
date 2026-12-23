@@ -26,8 +26,8 @@ public partial class WritingView : UserControl
 
     private bool _isPreviewWaiting;
 
-    // The one of the two boxes written in last. Searching for a symbol takes
-    // the focus from it, but not its cursor.
+    // The one of the two boxes written in last: the buttons write there.
+    // Searching for a symbol takes the focus from it, but not its cursor.
     private TextBox _box;
 
     // The text and cursor as the last symbol left them.
@@ -36,7 +36,9 @@ public partial class WritingView : UserControl
     public WritingView()
     {
         InitializeComponent();
-        _box = BodyBox;
+        _box = TitleBox;
+        // Before the divider itself, which looks at the rows when it is pressed.
+        Divider.AddHandler(PointerPressedEvent, (_, _) => ShareHeight(), RoutingStrategies.Tunnel);
 
         // The button and its key are given together, so they cannot come to
         // mean different things.
@@ -153,13 +155,13 @@ public partial class WritingView : UserControl
     // how far into the text it is, so nothing moves while it is well in view.
     private void FollowInPreview()
     {
-        var length = BodyBox.Text?.Length ?? 0;
+        var length = _box.Text?.Length ?? 0;
         var page = Preview.Viewport.Height;
         if (length == 0 || Preview.Extent.Height <= page)
             return;
 
-        var body = PreviewText.Bounds;
-        var place = TitleBox.IsFocused ? 0 : body.Top + body.Height * BodyBox.CaretIndex / length;
+        var drawn = _box == TitleBox ? PreviewTitle.Bounds : PreviewText.Bounds;
+        var place = drawn.Top + drawn.Height * _box.CaretIndex / length;
         if (place < Preview.Offset.Y + page * 0.1 || place > Preview.Offset.Y + page * 0.9)
             Preview.Offset = new Vector(0, Math.Clamp(place - page / 2, 0, Preview.Extent.Height - page));
     }
@@ -183,6 +185,15 @@ public partial class WritingView : UserControl
             Apply((TextBox)sender!, format);
             e.Handled = true;
         }
+    }
+
+    // From here on the question is as high as it is dragged, not as its text.
+    // Shares rather than heights, so that both still fit in a smaller window.
+    private void ShareHeight()
+    {
+        foreach (var row in new[] { Boxes.RowDefinitions[0], Boxes.RowDefinitions[2] })
+            row.Height = new GridLength(row.ActualHeight, GridUnitType.Star);
+        TitleBox.MaxHeight = double.PositiveInfinity;
     }
 
     // Only the part that differs is typed over, as one step, so Ctrl+Z takes
