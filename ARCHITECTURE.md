@@ -1005,7 +1005,8 @@ together are always the code itself, which a test holds it to with long and brok
 
 **`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
 is the only class that names it. Avalonia's own reader ignores how the camera was held, so phone
-photos would lie on their side. `AttachedImage` reads its file on another thread each time it comes on
+photos would lie on their side. It also puts paper under a figure with a clear background, choosing
+white or dark by what is drawn on it and not by the theme. `AttachedImage` reads its file on another thread each time it comes on
 screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
 to.
 
