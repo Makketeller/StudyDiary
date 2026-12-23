@@ -1,11 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 and 0.12.0 built · **Tests:** 891 green · **Repo:** 341 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.12.0 built · **Tests:** 893 green · **Repo:** 345 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after LaTeX and chemistry (0.8.0) in ROADMAP, except the daily log (0.12.0).
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
-- 0.8.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -144,8 +142,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
-without Visual C++ installed. Then 0.9.0 (ROADMAP).
+**0.9.0, the symbol panel** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+a Windows without Visual C++ installed.
 
 Open, not blocking:
 

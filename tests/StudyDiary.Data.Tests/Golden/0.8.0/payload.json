@@ -1,0 +1,82 @@
+{
+  "entries": [
+    {
+      "id": "cddc0f0c-ed42-4e02-b26f-3e8c4ff196b6",
+      "title": "What does $\\ce{CO2 + C <=> 2CO}$ do at high $T$?",
+      "body": "It makes more $\\ce{CO}$, because $\\Delta H > 0$.\n\n$$\n\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta H}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)\n$$\n\nEdited.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T04:43:22.3637532+00:00",
+      "modifiedAt": "2026-12-23T04:43:52.379578+00:00",
+      "tags": [
+        "chemistry",
+        "Exam-January"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "a38eb8fa-cd6c-4ce5-b916-7e655dd9950b",
+      "title": "A matrix",
+      "body": "$$\\begin{pmatrix} 1 & 2 \\\\ 3 & \\end{pmatrix}$$\n\nHalf typed: $\\frac{1$. It costs $5 and $6.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T04:43:25.7143731+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "maths"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "d00f4f87-5c9f-4668-a870-5d5bf5caf9c7",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>, $T_c$ var fel.\nandra raden",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T04:43:28.6718592+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "63c56d54-cde7-41e7-88e8-3a74d54f8354",
+      "title": "Forgotten entry",
+      "body": "Never reviewed",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T04:43:31.3145029+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
