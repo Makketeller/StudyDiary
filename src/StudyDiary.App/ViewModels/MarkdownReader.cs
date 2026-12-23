@@ -237,7 +237,7 @@ public static class MarkdownReader
             void EndWords()
             {
                 // The line breaks beside an image are the image's own.
-                var trimmed = Trimmed(pieces);
+                var trimmed = Trimmed([.. pieces]);
                 if (trimmed.Length > 0)
                     parts.Add(around(trimmed));
                 pieces.Clear();
@@ -316,26 +316,6 @@ public static class MarkdownReader
                 else
                     pieces.Add(new TextPiece(text, style, address));
             }
-        }
-
-        private static ImmutableArray<TextPiece> Trimmed(IEnumerable<TextPiece> pieces)
-        {
-            var words = pieces.ToList();
-            while (words.Count > 0 && words[0].Text.TrimStart() is var start && start != words[0].Text)
-            {
-                words[0] = words[0] with { Text = start };
-                if (start == "")
-                    words.RemoveAt(0);
-            }
-
-            while (words.Count > 0 && words[^1].Text.TrimEnd() is var end && end != words[^1].Text)
-            {
-                words[^1] = words[^1] with { Text = end };
-                if (end == "")
-                    words.RemoveAt(words.Count - 1);
-            }
-
-            return [.. words];
         }
 
         private static string LabelOf(LinkInline image)
