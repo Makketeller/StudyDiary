@@ -52,7 +52,7 @@ public sealed class PaperSheetViewModel : ViewModelBase
         _keptPdf = paper?.Pdf;
     }
 
-    public string Heading => _paper is null ? "Add a paper" : "Edit paper";
+    public string Heading => _paper is null ? "Add a paper or PDF" : "Edit paper";
 
     public string SaveText => _paper is null ? "Add" : "Save";
 
