@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 to 0.13.0 built · **Tests:** 1662 green · **Repo:** 387 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 to 0.14.0 built · **Tests:** 1784 green · **Repo:** 387 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after papers (0.13.0) in ROADMAP.
+- Everything after the reader (0.14.0) in ROADMAP.
+- 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 - The golden profiles of 0.8.0 to 0.11.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
@@ -62,7 +63,29 @@ for posts.
 
 **A paper's title in a list shows its LaTeX,** as an entry's does.
 
+**A paragraph is picked one column or page at a time.** One that goes on in the next is picked whole by
+dragging over both columns, and in two entries over two pages.
+
+**A preprint with numbered lines gives the numbers with the text,** and a click on an equation picks a
+piece of it. A box around either works.
+
+**Links inside a PDF do nothing yet,** and neither does its table of contents.
+
+**A PDF locked with a password is not read in the app,** which says so and offers the system's program.
+
 ## Decided this session
+
+**0.14.0** (2026-12-23, built on 0.13.0 and released after it) adds the reader and entries made from a
+page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTURE §1 and §6:
+
+- **PDFium reads and draws,** called without a wrapper. Its version goes up at every release (ROADMAP).
+- **A paper takes the whole window,** with the entry being written beside the page.
+- **A click on a source opens the PDF at its page,** from the diary too, which went to the paper's page.
+- **Looking up a source does not move where the paper was left.**
+- **A picture that says how large it is meant to be is shown at that size,** wherever it came from.
+- **`schemaVersion` is 14** with no key changed, since every minor raises it.
+- **Tried on 60 papers and manuals made with journals' own templates,** on Linux. Not on Windows, and not
+  on papers as publishers print them.
 
 **0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
 after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in
