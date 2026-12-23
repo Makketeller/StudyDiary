@@ -1,9 +1,10 @@
-**Last updated:** 2026-12-23 · **Version:** 0.9.0 released, 0.12.0 built · **Tests:** 1381 green · **Repo:** 365 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.9.0 released, 0.10.0 and 0.12.0 built · **Tests:** 1453 green · **Repo:** 380 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the symbol panel (0.9.0) in ROADMAP, except the daily log (0.12.0).
+- Everything after coloured code (0.10.0) in ROADMAP, except the daily log (0.12.0).
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
+- 0.10.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released.
 
 ## Known defects in committed code
 
@@ -46,18 +47,32 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
 ## Decided this session
 
-**0.12.0** (2026-12-23, built ahead of 0.10.0 and 0.11.0 and released after them) adds the daily log. The
+**0.12.0** (2026-12-23, built ahead of 0.11.0 and released after it) adds the daily log. The
 rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 
 - **A post has no title,** and belongs to the day its sheet was opened.
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
+
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **The code button opens a list of the languages,** because Markus could not tell that one is written
+  after the ```.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
 ARCHITECTURE §6:
@@ -157,7 +172,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.10.0, coloured code** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+**Try 0.10.0 and release it.** Then 0.11.0, images (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
 a Windows without Visual C++ installed.
 
 Open, not blocking:

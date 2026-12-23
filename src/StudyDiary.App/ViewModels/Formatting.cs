@@ -186,35 +186,106 @@ public static partial class Formatting
 
     /// <summary>
     /// Words within a line are marked where they stand. Several lines, or an
-    /// empty one, become a block.
+    /// empty one, become a block, and a block becomes ordinary text again.
     /// </summary>
     public static SelectedText Code(SelectedText from)
     {
+        if (BlockAround(from) is { } block)
+            return Unfence(from, block);
+
         var lines = LinesOf(from);
-        return lines.Count > 1 || string.IsNullOrWhiteSpace(TextOf(from, lines[0])) || IsFenced(from, lines)
-            ? CodeBlock(from, lines)
-            : Mark(from, "`", run => run == 1);
+        return lines.Count > 1 || string.IsNullOrWhiteSpace(TextOf(from, lines[0]))
+            ? Fence(from, lines, "")
+            : CodeWords(from);
     }
 
-    private static bool IsFenced(SelectedText from, List<Line> lines) =>
-        LineBefore(from.Text, lines[0]) is { } above && FenceLine().IsMatch(TextOf(from, above))
-        && LineAfter(from.Text, lines[^1]) is { } below && FenceLine().IsMatch(TextOf(from, below));
+    /// <summary>Marks words within a line as code, and back.</summary>
+    public static SelectedText CodeWords(SelectedText from) => Mark(from, "`", run => run == 1);
 
-    private static SelectedText CodeBlock(SelectedText from, List<Line> lines)
+    /// <summary>
+    /// Makes the lines a block of code in a language, or gives the block they
+    /// are in that language. Given the one it has, the block is taken away.
+    /// </summary>
+    /// <param name="language">What to write after the ```, or "" for nothing.</param>
+    public static SelectedText CodeBlock(SelectedText from, string language)
+    {
+        if (BlockAround(from) is not { } block)
+            return Fence(from, LinesOf(from), language);
+        if (string.Equals(block.Language, language, StringComparison.OrdinalIgnoreCase))
+            return Unfence(from, block);
+
+        var (at, old) = (block.Opening.End - block.Written, block.Written);
+        return Apply(from, [new(at, old, language)]);
+    }
+
+    /// <summary>
+    /// The language of the block of code this is in, "" for a block without
+    /// one, or null when it is in none.
+    /// </summary>
+    public static string? BlockLanguage(SelectedText from) => BlockAround(from)?.Language;
+
+    // Written is how much follows the ```: the language and what is after it.
+    // Closing is null for a block still open at the end of the text.
+    private readonly record struct CodeFence(Line Opening, Line? Closing, string Language, int Written);
+
+    // The block a selection is inside. A cursor may also stand on one of its
+    // fences, but a selection that takes in a fence is about more than the block.
+    private static CodeFence? BlockAround(SelectedText from)
+    {
+        CodeFence? open = null;
+        var length = 0;
+
+        for (Line? at = LineAt(from.Text, 0); at is { } line; at = LineAfter(from.Text, line))
+        {
+            var words = TextOf(from, line);
+            var fence = FenceLine().Match(words).Groups["fence"];
+            if (!fence.Success)
+                continue;
+
+            var rest = words[(fence.Index + fence.Length)..];
+            if (open is not { } block)
+            {
+                // Backticks later in the line make it words in a line.
+                if (rest.Contains('`'))
+                    continue;
+                open = new(line, null, rest.Trim().Split(' ', '\t')[0], rest.Length);
+                length = fence.Length;
+            }
+            else if (fence.Length >= length && string.IsNullOrWhiteSpace(rest))
+            {
+                if (IsIn(block with { Closing = line }))
+                    return block with { Closing = line };
+                open = null;
+            }
+        }
+
+        return open is { } last && IsIn(last) ? last : null;
+
+        bool IsIn(CodeFence block) => from.Start == from.End
+            ? from.Start >= block.Opening.Start && from.End <= (block.Closing?.End ?? from.Text.Length)
+            : from.Start > block.Opening.End && from.End <= (block.Closing?.Start ?? from.Text.Length);
+    }
+
+    private static SelectedText Unfence(SelectedText from, CodeFence block)
+    {
+        var inside = LineAfter(from.Text, block.Opening);
+        var changes = new List<Change> { new(block.Opening.Start, (inside?.Start ?? block.Opening.End) - block.Opening.Start, "") };
+
+        if (block.Closing is { } closing)
+        {
+            // With the line break before it, unless the opening one took that.
+            var lastInside = LineBefore(from.Text, closing)!.Value;
+            var start = lastInside == block.Opening ? closing.Start : lastInside.End;
+            changes.Add(new(start, closing.End - start, ""));
+        }
+
+        return Apply(from, changes);
+    }
+
+    private static SelectedText Fence(SelectedText from, List<Line> lines, string language)
     {
         var text = from.Text;
         var (first, last) = (lines[0], lines[^1]);
-
-        if (IsFenced(from, lines))
-        {
-            var above = LineBefore(text, first)!.Value;
-            var below = LineAfter(text, last)!.Value;
-            return Apply(from,
-            [
-                new(above.Start, first.Start - above.Start, ""),
-                new(last.End, below.End - last.End, ""),
-            ]);
-        }
 
         // Longer than any fence in the code, or that one would end the block.
         var longest = lines.Max(line => FenceLine().Match(TextOf(from, line)).Groups["fence"].Length);
@@ -223,7 +294,7 @@ public static partial class Formatting
 
         // Not through Apply: with the cursor on an empty line both fences
         // would go in at the same place.
-        var opening = fence + newLine;
+        var opening = fence + language + newLine;
         return new(
             text.Insert(last.End, newLine + fence).Insert(first.Start, opening),
             from.Start + opening.Length,

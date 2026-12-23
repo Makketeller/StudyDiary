@@ -945,6 +945,10 @@ The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered li
 Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
 It stands above the question and the answer, because it works on both: on the one written in last.
 
+**Nobody has to know markdown to use what it can do.** So the code button opens a list with every
+language the app colours, and inside a block it ticks the block's own: another one changes it, and the
+same one again takes the block away. Its key does what fits the text without asking.
+
 ### How an entry's markdown is read (DECIDED)
 
 - **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
@@ -962,6 +966,11 @@ It stands above the question and the answer, because it works on both: on the on
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
   and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+- **Code is coloured when its language is named** after the ``` that opens it, and is plain otherwise.
+  The app never guesses one: a wrong guess colours wrongly. Keywords, strings, numbers and comments get
+  a colour and nothing else does, because the point is to read the code, not to check it.
+- **The app colours code itself too.** Of the libraries tried, TextMateSharp has no MATLAB, and
+  ColorCode takes MATLAB's transpose for the start of a string, so `x' * y'` came out half as text.
 
 ### How formulas are read (DECIDED)
 
@@ -1070,6 +1079,8 @@ change the look of the diary at times the user did not choose.
   a new screen is designed once.
 - **Every theme is readable:** at least 4.5:1 contrast between any text and what is behind it. A
   theme that cannot meet that is not shipped.
+- **Code has three colours of its own,** one set for the dark themes and one for the light. Taken from
+  the theme they would not differ from each other in Ink and Paper, which have no other colours.
 
 ### Tags, not decks
 
