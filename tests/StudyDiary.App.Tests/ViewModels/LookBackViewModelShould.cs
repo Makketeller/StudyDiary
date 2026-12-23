@@ -38,7 +38,7 @@ public class LookBackViewModelShould : PaperTests
         return diary;
     }
 
-    private static IEnumerable<string> Headlines(IEnumerable<LookBackEntryRow> rows) =>
+    private static IEnumerable<string> Headlines(IEnumerable<UnfoldingEntryRow> rows) =>
         rows.Select(row => TextOf(row.Headline));
 
     // The day
