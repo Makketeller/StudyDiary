@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 to 0.16.0 built · **Tests:** 2058 green · **Repo:** 494 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 to 0.16.0 and 0.20.0 built · **Tests:** 2077 green · **Repo:** 494 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after "Look back" (0.16.0) in ROADMAP.
+- Everything after "Look back" (0.16.0) in ROADMAP, except reading back through the log (0.20.0). 0.17.0
+  to 0.19.0 are on branches of their own and are released before it.
+- 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
 - 0.16.0's golden profile. It needs nothing special: looking back adds nothing to the diary's files.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
@@ -88,6 +90,14 @@ Inside papers formulas are scattered signs.
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
 ## Decided this session
+
+**0.20.0** (2026-12-23, built on 0.16.0 and released after 0.19.0) reads back through the daily log as one
+text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:
+
+- **A way of showing the log's page,** not another place in the navigation.
+- **The days run from the chosen one towards now,** with each day's entries under it.
+- **`schemaVersion` is 20** with no key changed, since every minor raises it.
+- **Tried on Linux** with a made-up log of three years. On Windows only the tests have run.
 
 **0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
 day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
