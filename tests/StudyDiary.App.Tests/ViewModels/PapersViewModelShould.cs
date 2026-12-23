@@ -26,6 +26,14 @@ public class PapersViewModelShould : PaperTests
     }
 
     [Fact]
+    public async Task KeepTheFormulasInATitleForTheListToDraw()
+    {
+        var diary = await ADiary([], APaper("On $E$"));
+
+        Assert.Equal([new("On "), new("$E$", Latex: "E")], Assert.Single(diary.Papers.Rows).Headline);
+    }
+
+    [Fact]
     public async Task NameTheFirstAuthorsInTheListAndMoreOnThePage()
     {
         var diary = await ADiary([], APaper("Edge", Edge));
