@@ -25,6 +25,9 @@ public static partial class AttachmentName
     [GeneratedRegex(@"(?<![0-9A-Za-z])[0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?![0-9A-Za-z])")]
     private static partial Regex Pattern();
 
+    [GeneratedRegex(@"!\[(?<label>[^\]]*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)\)")]
+    private static partial Regex Reference();
+
     public static bool IsOne(string? text) =>
         text is not null && Pattern().Match(text) is { Success: true } match && match.Length == text.Length;
 
@@ -38,6 +41,9 @@ public static partial class AttachmentName
     /// <summary>The text with every name in it exchanged for another.</summary>
     public static string Replace(string text, IReadOnlyDictionary<string, string> newNames) =>
         Pattern().Replace(text, match => newNames.GetValueOrDefault(match.Value, match.Value));
+
+    /// <summary>The text with only the label left of every image.</summary>
+    internal static string WithoutReferences(string text) => Reference().Replace(text, "${label}");
 
     internal static string New(string extension) =>
         Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(RandomBytes)) + extension;

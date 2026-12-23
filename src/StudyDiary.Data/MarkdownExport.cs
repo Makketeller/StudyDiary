@@ -92,7 +92,8 @@ internal static class MarkdownExport
 
     internal static string NameFor(Entry entry)
     {
-        var words = OnOneLine(string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title);
+        var words = OnOneLine(AttachmentName.WithoutReferences(
+            string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title));
         var safe = string.Concat(words.Select(c =>
             char.IsControl(c) || ForbiddenInNames.Contains(c) ? '-' : c));
 

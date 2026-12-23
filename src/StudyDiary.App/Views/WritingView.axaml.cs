@@ -44,6 +44,7 @@ public partial class WritingView : UserControl
         Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
 
+        TitleBox.PastingFromClipboard += PasteImages;
         BodyBox.PastingFromClipboard += PasteImages;
     }
 
@@ -56,10 +57,10 @@ public partial class WritingView : UserControl
     // Images
 
     // An entry point, so it may be async void (ARCHITECTURE).
-    private async void ChooseImages()
+    private async void ChooseImages(TextBox box)
     {
         if (DataContext is WritingViewModel writing)
-            Insert(await writing.ChooseImagesAsync(), writing);
+            Insert(box, await writing.ChooseImagesAsync(), writing);
     }
 
     // Looking at the clipboard has to be awaited and the text box does not
@@ -71,13 +72,15 @@ public partial class WritingView : UserControl
             || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
             return;
 
+        var box = (TextBox)sender!;
+
         e.Handled = true;
 
         // Files first, since a file manager also offers their paths as text.
         var files = (await clipboard.TryGetFilesAsync())?.OfType<IStorageFile>().ToList();
         if (files is { Count: > 0 })
         {
-            Insert(await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
+            Insert(box, await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
             return;
         }
 
@@ -86,9 +89,9 @@ public partial class WritingView : UserControl
         {
             var pasted = await writing.WithOwnImagesAsync(text);
             if (pasted != text)
-                Insert(pasted, writing);
+                Insert(box, pasted, writing);
             else
-                PasteText();
+                PasteText(box);
             return;
         }
 
@@ -99,15 +102,15 @@ public partial class WritingView : UserControl
         var image = new MemoryStream();
         bitmap.Save(image, PngBitmapEncoderOptions.Default);
         image.Position = 0;
-        Insert(await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
+        Insert(box, await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
     }
 
-    private void PasteText()
+    private void PasteText(TextBox box)
     {
         _isPastingText = true;
         try
         {
-            BodyBox.Paste();
+            box.Paste();
         }
         finally
         {
@@ -116,45 +119,49 @@ public partial class WritingView : UserControl
     }
 
     // Nothing when the sheet has gone over to another entry meanwhile.
-    private void Insert(string? words, WritingViewModel writing)
+    private void Insert(TextBox box, string? words, WritingViewModel writing)
     {
         if (words is not null && DataContext == writing)
-            Apply(from => Formatting.Insert(from, words));
+            Apply(box, from => Formatting.Insert(from, words));
     }
 
     // Buttons
 
     private void Offer(
         Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format) =>
-        Offer(button, name, key, modifiers, () => Apply(format));
+        Offer(button, name, key, modifiers, box => Apply(box, format));
 
-    private void Offer(Button button, string name, Key key, KeyModifiers modifiers, Action act)
+    private void Offer(Button button, string name, Key key, KeyModifiers modifiers, Action<TextBox> act)
     {
         var gesture = new KeyGesture(key, modifiers);
         ToolTip.SetTip(button, $"{name} ({gesture})");
         AutomationProperties.SetName(button, name);
 
-        button.Click += (_, _) => act();
-        BodyBox.KeyDown += (_, e) =>
+        // A button takes no focus, so the box being written in still has it.
+        button.Click += (_, _) => act(TitleBox.IsFocused ? TitleBox : BodyBox);
+        TitleBox.KeyDown += OnKeyDown;
+        BodyBox.KeyDown += OnKeyDown;
+
+        void OnKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Handled || !gesture.Matches(e))
                 return;
 
-            act();
+            act((TextBox)sender!);
             e.Handled = true;
-        };
+        }
     }
 
     // Only the part that differs is typed over, as one step, so Ctrl+Z takes
     // back exactly what the button did.
-    private void Apply(Func<SelectedText, SelectedText> format)
+    private static void Apply(TextBox box, Func<SelectedText, SelectedText> format)
     {
-        var old = BodyBox.Text ?? "";
+        var old = box.Text ?? "";
         // A selection made backwards has its start after its end.
         var made = format(new(
             old,
-            Math.Min(BodyBox.SelectionStart, BodyBox.SelectionEnd),
-            Math.Max(BodyBox.SelectionStart, BodyBox.SelectionEnd)));
+            Math.Min(box.SelectionStart, box.SelectionEnd),
+            Math.Max(box.SelectionStart, box.SelectionEnd)));
 
         var shorter = Math.Min(old.Length, made.Text.Length);
         var before = 0;
@@ -164,11 +171,13 @@ public partial class WritingView : UserControl
         while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
             after++;
 
-        BodyBox.Focus();
-        BodyBox.SelectionStart = before;
-        BodyBox.SelectionEnd = old.Length - after;
-        BodyBox.SelectedText = made.Text[before..(made.Text.Length - after)];
-        BodyBox.SelectionStart = made.Start;
-        BodyBox.SelectionEnd = made.End;
+        box.Focus();
+        box.SelectionStart = before;
+        box.SelectionEnd = old.Length - after;
+        box.SelectedText = made.Text[before..(made.Text.Length - after)];
+        // The cursor first, which empties the selection. Left behind, it would
+        // make the End key and then Shift+Home select from the wrong place.
+        box.CaretIndex = made.End;
+        box.SelectionStart = made.Start;
     }
 }

@@ -25,7 +25,7 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Text="{Binding Prompt}" Classes="question" />
+                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->

@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.11.0 built · **Tests:** 832 green · **Repo:** 317 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.11.0 built · **Tests:** 836 green · **Repo:** 321 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -51,7 +51,7 @@ ARCHITECTURE §5 and §6:
 - **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
 - **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
-**0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
 - **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in

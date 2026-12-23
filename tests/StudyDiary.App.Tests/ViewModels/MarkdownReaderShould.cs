@@ -167,7 +167,11 @@ public class MarkdownReaderShould
             [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
 
     [Fact]
-    public void ListAnImageByItsLabel() =>
+    public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
+        Assert.Equal(["What is this?"], MarkdownReader.PlainLines($"What is this?\n![plot.png]({Image})"));
+
+    [Fact]
+    public void ListOnlyImagesByTheirLabels() =>
         Assert.Equal(["plot.png", "Image"], MarkdownReader.PlainLines($"![plot.png]({Image})\n![]({Image})"));
 
     private const string Image = "a3f2c9d1b07e.png";

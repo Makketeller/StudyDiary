@@ -18,7 +18,7 @@ using StudyDiary.Data;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// An entry's body, drawn. <see cref="MarkdownReader"/> says what each part
+/// An entry's title or body, drawn. <see cref="MarkdownReader"/> says what each part
 /// is; this makes a control for it and gives it a class, and Look.axaml says
 /// how that class looks.
 /// </summary>
@@ -29,6 +29,18 @@ public sealed class EntryText : Decorator
 
     public static readonly StyledProperty<IAttachments?> AttachmentsProperty =
         AvaloniaProperty.Register<EntryText, IAttachments?>(nameof(Attachments));
+
+    public static readonly StyledProperty<string> LookProperty =
+        AvaloniaProperty.Register<EntryText, string>(nameof(Look), Body);
+
+    private const string Body = "reading";
+
+    /// <summary>The class its running text has: "reading", "title" or "question".</summary>
+    public string Look
+    {
+        get => GetValue(LookProperty);
+        set => SetValue(LookProperty, value);
+    }
 
     public string? Text
     {
@@ -46,7 +58,7 @@ public sealed class EntryText : Decorator
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TextProperty || change.Property == AttachmentsProperty)
+        if (change.Property == TextProperty || change.Property == LookProperty || change.Property == AttachmentsProperty)
             Child = Column(MarkdownReader.Read(Text ?? ""));
     }
 
@@ -59,7 +71,9 @@ public sealed class EntryText : Decorator
 
     private Control ControlFor(TextBlockPart part) => part switch
     {
-        ProsePart prose => Words(prose.Pieces, "reading"),
+        ProsePart prose => Words(prose.Pieces, Look),
+        // Nothing in a title is larger or smaller than the title.
+        HeadingPart heading when Look != Body => Words(heading.Pieces, Look),
         HeadingPart heading => Words(heading.Pieces, $"heading{Math.Min(heading.Level, 3)}"),
         ListPart list => List(list),
         QuotePart quote => new Border { Classes = { "quote" }, Child = Column(quote.Parts) },
@@ -86,7 +100,7 @@ public sealed class EntryText : Decorator
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
-            var mark = new TextBlock { Classes = { "reading", "mark" }, Text = list.Items[row].Mark };
+            var mark = new TextBlock { Classes = { Look, "mark" }, Text = list.Items[row].Mark };
             Grid.SetRow(mark, row);
 
             var item = Column(list.Items[row].Parts);

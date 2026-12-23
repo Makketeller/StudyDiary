@@ -17,7 +17,7 @@ using StudyDiary.Data;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Reads an entry's body as markdown (DESIGN §9). The only class that names
+/// Reads an entry's title or body as markdown (DESIGN §9). The only class that names
 /// Markdig: it turns what the library found into <see cref="TextBlockPart"/>s.
 /// Whatever is not drawn as something else is shown as it was typed, so no
 /// word of an entry can go missing.
@@ -51,22 +51,32 @@ public static class MarkdownReader
 
     /// <summary>
     /// The lines that have words on them, without the marks: what the diary's
-    /// list shows of an entry.
+    /// list shows of an entry. Images are named only when there are no words.
     /// </summary>
-    public static IEnumerable<string> PlainLines(string body) =>
-        Read(body).SelectMany(PlainTexts)
-            .SelectMany(text => text.Split(
-                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
-
-    private static IEnumerable<string> PlainTexts(TextBlockPart part) => part switch
+    public static IEnumerable<string> PlainLines(string body)
     {
-        ProsePart prose => [PlainText(prose.Pieces)],
-        HeadingPart heading => [PlainText(heading.Pieces)],
-        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PlainTexts),
-        QuotePart quote => quote.Parts.SelectMany(PlainTexts),
-        CodePart code => [code.Code],
-        ImagePart image => [image.Label],
-        _ => [],
+        var parts = Read(body).SelectMany(WithPartsInside).ToList();
+        var lines = parts.Select(PlainText)
+            .SelectMany(text => text.Split(
+                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .ToList();
+
+        return lines.Count > 0 ? lines : parts.OfType<ImagePart>().Select(image => image.Label);
+    }
+
+    private static IEnumerable<TextBlockPart> WithPartsInside(TextBlockPart part) => part switch
+    {
+        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(WithPartsInside),
+        QuotePart quote => quote.Parts.SelectMany(WithPartsInside),
+        _ => [part],
+    };
+
+    private static string PlainText(TextBlockPart part) => part switch
+    {
+        ProsePart prose => PlainText(prose.Pieces),
+        HeadingPart heading => PlainText(heading.Pieces),
+        CodePart code => code.Code,
+        _ => "",
     };
 
     private static string PlainText(ImmutableArray<TextPiece> pieces) =>

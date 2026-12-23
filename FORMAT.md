@@ -35,7 +35,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | Key | Value |
 |---|---|
 | `id` | The entry's id. No two entries share one. |
-| `title` | Text, often a question. It may hold line breaks, and may be empty if `body` is not. |
+| `title` | Text, often a question, in markdown like `body`. It may hold line breaks, and may be empty if `body` is not. |
 | `body` | Text, often the answer, in markdown (CommonMark), where a single line break is kept as one. Plain text before `schemaVersion` 7. Images in it are described below. It may be empty if `title` is not. |
 | `createdOn` | The day it was written, by the clock on the wall where it was written. |
 | `createdAt` | The moment it was written. |
@@ -44,7 +44,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | `reviewState` | Where it stands in the review schedule, below. |
 | `reviewHistory` | A list of its reviews, below, oldest first. An answer that was undone is not in it. |
 
-### An image in `body`
+### An image in `title` or `body`
 
 `![phase diagram.png](a3f2c9d1b07e.png)` is an image. In the round brackets is the name of its file in
 `attachments/`: twelve random hexadecimal digits, then `.png`, `.jpg`, `.gif`, `.webp` or `.bmp`. In

@@ -60,6 +60,12 @@ public class MarkdownExportShould : IDisposable
         Assert.Equal("2026-12-22 Only a body", MarkdownExport.NameFor(Titled("", "Only a body")));
 
     [Fact]
+    public void NameAFileByTheLabelOfAnImage() =>
+        Assert.Equal(
+            "2026-12-22 What is plot.png",
+            MarkdownExport.NameFor(Titled("What is ![plot.png](a3f2c9d1b07e.png)")));
+
+    [Fact]
     public void ShortenALongNameWithoutSplittingACharacter()
     {
         var name = MarkdownExport.NameFor(Titled(new string('a', 59) + "😀 and more"));
