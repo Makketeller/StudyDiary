@@ -38,6 +38,12 @@ public sealed class Entry
     public ImmutableArray<Tag> Tags { get; private set; }
 
     /// <summary>
+    /// The paper it came from, or null, which is the normal case. Never read by
+    /// scheduling (DESIGN §2).
+    /// </summary>
+    public Source? Source { get; private set; }
+
+    /// <summary>
     /// Rebuilds an entry that already exists, e.g. when loading from storage.
     /// To write a new one, use <see cref="Create"/>.
     /// </summary>
@@ -49,7 +55,8 @@ public sealed class Entry
         DateTimeOffset createdAt,
         ReviewState reviewState,
         DateTimeOffset? modifiedAt,
-        IEnumerable<Tag> tags)
+        IEnumerable<Tag> tags,
+        Source? source)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("An entry needs an id.", nameof(id));
@@ -65,11 +72,13 @@ public sealed class Entry
         ReviewState = reviewState;
         ModifiedAt = modifiedAt;
         Tags = WithoutRepeats(tags);
+        Source = source;
     }
 
     /// <summary>
     /// A newly written entry: fresh id, box 1, entered on its creation day
-    /// (DESIGN §3), no tags. Both dates arrive from the App layer's TimeProvider.
+    /// (DESIGN §3), no tags and
+    /// no source. Both dates arrive from the App layer's TimeProvider.
     /// </summary>
     public static Entry Create(
         string title,
@@ -83,7 +92,8 @@ public sealed class Entry
             createdAt,
             new ReviewState(1, createdOn),
             modifiedAt: null,
-            tags: []);
+            tags: [],
+            source: null);
 
     /// <summary>
     /// True when neither title nor body holds anything but whitespace: the
@@ -110,6 +120,12 @@ public sealed class Entry
     /// so <see cref="ModifiedAt"/> stays (DESIGN §10).
     /// </summary>
     public void SetTags(IEnumerable<Tag> tags) => Tags = WithoutRepeats(tags);
+
+    /// <summary>
+    /// Replaces the source and changes nothing else. Like tagging, it is not
+    /// editing (DESIGN §9).
+    /// </summary>
+    public void SetSource(Source? source) => Source = source;
 
     /// <summary>Replaces scheduling state with the scheduler's result.</summary>
     public void ApplyReview(ReviewState newState)
