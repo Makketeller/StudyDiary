@@ -29,11 +29,7 @@ internal static class MarkdownExport
     public static async Task<string> WriteAsync(
         string chosenFolder, IEnumerable<Entry> entries, TimeProvider clock)
     {
-        if (!Directory.Exists(chosenFolder))
-            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
-
-        var folder = NewFolder(chosenFolder, clock);
-        DiskSteps.CreateFolder(folder);
+        var folder = MakeFolder(chosenFolder, "StudyDiary export", clock);
 
         // Without regard to capitals: on Windows and macOS, names that differ
         // only there are one file.
@@ -90,9 +86,13 @@ internal static class MarkdownExport
         return $"{Date(entry)} {safe}".TrimEnd('.', ' ');
     }
 
-    private static string NewFolder(string chosenFolder, TimeProvider clock)
+    // A new folder every time, so no export writes over an earlier one.
+    internal static string MakeFolder(string chosenFolder, string kind, TimeProvider clock)
     {
-        var name = "StudyDiary export "
+        if (!Directory.Exists(chosenFolder))
+            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
+
+        var name = kind + " "
             + clock.GetLocalNow().ToString(
                 DataLayout.TimestampFormat, CultureInfo.InvariantCulture);
         var folder = Path.Combine(chosenFolder, name);
@@ -100,6 +100,7 @@ internal static class MarkdownExport
         for (var counter = 2; Directory.Exists(folder); counter++)
             folder = Path.Combine(chosenFolder, $"{name}_{counter}");
 
+        DiskSteps.CreateFolder(folder);
         return folder;
     }
 
