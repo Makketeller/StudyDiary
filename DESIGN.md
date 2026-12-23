@@ -960,6 +960,11 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
   and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+- **Code is coloured when its language is named** after the ``` that opens it, and is plain otherwise.
+  The app never guesses one: a wrong guess colours wrongly. Keywords, strings, numbers and comments get
+  a colour and nothing else does, because the point is to read the code, not to check it.
+- **The app colours code itself too.** Of the libraries tried, TextMateSharp has no MATLAB, and
+  ColorCode takes MATLAB's transpose for the start of a string, so `x' * y'` came out half as text.
 
 ### How formulas are read (DECIDED)
 
@@ -1049,6 +1054,8 @@ change the look of the diary at times the user did not choose.
   a new screen is designed once.
 - **Every theme is readable:** at least 4.5:1 contrast between any text and what is behind it. A
   theme that cannot meet that is not shipped.
+- **Code has three colours of its own,** one set for the dark themes and one for the light. Taken from
+  the theme they would not differ from each other in Ink and Paper, which have no other colours.
 
 ### Tags, not decks
 

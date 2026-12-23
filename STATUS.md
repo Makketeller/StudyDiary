@@ -42,6 +42,10 @@ belongs on lines of its own, where it scrolls.
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
@@ -63,6 +67,14 @@ in ARCHITECTURE §3 and §6:
 - **The preview stands beside the text** at all times, and the sheet is wider for it.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
 - **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
+
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:

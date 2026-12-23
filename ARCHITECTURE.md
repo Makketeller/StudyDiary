@@ -966,6 +966,12 @@ only those between the first and the last difference; making every control anew 
 entry with fifteen formulas, and this takes 3. The preview is also drawn at a lower priority than keys
 are handled, so several quick ones are drawn once.
 
+**Code is coloured by one reader, and languages are data.** `CodeReader` cuts code into pieces, each of
+one kind, with a single regular expression per language: comments first, then strings, keywords,
+numbers and names. `CodeLanguage` holds what differs between languages, so a new one is an item in its
+list and a test. It knows no grammar, and so cannot tell a type from a variable. The pieces put
+together are always the code itself, which a test holds it to with long and broken input.
+
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
 function with its button and key, and types only the part that differs over the old, as one step of

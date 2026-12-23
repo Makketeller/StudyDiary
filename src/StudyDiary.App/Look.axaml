@@ -306,6 +306,18 @@
         <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
         <Setter Property="Background" Value="{DynamicResource Side}" />
     </Style>
+    <Style Selector="Run.codeKeyword">
+        <Setter Property="Foreground" Value="{DynamicResource CodeKeyword}" />
+    </Style>
+    <Style Selector="Run.codeText">
+        <Setter Property="Foreground" Value="{DynamicResource CodeText}" />
+    </Style>
+    <Style Selector="Run.codeNumber">
+        <Setter Property="Foreground" Value="{DynamicResource CodeNumber}" />
+    </Style>
+    <Style Selector="Run.codeComment">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
     <Style Selector="Run.link">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         <Setter Property="TextDecorations" Value="Underline" />

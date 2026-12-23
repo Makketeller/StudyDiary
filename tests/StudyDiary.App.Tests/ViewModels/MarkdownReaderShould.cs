@@ -93,8 +93,17 @@ public class MarkdownReaderShould
             part => Assert.IsType<ProsePart>(part),
             part => Assert.IsType<RulePart>(part),
             part => Assert.IsType<ProsePart>(Assert.Single(Assert.IsType<QuotePart>(part).Parts)),
-            part => Assert.Equal(new CodePart("def f():\n    pass"), part));
+            part => Assert.Equal(new CodePart("def f():\n    pass", "python"), part));
     }
+
+    [Theory]
+    [InlineData("```\nx\n```", null)]
+    [InlineData("    x", null)]
+    [InlineData("```c#\nx\n```", "c#")]
+    [InlineData("~~~ MATLAB\nx\n~~~", "MATLAB")]
+    [InlineData("```python title=\"a\"\nx\n```", "python")]
+    public void SayWhichLanguageCodeIsIn(string body, string? language) =>
+        Assert.Equal([new CodePart("x", language)], MarkdownReader.Read(body));
 
     [Fact]
     public void ReadListsInsideLists()

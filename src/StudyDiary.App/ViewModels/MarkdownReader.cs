@@ -111,8 +111,10 @@ public static class MarkdownReader
             ParagraphBlock paragraph => new ProsePart(Pieces(paragraph.Inline)),
             ListBlock list => new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))]),
             QuoteBlock quote => new QuotePart(Parts(quote)),
-            CodeBlock code => new CodePart(code.Lines.ToString().ReplaceLineEndings("\n")),
             FormulaMarkdown.OnItsOwn { IsWhole: true } formula => new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula)),
+            CodeBlock code => new CodePart(
+                code.Lines.ToString().ReplaceLineEndings("\n"),
+                code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null),
             ThematicBreakBlock => new RulePart(),
             _ => new ProsePart([new TextPiece(AsTyped(block))]),
         };

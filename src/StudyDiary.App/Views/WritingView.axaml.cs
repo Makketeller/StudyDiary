@@ -35,7 +35,8 @@ public partial class WritingView : UserControl
         Offer(BulletsButton, "Bulleted list", Key.L, KeyModifiers.Control, Formatting.BulletList);
         Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
-        Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
+        Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code,
+            "Write python, matlab or c# after the first ``` to colour a block.");
 
         TitleBox.TextChanged += (_, _) => PreviewSoon();
         BodyBox.TextChanged += (_, _) => PreviewSoon();
@@ -81,10 +82,11 @@ public partial class WritingView : UserControl
     }
 
     private void Offer(
-        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format)
+        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format,
+        string? hint = null)
     {
         var gesture = new KeyGesture(key, modifiers);
-        ToolTip.SetTip(button, $"{name} ({gesture})");
+        ToolTip.SetTip(button, $"{name} ({gesture})" + (hint is null ? "" : "\n" + hint));
         AutomationProperties.SetName(button, name);
 
         // A button takes no focus, so the box being written in still has it.

@@ -183,6 +183,9 @@ internal static class ThemeColours
         Fill("OnAccent", theme.OnAccent, AvaloniaOnAccent);
         Fill("Soft", theme.Soft, AvaloniaSoft);
         Fill("Card", theme.Card, AvaloniaCard);
+        Fill("CodeKeyword", theme.Code.Keyword, []);
+        Fill("CodeText", theme.Code.Text, []);
+        Fill("CodeNumber", theme.Code.Number, []);
         foreach (var name in AvaloniaTransparent)
             colours[name] = Brushes.Transparent;
 
