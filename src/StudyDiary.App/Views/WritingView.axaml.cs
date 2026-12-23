@@ -90,8 +90,8 @@ public partial class WritingView : UserControl
         Boxes.RowDefinitions[0].MinHeight = DataContext switch
         {
             WritingViewModel { LogDay: not null } => 0,
-            WritingViewModel { Source.HasChoices: true } => 143,
-            _ => 93,
+            WritingViewModel { Source.HasChoices: true } => 150,
+            _ => 100,
         };
     }
 
