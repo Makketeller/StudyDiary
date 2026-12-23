@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Papers;
@@ -29,6 +30,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
     private PassageUse _use;
     private byte[]? _picture;
     private bool _isSaving;
+    private ImmutableArray<HiddenPart> _hidden = [];
 
     /// <param name="added">Told of the entry once it is saved.</param>
     internal PassageEntryViewModel(
@@ -72,6 +74,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
     {
         _cutOut = cutOut;
         Picture = null;
+        Hidden = [];
         ImageProblem = null;
         Passage = passage;
         Use = passage.Text is null ? PassageUse.Picture : PassageUse.Text;
@@ -91,6 +94,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
             OnPropertyChanged(nameof(UsesText));
             OnPropertyChanged(nameof(UsesPicture));
             OnPropertyChanged(nameof(LeavesOut));
+            OnPropertyChanged(nameof(CanSave));
             if (value == PassageUse.Picture)
                 ShowPicture();
         }
@@ -112,7 +116,42 @@ public sealed class PassageEntryViewModel : WritingViewModel
     public byte[]? Picture
     {
         get => _picture;
-        private set => SetField(ref _picture, value);
+        private set
+        {
+            if (SetField(ref _picture, value))
+                OnPropertyChanged(nameof(HasPicture));
+        }
+    }
+
+    public bool HasPicture => Picture is not null;
+
+    /// <summary>What of the picture review will cover.</summary>
+    public ImmutableArray<HiddenPart> Hidden
+    {
+        get => _hidden;
+        private set
+        {
+            if (SetField(ref _hidden, value))
+                OnPropertyChanged(nameof(CanSave));
+        }
+    }
+
+    // A figure with parts hidden asks for them, so it needs no other question.
+    private protected override bool HasMoreThanWords => UsesPicture && Hidden.Length > 0;
+
+    public void StartHidingInPicture()
+    {
+        if (Picture is not { } picture)
+            return;
+
+        Hiding = new HidingViewModel(
+            SourceText, () => new MemoryStream(picture), Hidden,
+            done: hidden =>
+            {
+                Hidden = hidden;
+                Hiding = null;
+            },
+            cancelled: () => Hiding = null);
     }
 
     // Entered from a click, so it only awaits (ARCHITECTURE).
@@ -172,7 +211,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
             case PassageUse.Picture:
                 return await MakePictureAsync() is { } picture
                     ? await AddImagesAsync(
-                        [new($"From {SourceText}", () => Task.FromResult<Stream>(new MemoryStream(picture)))])
+                        [new($"From {SourceText}", () => Task.FromResult<Stream>(new MemoryStream(picture))) { Hidden = Hidden }])
                     : null;
 
             default:
@@ -208,5 +247,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
         ImageProblem = null;
         Passage = null;
         Picture = null;
+        Hidden = [];
+        Hiding = null;
     }
 }

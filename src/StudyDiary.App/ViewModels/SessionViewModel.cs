@@ -89,6 +89,7 @@ public abstract class SessionViewModel : ViewModelBase
             OnPropertyChanged(nameof(WrittenOn));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
+            OnPropertyChanged(nameof(HiddenFigures));
             OnPropertyChanged(nameof(Tags));
             OnPropertyChanged(nameof(Source));
             AnnounceWhatCanBeDone();
@@ -101,13 +102,14 @@ public abstract class SessionViewModel : ViewModelBase
     /// The day over the question, as the diary's page has it. Null when the
     /// day is the question.
     /// </summary>
-    public string? WrittenOn => CurrentEntry is null || !HasTitle(CurrentEntry)
+    public string? WrittenOn => CurrentEntry is null || !(HasTitle(CurrentEntry) || AsksOnlyForHiddenParts)
         ? null
         : $"You wrote this on {TimeText.Day(CurrentEntry.CreatedOn)}";
 
     /// <summary>
     /// The title, or for an entry without one the day it was written: it is
-    /// then a Note, recalled as a gist (DESIGN §2).
+    /// then a Note, recalled as a gist (DESIGN §2). A figure with parts hidden
+    /// and nothing else asks for those (DESIGN §9).
     /// </summary>
     public string Prompt
     {
@@ -116,13 +118,35 @@ public abstract class SessionViewModel : ViewModelBase
             if (CurrentEntry is null)
                 return "";
 
-            return HasTitle(CurrentEntry)
-                ? CurrentEntry.Title
+            return HasTitle(CurrentEntry) ? CurrentEntry.Title
+                : AsksOnlyForHiddenParts ? "What is hidden here?"
                 : $"What did you write on {TimeText.Day(CurrentEntry.CreatedOn)}?";
         }
     }
 
     private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
+
+    // Figures with parts hidden. Those in the answer are part of the question,
+    // covered, and in their own place once the answer shows (DESIGN §9).
+
+    /// <summary>
+    /// The figures of the answer that show with the question, as a text to
+    /// draw, or empty.
+    /// </summary>
+    public string HiddenFigures => string.Join("\n\n", MarkdownReader.FiguresWithHiddenParts(Answer)
+        .Select(figure => Formatting.ImageReference(figure.Label, figure.Name, figure.Hidden)));
+
+    /// <summary>True while a figure on screen has parts covered.</summary>
+    public bool HasCoveredParts => CanReveal
+        && (HiddenFigures != "" || MarkdownReader.FiguresWithHiddenParts(CurrentEntry!.Title).Any());
+
+    /// <summary>
+    /// Whether to say that the answer is covered: not when all of it is under
+    /// the covers on the figure.
+    /// </summary>
+    public bool HasCoveredAnswer => CanReveal && !(HasCoveredParts && !MarkdownReader.HasMoreThanHiddenParts(Answer));
+
+    private bool AsksOnlyForHiddenParts => HiddenFigures != "" && !MarkdownReader.HasMoreThanHiddenParts(Answer);
 
     public IAttachments Attachments => Store.Attachments;
 
@@ -185,6 +209,8 @@ public abstract class SessionViewModel : ViewModelBase
     private void AnnounceWhatCanBeDone()
     {
         OnPropertyChanged(nameof(CanReveal));
+        OnPropertyChanged(nameof(HasCoveredParts));
+        OnPropertyChanged(nameof(HasCoveredAnswer));
         OnPropertyChanged(nameof(CanAnswer));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanFinish));

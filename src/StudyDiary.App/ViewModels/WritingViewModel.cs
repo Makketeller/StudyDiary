@@ -26,6 +26,7 @@ public abstract class WritingViewModel : ViewModelBase
     private string _tags;
     private string? _imageProblem;
     private bool _isAddingImages;
+    private HidingViewModel? _hiding;
 
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags,
@@ -85,7 +86,10 @@ public abstract class WritingViewModel : ViewModelBase
     /// False while images are being added, too: what stands for them in the
     /// body would come after the entry is saved.
     /// </summary>
-    public bool CanSave => !Entry.IsBlank(Title, Body) && !_isAddingImages;
+    public bool CanSave => (!Entry.IsBlank(Title, Body) || HasMoreThanWords) && !_isAddingImages;
+
+    /// <summary>True when there is something to ask even without words.</summary>
+    private protected virtual bool HasMoreThanWords => false;
 
     // Images. Each is kept as a file at once, and the body gets a line that
     // names it. The view knows where the cursor is, so it is given the line.
@@ -125,7 +129,7 @@ public abstract class WritingViewModel : ViewModelBase
                 {
                     await using var content = await image.OpenAsync();
                     if (await KeepAsync(content) is { } name)
-                        references.Add(Formatting.ImageReference(image.Label, name));
+                        references.Add(Formatting.ImageReference(image.Label, name, image.Hidden));
                     else
                         problems.Add($"{image.Label} is not an image StudyDiary can show. "
                             + "It shows PNG, JPEG, GIF, WebP and BMP.");
@@ -168,6 +172,39 @@ public abstract class WritingViewModel : ViewModelBase
         });
 
         return AttachmentName.Replace(pasted, newNames);
+    }
+
+    // Hiding parts of a figure (DESIGN §9)
+
+    /// <summary>
+    /// The figure whose hidden parts are being marked, over the sheet, or null.
+    /// </summary>
+    public HidingViewModel? Hiding
+    {
+        get => _hiding;
+        private protected set => SetField(ref _hiding, value);
+    }
+
+    /// <summary>Only an entry is reviewed, so a log post has nothing to hide.</summary>
+    public bool CanHideParts => LogDay is null;
+
+    public void StartHiding(ImagePart image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+
+        Hiding = new HidingViewModel(
+            image.Label, () => Attachments.Open(image.Name), image.Hidden,
+            done: hidden =>
+            {
+                if (!hidden.SequenceEqual(image.Hidden))
+                {
+                    Title = Formatting.HideParts(Title, image.Name, hidden);
+                    Body = Formatting.HideParts(Body, image.Name, hidden);
+                }
+
+                Hiding = null;
+            },
+            cancelled: () => Hiding = null);
     }
 
     // On another thread: a photo from a slow stick must not freeze the window.

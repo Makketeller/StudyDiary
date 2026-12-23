@@ -22,7 +22,7 @@ public static partial class AttachmentName
     [GeneratedRegex(@"(?<![0-9A-Za-z])[0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?![0-9A-Za-z])")]
     private static partial Regex Pattern();
 
-    [GeneratedRegex(@"!\[(?<label>[^\]]*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)\)")]
+    [GeneratedRegex(@"!\[(?<label>[^\]]*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?: ""[^""]*"")?\)")]
     private static partial Regex Reference();
 
     public static bool IsOne(string? text) =>

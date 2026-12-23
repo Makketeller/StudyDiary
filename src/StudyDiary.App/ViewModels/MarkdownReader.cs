@@ -90,6 +90,44 @@ public static class MarkdownReader
     }
 
     /// <summary>
+    /// Where the diary's own images are, from first to last. One whose name
+    /// stands elsewhere in the text, as markdown allows, is not among them.
+    /// </summary>
+    public static IEnumerable<ImagePlace> ImagesIn(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        MarkdownDocument document;
+        try
+        {
+            document = Markdown.Parse(text, Pipeline);
+        }
+        catch (ArgumentException)
+        {
+            return [];
+        }
+
+        return document.Descendants<LinkInline>()
+            .Where(link => link.IsImage && AttachmentName.IsOne(link.Url)
+                && link.Reference is null && text[link.Span.End] == ')')
+            .OrderBy(link => link.Span.Start)
+            .Select(link => new ImagePlace(link.Url!, link.UrlSpan.End + 1, link.Span.End));
+    }
+
+    /// <summary>The images of which review covers a part, wherever they stand in the text.</summary>
+    public static IEnumerable<ImagePart> FiguresWithHiddenParts(string text) =>
+        Read(text).SelectMany(WithPartsInside).OfType<ImagePart>().Where(image => image.Hidden.Length > 0);
+
+    /// <summary>Whether a text has anything in it but figures of which review covers a part.</summary>
+    public static bool HasMoreThanHiddenParts(string text) =>
+        Read(text).SelectMany(WithPartsInside).Any(part => part switch
+        {
+            ImagePart image => image.Hidden.Length == 0,
+            ProsePart prose => !string.IsNullOrWhiteSpace(PlainText(prose)),
+            _ => true,
+        });
+
+    /// <summary>
     /// The lines that have words on them, without the marks: what the diary's
     /// list shows of an entry. Images are named only when there are no words.
     /// </summary>
@@ -243,7 +281,7 @@ public static class MarkdownReader
 
                         case LinkInline { IsImage: true } image when AttachmentName.IsOne(image.Url):
                             EndWords();
-                            parts.Add(new ImagePart(image.Url!, LabelOf(image)));
+                            parts.Add(new ImagePart(image.Url!, LabelOf(image)) { Hidden = HiddenPartsText.Read(image.Title) });
                             break;
 
                         case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:

@@ -34,6 +34,9 @@ public sealed class EntryText : Decorator
     public static readonly StyledProperty<string> LookProperty =
         AvaloniaProperty.Register<EntryText, string>(nameof(Look), Body);
 
+    public static readonly StyledProperty<bool> AreCoveredProperty =
+        AvaloniaProperty.Register<EntryText, bool>(nameof(AreCovered));
+
     private const string Body = "reading";
 
     /// <summary>The class its running text has: "reading", "title" or "question".</summary>
@@ -62,9 +65,30 @@ public sealed class EntryText : Decorator
         set => SetValue(AttachmentsProperty, value);
     }
 
+    /// <summary>Whether the hidden parts of figures are covered, as in review.</summary>
+    public bool AreCovered
+    {
+        get => GetValue(AreCoveredProperty);
+        set => SetValue(AreCoveredProperty, value);
+    }
+
+    /// <summary>What the button on each image does, or null for none (<see cref="AttachedImage"/>).</summary>
+    internal Action<ImagePart>? HideParts { get; set; }
+
+    /// <summary>Lifts the first cover still on. False when none is.</summary>
+    internal bool LiftNext() => Images.Any(image => image.LiftNext());
+
+    private IEnumerable<AttachedImage> Images => _column.GetLogicalDescendants().OfType<AttachedImage>();
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == AreCoveredProperty)
+        {
+            foreach (var image in Images)
+                image.AreCovered = AreCovered;
+        }
+
         if (change.Property == LookProperty || change.Property == AttachmentsProperty)
         {
             Child = _column = Column([]);
@@ -131,7 +155,7 @@ public sealed class EntryText : Decorator
     private AttachedImage Image(ImagePart part, IAttachments attachments)
     {
         if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
-            return new AttachedImage(part, attachments);
+            return new AttachedImage(part, attachments) { AreCovered = AreCovered, HideParts = HideParts };
 
         _imagesTakenOff.Remove(shown);
         (shown.Parent as Panel)?.Children.Remove(shown);

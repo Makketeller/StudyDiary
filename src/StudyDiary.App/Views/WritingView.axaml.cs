@@ -99,6 +99,10 @@ public partial class WritingView : UserControl
             WritingViewModel { Source.HasChoices: true } => 150,
             _ => 100,
         };
+
+        // Asked for with each entry, before its images are drawn.
+        PreviewTitle.HideParts = PreviewText.HideParts =
+            DataContext is WritingViewModel { CanHideParts: true } writing ? writing.StartHiding : null;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -149,7 +153,7 @@ public partial class WritingView : UserControl
     // Opens the panel ready to search, and closes it from the search.
     private void OnSheetKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols })
+        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols, Hiding: null })
             return;
 
         e.Handled = true;

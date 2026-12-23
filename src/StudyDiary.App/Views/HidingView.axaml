@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.HidingView"
+             x:DataType="vm:HidingViewModel">
+    <!-- Over the sheet or the paper the figure is being taken from (DESIGN §9). -->
+    <Panel>
+        <Border Background="{DynamicResource Page}" Opacity="0.82" />
+        <Border Classes="sheet" MaxWidth="1240" Margin="24" KeyboardNavigation.TabNavigation="Cycle">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="28,20,28,12" Spacing="4">
+                    <TextBlock Text="Hide parts of this figure" Classes="heading" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                               Text="Drag a box over each part you want to recall. Review covers them until you reveal the answer." />
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Padding="28,14"
+                        BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                            <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" IsCancel="True" />
+                            <Button Content="Done" Command="{Binding Done}" Classes="accent" IsDefault="True" />
+                        </StackPanel>
+                        <Button Command="{Binding DeleteSelected}" IsEnabled="{Binding HasSelected}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Remove box" />
+                                <Border Classes="key"><TextBlock Text="Del" /></Border>
+                            </StackPanel>
+                        </Button>
+                    </DockPanel>
+                </Border>
+                <views:HidingCanvas Margin="20,0,20,12" ClipToBounds="True" />
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>

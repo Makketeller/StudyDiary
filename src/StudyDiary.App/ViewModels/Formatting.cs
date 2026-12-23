@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -140,6 +141,28 @@ public static partial class Formatting
     /// <summary>What stands in a body for an attachment.</summary>
     public static string ImageReference(string label, string name) =>
         $"![{MarksInALabel().Replace(label.ReplaceLineEndings(" "), @"\$0")}]({name})";
+
+    /// <summary>What stands in a body for an attachment of which parts are hidden.</summary>
+    public static string ImageReference(string label, string name, ImmutableArray<HiddenPart> hidden) =>
+        ImageReference(label, name) is var plain && hidden.Length == 0
+            ? plain
+            : $"{plain[..^1]} \"{HiddenPartsText.Write(hidden)}\")";
+
+    /// <summary>
+    /// The text with these parts of one of its images hidden, and no others.
+    /// Everything else in it stays as it was typed.
+    /// </summary>
+    public static string HideParts(string text, string name, ImmutableArray<HiddenPart> hidden)
+    {
+        // From the last to the first, so the places of the others hold.
+        foreach (var image in MarkdownReader.ImagesIn(text).Where(image => image.Name == name).Reverse())
+        {
+            var written = hidden.Length == 0 ? "" : $" \"{HiddenPartsText.Write(hidden)}\"";
+            text = text[..image.AfterName] + written + text[image.Close..];
+        }
+
+        return text;
+    }
 
     /// <summary>Puts words where the selection was, and the cursor after them.</summary>
     public static SelectedText Insert(SelectedText from, string words) => new(
