@@ -37,6 +37,19 @@ public class SymbolsViewModelShould
     [InlineData("hbar", @"\hbar")]
     [InlineData("matrix", @"\begin{pmatrix} □ & □ \\ □ & □ \end{pmatrix}")]
     [InlineData("derivative partial", @"\frac{\partial □}{\partial □}")]
+    [InlineData("equation system", @"\begin{cases} □ = □ \\ □ = □ \end{cases}")]
+    [InlineData("system of equations", @"\begin{cases} □ = □ \\ □ = □ \end{cases}")]
+    [InlineData("simultaneous equations", @"\begin{cases} □ = □ \\ □ = □ \end{cases}")]
+    [InlineData("How do I write an equation system?", @"\begin{cases} □ = □ \\ □ = □ \end{cases}")]
+    [InlineData("three equations", @"\begin{cases} □ = □ \\ □ = □ \\ □ = □ \end{cases}")]
+    [InlineData("3x3 matrix", @"\begin{pmatrix} □ & □ & □ \\ □ & □ & □ \\ □ & □ & □ \end{pmatrix}")]
+    [InlineData("n choose k", @"\binom{□}{□}")]
+    [InlineData("x squared", @"□^{□}")]
+    [InlineData("inverse of a matrix", @"□^{-1}")]
+    [InlineData("the symbol for infinity", @"\infty")]
+    [InlineData("less than or equal to", @"\leq")]
+    [InlineData("there exists", @"\exists")]
+    [InlineData("second derivative", @"\frac{d^2 □}{d □^2}")]
     public void PutTheBestMatchFirst(string words, string latex)
     {
         _symbols.Words = words;
@@ -50,6 +63,22 @@ public class SymbolsViewModelShould
         _symbols.Words = "psi";
 
         Assert.Equal(["psi", "capital psi"], _symbols.Groups.Single().Symbols.Select(symbol => symbol.Name));
+    }
+
+    [Fact]
+    public void FindWhatHasTheMostOfTheWords()
+    {
+        _symbols.Words = "zebra integral";
+
+        Assert.Equal(@"\int_{□}^{□}", _symbols.BestMatch?.Latex);
+    }
+
+    [Fact]
+    public void FindNothingForSmallWordsAlone()
+    {
+        _symbols.Words = "how do you";
+
+        Assert.True(_symbols.FindsNothing);
     }
 
     [Fact]

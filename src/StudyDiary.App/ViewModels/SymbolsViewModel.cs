@@ -15,6 +15,16 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class SymbolsViewModel : ViewModelBase
 {
+    /// <summary>Words of a question that say nothing about which symbol it is.</summary>
+    private static readonly HashSet<string> SmallWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "a", "an", "the", "of", "for", "to", "in", "on", "with", "and", "or", "is", "it", "that", "this",
+        "how", "what", "do", "does", "can", "i", "you", "my", "me", "write", "make", "get", "type", "draw",
+        "want", "need", "find", "show", "latex", "code", "command", "symbol", "sign",
+    };
+
+    private static readonly IReadOnlyList<Symbol> EverySymbol = [.. SymbolGroup.All.SelectMany(group => group.Symbols)];
+
     private bool _isOpen;
     private string _words = "";
     private IReadOnlyList<SymbolGroup> _groups = SymbolGroup.All;
@@ -26,8 +36,9 @@ public sealed class SymbolsViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// What to look for: each word begins a word of a symbol's name, or a
-    /// command in its LaTeX.
+    /// What to look for, as a search or as a question: each word begins a word
+    /// of a symbol's name, or a command in its LaTeX. When no symbol has them
+    /// all, those that have the most of them are found.
     /// </summary>
     public string Words
     {
@@ -37,7 +48,7 @@ public sealed class SymbolsViewModel : ViewModelBase
             if (!SetField(ref _words, value ?? ""))
                 return;
 
-            Groups = Find(_words.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            Groups = Find(_words.Split([' ', '?', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
             OnPropertyChanged(nameof(FindsNothing));
         }
     }
@@ -59,20 +70,42 @@ public sealed class SymbolsViewModel : ViewModelBase
         if (words.Length == 0)
             return SymbolGroup.All;
 
-        // OrderBy keeps the panel's order among those that match equally well.
-        var asTyped = string.Join(' ', words);
-        var found = SymbolGroup.All.SelectMany(group => group.Symbols)
-            .Where(symbol => words.All(word => IsIn(symbol, word)))
-            .OrderBy(symbol => Distance(symbol, asTyped))
-            .ToList();
+        var found = WithAll(words);
+
+        // A question, such as "how do I write a system of equations?"
+        if (found.Count == 0)
+        {
+            words = [.. words.Where(word => !SmallWords.Contains(word))];
+            found = words.Length == 0 ? [] : WithAll(words);
+        }
+
+        if (found.Count == 0 && words.Length > 1)
+            found = WithMost(words);
 
         return found.Count == 0 ? [] : [new("Found", ShowsNames: true, found)];
+    }
+
+    // OrderBy keeps the panel's order among those that match equally well.
+    private static List<Symbol> WithAll(string[] words) =>
+        [.. EverySymbol.Where(symbol => words.All(word => IsIn(symbol, word)))
+            .OrderBy(symbol => Distance(symbol, string.Join(' ', words)))];
+
+    private static List<Symbol> WithMost(string[] words)
+    {
+        // The letters in "n choose k" begin too many names to say anything.
+        words = [.. words.Where(word => word.Length > 1)];
+        var counted = EverySymbol.Select(symbol => (Symbol: symbol, Count: words.Count(word => IsIn(symbol, word)))).ToList();
+        var most = counted.Max(each => each.Count);
+
+        return most == 0 ? [] : [.. counted.Where(each => each.Count == most).Select(each => each.Symbol)];
     }
 
     private static bool IsIn(Symbol symbol, string word) =>
         symbol.Latex.Contains(@"\" + word.TrimStart('\\'), StringComparison.OrdinalIgnoreCase)
         || $"{symbol.Name} {symbol.AlsoKnownAs}".Split(' ', '-')
-            .Any(known => known.StartsWith(word, StringComparison.OrdinalIgnoreCase));
+            .Any(known => known.StartsWith(word, StringComparison.OrdinalIgnoreCase)
+                // "equations" finds "equation".
+                || word.Length > 3 && word.Equals(known + "s", StringComparison.OrdinalIgnoreCase));
 
     private static int Distance(Symbol symbol, string typed) =>
         // Capitals count here: \Delta and \delta are two letters.
