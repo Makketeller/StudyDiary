@@ -450,7 +450,7 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
-        ├── attachments/    the images in entries (DESIGN §7)
+        ├── attachments/    the images in entries and log posts (DESIGN §7)
         └── papers/         the PDFs of papers (DESIGN §7)
 ```
 
@@ -861,8 +861,8 @@ images. `AttachmentName` says what such a name looks like, and `Open` refuses an
 pasted from anywhere cannot point at another file on the computer.
 
 **Images are reached through `IEntryStore.Attachments`.** They belong to entries, so whatever is handed
-the store has them, and nothing else had to be passed around. Data looks at how a file begins to see
-that it is an image, and never decodes one.
+the store has them, and only the daily log is handed them beside its own. Data looks at how a file
+begins to see that it is an image, and never decodes one.
 
 **Attachments are never shared between owners, and orphans are never collected.** The same image
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No

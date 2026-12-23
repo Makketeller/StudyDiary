@@ -420,7 +420,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      the images in entries, once there are any
+attachments/      the images in entries and log posts, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -672,7 +672,7 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 - **Backups hold the images** and check them like the rest. An automatic backup is also made when an
   image has come back that the newest one lacks. An entry brought back from a backup brings its images.
 - **The readable export copies each entry's images beside its text,** under the same names, so any
-  markdown program shows them.
+  markdown program shows them. The daily log's export does the same.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.

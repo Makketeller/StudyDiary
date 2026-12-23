@@ -6,7 +6,7 @@
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 - 0.11.0's golden profile, with an image in it, saved in `tests/StudyDiary.Data.Tests/Golden/` when it
-  is released. The test picks up a new folder by itself.
+  is released.
 
 ## Known defects in committed code
 
