@@ -232,6 +232,7 @@ public class MarkdownReaderShould
     [InlineData("> a", "> b")]
     [InlineData("$$x$$", "$$y$$")]
     [InlineData("```\na\n```", "```\nb\n```")]
+    [InlineData("```\na\n```", "```python\na\n```")]
     public void KnowWhichPartsSayTheSame(string body, string other)
     {
         var part = Assert.Single(MarkdownReader.Read(body));
