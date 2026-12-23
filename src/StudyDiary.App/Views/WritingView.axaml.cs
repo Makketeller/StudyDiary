@@ -112,9 +112,9 @@ public partial class WritingView : UserControl
         box.SelectionStart = before;
         box.SelectionEnd = old.Length - after;
         box.SelectedText = made.Text[before..(made.Text.Length - after)];
-        // The cursor first, which empties the selection. Left behind, it would
-        // make the End key and then Shift+Home select from the wrong place.
-        box.CaretIndex = made.End;
-        box.SelectionStart = made.Start;
+        // The cursor at the start and the selection drawn from there, as when it
+        // is made by hand. Anywhere else, the End and Home keys go wrong after it.
+        box.CaretIndex = made.Start;
+        box.SelectionEnd = made.End;
     }
 }
