@@ -57,7 +57,7 @@ public class SearchSnippetShould
         Assert.Equal("The film is thin.", Around("nothing", "The film is thin. It has an edge."));
 
     [Fact]
-    public void ShowNothingOfAnEmptyText() => Assert.Empty(SearchSnippet.Around("", []));
+    public void ShowNothingOfAnEmptyText() => Assert.Empty(SearchSnippet.Around(new(""), []));
 
     [Fact]
     public void LightUpWordsThatShareLettersOnce() =>
@@ -67,7 +67,7 @@ public class SearchSnippetShould
     public void NotCutAWordOfOneLongTextInHalfASign()
     {
         var text = string.Concat(Enumerable.Repeat("𝜈", 300));
-        var shown = string.Concat(SearchSnippet.Around(text, [new(new(301, 303), 0)]).Select(piece => piece.Text));
+        var shown = string.Concat(SearchSnippet.Around(new(text), [new(new(301, 303), 0)]).Select(piece => piece.Text));
 
         Assert.All(shown.EnumerateRunes(), rune => Assert.NotEqual(0xFFFD, rune.Value));
     }
@@ -88,18 +88,37 @@ public class SearchSnippetShould
                 foreach (var length in new[] { 1, 7, 150 })
                 {
                     var end = Math.Min(text.Length, start + length);
-                    var pieces = SearchSnippet.Around(text, [new(new(start, end), 0)]);
+                    var pieces = SearchSnippet.Around(new(text), [new(new(start, end), 0)]);
                     Assert.Contains(pieces, piece => piece.IsFound);
                 }
             }
         }
     }
 
-    private static string Around(string typed, string text)
+    [Theory]
+    [InlineData("state", "The [state] is in <\\psi>.")]
+    [InlineData("psi", "The state is in $\\[psi]$.")]
+    public void DrawAFormulaUnlessTheWordIsInIt(string typed, string shown) =>
+        Assert.Equal(shown, Around(typed, new SearchedText(MarkdownReader.AllWords("The state is in $\\psi$."))));
+
+    // As typed it is far longer than there is room for.
+    [Theory]
+    [InlineData("Here it is ", " and more")]
+    [InlineData("Here ", " it is and more")]
+    public void NeverCutADrawnFormula(string before, string after)
     {
-        var places = SearchWords.Read(typed).Find([new SearchedText(text)])?.Places[0]
-            ?? ImmutableArray<FoundPlace>.Empty;
-        return string.Concat(SearchSnippet.Around(text, places)
-            .Select(piece => piece.IsFound ? $"[{piece.Text}]" : piece.Text));
+        var latex = string.Join(" + ", Enumerable.Repeat("x", 100));
+        var text = new SearchedText(MarkdownReader.AllWords($"{before}${latex}${after}"));
+
+        Assert.Contains($"<{latex}>", Around("it", text), StringComparison.Ordinal);
+    }
+
+    private static string Around(string typed, string text) => Around(typed, new SearchedText(text));
+
+    private static string Around(string typed, SearchedText text)
+    {
+        var places = SearchWords.Read(typed).Find([text])?.Places[0] ?? ImmutableArray<FoundPlace>.Empty;
+        return string.Concat(SearchSnippet.Around(text, places).Select(piece =>
+            piece.IsFound ? $"[{piece.Text}]" : piece.Latex is not null ? $"<{piece.Latex}>" : piece.Text));
     }
 }
