@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 to 0.15.0 and 0.18.0 built · **Tests:** 2046 green · **Repo:** 498 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 to 0.15.0 and 0.18.0 built · **Tests:** 2056 green · **Repo:** 508 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -9,7 +9,7 @@
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 - 0.11.0's golden profile, with an image in it, saved in `tests/StudyDiary.Data.Tests/Golden/` when it
-  is released. The test picks up a new folder by itself.
+  is released.
 
 ## Known defects in committed code
 
