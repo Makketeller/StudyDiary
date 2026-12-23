@@ -4,7 +4,6 @@
 
 - Everything after papers (0.13.0) in ROADMAP.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
-- 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 
 ## Known defects in committed code
 
