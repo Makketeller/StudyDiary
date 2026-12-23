@@ -278,6 +278,14 @@ public class MarkdownReaderShould
             [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
 
     [Fact]
+    public void KeepAFormulaInAnImagesLabelAsTyped() =>
+        Assert.Equal([new ImagePart(Image, "$E$ over $k$")], MarkdownReader.Read($"![$E$ over $k$]({Image})"));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereIsAFormula() =>
+        Assert.Equal(["E = mc^2"], MarkdownReader.PlainLines($"![plot.png]({Image})\n\n$$E = mc^2$$"));
+
+    [Fact]
     public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
         Assert.Equal(["What is this?"], MarkdownReader.PlainLines($"What is this?\n![plot.png]({Image})"));
 

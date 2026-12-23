@@ -12,6 +12,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
 
@@ -22,14 +23,35 @@ namespace StudyDiary.App.Views;
 /// each time this comes on screen, and a missing one is looked for again when
 /// the user returns to the window, perhaps from putting it back.
 /// </summary>
-public sealed class AttachedImage(ImagePart part, IAttachments attachments) : Decorator
+public sealed class AttachedImage : Decorator
 {
     // Twice the page's width, for a screen that draws at double size.
     private const int GreatestWidth = 1320;
 
+    private readonly IAttachments _attachments;
+    private ImagePart _part;
     private Bitmap? _bitmap;
+    private string _problem = "";
     private bool _isOnScreen;
     private Window? _window;
+
+    public AttachedImage(ImagePart part, IAttachments attachments)
+    {
+        _part = part;
+        _attachments = attachments;
+    }
+
+    /// <summary>The image. A new one has the same name, and perhaps another label.</summary>
+    public ImagePart Part
+    {
+        get => _part;
+        set
+        {
+            _part = value;
+            if (Child is not null)
+                Show();
+        }
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -38,7 +60,8 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
         _window = TopLevel.GetTopLevel(this) as Window;
         if (_window is not null)
             _window.Activated += LookAgain;
-        Load();
+        if (_bitmap is null)
+            Load();
     }
 
     private void LookAgain(object? sender, EventArgs e)
@@ -51,7 +74,7 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
     private async void Load()
     {
         // A large photo takes a while to read, and the window must not wait.
-        var (bitmap, problem) = await Task.Run(Read);
+        var (bitmap, problem) = await Task.Run(() => Read(_attachments, Part.Name));
         if (!_isOnScreen || _bitmap is not null)
         {
             bitmap?.Dispose();
@@ -59,11 +82,15 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
         }
 
         _bitmap = bitmap;
-        Child = bitmap is null ? Note(problem) : Picture(bitmap);
+        _problem = problem;
+        Show();
     }
 
-    // A picture on screen takes megabytes, so it goes at once and does not
-    // wait for the garbage collector, which can't see how large it is.
+    private void Show() => Child = _bitmap is null ? Note() : Picture(_bitmap);
+
+    // A picture on screen takes megabytes, so it goes by itself and does not
+    // wait for the garbage collector, which can't see how large it is. Only not
+    // at once: EntryText may be about to put it back in another place.
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -71,19 +98,25 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
         if (_window is not null)
             _window.Activated -= LookAgain;
         _window = null;
-        Child = null;
-        _bitmap?.Dispose();
-        _bitmap = null;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_isOnScreen)
+                return;
+
+            Child = null;
+            _bitmap?.Dispose();
+            _bitmap = null;
+        });
     }
 
-    private (Bitmap? Bitmap, string Problem) Read()
+    private static (Bitmap? Bitmap, string Problem) Read(IAttachments attachments, string name)
     {
         try
         {
-            using var file = attachments.Open(part.Name);
+            using var file = attachments.Open(name);
             return file is null
-                ? (null, $"This image is missing. Its file, {part.Name}, is not in the diary's attachments folder.")
-                : (ImageReader.Read(file, GreatestWidth), $"This image can't be read. Its file is {part.Name}.");
+                ? (null, $"This image is missing. Its file, {name}, is not in the diary's attachments folder.")
+                : (ImageReader.Read(file, GreatestWidth), $"This image can't be read. Its file is {name}.");
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
@@ -102,20 +135,20 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         RenderOptions.SetBitmapInterpolationMode(picture, BitmapInterpolationMode.HighQuality);
-        AutomationProperties.SetName(picture, part.Label);
+        AutomationProperties.SetName(picture, Part.Label);
         return picture;
     }
 
     // The name the user knows it by comes first (DESIGN §7).
-    private Border Note(string problem) => new()
+    private Border Note() => new()
     {
         Classes = { "missing" },
         Child = new StackPanel
         {
             Children =
             {
-                new SelectableTextBlock { Text = part.Label, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
-                new SelectableTextBlock { Classes = { "muted" }, Text = problem, TextWrapping = TextWrapping.Wrap },
+                new SelectableTextBlock { Text = Part.Label, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new SelectableTextBlock { Classes = { "muted" }, Text = _problem, TextWrapping = TextWrapping.Wrap },
             },
         },
     };

@@ -297,6 +297,7 @@ public static class MarkdownReader
             {
                 LiteralInline literal => literal.Content.ToString(),
                 CodeInline code => code.Content,
+                FormulaMarkdown.Within formula => formula.Typed,
                 HtmlEntityInline entity => entity.Transcoded.ToString(),
                 LineBreakInline => " ",
                 _ => "",
