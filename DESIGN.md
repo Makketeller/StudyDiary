@@ -1030,6 +1030,8 @@ in last.
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
 Settled on mockups before any of it was built.
 
+- **The place is called Papers and takes any PDF,** books and lecture slides too. The name says at once
+  what it is for, and the page says the rest.
 - **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
   so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
   app; nothing is ever looked up online.

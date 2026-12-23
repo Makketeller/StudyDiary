@@ -22,13 +22,15 @@
                             </StackPanel>
                             <TextBlock Text="{Binding PdfLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </DockPanel>
+                        <TextBlock Text="Books and lecture slides work too. Save a PowerPoint as a PDF first." Classes="muted" FontSize="13"
+                                   IsVisible="{Binding !HasPdf}" />
                         <TextBlock Text="It is copied into your diary's folder. You no longer need the original." Classes="muted" FontSize="13"
                                    IsVisible="{Binding HasPdf}" />
                         <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
                                              IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                     <StackPanel Spacing="6">
-                        <TextBlock Text="BibTeX" Classes="muted" />
+                        <TextBlock Text="BibTeX, if you have it" Classes="muted" />
                         <TextBox Classes="framed" Text="{Binding BibTeX}" PlaceholderText="Paste it here" FontFamily="{StaticResource CodeFont}" FontSize="13"
                                  FontFeatures="-calt" AcceptsReturn="True" TextWrapping="Wrap" Height="180" AutomationProperties.Name="BibTeX" />
                         <TextBlock Text="No paper could be read from this. It is kept as it is, and you can write the title yourself."

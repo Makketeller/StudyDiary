@@ -90,7 +90,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
 
     /// <summary>What the page says while no paper is on it.</summary>
     public string EmptyPageText => !HasPapers
-        ? "Add what you read, a PDF, its BibTeX or both, and your entries can say which paper they came from."
+        ? "Papers, books, lecture slides: any PDF works. Read it here, and make entries straight from its pages."
         : Rows.IsEmpty ? "No paper matches."
         : "Choose a paper to see it here.";
 
