@@ -939,8 +939,25 @@ It stands above the question and the answer, because it works on both: on the on
 - **A link is read as people write one.** The `https://` may be missing, and a link with only one half
   filled in is still one when that half is the address.
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
-  and nothing else is added. The ready-made controls for Avalonia were tried and rejected: each brings
+  and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+
+### How formulas are read (DECIDED)
+
+- **`$…$` is a formula within a line, `$$…$$` one on lines of its own,** as in most markdown apps.
+  Chemistry is `\ce{…}` inside either.
+- **Money stays money.** The formula begins right after its first `$` and ends right before its last,
+  on the same line, and no digit follows. So "$5 and $6" is text, and "the $n$th level" has a formula.
+  `\$` is always a dollar sign.
+- **An unfinished formula takes nothing with it.** Until its closing `$$` is there it is ordinary text,
+  and an empty line ends the search for one, as it ends a formula in LaTeX.
+- **A formula that cannot be drawn is shown as typed,** marked, with the reason. Never in red.
+- **A formula copied out of an entry is LaTeX again.**
+- **Formulas take the colour of the text,** so they follow every theme. One that sets a colour itself
+  keeps it, except black, which a dark theme would hide.
+- **The preview is always there** while writing, title and body as the diary will show them, and typing
+  never waits for it.
+- **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
 
 ### Papers (DECIDED)
 
@@ -988,8 +1005,10 @@ Settled on mockups before any of it was built. Which release brings which part i
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
-  and the line between it and the answer can be dragged. The diary stays visible, dimmed, behind it. A new entry
-  that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
+  and a dashed line sets it apart from the tags, which are easily taken for it. The line between
+  question and answer can be dragged, and so can the one between text and preview. The diary stays
+  visible, dimmed, behind the sheet. A new entry that is cancelled keeps its words until the app
+  closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
   is the same size for every entry: its height must not hint at the answer. Tags come below the
