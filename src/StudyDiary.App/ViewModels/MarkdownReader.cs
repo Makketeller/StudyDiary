@@ -50,28 +50,104 @@ public static class MarkdownReader
         return new Reading(body).Parts(document);
     }
 
-    /// <summary>
-    /// The lines that have words on them, without the marks: what the diary's
-    /// list shows of an entry.
-    /// </summary>
-    public static IEnumerable<string> PlainLines(string body) =>
-        Read(body).SelectMany(PlainTexts)
-            .SelectMany(text => text.Split(
-                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
-
-    private static IEnumerable<string> PlainTexts(TextBlockPart part) => part switch
+    /// <summary>Where the formulas are, from first to last.</summary>
+    public static IEnumerable<FormulaPlace> FormulasIn(string text)
     {
-        ProsePart prose => [PlainText(prose.Pieces)],
-        HeadingPart heading => [PlainText(heading.Pieces)],
-        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PlainTexts),
-        QuotePart quote => quote.Parts.SelectMany(PlainTexts),
-        CodePart code => [code.Code],
-        FormulaPart formula => [formula.Latex],
+        ArgumentNullException.ThrowIfNull(text);
+
+        MarkdownDocument document;
+        try
+        {
+            document = Markdown.Parse(text, Pipeline);
+        }
+        catch (ArgumentException)
+        {
+            return [];
+        }
+
+        return document.Descendants().Select(PlaceOf).OfType<FormulaPlace>();
+
+        FormulaPlace? PlaceOf(MarkdownObject part)
+        {
+            switch (part)
+            {
+                case FormulaMarkdown.Within formula:
+                    var open = formula.Span.Start;
+                    var close = open + formula.Typed.Length;
+                    var marks = formula.Typed.StartsWith("$$", StringComparison.Ordinal) ? 2 : 1;
+                    return new(open, open + marks, close - marks, close);
+
+                case FormulaMarkdown.OnItsOwn { IsWhole: true } formula:
+                    var first = text.IndexOf("$$", formula.Span.Start, StringComparison.Ordinal);
+                    var last = text.LastIndexOf("$$", formula.Span.End, StringComparison.Ordinal);
+                    return new(first, first + 2, last, last + 2);
+
+                default:
+                    return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The lines that have something on them, without the marks that make them
+    /// a heading or a list: what the diary's list shows of an entry.
+    /// </summary>
+    public static IEnumerable<ImmutableArray<TextPiece>> Lines(string body) =>
+        Read(body).SelectMany(PiecesOf).SelectMany(LinesOf);
+
+    // A formula on lines of its own becomes one within a line.
+    private static IEnumerable<ImmutableArray<TextPiece>> PiecesOf(TextBlockPart part) => part switch
+    {
+        ProsePart prose => [prose.Pieces],
+        HeadingPart heading => [heading.Pieces],
+        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PiecesOf),
+        QuotePart quote => quote.Parts.SelectMany(PiecesOf),
+        CodePart code => [[new TextPiece(code.Code, TextStyle.Code)]],
+        FormulaPart formula => [[new TextPiece(formula.Typed.ReplaceLineEndings(" "), Latex: formula.Latex)]],
         _ => [],
     };
 
-    private static string PlainText(ImmutableArray<TextPiece> pieces) =>
-        string.Concat(pieces.Select(piece => piece.Text));
+    private static IEnumerable<ImmutableArray<TextPiece>> LinesOf(ImmutableArray<TextPiece> pieces)
+    {
+        var line = new List<TextPiece>();
+        foreach (var piece in pieces)
+        {
+            if (piece.Latex is not null)
+            {
+                line.Add(piece);
+                continue;
+            }
+
+            var texts = piece.Text.Split('\n');
+            line.Add(piece with { Text = texts[0] });
+            foreach (var text in texts.Skip(1))
+            {
+                if (Trimmed(line) is { Length: > 0 } ended)
+                    yield return ended;
+                line = [piece with { Text = text }];
+            }
+        }
+
+        if (Trimmed(line) is { Length: > 0 } last)
+            yield return last;
+    }
+
+    // Without the spaces at either end, which may be pieces of their own.
+    private static ImmutableArray<TextPiece> Trimmed(List<TextPiece> line)
+    {
+        var first = line.FindIndex(HasSomething);
+        if (first < 0)
+            return [];
+
+        var last = line.FindLastIndex(HasSomething);
+        if (line[first].Latex is null)
+            line[first] = line[first] with { Text = line[first].Text.TrimStart() };
+        if (line[last].Latex is null)
+            line[last] = line[last] with { Text = line[last].Text.TrimEnd() };
+        return [.. line[first..(last + 1)].Where(piece => piece.Text.Length > 0)];
+
+        static bool HasSomething(TextPiece piece) => !string.IsNullOrWhiteSpace(piece.Text);
+    }
 
     // One reading of one body, which it keeps to show parts of it as typed.
     private sealed class Reading(string body)
@@ -105,7 +181,9 @@ public static class MarkdownReader
             ParagraphBlock paragraph => new ProsePart(Pieces(paragraph.Inline)),
             ListBlock list => new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))]),
             QuoteBlock quote => new QuotePart(Parts(quote)),
-            CodeBlock code => new CodePart(code.Lines.ToString().ReplaceLineEndings("\n")),
+            CodeBlock code => new CodePart(
+                code.Lines.ToString().ReplaceLineEndings("\n"),
+                code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null),
             FormulaMarkdown.OnItsOwn { IsWhole: true } formula => new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula)),
             ThematicBreakBlock => new RulePart(),
             _ => new ProsePart([new TextPiece(AsTyped(block))]),

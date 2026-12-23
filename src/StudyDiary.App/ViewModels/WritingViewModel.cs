@@ -21,12 +21,16 @@ public abstract class WritingViewModel : ViewModelBase
     private string _body;
     private string _tags;
 
-    private protected WritingViewModel(string title, string body, string tags)
+    private protected WritingViewModel(string title, string body, string tags, SymbolsViewModel symbols)
     {
+        Symbols = symbols;
         _title = title;
         _body = body;
         _tags = tags;
     }
+
+    /// <summary>The symbol panel at the side.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     public string Title
     {

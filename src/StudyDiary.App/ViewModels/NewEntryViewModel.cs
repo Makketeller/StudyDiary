@@ -24,8 +24,8 @@ public sealed class NewEntryViewModel : WritingViewModel
     private readonly Action _closed;
 
     internal NewEntryViewModel(
-        IEntryStore store, TimeProvider clock, Action<Entry> added, Action closed)
-        : base(title: "", body: "", tags: "")
+        IEntryStore store, TimeProvider clock, SymbolsViewModel symbols, Action<Entry> added, Action closed)
+        : base(title: "", body: "", tags: "", symbols)
     {
         _store = store;
         _clock = clock;

@@ -32,6 +32,15 @@ public class ThemeShould
                 Contrast(pair.text, pair.background) >= ReadableContrast,
                 $"{pair.text} on {pair.background} is only {Contrast(pair.text, pair.background):0.00}."));
         Assert.True(Contrast(theme.OnAccent, theme.Accent) >= ReadableContrast);
+
+        // Code lies on Side, and on Soft while it is selected.
+        string[] codeBackgrounds = [theme.Side, theme.Soft];
+        string[] code = [theme.Code.Keyword, theme.Code.Text, theme.Code.Number];
+        Assert.All(
+            from background in codeBackgrounds from text in code select (text, background),
+            pair => Assert.True(
+                Contrast(pair.text, pair.background) >= ReadableContrast,
+                $"{pair.text} on {pair.background} is only {Contrast(pair.text, pair.background):0.00}."));
     }
 
     [Theory]

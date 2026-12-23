@@ -21,6 +21,13 @@ public partial class DiaryView : UserControl
     public DiaryView()
     {
         InitializeComponent();
+        // The list keeps the width it was dragged to, but in a window made
+        // smaller it may not push the entry out.
+        Panes.SizeChanged += (_, e) =>
+        {
+            var (list, entry) = (Panes.ColumnDefinitions[0], Panes.ColumnDefinitions[2]);
+            list.MaxWidth = Math.Max(list.MinWidth, e.NewSize.Width - entry.MinWidth);
+        };
     }
 
     // Coming back to the window is when someone would see yesterday called

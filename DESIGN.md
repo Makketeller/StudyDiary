@@ -924,10 +924,14 @@ The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered li
 Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
 It stands above the question and the answer, because it works on both: on the one written in last.
 
+**Nobody has to know markdown to use what it can do.** So the code button opens a list with every
+language the app colours, and inside a block it ticks the block's own: another one changes it, and the
+same one again takes the block away. Its key does what fits the text without asking.
+
 ### How an entry's markdown is read (DECIDED)
 
 - **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
-  chemistry as much as its answer does. The diary's list shows its words without the marks. Its
+  chemistry as much as its answer does. The diary's list draws it too, only smaller. Its
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
@@ -941,6 +945,11 @@ It stands above the question and the answer, because it works on both: on the on
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
   and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+- **Code is coloured when its language is named** after the ``` that opens it, and is plain otherwise.
+  The app never guesses one: a wrong guess colours wrongly. Keywords, strings, numbers and comments get
+  a colour and nothing else does, because the point is to read the code, not to check it.
+- **The app colours code itself too.** Of the libraries tried, TextMateSharp has no MATLAB, and
+  ColorCode takes MATLAB's transpose for the start of a string, so `x' * y'` came out half as text.
 
 ### How formulas are read (DECIDED)
 
@@ -957,7 +966,22 @@ It stands above the question and the answer, because it works on both: on the on
   keeps it, except black, which a dark theme would hide.
 - **The preview is always there** while writing, title and body as the diary will show them, and typing
   never waits for it.
-- **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
+- **The diary's list draws formulas too,** in the title and in the line under it. It is a list of short
+  lines, so a formula there is never taller than two of them: a taller one is drawn smaller. One that
+  cannot be drawn is shown as typed, and the entry's page says why.
+
+### The symbol panel (DECIDED)
+
+- **It writes what a person would have typed,** dollar signs and `\ce{…}` included where they are missing.
+  So nobody has to know LaTeX, and whoever looks at the text learns some.
+- **It goes on from what is there.** In a formula it adds to that formula. A power goes on what stands
+  before it, and what is selected fills the first blank.
+- **Tab goes to the next blank,** and after the last one out of the formula. Anywhere else Tab does what
+  it always does.
+- **Symbols are found by ordinary words,** such as "divide" for a fraction, and by their LaTeX. The
+  keyboard is enough: Ctrl+M, a word, Enter.
+- **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
+- **It is closed until asked for,** then stays as it was left until the app closes.
 
 ### Papers (DECIDED)
 
@@ -1002,7 +1026,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
-  entries, where one long page or a wall of cards does not.
+  entries, where one long page or a wall of cards does not. The line between the list and the entry
+  can be dragged, for longer titles or for more room to read.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between
@@ -1033,6 +1058,8 @@ change the look of the diary at times the user did not choose.
   a new screen is designed once.
 - **Every theme is readable:** at least 4.5:1 contrast between any text and what is behind it. A
   theme that cannot meet that is not shipped.
+- **Code has three colours of its own,** one set for the dark themes and one for the light. Taken from
+  the theme they would not differ from each other in Ink and Paper, which have no other colours.
 
 ### Tags, not decks
 

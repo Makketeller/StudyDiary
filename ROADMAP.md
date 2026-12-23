@@ -401,17 +401,18 @@ entry.
 
 Searchable panel of common LaTeX and mhchem commands; clicking inserts at the cursor with the
 cursor parked in the first blank. Extends the 0.7.0 toolbar rather than introducing a second
-mechanism.
+mechanism. How it behaves is in DESIGN §9. The diary's list draws formulas too, and can be made wider.
 
 *Done when:* write a fraction with a Greek letter in it, and a chemical reaction, using only the
 palette and without knowing the commands. Searching "fraction" finds `\frac`. After a click you can
-type straight into the first blank.
+type straight into the first blank. A title with a formula in it looks right in the list, and dragging
+the list's edge shows more of a long one.
 
 ### 0.10.0 — Syntax-highlighted code blocks.
 
-Fenced code with per-language highlighting. Separate from 0.7.0 because highlighting means
-another dependency (typically AvaloniaEdit / TextMate grammars) and it is pure polish on
-something that already works.
+Fenced code with per-language highlighting. Separate from 0.7.0 because it is pure polish on
+something that already works. It was expected to need another dependency, and does not: the usual
+one has no MATLAB, so the app colours code itself (DESIGN §9).
 
 *Done when:* a Python, a MATLAB and a C# block are each coloured for their language, readable in
 every theme. A block with no language, or one the app doesn't know, still shows as plain

@@ -29,6 +29,8 @@
         <StreamGeometry x:Key="IconNumbers">M10,6 H20 M10,12 H20 M10,18 H20 M4,5 L5.5,4 V9 M4,15.5 A1.5,1.5 0 0 1 7,15.5 C7,17 4,18 4,20 H7</StreamGeometry>
         <StreamGeometry x:Key="IconLink">M10,14 A4,4 0 0 0 16,14 L19,11 A4,4 0 0 0 13,5 L12,6 M14,10 A4,4 0 0 0 8,10 L5,13 A4,4 0 0 0 11,19 L12,18</StreamGeometry>
         <StreamGeometry x:Key="IconCode">M8,7 L3,12 L8,17 M16,7 L21,12 L16,17 M13.5,5 L10.5,19</StreamGeometry>
+        <!-- There is a list under this button. -->
+        <StreamGeometry x:Key="IconMore">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
     </Styles.Resources>
 
     <!-- Plain controls -->
@@ -291,6 +293,18 @@
         <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
         <Setter Property="Background" Value="{DynamicResource Side}" />
     </Style>
+    <Style Selector="Run.codeKeyword">
+        <Setter Property="Foreground" Value="{DynamicResource CodeKeyword}" />
+    </Style>
+    <Style Selector="Run.codeText">
+        <Setter Property="Foreground" Value="{DynamicResource CodeText}" />
+    </Style>
+    <Style Selector="Run.codeNumber">
+        <Setter Property="Foreground" Value="{DynamicResource CodeNumber}" />
+    </Style>
+    <Style Selector="Run.codeComment">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
     <Style Selector="Run.link">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         <Setter Property="TextDecorations" Value="Underline" />
@@ -332,14 +346,45 @@
     </Style>
 
     <!-- One of the formatting buttons over the text being written. -->
-    <Style Selector="Button.format">
+    <Style Selector=":is(Button).format">
         <Setter Property="MinWidth" Value="36" />
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="15" />
     </Style>
-    <Style Selector="Button.format /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector=":is(Button).format /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.format">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- One of the symbols: what it writes, over its name. -->
+    <Style Selector="Button.symbol">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.symbol views|Formula">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.symbol views|Formula > ratex|FormulaControl">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="TextBlock.name">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
     <!-- A key that does the same as the button it is on. -->
@@ -445,9 +490,19 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <!-- Except one that searches, which must look like a place to type. -->
+    <Style Selector="Border.search">
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.search:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- The line between two parts of a sheet, with a grip to show that it can
          be dragged. It is easier to hit than it looks. -->
-    <Style Selector="Border.sheet GridSplitter">
+    <Style Selector="GridSplitter">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Height="16">
@@ -457,7 +512,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+    <Style Selector="GridSplitter[ResizeDirection=Columns]">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Width="16">
@@ -467,7 +522,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
+    <Style Selector="GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
     </Style>
 
