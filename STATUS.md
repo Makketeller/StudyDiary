@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.8.0 built · **Tests:** 834 green · **Repo:** 318 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0, 0.8.0 and 0.9.0 built · **Tests:** 1317 green · **Repo:** 152 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after LaTeX and chemistry (0.8.0) in ROADMAP.
-- The golden profiles of 0.7.0 and 0.8.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
+- Everything after the symbol panel (0.9.0) in ROADMAP.
+- The golden profiles of 0.7.0, 0.8.0 and 0.9.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code
@@ -39,9 +39,19 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 **A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
 belongs on lines of its own, where it scrolls.
 
+**The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
+is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 ## Decided this session
+
+**0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
+ARCHITECTURE §6:
+
+- **A panel at the side of the sheet,** as in the mockups, opened by a button or Ctrl+M.
+- **Tab goes from blank to blank** and then out of the formula.
+- **RaTeX drops the last row of a matrix whose last place is empty.** `FormulaReader` works around it.
 
 **0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §3 and §6:
@@ -132,7 +142,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 **Use it.**
 
 **Try 0.7.0 and release it,** then 0.8.0, on Windows too: its formula library has never run on a
-Windows without Visual C++ installed. Then 0.9.0 (ROADMAP).
+Windows without Visual C++ installed. Then 0.9.0.
 
 Open, not blocking:
 

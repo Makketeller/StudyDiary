@@ -958,6 +958,19 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
   never waits for it.
 - **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
 
+### The symbol panel (DECIDED)
+
+- **It writes what a person would have typed,** dollar signs and `\ce{…}` included where they are missing.
+  So nobody has to know LaTeX, and whoever looks at the text learns some.
+- **It goes on from what is there.** In a formula it adds to that formula. A power goes on what stands
+  before it, and what is selected fills the first blank.
+- **Tab goes to the next blank,** and after the last one out of the formula. Anywhere else Tab does what
+  it always does.
+- **Symbols are found by ordinary words,** such as "divide" for a fraction, and by their LaTeX. The
+  keyboard is enough: Ctrl+M, a word, Enter.
+- **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
+- **It is closed until asked for,** then stays as it was left until the app closes.
+
 ### Papers (DECIDED)
 
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
