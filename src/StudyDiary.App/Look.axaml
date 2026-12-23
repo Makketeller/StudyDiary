@@ -488,7 +488,7 @@
 
     <!-- The line between two parts of a sheet, with a grip to show that it can
          be dragged. It is easier to hit than it looks. -->
-    <Style Selector="Border.sheet GridSplitter">
+    <Style Selector="GridSplitter">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Height="16">
@@ -498,7 +498,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+    <Style Selector="GridSplitter[ResizeDirection=Columns]">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Width="16">
@@ -508,7 +508,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
+    <Style Selector="GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
     </Style>
 

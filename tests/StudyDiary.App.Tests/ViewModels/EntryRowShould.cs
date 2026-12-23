@@ -33,8 +33,17 @@ public class EntryRowShould
     {
         var row = await ARow(title, body);
 
-        Assert.Equal(headline, row.Headline);
-        Assert.Equal(preview, row.Preview);
+        Assert.Equal(headline, TextOf(row.Headline));
+        Assert.Equal(preview, TextOf(row.Preview));
+    }
+
+    [Fact]
+    public async Task KeepItsFormulasForTheListToDraw()
+    {
+        var row = await ARow("What is $E$?", "$$mc^2$$");
+
+        Assert.Equal([new("What is "), new("$E$", Latex: "E"), new("?")], row.Headline);
+        Assert.Equal([new("$$mc^2$$", Latex: "mc^2")], row.Preview);
     }
 
     [Theory]
@@ -53,6 +62,8 @@ public class EntryRowShould
     [Fact]
     public async Task NameTheDayInFull() =>
         Assert.Equal("Tuesday 22 December 2026", (await ARow("Q", "A")).Day);
+
+    private static string TextOf(IEnumerable<TextPiece> pieces) => string.Concat(pieces.Select(piece => piece.Text));
 
     // Made the way the app makes one: by the diary.
     private static async Task<EntryRow> ARow(string title, string body)
