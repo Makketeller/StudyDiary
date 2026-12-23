@@ -50,9 +50,11 @@ public partial class PassageEntryView : UserControl
     private void ShowPicture()
     {
         var old = Picture.Source as Bitmap;
-        Picture.Source = _writing?.Picture is { } picture
+        var image = _writing?.Picture is { } picture
             ? ImageReader.Read(new MemoryStream(picture), GreatestWidth)
             : null;
+        Picture.Source = image?.Bitmap;
+        Picture.MaxWidth = image?.Width ?? double.PositiveInfinity;
         old?.Dispose();
     }
 }

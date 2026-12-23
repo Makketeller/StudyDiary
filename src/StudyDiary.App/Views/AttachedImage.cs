@@ -51,15 +51,15 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
     private async void Load()
     {
         // A large photo takes a while to read, and the window must not wait.
-        var (bitmap, problem) = await Task.Run(Read);
+        var (image, problem) = await Task.Run(Read);
         if (!_isOnScreen || _bitmap is not null)
         {
-            bitmap?.Dispose();
+            image?.Bitmap.Dispose();
             return;
         }
 
-        _bitmap = bitmap;
-        Child = bitmap is null ? Note(problem) : Picture(bitmap);
+        _bitmap = image?.Bitmap;
+        Child = image is null ? Note(problem) : Picture(image);
     }
 
     // A picture on screen takes megabytes, so it goes at once and does not
@@ -76,7 +76,7 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
         _bitmap = null;
     }
 
-    private (Bitmap? Bitmap, string Problem) Read()
+    private (ShownImage? Image, string Problem) Read()
     {
         try
         {
@@ -91,12 +91,13 @@ public sealed class AttachedImage(ImagePart part, IAttachments attachments) : De
         }
     }
 
-    private Image Picture(Bitmap bitmap)
+    private Image Picture(ShownImage image)
     {
         // Never larger than it is, which would only blur it.
         var picture = new Image
         {
-            Source = bitmap,
+            Source = image.Bitmap,
+            MaxWidth = image.Width,
             Stretch = Stretch.Uniform,
             StretchDirection = StretchDirection.DownOnly,
             HorizontalAlignment = HorizontalAlignment.Left,

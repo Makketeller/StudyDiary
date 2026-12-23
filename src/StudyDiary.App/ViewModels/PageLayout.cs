@@ -97,12 +97,18 @@ public sealed class PageLayout
         return new((x - place.Left) / _scale, (y - place.Top) / _scale);
     }
 
-    /// <summary>The place in the paper at a height on screen.</summary>
-    public (int Page, double Down) PlaceAt(double y)
+    /// <summary>
+    /// The page being read in a window onto the pages, and how far down it the
+    /// window begins, which is less than 0 when that is above it.
+    /// </summary>
+    public (int Page, double Down) PlaceIn(double top, double height)
     {
-        var page = PageAt(y);
+        // The one a third down: a strip of the page before is no reading, and
+        // neither is the start of the next at the bottom. A short last page can
+        // never come that high.
+        var page = top + height >= Height - 1 ? _pages.Length : PageAt(top + height / 3);
         var place = PlaceOf(page);
-        return (page, (y - place.Top) / place.Height);
+        return (page, (top - place.Top) / place.Height);
     }
 
     /// <summary>The height on screen of a place in the paper.</summary>

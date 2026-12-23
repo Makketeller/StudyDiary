@@ -9,9 +9,10 @@
 namespace StudyDiary.Data;
 
 /// <summary>Where someone is in a paper.</summary>
-/// <param name="Page">Counted from 1.</param>
+/// <param name="Page">The page being read, counted from 1.</param>
 /// <param name="Down">
-/// How far down that page the window begins: 0 at its top, 1 at its end.
+/// How far down that page the window begins: 0 at its top, 1 at its end, and
+/// less than 0 when some of the page before is still in view.
 /// </param>
 /// <param name="Zoom">1 for the size on paper, or null for as wide as fits.</param>
 public sealed record ReadingPlace(int Page, double Down = 0, double? Zoom = null);

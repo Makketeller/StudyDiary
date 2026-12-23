@@ -205,9 +205,7 @@ public partial class ReaderView : UserControl
         if (_isMoving || _reader is null || Pages.Layout is not { } layout)
             return;
 
-        var (page, down) = layout.PlaceAt(Scroller.Offset.Y);
-        // The end of a page may be all there is of it. What is read is then
-        // the next, but the place stays exact.
+        var (page, down) = layout.PlaceIn(Scroller.Offset.Y, Scroller.Viewport.Height);
         _reader.Place = _reader.Place with { Page = page, Down = down };
         _still.Stop();
         _still.Start();

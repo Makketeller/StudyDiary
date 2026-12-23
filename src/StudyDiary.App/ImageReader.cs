@@ -25,7 +25,7 @@ internal static class ImageReader
     private const long MostPixels = 250_000_000;
 
     /// <summary>Null when it is no image that can be read.</summary>
-    public static Bitmap? Read(Stream file, int greatestWidth)
+    public static ShownImage? Read(Stream file, int greatestWidth)
     {
         var content = new MemoryStream();
         file.CopyTo(content);
@@ -34,14 +34,13 @@ internal static class ImageReader
         if (pixels is null)
             return null;
 
-        // A picture that says it is finer than a screen is shown at the size it
-        // means, with all its pixels for a screen that has them.
-        var density = PngPicture.WidthOf(content.ToArray()) is { } width
-            ? Math.Max(96, 96 * pixels.Width / width)
-            : 96;
-        return new Bitmap(
+        var bitmap = new Bitmap(
             PixelFormat.Bgra8888, AlphaFormat.Premul, pixels.GetPixels(),
-            new PixelSize(pixels.Width, pixels.Height), new Vector(density, density), pixels.RowBytes);
+            new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), pixels.RowBytes);
+        // A picture that says it is finer than a screen is shown at the size it
+        // means, with all its pixels for a screen that has them. One that says
+        // it is coarser is not blown up.
+        return new(bitmap, Math.Min(pixels.Width, PngPicture.WidthOf(content.ToArray()) ?? pixels.Width));
     }
 
     internal static SKBitmap? ReadPixels(Stream file, int greatestWidth)
@@ -89,3 +88,9 @@ internal static class ImageReader
         _ => SKMatrix.Identity,
     };
 }
+
+/// <summary>An image for the screen.</summary>
+/// <param name="Width">
+/// How wide it is meant to be shown at most. The bitmap can have more pixels.
+/// </param>
+internal sealed record ShownImage(Bitmap Bitmap, double Width);
