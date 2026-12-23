@@ -151,6 +151,21 @@ public class DiaryViewModelSourcesShould : PaperTests
     }
 
     [Fact]
+    public async Task OpenOneBoxAtATimeOnThePage()
+    {
+        var diary = await ADiary([AnEntry("Why?")], _edge);
+
+        diary.StartSourcing();
+        Assert.False(diary.CanAddSource);
+        diary.StartTagging();
+        Assert.Null(diary.Sourcing);
+        Assert.True(diary.CanAddSource);
+
+        diary.StartSourcing();
+        Assert.Null(diary.Tagging);
+    }
+
+    [Fact]
     public async Task ForgetAHalfGivenSourceWhenAnotherEntryIsChosen()
     {
         var diary = await ADiary([AnEntry("One"), AnEntry("Two", daysAgo: 1)], _edge);
