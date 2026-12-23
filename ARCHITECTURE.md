@@ -948,8 +948,8 @@ place. Both work on copies, so no entry changes before it is saved. An edit that
 writes nothing and leaves `ModifiedAt` alone. A cancelled new entry keeps its words for the next time
 the sheet opens, until the app closes.
 
-**Markdown is read by a view model class and drawn by a view.** `MarkdownReader` turns a body into
-`TextBlockPart`s, plain records that say what each part is. Only it and `FormulaMarkdown`, which teaches
+**Markdown is read by a view model class and drawn by a view.** `MarkdownReader` turns a title or
+a body into `TextBlockPart`s, plain records that say what each part is. Only it and `FormulaMarkdown`, which teaches
 Markdig what a formula is, name Markdig.
 What an entry comes to on the page is therefore tested without a window. `EntryText` makes one control
 for each part and gives it a class, and `Look.axaml` says how that class looks, so entries follow

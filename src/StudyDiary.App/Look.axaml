@@ -218,14 +218,34 @@
         <Setter Property="LineHeight" Value="22" />
     </Style>
     <!-- Lines with formulas in them are as far apart as others, but a tall
-         formula makes its line taller. -->
+         formula makes its line taller. So the usual height is what the font
+         itself takes, 1.21 of its size, and the rest as spacing, half of it
+         moved from below to above. -->
     <Style Selector=":is(TextBlock).formulas">
         <Setter Property="LineHeight" Value="NaN" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.reading, :is(TextBlock).formulas.heading3">
         <Setter Property="LineSpacing" Value="7.4" />
         <Setter Property="Margin" Value="0,3.7,0,-3.7" />
     </Style>
+    <Style Selector=":is(TextBlock).formulas.heading2">
+        <Setter Property="LineSpacing" Value="5.0" />
+        <Setter Property="Margin" Value="0,2.5,0,-2.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.heading1">
+        <Setter Property="LineSpacing" Value="3.4" />
+        <Setter Property="Margin" Value="0,1.7,0,-1.7" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.title">
+        <Setter Property="LineSpacing" Value="2.5" />
+        <Setter Property="Margin" Value="0,1.25,0,-1.25" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.question">
+        <Setter Property="LineSpacing" Value="2.7" />
+        <Setter Property="Margin" Value="0,1.35,0,-1.35" />
+    </Style>
     <!-- The letters of the formula fonts are smaller than Inter's, so they
-         are set larger to look the same. -->
+         are set 1.2 times larger to look the same. -->
     <Style Selector="views|Formula > ratex|FormulaControl">
         <Setter Property="FontSize" Value="20.5" />
     </Style>
@@ -234,6 +254,12 @@
     </Style>
     <Style Selector=":is(TextBlock).heading2 ratex|FormulaControl">
         <Setter Property="FontSize" Value="23" />
+    </Style>
+    <Style Selector="StackPanel.title ratex|FormulaControl">
+        <Setter Property="FontSize" Value="31" />
+    </Style>
+    <Style Selector="StackPanel.question ratex|FormulaControl">
+        <Setter Property="FontSize" Value="36" />
     </Style>
     <Style Selector="Border.formula views|Formula">
         <!-- Room for the scroll bar, which would lie on the formula. -->

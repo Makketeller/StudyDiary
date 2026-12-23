@@ -37,6 +37,7 @@ public partial class WritingView : UserControl
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
         Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
 
+        TitleBox.TextChanged += (_, _) => PreviewSoon();
         BodyBox.TextChanged += (_, _) => PreviewSoon();
     }
 
@@ -57,6 +58,7 @@ public partial class WritingView : UserControl
         Dispatcher.UIThread.Post(() =>
         {
             _isPreviewWaiting = false;
+            PreviewTitle.Text = TitleBox.Text;
             PreviewText.Text = BodyBox.Text;
             // Its new height is known once it has been laid out.
             Dispatcher.UIThread.Post(FollowInPreview, DispatcherPriority.Background);
@@ -72,7 +74,8 @@ public partial class WritingView : UserControl
         if (length == 0 || Preview.Extent.Height <= page)
             return;
 
-        var place = Preview.Extent.Height * BodyBox.CaretIndex / length;
+        var body = PreviewText.Bounds;
+        var place = TitleBox.IsFocused ? 0 : body.Top + body.Height * BodyBox.CaretIndex / length;
         if (place < Preview.Offset.Y + page * 0.1 || place > Preview.Offset.Y + page * 0.9)
             Preview.Offset = new Vector(0, Math.Clamp(place - page / 2, 0, Preview.Extent.Height - page));
     }
@@ -84,27 +87,31 @@ public partial class WritingView : UserControl
         ToolTip.SetTip(button, $"{name} ({gesture})");
         AutomationProperties.SetName(button, name);
 
-        button.Click += (_, _) => Apply(format);
-        BodyBox.KeyDown += (_, e) =>
+        // A button takes no focus, so the box being written in still has it.
+        button.Click += (_, _) => Apply(TitleBox.IsFocused ? TitleBox : BodyBox, format);
+        TitleBox.KeyDown += OnKeyDown;
+        BodyBox.KeyDown += OnKeyDown;
+
+        void OnKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Handled || !gesture.Matches(e))
                 return;
 
-            Apply(format);
+            Apply((TextBox)sender!, format);
             e.Handled = true;
-        };
+        }
     }
 
     // Only the part that differs is typed over, as one step, so Ctrl+Z takes
     // back exactly what the button did.
-    private void Apply(Func<SelectedText, SelectedText> format)
+    private static void Apply(TextBox box, Func<SelectedText, SelectedText> format)
     {
-        var old = BodyBox.Text ?? "";
+        var old = box.Text ?? "";
         // A selection made backwards has its start after its end.
         var made = format(new(
             old,
-            Math.Min(BodyBox.SelectionStart, BodyBox.SelectionEnd),
-            Math.Max(BodyBox.SelectionStart, BodyBox.SelectionEnd)));
+            Math.Min(box.SelectionStart, box.SelectionEnd),
+            Math.Max(box.SelectionStart, box.SelectionEnd)));
 
         var shorter = Math.Min(old.Length, made.Text.Length);
         var before = 0;
@@ -114,11 +121,13 @@ public partial class WritingView : UserControl
         while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
             after++;
 
-        BodyBox.Focus();
-        BodyBox.SelectionStart = before;
-        BodyBox.SelectionEnd = old.Length - after;
-        BodyBox.SelectedText = made.Text[before..(made.Text.Length - after)];
-        BodyBox.SelectionStart = made.Start;
-        BodyBox.SelectionEnd = made.End;
+        box.Focus();
+        box.SelectionStart = before;
+        box.SelectionEnd = old.Length - after;
+        box.SelectedText = made.Text[before..(made.Text.Length - after)];
+        // The cursor first, which empties the selection. Left behind, it would
+        // make the End key and then Shift+Home select from the wrong place.
+        box.CaretIndex = made.End;
+        box.SelectionStart = made.Start;
     }
 }

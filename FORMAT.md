@@ -34,7 +34,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | Key | Value |
 |---|---|
 | `id` | The entry's id. No two entries share one. |
-| `title` | Text, often a question. It may hold line breaks, and may be empty if `body` is not. |
+| `title` | Text, often a question, in markdown like `body`. It may hold line breaks, and may be empty if `body` is not. |
 | `body` | Text, often the answer, in markdown (CommonMark), where a single line break is kept as one. Plain text before `schemaVersion` 7. From 8 on, `$…$` within a line and `$$…$$` on lines of its own hold a formula in LaTeX, chemistry as `\ce{…}` (mhchem). It may be empty if `title` is not. |
 | `createdOn` | The day it was written, by the clock on the wall where it was written. |
 | `createdAt` | The moment it was written. |

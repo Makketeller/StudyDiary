@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.8.0 built · **Tests:** 832 green · **Repo:** 310 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.8.0 built · **Tests:** 834 green · **Repo:** 318 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -49,10 +49,10 @@ in ARCHITECTURE §3 and §6:
 - **RaTeX draws, and the release builds its Windows library,** so nothing needs installing.
 - **`$…$` and `$$…$$`,** with rules that keep amounts of money as text.
 - **The preview stands beside the text** at all times, and the sheet is wider for it.
-- **The text box shows what was typed:** the font no longer turns `->` into an arrow there.
-- **Titles are still plain text,** so a formula in a question is not drawn.
+- **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
+- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
 
-**0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
 - **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in
