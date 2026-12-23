@@ -82,7 +82,9 @@ public partial class WritingView : UserControl
         BodyBox.SelectionStart = before;
         BodyBox.SelectionEnd = old.Length - after;
         BodyBox.SelectedText = made.Text[before..(made.Text.Length - after)];
+        // The cursor first, which empties the selection. Left behind, it would
+        // make the End key and then Shift+Home select from the wrong place.
+        BodyBox.CaretIndex = made.End;
         BodyBox.SelectionStart = made.Start;
-        BodyBox.SelectionEnd = made.End;
     }
 }
