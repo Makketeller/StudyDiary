@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -20,6 +21,8 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    private bool _isPreviewWaiting;
+
     public WritingView()
     {
         InitializeComponent();
@@ -33,12 +36,45 @@ public partial class WritingView : UserControl
         Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
         Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
+
+        BodyBox.TextChanged += (_, _) => PreviewSoon();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FocusOnce.Shown(TitleBox);
+    }
+
+    // Typing goes before drawing: the preview waits until no key does, and is
+    // then drawn once for all of them.
+    private void PreviewSoon()
+    {
+        if (_isPreviewWaiting)
+            return;
+
+        _isPreviewWaiting = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _isPreviewWaiting = false;
+            PreviewText.Text = BodyBox.Text;
+            // Its new height is known once it has been laid out.
+            Dispatcher.UIThread.Post(FollowInPreview, DispatcherPriority.Background);
+        }, DispatcherPriority.Background);
+    }
+
+    // Keeps what is being written in sight. Where it is drawn is guessed from
+    // how far into the text it is, so nothing moves while it is well in view.
+    private void FollowInPreview()
+    {
+        var length = BodyBox.Text?.Length ?? 0;
+        var page = Preview.Viewport.Height;
+        if (length == 0 || Preview.Extent.Height <= page)
+            return;
+
+        var place = Preview.Extent.Height * BodyBox.CaretIndex / length;
+        if (place < Preview.Offset.Y + page * 0.1 || place > Preview.Offset.Y + page * 0.9)
+            Preview.Offset = new Vector(0, Math.Clamp(place - page / 2, 0, Preview.Extent.Height - page));
     }
 
     private void Offer(

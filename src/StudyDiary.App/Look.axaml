@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ratex="using:RaTeX.Avalonia"
+        xmlns:views="using:StudyDiary.App.Views">
     <!-- The one shared look (DESIGN §10): fonts, sizes, spacing and icons. A
          view asks for a role by class, such as Classes="accent", and never
          names a size or a colour of its own. The first half styles plain
@@ -214,6 +216,44 @@
         <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="LineHeight" Value="22" />
+    </Style>
+    <!-- Lines with formulas in them are as far apart as others, but a tall
+         formula makes its line taller. -->
+    <Style Selector=":is(TextBlock).formulas">
+        <Setter Property="LineHeight" Value="NaN" />
+        <Setter Property="LineSpacing" Value="7.4" />
+        <Setter Property="Margin" Value="0,3.7,0,-3.7" />
+    </Style>
+    <!-- The letters of the formula fonts are smaller than Inter's, so they
+         are set larger to look the same. -->
+    <Style Selector="views|Formula > ratex|FormulaControl">
+        <Setter Property="FontSize" Value="20.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).heading1 ratex|FormulaControl">
+        <Setter Property="FontSize" Value="26.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).heading2 ratex|FormulaControl">
+        <Setter Property="FontSize" Value="23" />
+    </Style>
+    <Style Selector="Border.formula views|Formula">
+        <!-- Room for the scroll bar, which would lie on the formula. -->
+        <Setter Property="Margin" Value="0,2,0,12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <!-- A formula with something wrong in it, shown as it was typed. -->
+    <Style Selector="StackPanel.problem">
+        <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Run.problem">
+        <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+        <Setter Property="TextDecorations">
+            <TextDecorationCollection>
+                <TextDecoration Location="Underline" StrokeThicknessUnit="Pixel" StrokeThickness="1.5" StrokeDashArray="3,2" />
+            </TextDecorationCollection>
+        </Setter>
     </Style>
     <Style Selector="Run.bold">
         <Setter Property="FontWeight" Value="SemiBold" />
