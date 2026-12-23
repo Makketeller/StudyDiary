@@ -189,6 +189,64 @@ public class LookBackViewModelShould : PaperTests
         Assert.Equal(expected, page.EntriesOfTheDay[0].RepeatsTitle);
     }
 
+    // While it is read
+
+    [Fact]
+    public async Task StayAsItIsReadWhenAnotherEntryComes()
+    {
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")]);
+        var page = diary.LookBack;
+        page.EntriesOfTheDay[0].Toggle();
+        page.StillWithYou[0].Toggle();
+        var announced = Announced(page);
+
+        diary.Entries.Insert(0, AnEntry("New"));
+
+        Assert.True(page.EntriesOfTheDay[0].IsOpen);
+        Assert.True(page.StillWithYou[0].IsOpen);
+        // The view goes to the top of the page with every date it hears of.
+        Assert.DoesNotContain(nameof(page.Date), announced);
+        Assert.Contains(nameof(page.SinceText), announced);
+    }
+
+    [Fact]
+    public async Task StayAsItIsReadOverAReview()
+    {
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AnEntry("Day too", daysAgo: AYear)]);
+        var page = diary.LookBack;
+        page.EntriesOfTheDay[1].Toggle();
+        var announced = Announced(page);
+
+        diary.StartReview();
+        ((ReviewViewModel)diary.Session!).Finish();
+
+        Assert.Equal([false, true], page.EntriesOfTheDay.Select(row => row.IsOpen));
+        Assert.DoesNotContain(nameof(page.Date), announced);
+    }
+
+    [Fact]
+    public async Task FoldEverythingForTheNextVisit()
+    {
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")]);
+        diary.LookBack.EntriesOfTheDay[0].Toggle();
+        diary.LookBack.StillWithYou[0].Toggle();
+
+        for (var i = 0; i < 2; i++)
+        {
+            diary.ShowWholeDiary();
+            diary.OpenLookBack();
+            Assert.DoesNotContain(
+                diary.LookBack.EntriesOfTheDay.Concat(diary.LookBack.StillWithYou), row => row.IsOpen);
+        }
+    }
+
+    private static List<string?> Announced(LookBackViewModel page)
+    {
+        var names = new List<string?>();
+        page.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+        return names;
+    }
+
     // Still with you
 
     [Fact]
