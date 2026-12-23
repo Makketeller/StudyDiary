@@ -15,6 +15,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="RaTeX.Avalonia" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>

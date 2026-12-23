@@ -29,7 +29,14 @@
   and the access approach (raw `Microsoft.Data.Sqlite` vs an ORM) gets weighed against the
   dependency-cost rule at that point, not now.
 - **Markdown: Markdig** — reads markdown into a tree and draws nothing. No dependencies of its own,
-  BSD-2-Clause, in use since 2016. One class names it (§6), so replacing it is a change to that class.
+  BSD-2-Clause, in use since 2016. Two classes name it (§6), so replacing it is a change to those.
+- **Formulas: RaTeX** — lays out LaTeX and mhchem. The engine is a native library written in Rust;
+  `RaTeX` calls it from .NET and `RaTeX.Avalonia` draws the result with the KaTeX fonts, all MIT or
+  OFL. It is young: 1.0.0 is from October 2026, and the .NET part has one author. It was chosen all the
+  same because nothing else for Avalonia draws `\ce` (DESIGN §9). `FormulaReaderShould` holds what an
+  entry is promised, so a new version that breaks it fails a test. Before it was taken in, 150,000
+  random formulas and ones nested 10,000 deep were tried: each was drawn or refused, none ended the
+  app. Neither library imports a network function.
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects and namespace root. The *product* name
@@ -136,6 +143,16 @@ GitHub runs two workflows, files in `.github/workflows/` that say what to do and
 - **`release.yml`** is started by hand. It runs the tests, builds both files and leaves a *draft*
   release. Publishing stays a person's decision, because a published file can't be taken back from
   whoever downloaded it.
+
+**The formula engine's Windows library is built by the release itself,** from the same pinned source,
+lock file and compiler as the one in the package. That one needs `VCRUNTIME140.dll`, which a fresh
+Windows lacks, and the promise is nothing to install. Shipping Microsoft's file beside a GPL app is a
+licence question; one compiler switch, `crt-static`, puts the few functions needed inside the library.
+`packaging/windows/build-ratex.ps1` does it and stops if the result still needs the file. The formula
+tests then run against it. A local build on Windows uses the package's own library.
+
+**`packaging/THIRD-PARTY-NOTICES.txt` goes with every release,** because the licences of what is inside
+the files ask for it. A new dependency adds its own text.
 
 A release built this way comes from committed code on a clean machine, not from whatever happened to
 be on a laptop. The version is read from `StudyDiary.App.csproj`, so it is written down once.
@@ -931,12 +948,23 @@ place. Both work on copies, so no entry changes before it is saved. An edit that
 writes nothing and leaves `ModifiedAt` alone. A cancelled new entry keeps its words for the next time
 the sheet opens, until the app closes.
 
-**Markdown is read by a view model class and drawn by a view.** `MarkdownReader` turns a title or a body into
-`TextBlockPart`s, plain records that say what each part is, and is the only class that names Markdig.
+**Markdown is read by a view model class and drawn by a view.** `MarkdownReader` turns a title or
+a body into `TextBlockPart`s, plain records that say what each part is. Only it and `FormulaMarkdown`, which teaches
+Markdig what a formula is, name Markdig.
 What an entry comes to on the page is therefore tested without a window. `EntryText` makes one control
 for each part and gives it a class, and `Look.axaml` says how that class looks, so entries follow
 every theme. Paragraphs after each other are one part, because a selection cannot leave its control.
 `LinkedText` is Avalonia's selectable text with links in it, found by where their words are drawn.
+
+**`FormulaReader` is the only class that calls the formula engine.** It gives back a layout or the reason
+there is none, and catches what a library outside .NET can do wrong, such as not being there at all.
+`Formula` draws the layout in the colour around it. A drawn formula takes one place in a line of text,
+so `LinkedText` remembers what was typed there, for copying.
+
+**The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
+only those between the first and the last difference; making every control anew took 35 ms a key in an
+entry with fifteen formulas, and this takes 3. The preview is also drawn at a lower priority than keys
+are handled, so several quick ones are drawn once.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each

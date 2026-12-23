@@ -958,8 +958,25 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 - **A link is read as people write one.** The `https://` may be missing, and a link with only one half
   filled in is still one when that half is the address.
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
-  and nothing else is added. The ready-made controls for Avalonia were tried and rejected: each brings
+  and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+
+### How formulas are read (DECIDED)
+
+- **`$…$` is a formula within a line, `$$…$$` one on lines of its own,** as in most markdown apps.
+  Chemistry is `\ce{…}` inside either.
+- **Money stays money.** The formula begins right after its first `$` and ends right before its last,
+  on the same line, and no digit follows. So "$5 and $6" is text, and "the $n$th level" has a formula.
+  `\$` is always a dollar sign.
+- **An unfinished formula takes nothing with it.** Until its closing `$$` is there it is ordinary text,
+  and an empty line ends the search for one, as it ends a formula in LaTeX.
+- **A formula that cannot be drawn is shown as typed,** marked, with the reason. Never in red.
+- **A formula copied out of an entry is LaTeX again.**
+- **Formulas take the colour of the text,** so they follow every theme. One that sets a colour itself
+  keeps it, except black, which a dark theme would hide.
+- **The preview is always there** while writing, title and body as the diary will show them, and typing
+  never waits for it.
+- **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
 
 ### Papers (DECIDED)
 
