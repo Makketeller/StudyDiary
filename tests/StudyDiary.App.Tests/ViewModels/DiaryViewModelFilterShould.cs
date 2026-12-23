@@ -236,7 +236,7 @@ public class DiaryViewModelFilterShould
         var back = AnEntry("Back", Now.AddHours(-5), "physics");
         var keeper = new FakeDiaryKeeper();
         keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
-        keeper.LostEntries.Add(new LostEntryOffer(back, () => Task.CompletedTask));
+        keeper.LostEntries.Add(new LostEntryOffer(back, Paper: null, () => Task.CompletedTask));
         var diary = await ADiary(keeper);
         diary.ShowTag(new Tag("physics"));
         await diary.OpenYourDataAsync();

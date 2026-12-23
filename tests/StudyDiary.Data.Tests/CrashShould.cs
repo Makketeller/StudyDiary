@@ -201,6 +201,28 @@ public class CrashShould
             await RequireOneOfAsync(profile, ["Old"]);
         });
 
+    // Every copy of a paper with a paper's name is a whole one, or a restore
+    // would hand back half a paper.
+    [Fact]
+    public Task LeaveNoHalfAPaperBesideTheBackups() => AtEveryStepAsync(
+        async profile =>
+        {
+            var store = await profile.CreateWithAsync("Old");
+            await store.AddPaperAsync(TestProfile.APaper(await profile.AddPdfAsync()));
+            return () => store.BackUpAutomaticallyAsync(profile.Chosen);
+        },
+        async profile =>
+        {
+            foreach (var file in Directory.GetFiles(profile.Chosen, "*.pdf", SearchOption.AllDirectories))
+                Assert.Equal(TestProfile.APdf(), File.ReadAllBytes(file));
+
+            // Nor a backup without the paper it names.
+            if (AutomaticBackups.AllIn(profile.Chosen).Count > 0)
+                Assert.Single(Directory.GetFiles(profile.Chosen, "*.pdf", SearchOption.AllDirectories));
+
+            await RequireOneOfAsync(profile, ["Old"]);
+        });
+
     [Fact]
     public Task LeaveSettingsThatCanBeReadWhenItHitsAChangeOfThem() => AtEveryStepAsync(
         async profile =>

@@ -145,7 +145,8 @@ public class DayLogStoreShould : IDisposable
         Assert.Equal(
             new OutsideChange(
                 Entries: new(Gone: 0, Added: 0, Changed: 0),
-                DayLogs: new(Gone: 1, Added: 0, Changed: 1)),
+                DayLogs: new(Gone: 1, Added: 0, Changed: 1),
+                Papers: new(Gone: 0, Added: 0, Changed: 0)),
             (await _profile.OpenAsync()).Change);
     }
 
@@ -191,6 +192,18 @@ public class DayLogStoreShould : IDisposable
         Assert.Equal(
             ["2026-12-22.md", "2026-12-24.md"],
             Directory.GetFiles(folder).Select(path => Path.GetFileName(path)).Order());
+    }
+
+    [Fact]
+    public async Task ExportTheImagesOfThePosts()
+    {
+        var store = await _profile.CreateAsync();
+        var image = await _profile.AddImageAsync();
+        await store.AddDayLogAsync(APost($"![plot.png]({image})"));
+
+        var folder = await store.ExportLogAsync(_profile.Chosen);
+
+        Assert.Equal(TestProfile.AnImage(), File.ReadAllBytes(Path.Combine(folder, image)));
     }
 
     [Fact]

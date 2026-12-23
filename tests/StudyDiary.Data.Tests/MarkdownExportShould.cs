@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.Data.Tests;
 
@@ -21,9 +22,12 @@ public class MarkdownExportShould : IDisposable
     private static Entry Titled(string title, string body = "A body.") =>
         Entry.Create(title, body, new DateOnly(2026, 12, 22), TestProfile.Start);
 
+    private static string TextOf(Entry entry, params Paper[] papers) =>
+        MarkdownExport.TextOf(entry, papers.ToDictionary(paper => paper.Id));
+
     private async Task<string[]> ExportedNamesAsync(params Entry[] entries)
     {
-        var folder = await MarkdownExport.WriteAsync(_profile.Chosen, entries, Attachments, _profile.Clock);
+        var folder = await MarkdownExport.WriteAsync(_profile.Chosen, entries, [], Attachments, _profile.Clock);
         return [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)).Order()];
     }
 
@@ -35,17 +39,30 @@ public class MarkdownExportShould : IDisposable
 
         Assert.Equal(
             "# Bloch's theorem\n\n2026-12-22\n\n#physics #exam-january\n\nLine one\n\n$e^{ikR}$\n",
-            MarkdownExport.TextOf(entry));
+            TextOf(entry));
+    }
+
+    [Fact]
+    public void NameTheSource()
+    {
+        var paper = TestProfile.APaper();
+        var entry = Titled("Q", "A");
+
+        entry.SetSource(Source.From(paper.Id, page: 3));
+        Assert.Equal("# Q\n\n2026-12-22\n\nSource: Author 2024, Edge transport, p. 3\n\nA\n", TextOf(entry, paper));
+
+        entry.SetSource(Source.FromDeleted("Author 2024, Edge transport"));
+        Assert.Contains("\n\nSource: Author 2024, Edge transport\n\n", TextOf(entry));
     }
 
     [Fact]
     public void LeaveOutWhatAnEntryDoesNotHave() =>
-        Assert.Equal("2026-12-22\n\nOnly a body\n", MarkdownExport.TextOf(Titled("", "Only a body")));
+        Assert.Equal("2026-12-22\n\nOnly a body\n", TextOf(Titled("", "Only a body")));
 
     [Fact]
     public void PutATitleOfSeveralLinesOnOne() =>
         Assert.StartsWith(
-            "# What is a phonon?\n", MarkdownExport.TextOf(Titled("What is\na phonon?")));
+            "# What is a phonon?\n", TextOf(Titled("What is\na phonon?")));
 
     [Theory]
     [InlineData("What is E/k?", "2026-12-22 What is E-k-")]
@@ -83,8 +100,8 @@ public class MarkdownExportShould : IDisposable
     [Fact]
     public async Task WriteEachExportToANewFolder()
     {
-        var first = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("One")], Attachments, _profile.Clock);
-        var second = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("Two")], Attachments, _profile.Clock);
+        var first = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("One")], [], Attachments, _profile.Clock);
+        var second = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("Two")], [], Attachments, _profile.Clock);
 
         Assert.NotEqual(first, second);
         Assert.Single(Directory.GetFiles(first));
@@ -139,7 +156,7 @@ public class MarkdownExportShould : IDisposable
         var missing = Path.Combine(_profile.Chosen, "stick");
 
         await Assert.ThrowsAsync<DirectoryNotFoundException>(
-            () => MarkdownExport.WriteAsync(missing, [Titled("One")], Attachments, _profile.Clock));
+            () => MarkdownExport.WriteAsync(missing, [Titled("One")], [], Attachments, _profile.Clock));
 
         Assert.False(Directory.Exists(missing));
     }

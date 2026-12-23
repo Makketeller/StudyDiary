@@ -47,7 +47,8 @@ public class JsonEntryStoreShould : IDisposable
         Guid.NewGuid(), "Bloch's theorem", "ψ(r + R) = e^{ik·R} ψ(r)",
         new DateOnly(2026, 10, 6), Instant,
         new ReviewState(3, new DateOnly(2026, 10, 20)), Instant.AddDays(15),
-        [new Tag("chemistry"), new Tag("exam-january")]);
+        [new Tag("chemistry"), new Tag("exam-january")],
+        Source.FromDeleted("Author 2024, Edge transport", page: 3, isAnswer: true));
 
     private Task<IProfileStore> CreateStoreAsync() =>
         JsonEntryStore.CreateAsync(_folder, "Physics", _clock);
@@ -858,6 +859,7 @@ public class JsonEntryStoreShould : IDisposable
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
         Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
         Assert.Equal(entry.Tags, loaded.Tags);
+        Assert.Equal(entry.Source, loaded.Source);
     }
 
     [Fact]
