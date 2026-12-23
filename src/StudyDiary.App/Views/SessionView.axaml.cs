@@ -55,7 +55,8 @@ public partial class SessionView : UserControl
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _session is null || e.KeyModifiers != KeyModifiers.None)
+        // Not while a paper opened from here is in front of it.
+        if (e.Handled || _session is null || !IsEffectivelyVisible || e.KeyModifiers != KeyModifiers.None)
             return;
 
         e.Handled = Do(e, _session);

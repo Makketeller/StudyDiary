@@ -1,0 +1,393 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
+
+namespace StudyDiary.App.Views;
+
+/// <summary>
+/// Reading a paper: its pages, and beside them the entry being written. This
+/// keeps the scrolling and the view model's place in step, and says what the
+/// keys do, which is what they do in a browser.
+/// </summary>
+public partial class ReaderView : UserControl
+{
+    // How long the pages must lie still before the place is written down.
+    private readonly DispatcherTimer _still = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    private ReaderViewModel? _reader;
+
+    // True while the pages are moved from here, which is no scrolling to follow.
+    private bool _isMoving;
+
+    public ReaderView()
+    {
+        InitializeComponent();
+
+        Label(ZoomOutButton, "Smaller (Ctrl+−)");
+        Label(ZoomInButton, "Larger (Ctrl++)");
+        Label(FitButton, "Fit the width (Ctrl+0)");
+        Label(FindButton, "Find (Ctrl+F)");
+        Label(PreviousButton, "The one before (Shift+Enter)");
+        Label(NextButton, "The next one (Enter)");
+        Label(StopButton, "Close (Esc)");
+
+        Pages.ParagraphPicked += (page, text, letter) => _reader?.PickParagraph(page, text, letter);
+        Pages.TextPicked += (page, text, range) => _reader?.PickText(page, text, range);
+        Pages.AreaPicked += (page, area) => _reader?.PickArea(page, area);
+
+        Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
+        Scroller.SizeChanged += (_, _) => FitTheRoom();
+        // Before the scroll viewer itself, which would scroll.
+        Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnKeyDownFirst, RoutingStrategies.Tunnel);
+
+        _still.Tick += (_, _) =>
+        {
+            _still.Stop();
+            RememberPlace();
+        };
+    }
+
+    private static void Label(Button button, string name)
+    {
+        ToolTip.SetTip(button, name);
+        AutomationProperties.SetName(button, name);
+    }
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void RememberPlace()
+    {
+        if (_reader is not null)
+            await _reader.RememberPlaceAsync();
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Follow(DataContext as ReaderViewModel);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _still.Stop();
+        Follow(null);
+    }
+
+    private void Follow(ReaderViewModel? reader)
+    {
+        if (_reader is not null)
+        {
+            _reader.PropertyChanged -= OnReaderChanged;
+            _reader.Writing.PropertyChanged -= OnWritingChanged;
+            _reader.Shown -= BringIntoSight;
+        }
+
+        _reader = reader;
+        if (reader is null)
+        {
+            Pages.Show(null);
+            return;
+        }
+
+        reader.PropertyChanged += OnReaderChanged;
+        reader.Writing.PropertyChanged += OnWritingChanged;
+        reader.Shown += BringIntoSight;
+        ShowDocument();
+    }
+
+    private void OnReaderChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ReaderViewModel.Document):
+                ShowDocument();
+                break;
+
+            case nameof(ReaderViewModel.FitsWidth):
+                FitTheRoom();
+                break;
+
+            case nameof(ReaderViewModel.Found):
+                Pages.Found = _reader!.Found.ToLookup(found => found.Page);
+                break;
+
+            case nameof(ReaderViewModel.Current):
+                Pages.Current = _reader!.Current;
+                break;
+
+            case nameof(ReaderViewModel.IsFinding) when _reader!.IsFinding:
+                FocusOnce.Shown(FindBox);
+                break;
+
+            case nameof(ReaderViewModel.IsFinding):
+                Pages.Focus();
+                break;
+        }
+    }
+
+    private void OnWritingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not nameof(PassageEntryViewModel.Passage))
+            return;
+
+        Pages.Picked = _reader!.Writing.Passage;
+        if (Pages.Picked is null)
+            Pages.Focus();
+        else
+            Writing.Begin();
+    }
+
+    // Where the pages are
+
+    private void ShowDocument()
+    {
+        Pages.Show(_reader!.Document);
+        if (_reader.Document is null)
+            return;
+
+        // Once there is a size to fit them to.
+        Dispatcher.UIThread.Post(FitTheRoom, DispatcherPriority.Loaded);
+        FocusOnce.Shown(Pages);
+    }
+
+    // The pages at their zoom, in the room there is, with the same place at
+    // the top as before.
+    private void FitTheRoom()
+    {
+        if (_reader is { } reader)
+            LayOut(() => new Vector(Middle(), Pages.Layout!.HeightOf(reader.Place.Page, reader.Place.Down)));
+    }
+
+    private double Middle() => (Pages.Layout!.Width - Scroller.Viewport.Width) / 2;
+
+    /// <param name="offset">Where to scroll to, asked once the pages lie anew.</param>
+    private void LayOut(Func<Vector> offset)
+    {
+        var room = Scroller.Viewport.Width;
+        if (_reader?.Document is not { } document || room <= 0)
+            return;
+
+        _isMoving = true;
+        try
+        {
+            var zoom = _reader.Place.Zoom ?? PageLayout.ZoomToFit(document.Pages, room);
+            Pages.LayOut(zoom, room);
+            _reader.ShownZoom = zoom;
+            // The offset cannot go past pages that are not laid out yet.
+            Scroller.UpdateLayout();
+            Scroller.Offset = offset();
+            Scroller.UpdateLayout();
+        }
+        finally
+        {
+            _isMoving = false;
+        }
+    }
+
+    private void FollowTheScrolling()
+    {
+        if (_isMoving || _reader is null || Pages.Layout is not { } layout)
+            return;
+
+        var (page, down) = layout.PlaceAt(Scroller.Offset.Y);
+        // The end of a page may be all there is of it. What is read is then
+        // the next, but the place stays exact.
+        _reader.Place = _reader.Place with { Page = page, Down = down };
+        _still.Stop();
+        _still.Start();
+    }
+
+    // A page from its top, or a part of one in the middle of the window unless
+    // it is well in view already.
+    private void BringIntoSight(int page, PageRect? part)
+    {
+        if (Pages.Layout is not { } layout)
+            return;
+
+        if (part is null)
+        {
+            Scroller.Offset = Scroller.Offset.WithY(layout.PlaceOf(page).Top - PageLayout.Gap / 2);
+            return;
+        }
+
+        var place = layout.PlaceOf(page, part.Value);
+        var (view, window) = (Scroller.Offset, Scroller.Viewport);
+        var x = place.Left >= view.X && place.Right <= view.X + window.Width
+            ? view.X
+            : place.Left - window.Width / 3;
+        var y = place.Top >= view.Y + 64 && place.Bottom <= view.Y + window.Height - 64
+            ? view.Y
+            : place.Top - window.Height / 3;
+        Scroller.Offset = new Vector(x, y);
+    }
+
+    // Zooming. What is under the mouse stays there, as in a browser.
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.Delta.Y == 0)
+            return;
+
+        e.Handled = true;
+        ZoomAround(e.GetPosition(Scroller), e.Delta.Y > 0);
+    }
+
+    private void ZoomAround(Point at, bool isLarger)
+    {
+        if (_reader is null || Pages.Layout is not { } before)
+            return;
+
+        var page = before.PageAt(Scroller.Offset.Y + at.Y);
+        var point = before.PointOn(page, Scroller.Offset.X + at.X, Scroller.Offset.Y + at.Y);
+
+        _reader.PropertyChanged -= OnReaderChanged; // laid out below, around the mouse
+        if (isLarger)
+            _reader.ZoomIn();
+        else
+            _reader.ZoomOut();
+        _reader.PropertyChanged += OnReaderChanged;
+
+        LayOut(() =>
+        {
+            var place = Pages.Layout!.PlaceOf(page, new PageRect(point.X, point.Y, point.X, point.Y));
+            return new Vector(place.Left - at.X, place.Top - at.Y);
+        });
+        FollowTheScrolling();
+    }
+
+    // Keys. Those with Ctrl work everywhere, also while writing. The rest only
+    // on the pages, since a box needs them itself.
+
+    private void OnKeyDownFirst(object? sender, KeyEventArgs e)
+    {
+        if (_reader is { Document: not null } reader && !e.Handled)
+            e.Handled = DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
+    }
+
+    private bool DoAnywhere(KeyEventArgs pressed, ReaderViewModel reader)
+    {
+        switch (pressed)
+        {
+            case { KeyModifiers: KeyModifiers.Control, Key: Key.F }:
+                reader.StartFinding();
+                FocusOnce.Shown(() => { FindBox.SelectAll(); return FindBox; });
+                return true;
+
+            case { Key: Key.Add or Key.OemPlus } when pressed.KeyModifiers.HasFlag(KeyModifiers.Control):
+                reader.ZoomIn();
+                return true;
+
+            case { KeyModifiers: KeyModifiers.Control, Key: Key.Subtract or Key.OemMinus }:
+                reader.ZoomOut();
+                return true;
+
+            case { KeyModifiers: KeyModifiers.Control, Key: Key.D0 or Key.NumPad0 }:
+                reader.FitWidth();
+                return true;
+
+            // Where nothing is selected, what is picked on the page is meant.
+            case { KeyModifiers: KeyModifiers.Control, Key: Key.C }
+                when !HasSelection() && reader.Writing.Passage?.Text is { } text:
+                Copy(text);
+                return true;
+
+            case { Key: Key.Enter, KeyModifiers: KeyModifiers.None } when FindBox.IsFocused:
+                reader.FindNext();
+                return true;
+
+            case { Key: Key.Enter, KeyModifiers: KeyModifiers.Shift } when FindBox.IsFocused:
+                reader.FindPrevious();
+                return true;
+
+            // One thing at a time, and never the reader itself: words typed
+            // beside it would be out of sight.
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when reader.IsFinding:
+                reader.StopFinding();
+                return true;
+
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when reader.Writing.HasPassage:
+                reader.Writing.Cancel();
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    private bool HasSelection() =>
+        TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() switch
+        {
+            TextBox box => box.SelectionStart != box.SelectionEnd,
+            SelectableTextBlock text => text.SelectionStart != text.SelectionEnd,
+            _ => false,
+        };
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void Copy(string text)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(text);
+    }
+
+    private bool DoOnThePages(KeyEventArgs pressed, ReaderViewModel reader)
+    {
+        const double Line = 60;
+        // A little of what was last read stays in sight.
+        var window = Scroller.Viewport.Height * 0.9;
+
+        switch (pressed.Key, pressed.KeyModifiers)
+        {
+            case (Key.Down, KeyModifiers.None):
+                ScrollBy(0, Line);
+                return true;
+            case (Key.Up, KeyModifiers.None):
+                ScrollBy(0, -Line);
+                return true;
+            // Sideways while there is something there, and otherwise a page on.
+            case (Key.Right, KeyModifiers.None) when Pages.Bounds.Width > Scroller.Viewport.Width + 1:
+                ScrollBy(Line, 0);
+                return true;
+            case (Key.Left, KeyModifiers.None) when Pages.Bounds.Width > Scroller.Viewport.Width + 1:
+                ScrollBy(-Line, 0);
+                return true;
+            case (Key.Right, KeyModifiers.None):
+                reader.GoToPage(reader.Page + 1);
+                return true;
+            case (Key.Left, KeyModifiers.None):
+                reader.GoToPage(reader.Page - 1);
+                return true;
+            case (Key.PageDown or Key.Space, KeyModifiers.None):
+                ScrollBy(0, window);
+                return true;
+            case (Key.PageUp, KeyModifiers.None) or (Key.Space, KeyModifiers.Shift):
+                ScrollBy(0, -window);
+                return true;
+            case (Key.Home, _):
+                reader.GoToPage(1);
+                return true;
+            case (Key.End, _):
+                Scroller.ScrollToEnd();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void ScrollBy(double x, double y) => Scroller.Offset += new Vector(x, y);
+}

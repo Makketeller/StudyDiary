@@ -200,7 +200,8 @@
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
             <ContentControl Content="{Binding PracticeStart}" />
         </Panel>
-        <ContentControl Content="{Binding Session}" />
+        <ContentControl Content="{Binding Session}" IsVisible="{Binding ShowsSession}" />
+        <ContentControl Content="{Binding Reader}" />
         <ContentControl Content="{Binding YourData}" />
     </Panel>
 </UserControl>

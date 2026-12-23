@@ -27,12 +27,21 @@ internal static class ImageReader
     /// <summary>Null when it is no image that can be read.</summary>
     public static Bitmap? Read(Stream file, int greatestWidth)
     {
-        using var pixels = ReadPixels(file, greatestWidth);
-        return pixels is null
-            ? null
-            : new Bitmap(
-                PixelFormat.Bgra8888, AlphaFormat.Premul, pixels.GetPixels(),
-                new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), pixels.RowBytes);
+        var content = new MemoryStream();
+        file.CopyTo(content);
+        content.Position = 0;
+        using var pixels = ReadPixels(content, greatestWidth);
+        if (pixels is null)
+            return null;
+
+        // A picture that says it is finer than a screen is shown at the size it
+        // means, with all its pixels for a screen that has them.
+        var density = PngPicture.WidthOf(content.ToArray()) is { } width
+            ? Math.Max(96, 96 * pixels.Width / width)
+            : 96;
+        return new Bitmap(
+            PixelFormat.Bgra8888, AlphaFormat.Premul, pixels.GetPixels(),
+            new PixelSize(pixels.Width, pixels.Height), new Vector(density, density), pixels.RowBytes);
     }
 
     internal static SKBitmap? ReadPixels(Stream file, int greatestWidth)

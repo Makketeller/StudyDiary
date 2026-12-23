@@ -33,6 +33,8 @@ internal static class PngPicture
 
     private const double InchesAMetre = 1 / 0.0254;
 
+    private static ReadOnlySpan<byte> Start => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
+
     // A PNG starts with 8 bytes that say so and a part of 25 with its size.
     private const int AfterHeader = 33;
 
@@ -45,28 +47,32 @@ internal static class PngPicture
     }
 
     /// <summary>
-    /// The pixels to an inch a PNG says it has, or null when it is no PNG or
-    /// does not say.
+    /// How wide a PNG says it is, in units of 96 to an inch. Null when it is no
+    /// PNG or does not say.
     /// </summary>
-    public static double? DensityOf(ReadOnlySpan<byte> file)
+    public static double? WidthOf(ReadOnlySpan<byte> file)
     {
-        if (!file.StartsWith("\x89PNG\r\n\x1A\n"u8))
+        if (!file.StartsWith(Start) || file.Length < AfterHeader)
             return null;
 
         // Each part is its length, a name of four letters, that much content
         // and a check. The one about size comes before the picture itself.
-        for (var at = 8; at + 12 <= file.Length;)
+        for (long at = 8; at + 21 <= file.Length;)
         {
-            var length = BinaryPrimitives.ReadUInt32BigEndian(file[at..]);
-            var name = file.Slice(at + 4, 4);
-            if (name.SequenceEqual("pHYs"u8) && length == 9 && at + 21 <= file.Length)
-                return file[at + 16] == 1
-                    ? BinaryPrimitives.ReadUInt32BigEndian(file[(at + 8)..]) / InchesAMetre
+            var part = file[(int)at..];
+            var name = part[4..8];
+            if (name.SequenceEqual("pHYs"u8))
+            {
+                var perMetre = BinaryPrimitives.ReadUInt32BigEndian(part[8..]);
+                return part[16] == 1 && perMetre > 0
+                    ? BinaryPrimitives.ReadUInt32BigEndian(file[16..]) * InchesAMetre * 96 / perMetre
                     : null;
-            if (name.SequenceEqual("IDAT"u8) || length > file.Length)
+            }
+
+            if (name.SequenceEqual("IDAT"u8))
                 return null;
 
-            at += 12 + (int)length;
+            at += 12 + (long)BinaryPrimitives.ReadUInt32BigEndian(part);
         }
 
         return null;

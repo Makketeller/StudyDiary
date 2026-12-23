@@ -23,6 +23,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
     private readonly IReadOnlyCollection<Entry> _entries;
+    private readonly IPaperOpener _opener;
     private readonly PapersActions _actions;
     private readonly List<Paper> _papers;
 
@@ -39,6 +40,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
         TimeProvider clock,
         IEnumerable<Paper> papers,
         IReadOnlyCollection<Entry> entries,
+        IPaperOpener opener,
         PapersActions actions)
     {
         _store = store;
@@ -46,6 +48,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
         _clock = clock;
         _papers = [.. papers.OrderByDescending(paper => paper.AddedAt)];
         _entries = entries;
+        _opener = opener;
         _actions = actions;
         ShowRows(select: _papers.FirstOrDefault());
     }
@@ -107,6 +110,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
         Problem = null;
         OnPropertyChanged(nameof(SelectedRow));
         OnPropertyChanged(nameof(EmptyPageText));
+        NoticeChangedPlace();
         NoticeChangedEntries();
     }
 
@@ -175,24 +179,59 @@ public sealed class PapersViewModel : ViewModelBase, ISources
         private set => SetField(ref _problem, value);
     }
 
-    public async void OpenPdf() => await OpenPdfAsync();
+    /// <summary>Where the paper on the page was left, or null before it was read.</summary>
+    public string? PlaceText =>
+        _selected is { Pdf: not null } paper && _opener.PlaceIn(paper.Id) is { } place
+            ? $"You were on page {place.Page}"
+            : null;
 
-    public async Task OpenPdfAsync() => Problem = await OpenPdfAsync(OnThePage);
+    internal void NoticeChangedPlace() => OnPropertyChanged(nameof(PlaceText));
 
-    public async Task<string?> OpenPdfAsync(Paper paper)
+    public async void ReadPdf() => await ReadPdfAsync();
+
+    public async Task ReadPdfAsync() => Problem = await OpenPdfAsync(OnThePage, page: null);
+
+    public async Task<string?> OpenPdfAsync(Paper paper, int? page)
     {
         ArgumentNullException.ThrowIfNull(paper);
 
-        if (paper.Pdf is not { } pdf)
-            throw new InvalidOperationException("The paper has no PDF.");
+        if (FileOf(paper) is not { } file)
+            return MissingText(paper);
 
-        if (_store.PaperFiles.Find(pdf.Name) is not { } file)
-            return $"{pdf.Label} is missing. Its file, {pdf.Name}, is not in the diary's papers folder. "
-                + "You can choose the PDF again with Edit, on the paper's page.";
+        await _actions.ReadAsync(paper, file, page);
+        return null;
+    }
+
+    public async void OpenPdfElsewhere() => await OpenPdfElsewhereAsync();
+
+    public async Task OpenPdfElsewhereAsync() => Problem = await OpenElsewhereAsync(OnThePage);
+
+    /// <summary>
+    /// Opens a paper's PDF in the system's own program. Returns why that did
+    /// not work, or null.
+    /// </summary>
+    internal async Task<string?> OpenElsewhereAsync(Paper paper)
+    {
+        if (FileOf(paper) is not { } file)
+            return MissingText(paper);
 
         return await _files.OpenFileAsync(file)
             ? null
-            : $"{pdf.Label} couldn't be opened from here. It is {file}.";
+            : $"{paper.Pdf!.Label} couldn't be opened from here. It is {file}.";
+    }
+
+    private string? FileOf(Paper paper) => _store.PaperFiles.Find(
+        (paper.Pdf ?? throw new InvalidOperationException("The paper has no PDF.")).Name);
+
+    private static string MissingText(Paper paper) =>
+        $"{paper.Pdf!.Label} is missing. Its file, {paper.Pdf.Name}, is not in the diary's papers folder. "
+        + "You can choose the PDF again with Edit, on the paper's page.";
+
+    /// <summary>Puts a paper on the page, with why its PDF did not open.</summary>
+    internal void ShowProblem(Paper paper, string problem)
+    {
+        Show(paper);
+        Problem = problem;
     }
 
     // Sources

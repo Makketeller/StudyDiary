@@ -21,8 +21,8 @@ public interface ISources
     SourceNote? NoteOf(Entry entry);
 
     /// <summary>
-    /// Opens a paper's PDF in the system's own program. Returns why that did
-    /// not work, or null.
+    /// Opens a paper's PDF to read, at a page or with null where it was left.
+    /// Returns why that did not work, or null.
     /// </summary>
-    Task<string?> OpenPdfAsync(Paper paper);
+    Task<string?> OpenPdfAsync(Paper paper, int? page);
 }

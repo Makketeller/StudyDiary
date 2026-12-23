@@ -153,7 +153,7 @@ public abstract class SessionViewModel : ViewModelBase
     public async Task OpenSourceAsync()
     {
         if (IsRevealed && Source is { Paper: { } paper, HasPdf: true })
-            SourceProblem = await _sources.OpenPdfAsync(paper);
+            SourceProblem = await _sources.OpenPdfAsync(paper, CurrentEntry!.Source!.Page);
     }
 
     public bool IsRevealed

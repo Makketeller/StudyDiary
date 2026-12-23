@@ -29,11 +29,15 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IDiaryKeeper _keeper;
     private readonly IFilePicker _files;
     private readonly IThemeKeeper _themes;
+    private readonly IPaperOpener _opener;
     private readonly NewEntryViewModel _newEntry;
 
     // The sheets begun on a paper's page, which keep their words too. One for
     // each paper and for its question.
     private readonly Dictionary<(Guid Paper, bool IsAnswer), NewEntryViewModel> _fromPapers = [];
+
+    // The words begun beside a paper's pages, which outlast the reader.
+    private readonly Dictionary<Guid, PassageEntryViewModel> _besidePapers = [];
 
     private ObservableCollection<EntryRow> _rows = [];
     private DateOnly _today;
@@ -41,6 +45,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Entry? _entryToDelete;
     private Place _place;
     private SessionViewModel? _session;
+    private ReaderViewModel? _reader;
     private readonly SymbolsViewModel _symbols = new();
     private WritingViewModel? _writing;
     private PracticeStartViewModel? _practiceStart;
@@ -60,6 +65,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IDiaryKeeper keeper,
         IFilePicker files,
         IThemeKeeper themes,
+        IPaperOpener opener,
         string? notice,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -73,17 +79,19 @@ public sealed class DiaryViewModel : ViewModelBase
         _keeper = keeper;
         _files = files;
         _themes = themes;
+        _opener = opener;
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
         Papers = new PapersViewModel(
-            store, files, clock, papers, Entries,
+            store, files, clock, papers, Entries, opener,
             new PapersActions(
                 ShowSheet: sheet => PaperSheet = sheet,
                 OpenEntry,
                 Write: WriteFrom,
                 ShowEntriesFrom,
+                ReadAsync,
                 PapersChanged: NoticeChangedPapers));
         _newEntry = new NewEntryViewModel(
             store, files, clock, new SourcePickerViewModel(Papers.All, source: null), _symbols,
@@ -122,6 +130,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IDiaryKeeper keeper,
         IFilePicker files,
         IThemeKeeper themes,
+        IPaperOpener opener,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -132,10 +141,11 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(keeper);
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(themes);
+        ArgumentNullException.ThrowIfNull(opener);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, themes, notice,
+            store, clock, scheduler, ladder, random, keeper, files, themes, opener, notice,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -525,14 +535,28 @@ public sealed class DiaryViewModel : ViewModelBase
         RedrawRow(entry);
     }
 
-    /// <summary>Goes to the page of the paper the entry came from.</summary>
-    public void OpenSource()
+    // Bound to the source under the title: it only awaits (ARCHITECTURE).
+    public async void OpenSource() => await OpenSourceAsync();
+
+    /// <summary>
+    /// Opens the paper the entry came from at its page, or goes to what the
+    /// diary knows about it when there is no PDF to open.
+    /// </summary>
+    public async Task OpenSourceAsync()
     {
-        if (SelectedSource?.Paper is not { } paper)
+        if (SelectedSource is not { Paper: { } paper } source)
             return;
 
-        OpenPapers();
-        Papers.Show(paper);
+        if (!source.HasPdf)
+        {
+            OpenPapers();
+            Papers.Show(paper);
+        }
+        else if (await Papers.OpenPdfAsync(paper, SelectedEntry!.Source!.Page) is { } problem)
+        {
+            OpenPapers();
+            Papers.ShowProblem(paper, problem);
+        }
     }
 
     // What stands beside the navigation: the entries, the daily log or the
@@ -630,6 +654,68 @@ public sealed class DiaryViewModel : ViewModelBase
         AnnounceThePage();
     }
 
+    // Reading a paper (DESIGN §9)
+
+    /// <summary>
+    /// The paper being read, or null. It takes the whole window, and what was
+    /// there is as it was once it closes: the diary, or a session.
+    /// </summary>
+    public ReaderViewModel? Reader
+    {
+        get => _reader;
+        private set
+        {
+            if (!SetField(ref _reader, value))
+                return;
+
+            OnPropertyChanged(nameof(IsBrowsing));
+            OnPropertyChanged(nameof(ShowsDiary));
+            OnPropertyChanged(nameof(ShowsSession));
+        }
+    }
+
+    private async Task ReadAsync(Paper paper, string file, int? page)
+    {
+        if (!_besidePapers.TryGetValue(paper.Id, out var writing))
+        {
+            writing = new PassageEntryViewModel(
+                _store, _files, _clock, paper, _symbols, added: ShowNewEntryFromAPage);
+            _besidePapers[paper.Id] = writing;
+        }
+
+        PutAsideWhatIsOnThePage();
+        ThemePicker = null;
+        var reader = new ReaderViewModel(
+            paper, file, page, _opener, Entries, writing,
+            new ReaderActions(
+                BackText: Session is not null ? "Back" : ShowsPapers ? "Papers" : "Diary",
+                Closed: CloseReader,
+                OpenElsewhereAsync: Papers.OpenElsewhereAsync,
+                OpenEntry: LeaveTheReaderFor,
+                CanOpenEntries: Session is null));
+        Reader = reader;
+        await reader.OpenAsync();
+    }
+
+    private void CloseReader()
+    {
+        Reader = null;
+        Papers.NoticeChangedPlace();
+    }
+
+    private void LeaveTheReaderFor(Entry entry)
+    {
+        Reader?.Close();
+        OpenEntry(entry);
+    }
+
+    private void ShowNewEntryFromAPage(Entry entry)
+    {
+        Entries.Insert(0, entry);
+        Reader?.NoticeSaved(
+            $"Saved. It comes back {TimeText.Return(_ladder.IntervalForBox(entry.ReviewState.Box))}.");
+    }
+
     // Reviewing
 
     /// <summary>
@@ -646,6 +732,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
             OnPropertyChanged(nameof(IsBrowsing));
             OnPropertyChanged(nameof(ShowsDiary));
+            OnPropertyChanged(nameof(ShowsSession));
         }
     }
 
@@ -658,7 +745,12 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>
     /// True while the diary is on screen, in use or behind a sheet.
     /// </summary>
-    public bool ShowsDiary => Session is null && YourData is null;
+    public bool ShowsDiary => Session is null && YourData is null && Reader is null;
+
+    /// <summary>
+    /// True while a session is on screen, and not behind a paper opened from it.
+    /// </summary>
+    public bool ShowsSession => Session is not null && Reader is null;
 
     /// <summary>
     /// Reviews from everything, whatever the list shows: a filter is asked for
