@@ -69,8 +69,8 @@ computer managed by an employer or school may not offer *Run anyway* at all; tha
 owner's policy, and only they can allow it.
 
 **Linux:** download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
-get it in your app menu, download `studydiary.desktop` too, change its `Exec=` line to the full
-path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
+get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
+the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
 **Quick capture** (from 0.17.0) opens a small window from anywhere, for a thought or a screenshot. Your
 system's own keyboard settings start it, so it needs setting up once:
