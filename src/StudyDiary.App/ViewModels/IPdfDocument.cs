@@ -28,13 +28,27 @@ public interface IPdfDocument : IDisposable
     Task<PageText> ReadTextAsync(int page, CancellationToken cancel = default);
 
     /// <summary>
+    /// The links on a page. Only those that lead somewhere: one that would
+    /// start a program or open a file is left out.
+    /// </summary>
+    Task<ImmutableArray<PageLink>> ReadLinksAsync(int page, CancellationToken cancel = default);
+
+    /// <summary>Its table of contents, in order, or nothing when it has none.</summary>
+    Task<ImmutableArray<OutlineItem>> ReadOutlineAsync(CancellationToken cancel = default);
+
+    /// <summary>Where on its page a place is, or null where only the page is meant.</summary>
+    Task<PagePoint?> LocateAsync(PdfPlace place, CancellationToken cancel = default);
+
+    /// <summary>
     /// Draws a part of a page so that it fills the pixels. They must stay where
     /// they are until this is done.
     /// </summary>
     Task DrawAsync(int page, PageRect part, Pixels target, CancellationToken cancel = default);
 
-    /// <summary>A part of a page as a PNG, sharp enough to keep.</summary>
-    Task<byte[]> CutOutAsync(int page, PageRect part, CancellationToken cancel = default);
+    /// <summary>
+    /// Parts of pages as one PNG, under each other and sharp enough to keep.
+    /// </summary>
+    Task<byte[]> CutOutAsync(ImmutableArray<PagePart> parts, CancellationToken cancel = default);
 }
 
 /// <summary>

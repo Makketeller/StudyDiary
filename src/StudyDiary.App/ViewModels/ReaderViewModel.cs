@@ -32,10 +32,14 @@ public sealed class ReaderViewModel : ViewModelBase
     private IPdfDocument? _document;
     private string? _problem;
     private bool _isOpening = true;
+    private bool _isLocked;
+    private string _password = "";
+    private string? _passwordProblem;
     private bool _isClosed;
     private ReadingPlace _place;
     private ReadingPlace? _remembered;
     private int? _askedFor;
+    private string _typedPage = "";
     private double _shownZoom = 1;
     private string? _saved;
     private string? _hint;
@@ -96,9 +100,11 @@ public sealed class ReaderViewModel : ViewModelBase
         private set => SetField(ref _problem, value);
     }
 
-    internal async Task OpenAsync()
+    internal async Task OpenAsync(string? password = null)
     {
-        var opening = await _opener.OpenAsync(_file);
+        IsLocked = false;
+        IsOpening = true;
+        var opening = await _opener.OpenAsync(_file, password);
         IsOpening = false;
         switch (opening)
         {
@@ -109,8 +115,16 @@ public sealed class ReaderViewModel : ViewModelBase
             case PdfOpening.Opened opened:
                 // Another PDF may have been chosen since, with fewer pages.
                 _place = _place with { Page = Math.Clamp(_place.Page, 1, opened.Document.Pages.Length) };
+                Password = "";
                 Document = opened.Document;
                 AnnounceThePage();
+                await ReadOutlineAsync(opened.Document);
+                break;
+
+            case PdfOpening.Locked:
+                PasswordProblem = password is null ? null : "That isn't its password.";
+                Password = "";
+                IsLocked = true;
                 break;
 
             case PdfOpening.Refused refused:
@@ -119,13 +133,46 @@ public sealed class ReaderViewModel : ViewModelBase
         }
     }
 
+    /// <summary>True while it waits for its password.</summary>
+    public bool IsLocked
+    {
+        get => _isLocked;
+        private set => SetField(ref _isLocked, value);
+    }
+
+    /// <summary>As it is typed. Used once and kept nowhere (DESIGN §9).</summary>
+    public string Password
+    {
+        get => _password;
+        set => SetField(ref _password, value ?? "");
+    }
+
+    /// <summary>Said after a wrong one, or null.</summary>
+    public string? PasswordProblem
+    {
+        get => _passwordProblem;
+        private set => SetField(ref _passwordProblem, value);
+    }
+
+    // Bound to a button: it only awaits (ARCHITECTURE).
+    public async void Unlock() => await UnlockAsync();
+
+    public async Task UnlockAsync()
+    {
+        if (IsLocked && Password.Length > 0)
+            await OpenAsync(Password);
+    }
+
     // Bound to a button: it only awaits (ARCHITECTURE).
     public async void OpenElsewhere() => await OpenElsewhereAsync();
 
     public async Task OpenElsewhereAsync()
     {
-        if (await _actions.OpenElsewhereAsync(Paper) is { } problem)
-            Problem = problem;
+        if (await _actions.OpenElsewhereAsync(Paper) is not { } problem)
+            return;
+
+        IsLocked = false;
+        Problem = problem;
     }
 
     // Bound to the back button: it only awaits (ARCHITECTURE).
@@ -151,7 +198,29 @@ public sealed class ReaderViewModel : ViewModelBase
 
     public int Page => _place.Page;
 
-    public string PageText => PageCount == 0 ? "" : $"Page {Page} of {PageCount}";
+    /// <summary>
+    /// The number in the box beside "Page". It follows the scrolling, and a
+    /// typed one is gone to with <see cref="GoToTypedPage"/>.
+    /// </summary>
+    public string TypedPage
+    {
+        get => _typedPage;
+        set => SetField(ref _typedPage, value ?? "");
+    }
+
+    public string PageCountText => $"of {PageCount}";
+
+    /// <summary>Anything but a number only brings back the page it is on.</summary>
+    public void GoToTypedPage()
+    {
+        if (int.TryParse(TypedPage, out var page) && page != Page)
+        {
+            KeepTheWayBack();
+            GoToPage(page);
+        }
+
+        TypedPage = $"{Page}";
+    }
 
     /// <summary>Where the window begins. The view follows the scrolling.</summary>
     public ReadingPlace Place
@@ -163,6 +232,7 @@ public sealed class ReaderViewModel : ViewModelBase
             if (!SetField(ref _place, value))
                 return;
 
+            Outline?.Place = value;
             if (Page != _askedFor)
                 _askedFor = null;
             if (Page != page)
@@ -174,7 +244,8 @@ public sealed class ReaderViewModel : ViewModelBase
     {
         Hint = null;
         OnPropertyChanged(nameof(Page));
-        OnPropertyChanged(nameof(PageText));
+        OnPropertyChanged(nameof(PageCountText));
+        TypedPage = $"{Page}";
         NoticeChangedEntries();
     }
 
@@ -195,6 +266,105 @@ public sealed class ReaderViewModel : ViewModelBase
 
         _remembered = Place;
         await _opener.RememberAsync(Paper.Id, Place);
+    }
+
+    // Links and the table of contents
+
+    // Where someone was before each jump, the latest last.
+    private readonly List<ReadingPlace> _back = [];
+
+    private OutlineViewModel? _outline;
+    private bool _showsOutline;
+
+    /// <summary>
+    /// Asks the view to begin the window at a place, and sideways to have a
+    /// point of the page in it unless that is null.
+    /// </summary>
+    internal event Action<ReadingPlace, double?>? Jumped;
+
+    // From a click, so it only awaits (ARCHITECTURE).
+    public async void GoTo(PdfPlace place) => await GoToAsync(place);
+
+    /// <summary>Follows a link inside the paper.</summary>
+    public async Task GoToAsync(PdfPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        if (Document is not { } document || place.Page < 1 || place.Page > PageCount)
+            return;
+
+        try
+        {
+            // A little above it, so that the heading or the reference does not
+            // touch the edge of the window.
+            const double Above = 12;
+            var point = await document.LocateAsync(place);
+            KeepTheWayBack();
+            var down = point is { } at
+                ? Math.Clamp((at.Y - Above) / SizeOf(place.Page).Height, 0, 1)
+                : 0;
+            Jumped?.Invoke(Place with { Page = place.Page, Down = down }, point?.X);
+        }
+        catch (OperationCanceledException)
+        {
+            // The paper was closed meanwhile.
+        }
+    }
+
+    private void KeepTheWayBack()
+    {
+        _back.Add(Place);
+        NoticeTheWayBack();
+    }
+
+    /// <summary>Whether a jump can be undone.</summary>
+    public bool CanGoBack => _back.Count > 0;
+
+    public string GoBackText => _back is [.., var last] ? $"Back to page {last.Page}" : "";
+
+    /// <summary>Back to where the last link was clicked, at the zoom in use.</summary>
+    public void GoBack()
+    {
+        if (_back is not [.., var last])
+            return;
+
+        _back.RemoveAt(_back.Count - 1);
+        NoticeTheWayBack();
+        Jumped?.Invoke(last with { Zoom = Place.Zoom }, null);
+    }
+
+    private void NoticeTheWayBack()
+    {
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(GoBackText));
+    }
+
+    /// <summary>The paper's own table of contents, or null when it has none.</summary>
+    public OutlineViewModel? Outline
+    {
+        get => _outline;
+        private set => SetField(ref _outline, value);
+    }
+
+    public bool ShowsOutline
+    {
+        get => _showsOutline;
+        private set => SetField(ref _showsOutline, value);
+    }
+
+    public void ToggleOutline() => ShowsOutline = !ShowsOutline && Outline is not null;
+
+    private async Task ReadOutlineAsync(IPdfDocument document)
+    {
+        try
+        {
+            var outline = new OutlineViewModel(await document.ReadOutlineAsync(), document.Pages, GoTo) { Place = Place };
+            if (outline.HasRows)
+                Outline = outline;
+        }
+        catch (OperationCanceledException)
+        {
+            // Closed before it was read.
+        }
     }
 
     // How large
@@ -369,6 +539,9 @@ public sealed class ReaderViewModel : ViewModelBase
     // Room around a picture, so that no letter touches its edge.
     private const double Margin = 4;
 
+    // Counts what is picked, since a paragraph may take the text of other pages.
+    private int _picking;
+
     /// <summary>The entry being written beside the page.</summary>
     public PassageEntryViewModel Writing { get; }
 
@@ -397,24 +570,67 @@ public sealed class ReaderViewModel : ViewModelBase
             Hint = "This page is a picture, so it has no text to click. Drag a box around what you want to keep.";
     }
 
-    /// <summary>The whole paragraph a letter is in.</summary>
-    public void PickParagraph(int page, PageText text, int letter)
+    // Entered from a click, so it only awaits (ARCHITECTURE).
+    public async void PickAround(int page, PageText text, int letter) => await PickAroundAsync(page, text, letter);
+
+    /// <summary>
+    /// What a letter is a part of: a formula on lines of its own, as a picture,
+    /// or a whole paragraph, also where that goes on in another column or on
+    /// another page.
+    /// </summary>
+    public async Task PickAroundAsync(int page, PageText text, int letter)
     {
         ArgumentNullException.ThrowIfNull(text);
-        PickText(page, text, text.ParagraphAt(letter));
+        if (Document is not { } document)
+            return;
+
+        var picking = ++_picking;
+        if (text.FormulaAt(letter) is { } formula)
+        {
+            PickArea(page, formula.Grow(Margin));
+            return;
+        }
+
+        try
+        {
+            var parts = await new WholeParagraph(PageCount, on => document.ReadTextAsync(on)).FindAsync(page, text, letter);
+            // Something else may be picked by now.
+            if (picking == _picking)
+                PickText(parts);
+        }
+        catch (OperationCanceledException)
+        {
+            // The paper was closed meanwhile.
+        }
     }
 
     public void PickText(int page, PageText text, TextRange range)
     {
         ArgumentNullException.ThrowIfNull(text);
+        PickText([new(page, text, range)]);
+    }
 
-        var words = text.Read(range);
-        if (words.Length == 0 || text.AreaOf(range) is not { } area)
+    private void PickText(ImmutableArray<ParagraphPart> parts)
+    {
+        var words = WholeParagraph.Read(parts);
+        if (words.Length == 0)
             return;
 
-        var marks = text.PlacesOf(range);
-        area = marks.Aggregate(area, (whole, mark) => whole.Union(mark));
-        Pick(new Passage(page, marks, area.Grow(Margin).Within(SizeOf(page)), words));
+        var marks = ImmutableArray.CreateBuilder<PagePart>();
+        var areas = ImmutableArray.CreateBuilder<PagePart>();
+        foreach (var (page, text, range) in parts)
+        {
+            var places = text.PlacesOf(range);
+            if (text.AreaOf(range) is not { } area)
+                continue;
+
+            area = places.Aggregate(area, (whole, mark) => whole.Union(mark));
+            marks.AddRange(places.Select(place => new PagePart(page, place)));
+            areas.Add(new(page, area.Grow(Margin).Within(SizeOf(page))));
+        }
+
+        if (areas.Count > 0)
+            Pick(new Passage(areas[0].Page, marks.ToImmutable(), areas.ToImmutable(), words));
     }
 
     /// <summary>A part of the page as a picture: a figure or an equation.</summary>
@@ -423,7 +639,7 @@ public sealed class ReaderViewModel : ViewModelBase
         area = area.Within(SizeOf(page));
         // Less is a slip of the hand.
         if (area.Width >= 6 && area.Height >= 6)
-            Pick(new Passage(page, [area], area, Text: null));
+            Pick(new Passage(page, [new(page, area)], [new(page, area)], Text: null));
     }
 
     private PageSize SizeOf(int page) => Document!.Pages[page - 1];
@@ -431,9 +647,10 @@ public sealed class ReaderViewModel : ViewModelBase
     private void Pick(Passage passage)
     {
         var document = Document!;
+        _picking++;
         Saved = null;
         Hint = null;
-        Writing.TakeUp(passage, () => document.CutOutAsync(passage.Page, passage.Area));
+        Writing.TakeUp(passage, () => document.CutOutAsync(passage.Areas));
     }
 
     /// <summary>Told by the diary of an entry written here.</summary>

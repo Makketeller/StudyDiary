@@ -30,6 +30,7 @@ public sealed partial class PageText
 
     public PageText(ImmutableArray<PageLetter> letters)
     {
+        letters = LineNumbers.TakeOut(letters);
         _letters = letters;
         _lines = LinesOf(letters);
         // Without the ones at the end of a line, which are what is asked about.
@@ -46,9 +47,11 @@ public sealed partial class PageText
 
     // Lines
 
+    /// <param name="Box">As high as its usual letter.</param>
     /// <param name="TextRight">Where its text ends, without a fraction after it.</param>
+    /// <param name="Reach">As high as all there is in it, such as a sum with its limits.</param>
     private readonly record struct Line(
-        TextRange Range, PageRect Box, double Baseline, double Size, double TextRight);
+        TextRange Range, PageRect Box, double Baseline, double Size, double TextRight, PageRect Reach);
 
     private static ImmutableArray<Line> LinesOf(ImmutableArray<PageLetter> letters)
     {
@@ -63,11 +66,12 @@ public sealed partial class PageText
             var end = i < letters.Length && letters[i].BreaksWord ? i + 1 : i;
             if (LineOf(letters, new TextRange(start, end)) is { } line)
             {
-                if (lines.Count > 0 && StandsInTheLine(lines[^1], line))
+                if (lines.Count > 0 && (StandsInTheLine(letters, lines[^1], line) || IsLimitIn(letters, lines[^1], line)))
                     lines[^1] = lines[^1] with
                     {
                         Range = lines[^1].Range with { End = end },
                         Box = lines[^1].Box with { Right = Math.Max(lines[^1].Box.Right, line.Box.Right) },
+                        Reach = lines[^1].Reach.Union(line.Reach),
                     };
                 else if (lines.Count > 0 && ContinuesOnTheSameLine(lines[^1], line))
                     lines[^1] = LineOf(letters, new TextRange(lines[^1].Range.Start, end))!.Value;
@@ -101,7 +105,8 @@ public sealed partial class PageText
                 right, Median(usual.Select(letter => letter.Box.Bottom))),
             baseline,
             size,
-            right);
+            right,
+            placed.Select(letter => letter.Reach).Aggregate((all, box) => all.Union(box)));
     }
 
     // A formula in a line has letters above and below it, which the engine
@@ -110,19 +115,54 @@ public sealed partial class PageText
     {
         var shared = Math.Min(line.Box.Bottom, next.Box.Bottom) - Math.Max(line.Box.Top, next.Box.Top);
         var gap = next.Box.Left - line.Box.Right;
+        // Of two small numbers above each other, the lower one begins further
+        // left than where the upper one ended.
+        var isOneLine = HaveOneSize(line, next) && Math.Abs(line.Baseline - next.Baseline) < 0.1 * line.Size;
         return shared > 0.5 * Math.Min(line.Box.Height, next.Box.Height)
-            && gap > -0.5 * line.Size && gap < 1.5 * line.Size;
+            && gap > (isOneLine ? -2.5 : -0.5) * line.Size && gap < 1.5 * line.Size;
     }
 
     // The parts of a fraction within a line: smaller letters, a little above
-    // or below it, right after its text. The line keeps its own measures.
-    private static bool StandsInTheLine(Line line, Line next) =>
-        next.Size < 0.9 * line.Size
-        && Math.Abs(next.Box.CentreY - line.Box.CentreY) < 0.8 * line.Size
-        && next.Box.Left > line.TextRight - 0.5 * line.Size
-        && next.Box.Left < line.Box.Right + 1.5 * line.Size;
+    // or below it, right after its text or under the end of it, where the top
+    // of the fraction already is. The line keeps its own measures.
+    private static bool StandsInTheLine(ImmutableArray<PageLetter> letters, Line line, Line next)
+    {
+        var isMath = letters[next.Range.Start..next.Range.End].Any(letter => letter.IsMath);
+        // A root is drawn as one tall sign.
+        var isTallSign = isMath && next.Size > 1.5 * line.Size && next.Box.Width < 2 * line.Size
+            && next.Box.Top < line.Box.Bottom && line.Box.Top < next.Box.Bottom;
+        return (isTallSign
+                || (next.Size < 0.9 * line.Size
+                    && Math.Abs(next.Box.CentreY - line.Box.CentreY) < 0.8 * line.Size))
+            && next.Box.Left > line.TextRight - 2 * line.Size
+            // Above a wide denominator, the top stands well to the right.
+            && next.Box.Left < line.Box.Right + (isMath ? 4 : 1.5) * line.Size;
+    }
 
-    private static double Median(IEnumerable<double> values)
+    // What stands above or below a sum or an integral in a line: smaller
+    // letters around one of the last signs of what came before them.
+    private static bool IsLimitIn(ImmutableArray<PageLetter> letters, Line line, Line next)
+    {
+        if (next.Size >= 0.9 * line.Size
+            || Math.Abs(next.Box.CentreY - line.Box.CentreY) > 1.9 * line.Size
+            || next.Box.Width > 6 * line.Size)
+            return false;
+
+        const int Last = 6;
+        for (var (i, seen) = (line.Range.End - 1, 0); i >= line.Range.Start && seen < Last; i--)
+        {
+            if (!letters[i].HasPlace)
+                continue;
+
+            seen++;
+            if (letters[i].IsMath && Outside(letters[i].Box.CentreX, next.Box.Left, next.Box.Right) < line.Size)
+                return true;
+        }
+
+        return false;
+    }
+
+    internal static double Median(IEnumerable<double> values)
     {
         var sorted = values.Order().ToList();
         return sorted[sorted.Count / 2];
@@ -226,7 +266,7 @@ public sealed partial class PageText
     {
         PageRect? area = null;
         foreach (var letter in _letters[range.Start..range.End].Where(letter => letter.HasPlace))
-            area = area?.Union(letter.Box) ?? letter.Box;
+            area = area?.Union(letter.Reach) ?? letter.Reach;
 
         return area;
     }
@@ -242,16 +282,7 @@ public sealed partial class PageText
     private static partial Regex ListMark();
 
     /// <summary>The whole paragraph that a letter is in.</summary>
-    public TextRange ParagraphAt(int letter)
-    {
-        var line = LineAt(letter);
-        var (first, last) = BlockAround(line);
-        var starts = StartsIn(first, last);
-
-        var from = starts.Last(start => start <= line);
-        var to = starts.FirstOrDefault(start => start > line, last + 1) - 1;
-        return new(_lines[from].Range.Start, _lines[to].Range.End);
-    }
+    public TextRange ParagraphAt(int letter) => RangeOf(ParagraphOf(LineAt(letter)));
 
     // Lines of one size under each other, with nothing larger between them
     // than the page puts between any two lines.
@@ -282,14 +313,24 @@ public sealed partial class PageText
         return steps.Count > 0 ? Median(steps) : 1.2 * size;
     }
 
-    private static bool HaveOneSize(Line a, Line b) =>
-        Math.Abs(a.Size - b.Size) <= MostDifference * Math.Max(a.Size, b.Size);
+    private static bool HaveOneSize(Line a, Line b) => HaveOneSize(a.Size, b.Size);
 
-    private static bool AreTogether(Line upper, Line lower, double spacing)
+    private static bool HaveOneSize(double a, double b) => Math.Abs(a - b) <= MostDifference * Math.Max(a, b);
+
+    private bool AreTogether(Line upper, Line lower, double spacing)
     {
         var step = lower.Baseline - upper.Baseline;
+        // A tall sign pushes the lines around it apart. Not a formula on a
+        // line of its own, which has more room around it than that.
+        if (step > MostSpacing * spacing && !IsFormula(upper) && !IsFormula(lower))
+            step -= Math.Min(
+                spacing,
+                Math.Max(0, upper.Reach.Bottom - upper.Box.Bottom) + Math.Max(0, lower.Box.Top - lower.Reach.Top));
         var shared = Math.Min(upper.Box.Right, lower.Box.Right) - Math.Max(upper.Box.Left, lower.Box.Left);
-        return HaveOneSize(upper, lower)
+        // Set in the middle under some text, it is on a line of its own.
+        var standsApart = Math.Abs(upper.Box.Left - lower.Box.Left) > 3 * upper.Size
+            && IsFormula(upper) != IsFormula(lower);
+        return HaveOneSize(upper, lower) && !standsApart
             && step > 0.3 * upper.Size && step <= MostSpacing * spacing
             // One last word can lie mostly before a first line that is pushed in.
             && (shared > 0.5 * Math.Min(upper.Box.Width, lower.Box.Width)
@@ -346,6 +387,260 @@ public sealed partial class PageText
     {
         var all = values.ToList();
         return all.MaxBy(value => all.Count(other => Math.Abs(other - value) <= within));
+    }
+
+    // Paragraphs that go on in another column (see WholeParagraph)
+
+    [GeneratedRegex(@"\A(fig(ure|\.)|table|tab\.|algorithm|listing|scheme|box)\s*\d", RegexOptions.IgnoreCase)]
+    private static partial Regex Caption();
+
+    // What ends a sentence, with the marks and the numbers of notes after it.
+    [GeneratedRegex(@"[.!?:;][\d,\[\])”’""'*†‡§]*\z")]
+    private static partial Regex SentenceEnd();
+
+    private readonly record struct Paragraph(int First, int Last);
+
+    private Paragraph ParagraphOf(int line)
+    {
+        var (first, last) = BlockAround(line);
+        var starts = StartsIn(first, last);
+        return new(
+            starts.Last(start => start <= line),
+            starts.FirstOrDefault(start => start > line, last + 1) - 1);
+    }
+
+    private Paragraph ParagraphOf(TextRange range) => ParagraphOf(LineAt(range.Start));
+
+    private TextRange RangeOf(Paragraph paragraph) =>
+        new(_lines[paragraph.First].Range.Start, _lines[paragraph.Last].Range.End);
+
+    private ImmutableArray<Paragraph> Paragraphs
+    {
+        get
+        {
+            if (!field.IsDefault)
+                return field;
+
+            var all = ImmutableArray.CreateBuilder<Paragraph>();
+            for (var line = 0; line < _lines.Length; line = all[^1].Last + 1)
+                all.Add(ParagraphOf(line));
+            return field = all.ToImmutable();
+        }
+    }
+
+    // Running text of a size, and not a heading, a caption, a page's number or
+    // a formula. The end of a paragraph can be one line, and then has its full
+    // stop.
+    private bool IsRunningText(Paragraph paragraph, double size) =>
+        HaveOneSize(_lines[paragraph.First].Size, size)
+        && !Caption().IsMatch(TextOf(paragraph.First))
+        && !IsFormula(_lines[paragraph.First])
+        && (paragraph.Last > paragraph.First
+            || (TextOf(paragraph.First) is [var letter, ..] && char.IsLower(letter)
+                && SentenceEnd().IsMatch(TextOf(paragraph.First).TrimEnd())));
+
+    /// <summary>How large its letters are.</summary>
+    public double SizeOf(TextRange paragraph) => _lines[LineAt(paragraph.Start)].Size;
+
+    /// <summary>The first paragraph of running text of a size, or null.</summary>
+    public TextRange? FirstText(double size) => TextIn(Paragraphs, size);
+
+    /// <summary>
+    /// The last one that ends its column. A page's heading can come last in a
+    /// PDF, and all of the text is under it.
+    /// </summary>
+    public TextRange? LastText(double size) => TextIn(Paragraphs.Reverse().Where(EndsItsColumn), size);
+
+    /// <summary>The next one like this paragraph in a later column, or null.</summary>
+    public TextRange? TextAfter(TextRange range)
+    {
+        var paragraph = ParagraphOf(range);
+        return TextIn(
+            Paragraphs.Where(other => other.First > paragraph.First && IsInALaterColumn(paragraph, other)), SizeOf(range));
+    }
+
+    /// <summary>The one before it that ends an earlier column.</summary>
+    public TextRange? TextBefore(TextRange range)
+    {
+        var paragraph = ParagraphOf(range);
+        return TextIn(
+            Paragraphs.Reverse().Where(other =>
+                other.First < paragraph.First && EndsItsColumn(other) && IsInALaterColumn(other, paragraph)),
+            SizeOf(range));
+    }
+
+    private TextRange? TextIn(IEnumerable<Paragraph> paragraphs, double size)
+    {
+        foreach (var paragraph in paragraphs.Where(paragraph => IsRunningText(paragraph, size)))
+            return RangeOf(paragraph);
+
+        return null;
+    }
+
+    private bool EndsItsColumn(Paragraph paragraph)
+    {
+        var last = _lines[paragraph.Last];
+        return !Paragraphs.Any(other =>
+            IsRunningText(other, last.Size)
+            && _lines[other.First].Box.Top > last.Box.Bottom - 0.5 * last.Size
+            && _lines[other.First].Box.Left < last.Box.Right && last.Box.Left < _lines[other.First].Box.Right);
+    }
+
+    /// <summary>
+    /// Whether a paragraph stops in the middle of a sentence, at the end of a
+    /// full line and of its column. A heading has only one line.
+    /// </summary>
+    public bool BreaksOff(TextRange paragraph)
+    {
+        var (first, last) = ParagraphOf(paragraph);
+        return last > first
+            && EndsItsColumn(new(first, last))
+            && !Caption().IsMatch(TextOf(first))
+            && !SentenceEnd().IsMatch(TextOf(last).TrimEnd())
+            && _lines[last].Box.Right > _lines[first..last].Max(line => line.Box.Right) - 2 * _lines[last].Size;
+    }
+
+    /// <summary>
+    /// Whether a paragraph can be the rest of another: its first line is not
+    /// pushed in, and has no mark of a list.
+    /// </summary>
+    public bool CanGoOn(TextRange paragraph)
+    {
+        var (first, last) = ParagraphOf(paragraph);
+        return IsRunningText(new(first, last), _lines[first].Size)
+            && !HasListMark(first)
+            && (last == first || Math.Abs(_lines[first].Box.Left - _lines[first + 1].Box.Left) < 0.4 * _lines[first].Size);
+    }
+
+    // Further right, and not below.
+    private bool IsInALaterColumn(Paragraph paragraph, Paragraph other)
+    {
+        var (first, last) = (_lines[paragraph.First], _lines[paragraph.Last]);
+        var right = _lines[paragraph.First..(paragraph.Last + 1)].Max(line => line.Box.Right);
+        return _lines[other.First].Box.Left > right - first.Size && _lines[other.First].Box.Top < last.Box.Top;
+    }
+
+    // Formulas on lines of their own
+
+    [GeneratedRegex(@"\A\s*\((?=\w*\d)[\w.]{1,7}\)\s*\z")]
+    private static partial Regex FormulaNumber();
+
+    private const string Signs = "=<>≤≥≈≃≅∼≡≠∑∫∏√∂∇±∓×→∝∞⟨⟩";
+
+    /// <summary>
+    /// The part of the page with the whole formula a letter is in, or null for
+    /// a letter in text, a formula in a line of text included.
+    /// </summary>
+    public PageRect? FormulaAt(int letter)
+    {
+        var line = LineAt(letter);
+        if (!IsFormula(_lines[line]) || IsInText(line))
+            return null;
+
+        // The engine gives a fraction or a sum as several lines after each other.
+        var (first, last) = (line, line);
+        var area = AreaWithoutNumber(line);
+        var hasNumber = HasFormulaNumber(line);
+        var hasGrown = true;
+        while (hasGrown)
+        {
+            hasGrown = false;
+            while (first > 0 && Belongs(first - 1))
+                (area, hasGrown) = (Join(--first), true);
+            while (last < _lines.Length - 1 && Belongs(last + 1))
+                (area, hasGrown) = (Join(++last), true);
+        }
+
+        var hasSign = Enumerable.Range(first, last - first + 1).Any(i => _letters[_lines[i].Range.Start.._lines[i].Range.End]
+            .Any(sign => sign.IsMath || Signs.Contains(sign.Character)));
+        return hasSign ? area : null;
+
+        PageRect? Join(int i)
+        {
+            hasNumber |= HasFormulaNumber(i);
+            return AreaWithoutNumber(i) is not { } more ? area : area?.Union(more) ?? more;
+        }
+
+        bool Belongs(int i)
+        {
+            var other = _lines[i];
+            // The font of the largest signs is far higher than any of them.
+            var reach = other.Size > 1.5 * _lines[line].Size ? other.Reach : other.Reach.Union(other.Box);
+            if (area is not { } so)
+                return IsFormula(other);
+
+            var size = Math.Max(other.Size, _lines[line].Size);
+            // A number ends a formula, unless what is under it goes on with a sign.
+            if (i > last && reach.CentreY > so.Bottom && hasNumber && !BeginsWithASign(i))
+                return false;
+            if (i < first && reach.CentreY < so.Top && HasFormulaNumber(i) && !BeginsWithASign(first))
+                return false;
+            if (FormulaNumber().IsMatch(TextOf(i)))
+                return Outside(reach.CentreY, so.Top, so.Bottom) < 3 * size;
+
+            var across = Math.Max(0, Math.Max(reach.Left - so.Right, so.Left - reach.Right));
+            // A word such as "otherwise" stands beside the rest, and text under it.
+            var isBeside = reach.CentreY > so.Top && reach.CentreY < so.Bottom && reach.Width < 20 * size;
+            var down = Math.Max(0, Math.Max(reach.Top - so.Bottom, so.Top - reach.Bottom));
+            // The top of a wide fraction can stand far from what is before it.
+            return across < (down == 0 ? 8 : 4) * size
+                && (isBeside || (IsFormula(other) && !IsInText(i) && down < 1.7 * size));
+        }
+    }
+
+    private bool BeginsWithASign(int line) =>
+        TextOf(line) is [var sign, ..] && (Signs.Contains(sign) || sign is '+' or '-' or '−' or '·');
+
+    // At the end of the line with room before it, or a line of its own.
+    private int? FormulaNumberIn(int line)
+    {
+        var range = _lines[line].Range;
+        var text = string.Concat(_letters[range.Start..range.End].Select(letter => letter.Character));
+        var open = text.LastIndexOf('(');
+        if (open < 0 || !FormulaNumber().IsMatch(text[open..]))
+            return null;
+
+        var before = AreaOf(range with { End = range.Start + open });
+        var hasRoom = before is null || _letters[range.Start + open].Box.Left - before.Value.Right > _lines[line].Size;
+        return hasRoom ? range.Start + open : null;
+    }
+
+    private bool HasFormulaNumber(int line) => FormulaNumberIn(line) is not null;
+
+    private PageRect? AreaWithoutNumber(int line) =>
+        AreaOf(_lines[line].Range with { End = FormulaNumberIn(line) ?? _lines[line].Range.End });
+
+    // Part of a paragraph with words in it, such as its last line.
+    private bool IsInText(int line)
+    {
+        var (first, last) = BlockAround(line);
+        return _lines[first..(last + 1)].Any(other => !IsFormula(other));
+    }
+
+    // Few of its letters are in words. Those of variables are not: they come
+    // from another font, or stand alone. Neither is the name of a function,
+    // which its bracket or its variable follows at once.
+    private bool IsFormula(Line line)
+    {
+        var (all, inWords, word) = (0, 0, 0);
+        for (var i = line.Range.Start; i <= line.Range.End; i++)
+        {
+            var isInside = i < line.Range.End;
+            if (isInside && _letters[i].HasPlace && !char.IsWhiteSpace(_letters[i].Character))
+                all++;
+            if (isInside && !_letters[i].IsMath && char.IsLetter(_letters[i].Character))
+            {
+                word++;
+                continue;
+            }
+
+            var isName = isInside && (_letters[i].IsMath || _letters[i].Character is '(' || char.IsDigit(_letters[i].Character));
+            if (word >= 3 && !isName)
+                inWords += word;
+            word = 0;
+        }
+
+        return inWords <= 0.4 * all;
     }
 
     private string TextOf(int line) => string.Concat(

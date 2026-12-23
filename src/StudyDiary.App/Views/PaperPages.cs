@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -41,9 +42,11 @@ public sealed class PaperPages : Control
 
     private static readonly Cursor OverText = new(StandardCursorType.Ibeam);
     private static readonly Cursor OverPaper = new(StandardCursorType.Cross);
+    private static readonly Cursor OverLink = new(StandardCursorType.Hand);
 
     private readonly Dictionary<int, Picture> _pictures = [];
     private readonly Dictionary<int, PageText> _texts = [];
+    private readonly Dictionary<int, ImmutableArray<PageLink>> _links = [];
     private CancellationTokenSource _leaving = new();
 
     private IPdfDocument? _document;
@@ -87,6 +90,9 @@ public sealed class PaperPages : Control
 
     /// <summary>Some text is dragged over.</summary>
     internal event Action<int, PageText, TextRange>? TextPicked;
+
+    /// <summary>A link is clicked.</summary>
+    internal event Action<PageLink>? LinkFollowed;
 
     /// <summary>A box is drawn.</summary>
     internal event Action<int, PageRect>? AreaPicked;
@@ -154,6 +160,7 @@ public sealed class PaperPages : Control
         foreach (var page in _pictures.Keys.ToList())
             Drop(page);
         _texts.Clear();
+        _links.Clear();
         _press = null;
     }
 
@@ -200,7 +207,7 @@ public sealed class PaperPages : Control
         _pictures[page] = picture;
         Draw(page, picture);
         if (!_texts.ContainsKey(page))
-            ReadText(page);
+            ReadTextAndLinks(page);
     }
 
     // The whole page, or when that is too large what is in view of it, with
@@ -279,7 +286,7 @@ public sealed class PaperPages : Control
     }
 
     // An entry point, so it may be async void (ARCHITECTURE).
-    private async void ReadText(int page)
+    private async void ReadTextAndLinks(int page)
     {
         try
         {
@@ -287,6 +294,9 @@ public sealed class PaperPages : Control
             var text = await document.ReadTextAsync(page, _leaving.Token);
             if (document == _document)
                 _texts[page] = text;
+            var links = await document.ReadLinksAsync(page, _leaving.Token);
+            if (document == _document)
+                _links[page] = links;
         }
         catch (OperationCanceledException)
         {
@@ -317,11 +327,11 @@ public sealed class PaperPages : Control
 
             foreach (var found in Found?[page] ?? [])
                 Fill(context, found == Current ? CurrentFill : FoundFill, page, found.Places);
-            if (Picked is { } picked && picked.Page == page)
+            if (Picked is { } picked)
             {
-                Fill(context, PickedFill, page, picked.Marks);
-                if (picked.Text is null)
-                    context.DrawRectangle(PickedEdge, ToRect(_layout.PlaceOf(page, picked.Area)));
+                Fill(context, PickedFill, page, picked.Marks.Where(mark => mark.Page == page).Select(mark => mark.Area));
+                foreach (var area in picked.Areas.Where(area => picked.Text is null && area.Page == page))
+                    context.DrawRectangle(PickedEdge, ToRect(_layout.PlaceOf(page, area.Area)));
             }
 
             if (_press is { HasMoved: true } press && press.Page == page)
@@ -363,7 +373,8 @@ public sealed class PaperPages : Control
     private static Rect ToRect(PageRect place) => new(place.Left, place.Top, place.Width, place.Height);
 
     // Picking with the mouse: a click takes the paragraph, a drag from text
-    // takes text, and a drag from anywhere else, or with Shift, draws a box.
+    // takes text, and a drag from anywhere else, or with Shift, draws a box. A
+    // click on a link follows it, and a drag over one still takes its words.
 
     private int? PageUnder(Point at)
     {
@@ -373,6 +384,9 @@ public sealed class PaperPages : Control
         var page = _layout.PageAt(at.Y);
         return ToRect(_layout.PlaceOf(page)).Contains(at) ? page : null;
     }
+
+    private PageLink? LinkUnder(int page, PagePoint point) =>
+        _links.GetValueOrDefault(page, []).FirstOrDefault(link => link.Area.Contains(point));
 
     private int? LetterUnder(int page, PagePoint point) =>
         _texts.TryGetValue(page, out var text) ? text.LetterAt(point) : null;
@@ -398,16 +412,32 @@ public sealed class PaperPages : Control
         var at = e.GetPosition(this);
         if (_press is null)
         {
-            Cursor = PageUnder(at) is not { } page ? null
-                : !e.KeyModifiers.HasFlag(KeyModifiers.Shift)
-                    && LetterUnder(page, _layout!.PointOn(page, at.X, at.Y)) is not null ? OverText
-                : OverPaper;
+            ShowWhatIsUnder(at, isBox: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
             return;
         }
 
         _press.HasMoved |= Math.Abs(at.X - _press.At.X) > Slip || Math.Abs(at.Y - _press.At.Y) > Slip;
         _press.To = _layout!.PointOn(_press.Page, at.X, at.Y);
         InvalidateVisual();
+    }
+
+    // Where a link goes is said before it is clicked.
+    private void ShowWhatIsUnder(Point at, bool isBox)
+    {
+        var page = PageUnder(at);
+        var point = page is null ? default : _layout!.PointOn(page.Value, at.X, at.Y);
+        var link = page is null || isBox ? null : LinkUnder(page.Value, point);
+
+        Cursor = page is null ? null
+            : link is not null ? OverLink
+            : !isBox && LetterUnder(page.Value, point) is not null ? OverText
+            : OverPaper;
+        ToolTip.SetTip(this, link switch
+        {
+            { To: { } to } => $"Go to page {to.Page}",
+            { Address: { } address } => address.ToString(),
+            _ => null,
+        });
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -424,7 +454,9 @@ public sealed class PaperPages : Control
 
         if (!press.HasMoved)
         {
-            if (press.Letter is { } letter)
+            if (!e.KeyModifiers.HasFlag(KeyModifiers.Shift) && LinkUnder(press.Page, press.From) is { } link)
+                LinkFollowed?.Invoke(link);
+            else if (press.Letter is { } letter)
                 ParagraphPicked?.Invoke(press.Page, _texts[press.Page], letter);
             else if (_texts.TryGetValue(press.Page, out var text))
                 ClickedBesideText?.Invoke(text);

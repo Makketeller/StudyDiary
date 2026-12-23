@@ -18,7 +18,8 @@ namespace StudyDiary.App.ViewModels;
 public interface IPaperOpener
 {
     /// <summary>Opens a PDF by its full path. Never throws for what is wrong with the file.</summary>
-    Task<PdfOpening> OpenAsync(string file);
+    /// <param name="password">For a locked one. It is used once and kept nowhere.</param>
+    Task<PdfOpening> OpenAsync(string file, string? password = null);
 
     /// <summary>Where the paper was left, or null when it was never read here.</summary>
     ReadingPlace? PlaceIn(Guid paperId);
