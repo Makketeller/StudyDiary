@@ -42,6 +42,13 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      # Then every formula test runs against the library that was built.
+      - name: Build the formula engine so that it needs nothing installed
+        if: matrix.rid == 'win-x64'
+        run: |
+          dotnet restore StudyDiary.slnx
+          ./packaging/windows/build-ratex.ps1
+          dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*FormulaReaderShould"
       # Self-contained: .NET travels inside the file, so the user installs nothing.
       - run: >
           dotnet publish src/StudyDiary.App -c Release -r ${{ matrix.rid }} --self-contained
@@ -81,4 +88,4 @@ jobs:
             exit 1
           fi
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "StudyDiary $version" --generate-notes \
-            out/StudyDiary out/StudyDiary.exe packaging/linux/studydiary.desktop
+            out/StudyDiary out/StudyDiary.exe packaging/linux/studydiary.desktop packaging/THIRD-PARTY-NOTICES.txt
