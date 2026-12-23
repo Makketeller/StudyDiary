@@ -27,14 +27,19 @@ public abstract class WritingViewModel : ViewModelBase
     private bool _isAddingImages;
 
     private protected WritingViewModel(
-        IAttachments attachments, IFilePicker files, string title, string body, string tags)
+        IAttachments attachments, IFilePicker files, string title, string body, string tags,
+        SymbolsViewModel symbols)
     {
         Attachments = attachments;
         _files = files;
+        Symbols = symbols;
         _title = title;
         _body = body;
         _tags = tags;
     }
+
+    /// <summary>The symbol panel at the side.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     public string Title
     {

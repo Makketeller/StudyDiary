@@ -24,8 +24,9 @@ public sealed class NewEntryViewModel : WritingViewModel
     private readonly Action _closed;
 
     internal NewEntryViewModel(
-        IEntryStore store, IFilePicker files, TimeProvider clock, Action<Entry> added, Action closed)
-        : base(store.Attachments, files, title: "", body: "", tags: "")
+        IEntryStore store, IFilePicker files, TimeProvider clock, SymbolsViewModel symbols,
+        Action<Entry> added, Action closed)
+        : base(store.Attachments, files, title: "", body: "", tags: "", symbols)
     {
         _store = store;
         _clock = clock;

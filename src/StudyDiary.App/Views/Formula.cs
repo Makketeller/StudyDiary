@@ -68,12 +68,15 @@ public sealed class Formula : Decorator
     }
 
     // A formula cannot be folded, so one within a line that is wider than the
-    // page is drawn smaller. One of its own is in a box that scrolls.
+    // page is drawn smaller. One of its own is in a box that scrolls. In the
+    // diary's list a tall one is drawn smaller too (its MaxHeight).
     protected override Size MeasureOverride(Size availableSize)
     {
         _drawing.Measure(Size.Infinity);
         var full = _drawing.DesiredSize;
-        var scale = full.Width > availableSize.Width ? availableSize.Width / full.Width : 1;
+        var scale = Math.Min(1, Math.Min(
+            full.Width > 0 ? availableSize.Width / full.Width : 1,
+            full.Height > 0 ? availableSize.Height / full.Height : 1));
 
         _drawing.RenderTransform = scale < 1 ? new ScaleTransform(scale, scale) : null;
         // What a line of text asks a control for, to stand level with it.

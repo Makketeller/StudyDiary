@@ -1,0 +1,73 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
+
+namespace StudyDiary.App.Views;
+
+/// <summary>
+/// The symbol panel. It says which symbol was picked; the sheet beside it
+/// knows where to write it.
+/// </summary>
+public partial class SymbolsView : UserControl
+{
+    /// <summary>A symbol as its formula, or as LaTeX when that cannot be drawn.</summary>
+    public static readonly IValueConverter Drawing = new FuncValueConverter<Symbol, Control?>(symbol =>
+        symbol is null ? null
+            : Formula.TryDraw(symbol.Drawn, isOnItsOwn: false, out _)
+                ?? (Control)new TextBlock { Text = symbol.Drawn, FontFeatures = [] });
+
+    public SymbolsView()
+    {
+        InitializeComponent();
+        SearchBox.KeyDown += OnSearchKeyDown;
+    }
+
+    public event Action<Symbol>? Picked;
+
+    /// <summary>The Escape key was pressed: back to the text.</summary>
+    public event Action? Left;
+
+    /// <summary>
+    /// At once, laid out first if it has only just been shown: letters typed
+    /// straight after the key must not land in the entry.
+    /// </summary>
+    public void StartSearch()
+    {
+        UpdateLayout();
+        SearchBox.SelectAll();
+        SearchBox.Focus();
+    }
+
+    private void OnSymbolClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Symbol symbol })
+            Picked?.Invoke(symbol);
+    }
+
+    private void OnSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter when (DataContext as SymbolsViewModel)?.BestMatch is { } symbol:
+                Picked?.Invoke(symbol);
+                break;
+            case Key.Escape:
+                Left?.Invoke();
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+}
