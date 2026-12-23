@@ -19,7 +19,7 @@
                         <Button Command="{Binding Add}" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
-                                <TextBlock Text="Add a paper" />
+                                <TextBlock Text="Add a paper or PDF" />
                             </StackPanel>
                         </Button>
                     </StackPanel>

@@ -57,7 +57,7 @@ public class PapersViewModelShould : PaperTests
         var diary = await ADiary([]);
 
         Assert.False(diary.Papers.HasPapers);
-        Assert.Contains("Add what you read", diary.Papers.EmptyPageText);
+        Assert.Contains("any PDF works", diary.Papers.EmptyPageText);
     }
 
     // Adding
