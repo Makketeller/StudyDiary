@@ -1,10 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.9.0 released, 0.10.0 and 0.12.0 built · **Tests:** 1453 green · **Repo:** 380 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.12.0 built · **Tests:** 1455 green · **Repo:** 384 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after coloured code (0.10.0) in ROADMAP, except the daily log (0.12.0).
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
-- 0.10.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released.
 
 ## Known defects in committed code
 
@@ -172,8 +171,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.10.0 and release it.** Then 0.11.0, images (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
-a Windows without Visual C++ installed.
+**0.11.0, images** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on a Windows
+without Visual C++ installed.
 
 Open, not blocking:
 
