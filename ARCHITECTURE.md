@@ -448,6 +448,8 @@ rules restated as code obligations, and all of them hold from the first release.
 ```
 studydiary/
 ├── settings.json           this computer's, not a diary's (DESIGN §7)
+├── paper-text/
+│   └── default/            the words inside each PDF, which can be made again (DESIGN §9)
 └── profiles/
     ├── pre-restore/
     │   └── default/        a backup of each diary a restore replaced (DESIGN §7)
@@ -1095,6 +1097,20 @@ the size it means.
 **`SourcePickerViewModel` is choosing a source,** used by the writing sheet and by `SourcingViewModel`,
 which is to sources what `TaggingViewModel` is to tags. A source is worked out from it only on saving, so
 a paper that is renamed or deleted meanwhile is met as it is then.
+
+**The search reads everything each time, and there is no index.** Measured in December 2026 on 300 papers of 15
+pages and 5000 entries: under 0.2 seconds for any search, off the UI thread. An index would be a second
+copy of the diary that can disagree with it. `DiarySearch.Find` is a function from the words and the texts to
+what was found, and `SearchWords` holds the rules of what counts as the same word. `SearchedText` keeps each
+text beside a copy with its capitals and accents gone, letter for letter, so a place in one is a place in
+the other. Try an index only if a real diary is slow, and then for papers alone: they are what is large.
+
+**`PaperTexts` is what the search knows of the inside of papers.** It takes the text out of a PDF once, with
+the reader's own `PageText`, so whatever the search finds the reader finds too. `PaperTextFolder` keeps it, one
+file for each PDF with the PDF's size in it, which tells when another program changed it. When
+`PageText` learns to read a page better, raise `PaperTextFolder.CurrentVersion`, and every paper is gone
+through again. Such a file breaks neither rule of §5: it holds what the PDF beside the payload holds, and
+nothing of the payload.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it

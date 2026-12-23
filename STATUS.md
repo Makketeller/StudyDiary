@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.14.0 built · **Tests:** 1791 green · **Repo:** 418 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1886 green · **Repo:** 423 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the reader (0.14.0) in ROADMAP.
+- Everything after the search (0.15.0) in ROADMAP.
+- 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
@@ -73,7 +74,25 @@ piece of it. A box around either works.
 
 **A PDF locked with a password is not read in the app,** which says so and offers the system's program.
 
+**The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
+review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
+
+**A formula is searched as it was typed,** in LaTeX. Inside papers formulas are scattered signs.
+
+**The address of a link is not searched,** only its words. The filter over the list finds it.
+
 ## Decided this session
+
+**0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
+are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
+
+- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers.
+- **The text of papers is kept in `paper-text/`,** outside the diary and its backups.
+- **A slip in spelling is forgiven from five letters on,** and comes after the word itself.
+- **An accent set apart from its letter is joined to it** when a page is read ("K¨onig"), which also mends
+  passages taken into entries.
+- **`schemaVersion` is 15** with no key changed, since every minor raises it.
+- **Tried on four papers from arxiv.org,** on Linux. On Windows only the tests have run.
 
 **0.14.0** (2026-12-23, built on 0.13.0 and released after it) adds the reader and entries made from a
 page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTURE §1 and §6:
