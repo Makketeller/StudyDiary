@@ -68,6 +68,7 @@ public partial class ReaderView : UserControl
         Pages.AreaPicked += (page, area) => _reader?.PickArea(page, area);
 
         Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
+        SizeChanged += (_, _) => MakeRoomForTheContents();
         Scroller.SizeChanged += (_, _) => FitTheRoom();
         // Before the scroll viewer itself, which would scroll.
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
@@ -127,6 +128,7 @@ public partial class ReaderView : UserControl
         reader.Writing.PropertyChanged += OnWritingChanged;
         reader.Shown += BringIntoSight;
         reader.Jumped += Jump;
+        MakeRoomForTheContents();
         ShowDocument();
     }
 
@@ -154,8 +156,10 @@ public partial class ReaderView : UserControl
                 FocusOnce.Shown(PasswordBox);
                 break;
 
-            case nameof(ReaderViewModel.ShowsOutline) when !_reader!.ShowsOutline:
-                Pages.Focus();
+            case nameof(ReaderViewModel.ShowsOutline):
+                MakeRoomForTheContents();
+                if (!_reader!.ShowsOutline)
+                    Pages.Focus();
                 break;
 
             case nameof(ReaderViewModel.IsFinding) when _reader!.IsFinding:
@@ -181,6 +185,13 @@ public partial class ReaderView : UserControl
     }
 
     // Where the pages are
+
+    // With less than this, the pages between the contents and the entry would
+    // be too small to read.
+    private const double WideEnough = 1100;
+
+    private void MakeRoomForTheContents() => Scroller.Margin =
+        _reader is { ShowsOutline: true } && Bounds.Width >= WideEnough ? new Thickness(Contents.Width, 0, 0, 0) : default;
 
     private void ShowDocument()
     {
@@ -278,6 +289,9 @@ public partial class ReaderView : UserControl
         }
 
         Scroller.Offset = new Vector(x, layout.HeightOf(place.Page, place.Down));
+        // What was chosen in contents that lie over the pages is under them.
+        if (_reader is { ShowsOutline: true } && Bounds.Width < WideEnough)
+            _reader.ToggleOutline();
         Pages.Focus();
     }
 

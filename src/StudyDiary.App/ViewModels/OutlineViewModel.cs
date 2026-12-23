@@ -80,8 +80,8 @@ public sealed class OutlineViewModel : ViewModelBase
     private void MarkWhereItIs()
     {
         const double JustUnder = 0.12;
-        var here = Rows.LastOrDefault(row =>
-            row.Page < Place.Page || (row.Page == Place.Page && row.Down <= Place.Down + JustUnder));
+        // Counted in pages, since a window can begin above the page it is mostly on.
+        var here = Rows.LastOrDefault(row => row.Page + row.Down <= Place.Page + Place.Down + JustUnder);
         foreach (var row in _all)
             row.IsHere = row == here;
     }

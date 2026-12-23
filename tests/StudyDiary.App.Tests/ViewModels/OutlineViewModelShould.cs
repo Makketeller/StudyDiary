@@ -69,6 +69,7 @@ public class OutlineViewModelShould
     [InlineData(2, 0.6, "Samples")]
     [InlineData(4, 0, "Cooling")]
     [InlineData(5, -0.01, "Results")]
+    [InlineData(3, -0.4, "Samples")] // most of the window is on the page after it
     public void MarkTheLineBeingRead(int page, double down, string? title)
     {
         var outline = APaper();

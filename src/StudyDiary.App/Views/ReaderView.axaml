@@ -85,35 +85,6 @@
             </Panel>
         </Border>
 
-        <Border DockPanel.Dock="Left" Width="280" Background="{DynamicResource Side}"
-                BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowsOutline}">
-            <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding Outline.Rows}" Margin="8,12">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:OutlineRow">
-                            <DockPanel Margin="{Binding Depth, Converter={x:Static views:ReaderView.Indent}}">
-                                <Panel DockPanel.Dock="Left" Width="28">
-                                    <Button Command="{Binding Toggle}" Classes="quiet arrow" IsVisible="{Binding HasMore}"
-                                            AutomationProperties.Name="{Binding OpenText}">
-                                        <Panel>
-                                            <Path Classes="icon" Data="{StaticResource IconForward}" IsVisible="{Binding !IsOpen}" />
-                                            <Path Classes="icon" Data="{StaticResource IconDown}" IsVisible="{Binding IsOpen}" />
-                                        </Panel>
-                                    </Button>
-                                </Panel>
-                                <Button Command="{Binding Go}" Classes="quiet section" Classes.here="{Binding IsHere}">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Page}" Classes="muted" Margin="12,0,0,0" />
-                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
-                                    </DockPanel>
-                                </Button>
-                            </DockPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </Border>
-
         <Panel>
             <ProgressBar IsIndeterminate="True" Width="200" HorizontalAlignment="Center" VerticalAlignment="Center"
                          IsVisible="{Binding IsOpening}" />
@@ -141,6 +112,36 @@
                           IsVisible="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <views:PaperPages x:Name="Pages" />
             </ScrollViewer>
+
+            <!-- Beside the pages, or over them in a narrow window (see the code). -->
+            <Border x:Name="Contents" Width="280" HorizontalAlignment="Left" Background="{DynamicResource Side}"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowsOutline}">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Outline.Rows}" Margin="8,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OutlineRow">
+                                <DockPanel Margin="{Binding Depth, Converter={x:Static views:ReaderView.Indent}}">
+                                    <Panel DockPanel.Dock="Left" Width="28">
+                                        <Button Command="{Binding Toggle}" Classes="quiet arrow" IsVisible="{Binding HasMore}"
+                                                AutomationProperties.Name="{Binding OpenText}">
+                                            <Panel>
+                                                <Path Classes="icon" Data="{StaticResource IconForward}" IsVisible="{Binding !IsOpen}" />
+                                                <Path Classes="icon" Data="{StaticResource IconDown}" IsVisible="{Binding IsOpen}" />
+                                            </Panel>
+                                        </Button>
+                                    </Panel>
+                                    <Button Command="{Binding Go}" Classes="quiet section" Classes.here="{Binding IsHere}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Page}" Classes="muted" Margin="12,0,0,0" />
+                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </Button>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
 
             <Border Classes="popup" Padding="8" Margin="0,12,28,0" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding IsFinding}">
