@@ -266,7 +266,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.22.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.23.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -286,7 +286,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.22.0.
+  with 0.23.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -295,7 +295,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.22.0).
+someone who is not the author (all 0.23.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -574,7 +574,7 @@ first, since an index is a second copy of the diary that can disagree with it.
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
-## After the PhD edition — 0.16.0 to 0.21.0
+## After the PhD edition — 0.16.0 to 0.22.0
 
 Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
 about an app that has stopped changing. Four of them were planned for after 1.0. Every one is still
@@ -721,7 +721,36 @@ a list. Formulas and images show as they do in the log. Nothing asks for an answ
 same entries are ready as before. Review an entry, and the log from its day is still offered with the
 answer.
 
-### 0.21.0 — A calmer data page.
+### 0.21.0 — Fledge: the name, the logo and the bird.
+
+The app is called **Fledge**, after what a young bird does when it learns to fly. It gets a logo, and a
+small bird that lives in the app.
+
+- **The name and the logo** are wherever a user meets the app: the window, the side menu, the app menu,
+  the downloads and the README. Until this release it is StudyDiary everywhere.
+- **The code name stays,** and so does the `studydiary` data folder (ARCHITECTURE), so no diary is moved.
+- **The bird is on every page,** small and still in the side menu, with a pose for each page. It is large
+  only where a page is empty and when a session is over. It can be turned off.
+
+**The bird never nags** (DESIGN §5). It never mentions missed days, never looks disappointed, and never
+reacts to Pass or Fail: a session that is over looks the same whatever the answers were. While a question
+is waiting for its answer it is not there at all.
+
+**Settled on drawings,** the bird 5% smaller than first drawn. The logo so far is a notebook whose elastic
+band is the stripe over the bird's eye.
+
+**After the releases before it,** because it changes the menu that all of them share, **and before the
+tutorial,** which introduces the app by its name.
+
+**Before it is published:** look the name up in the European and Swedish trademark registers. The known
+uses are in other fields, and none found is a study or notes app.
+
+*Done when:* the window, the app menu and the downloaded file say Fledge, and the diary opens with
+everything in it. Every page has the bird, in a dark and in a light theme. Start a review, and it is gone
+until the session is over. Fail every entry in one session and pass every one in another, and the bird is
+the same after both. Turn it off, and it is gone from every page, also after a restart.
+
+### 0.22.0 — A calmer data page.
 
 "Your data" has gained a part with nearly every release since 0.4.0, and shows all of it at once. It is
 overwhelming when you are tired, which is also when a mistake with a backup is easiest to make.
@@ -738,7 +767,7 @@ back to an earlier copy, bring back a deleted entry and export the log, each wit
 
 ## Finishing
 
-### 0.22.0 — Tutorial, last settings and polish.
+### 0.23.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
@@ -805,10 +834,9 @@ README with screenshots, and a written data-format compatibility guarantee built
 description from 0.4.0. The golden-file test that has run since 0.2.0 is the evidence; here it
 becomes a promise.
 
-**The app's name is due here** (DESIGN §12): 1.0 is the version handed to a stranger, and
-renaming a public product gets more expensive with every user. The code name `StudyDiary` stays
-whatever the product is called — namespaces are tedious to rename, a product is not
-(ARCHITECTURE).
+**The app has its name by now,** from 0.21.0: 1.0 is the version handed to a stranger, and renaming a
+public product gets more expensive with every user. The code name `StudyDiary` stays whatever the
+product is called — namespaces are tedious to rename, a product is not (ARCHITECTURE).
 
 Otherwise nothing new; only the promise that what exists is stable.
 
