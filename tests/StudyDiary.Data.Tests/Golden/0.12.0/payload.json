@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "id": "b7fcca94-2c2f-46dd-9710-08554be2382c",
+      "title": "What sets the width of a resonance?",
+      "body": "The damping.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T23:51:58.6940943+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": [
+    {
+      "id": "86347b55-0755-4437-852d-d567de938fdb",
+      "body": "Measured the *resonance* again: $\\omega_0$ is stable.\n\n- to three digits Edited.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T23:51:51.4674969+00:00",
+      "modifiedAt": "2026-12-23T23:52:13.3090879+00:00"
+    },
+    {
+      "id": "e01988c8-6e13-467d-a188-c2e01f3c1b49",
+      "body": "The peak from this afternoon:\n![Pasted image](25906c91d3b1.png)",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T23:51:55.5183786+00:00",
+      "modifiedAt": null
+    },
+    {
+      "id": "75947e44-ec20-46ab-b36a-f2dce105e67d",
+      "body": "A post from the next day.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T23:52:09.0977944+00:00",
+      "modifiedAt": null
+    }
+  ]
+}
