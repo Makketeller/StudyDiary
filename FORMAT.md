@@ -88,7 +88,7 @@ belong to the app and are not in the file.
 | Key | Value |
 |---|---|
 | `id` | The post's id. No two posts share one. |
-| `body` | Text, in the same markdown as an entry's. Never empty. |
+| `body` | Text, in the same markdown as an entry's, images too. Never empty. |
 | `createdOn` | The day the post belongs to. A day can have any number of them. |
 | `createdAt` | The moment it was saved, which orders the posts of one day. It can be past midnight, and so on the day after `createdOn`. |
 | `modifiedAt` | The moment its words were last changed, or `null` for never. |
@@ -114,7 +114,7 @@ belong to the app and are not in the file.
 
 | Name | Holds |
 |---|---|
-| `attachments/` | The images, one file each. A file that no entry names is left from one that was deleted or never saved. |
+| `attachments/` | The images, one file each. A file that no entry or post names is left from one that was deleted or never saved. |
 | `papers/` | The PDFs, one file each. One that no paper names is left from one that was deleted or given another PDF. |
 | `recovery/` | The app's own copies of the two files, one folder per copy. Older ones are deleted. |
 | `damaged/` | The two files as they were each time the app could not open them. |
