@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0 and 0.12.0 built · **Tests:** 817 green · **Repo:** 312 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0, 0.8.0 and 0.10.0 to 0.13.0 built · **Tests:** 1177 green · **Repo:** 350 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP, except the daily log (0.12.0).
+- 0.9.0 (the symbol panel) on this branch, and everything after papers (0.13.0) in ROADMAP.
+- 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 - 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
@@ -54,7 +55,22 @@ the square brackets can be changed by hand.
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
+**A deleted paper comes back only with a whole copy,** or with a deleted entry that came from it.
+
+**A paper's title in a list shows its LaTeX,** as an entry's does.
+
 ## Decided this session
+
+**0.13.0** (2026-12-23, built on 0.7.0, 0.8.0 and 0.10.0 to 0.12.0, brought together on its branch, and
+released after 0.9.0 and all of them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is
+built is in ARCHITECTURE §5 and §6:
+
+- **BibTeX is read by the app,** with no package, and kept as it was pasted.
+- **A deleted paper leaves its name** on what was written from it.
+- **The paper's question names the paper** once it is an entry, since review hides the source.
+- **A PDF changed by another program is copied again** beside the automatic backups.
+- **A click on a source** goes to the paper's page from the diary, and opens the PDF from a review.
+- **Images work in log posts too,** which bringing 0.11.0 and 0.12.0 together made possible.
 
 **0.12.0** (2026-12-23, built ahead of 0.8.0 to 0.11.0 and released after them) adds the daily log. The
 rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:

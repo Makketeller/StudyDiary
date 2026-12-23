@@ -23,8 +23,8 @@
   base `Control`, obsolete APIs removed. **Ignore Avalonia-11-era tutorials.**
 - **Persistence: JSON via `System.Text.Json`** — in the BCL, so no dependency. **Two files per
   profile**, a plaintext `profile.json` header and a `payload.json` blob, plus an `attachments/`
-  folder for images; `schemaVersion`, Guid ids, atomic write-then-replace. DESIGN §7 has the
-  shape and the argument for two files rather than one. SQLite is **not a scheduled migration**: if
+  folder for images and a `papers/` folder for PDFs; `schemaVersion`, Guid ids, atomic
+  write-then-replace. DESIGN §7 has the shape and the argument for two files rather than one. SQLite is **not a scheduled migration**: if
   it ever lands it arrives as a second `IEntryStore` implementation behind the existing interface,
   and the access approach (raw `Microsoft.Data.Sqlite` vs an ORM) gets weighed against the
   dependency-cost rule at that point, not now.
@@ -59,7 +59,7 @@ any storage library makes it *physically incapable* of depending on them.
 ```
 StudyDiary.slnx
 ├── src/
-│   ├── StudyDiary.Domain      class library — Entry, DayLog, scheduler. No UI, no I/O.
+│   ├── StudyDiary.Domain      class library — Entry, DayLog, Paper, scheduler. No UI, no I/O.
 │   ├── StudyDiary.App         Avalonia shell.        → references Domain, Data
 │   └── StudyDiary.Data        IEntryStore, JSON, backup, migrations. → references Domain
 └── tests/
@@ -77,9 +77,11 @@ are scaffolded in the first release, since the thin slice persists.
 
 **Namespaces mirror the projects**, with `StudyDiary` as the root, and Domain is subdivided by
 concern — `StudyDiary.Domain.Scheduling` holds the ladder, the interval and the scheduler;
-`StudyDiary.Domain.Entries` holds `Entry` and `DayLog`. Keeping the subdivision is
+`StudyDiary.Domain.Entries` holds `Entry` and `DayLog`; `StudyDiary.Domain.Papers` holds `Paper` and
+the reading of BibTeX. Keeping the subdivision is
 worth the small friction: it is the cheapest available signal that a type has wandered into a
-neighbourhood it doesn't belong in. `Entries` referencing `Scheduling` is expected — an entry
+neighbourhood it doesn't belong in. An `Entry` names its paper by id, in a `Source`, so neither of
+those two references the other. `Entries` referencing `Scheduling` is expected — an entry
 holds its own `ReviewState`. The reverse would not be: `Scheduling` never names a type from
 `Entries`, which is the same rule the scheduler's signature already enforces.
 
@@ -236,7 +238,7 @@ contents, or by its identity?*
   → `ReviewInterval`, `LeitnerLadder`, `ReviewState`.
 - **`class`** — has an identity that persists while contents change. Two entries with identical text
   are **different entries**; editing an entry's text leaves it the same entry.
-  → `Entry`, `DayLog`.
+  → `Entry`, `DayLog`, `Paper`.
 
 Getting this backwards is a real bug, not a style preference: a record-typed `Entry` would report two
 distinct entries as equal whenever their text matched, and they would collide in sets and
@@ -448,7 +450,8 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
-        └── attachments/    the images in entries (DESIGN §7)
+        ├── attachments/    the images in entries (DESIGN §7)
+        └── papers/         the PDFs of papers (DESIGN §7)
 ```
 
 **Profiles sit one level down from the first release, before profiles exist.** DESIGN §7 puts
@@ -469,7 +472,8 @@ skips it.
 **Every key and folder is described in FORMAT.md,** for someone reading a diary without the app. A
 test reads the keys from the serializer and fails when that file does not name one.
 
-`payload.json` has exactly two top-level keys, `entries` and `dayLogs`. `dayLogs` was written as
+`payload.json` has exactly three top-level keys, `entries`, `dayLogs` and `papers`. `papers` came with
+`schemaVersion` 13, and a file from before then lacks it. `dayLogs` was written as
 an empty array from the first release until DayLog existed: it is a collection rather than a field with semantics, so
 there is no wrong default available, and it makes the payload's shape legible to someone reading
 the file by eye — which is a promise DESIGN §1 makes about this format.
@@ -479,8 +483,8 @@ the file by eye — which is a promise DESIGN §1 makes about this format.
 carries entries, review history and DayLogs. Two invariants follow:
 
 - **Nothing outside the payload may contain user text.** The profile name is the one accepted,
-  stated leak, because the picker has to show it. Attachments are the other: they are files in
-  `attachments/`, not payload content.
+  stated leak, because the picker has to show it. Attachments and papers are the other: they are files in
+  `attachments/` and `papers/`, not payload content.
 - **Nothing may depend on reading part of the payload without reading all of it.** No byte-range
   reads, and no index living outside it.
 
@@ -864,6 +868,25 @@ that it is an image, and never decodes one.
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No
 code path deletes an attachment automatically, ever.
 
+**A paper's PDF is kept as an image is,** under a generated name, with the user's own name for it as a
+label. `NewFile` is the one place that writes a file nobody else may have: under another name first,
+flushed, then moved. `IPaperFiles.Find` gives a path and not a stream, because another program opens it.
+Data looks for `%PDF-` at the start and never reads further.
+
+**What is known about a paper is not saved apart from its BibTeX.** `Paper.Reference` reads it when the
+paper is made, so the file holds the BibTeX and the title and nothing derived from either.
+`BibTeXReference.Read` never throws: text it cannot read gives null, and the paper keeps the text.
+
+**A source naming a paper that is not in the file is damage.** The mapping refuses it, as it refuses two
+entries with one id. So deleting a paper is one store call with the entries it touches,
+`DeletePaperAsync(id, writtenFromIt)`, and one save: no crash can leave a link to nothing. A missing PDF
+is not damage, for the same reason a missing image is not.
+
+**`PaperCopies` keeps the papers beside automatic backups.** It runs before the zip is made, so a zip
+never names a paper that is not there yet. A copy is recognised by name and size, without reading every
+PDF at every backup. One whose size differs is copied as `…_2.pdf` and up, and a restore takes the
+highest number.
+
 **Enums serialize as strings** (`JsonStringEnumConverter<TEnum>`) while persistence is JSON: it
 sidesteps the reordering hazard and keeps the file readable by eye. The generic form, one per
 persisted enum, because the non-generic converter cannot be used with source generation (checked
@@ -1014,9 +1037,20 @@ the filter changes, because a list control draws a new collection once and an al
 and `ShowsDailyLog` says which of the two stands next to the navigation. It keeps the posts and
 answers `PostsOf(day)`, which is all a session is handed of it: a function from a day to its posts,
 so a review can show the log and has no way to change it. The same split is in Data. `IDayLogStore` is
-apart from `IEntryStore`, and `IDiaryStore` is the two together, which only the diary takes. A post is
+apart from `IEntryStore` and from `IPaperStore`, and `IDiaryStore` is the three together, which only the
+diary takes. A post is
 written on the ordinary writing sheet, by two more view models over the same base, and `LogDay` is
 what tells the sheet to show a day in place of a title and tags.
+
+**Papers are a third place beside the navigation,** and `DiaryViewModel` holds which one shows as a single
+private value, so no two can. `PapersViewModel` is built like the daily log's. It reaches the diary
+through `PapersActions`, a record of named functions: C#'s way of handing over five callbacks without
+five parameters in a row. A session is handed `ISources`, which can say where an entry came from and open
+the PDF, and cannot change a paper.
+
+**`SourcePickerViewModel` is choosing a source,** used by the writing sheet and by `SourcingViewModel`,
+which is to sources what `TaggingViewModel` is to tags. A source is worked out from it only on saving, so
+a paper that is renamed or deleted meanwhile is met as it is then.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it

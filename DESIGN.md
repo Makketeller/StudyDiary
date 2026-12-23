@@ -305,7 +305,8 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, and words in its title or body. The date reads
+  entry was written, the day its words last changed, the paper it came from (§9), and words in its title
+  or body. The date reads
   the entry's created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
@@ -533,16 +534,19 @@ service's doing and the user's choice.
 
 ### Automatic backups keep each paper once
 
-**DECIDED.** A paper never changes once it is added, and a few hundred of them outweigh the rest of
+**DECIDED.** A paper hardly ever changes once it is added, and a few hundred of them outweigh the rest of
 the diary many times over: at 3 MB each, 200 papers are 600 MB, and in every one of up to 22
 automatic backups that is 13 GB.
 
 - **Automatic backups leave `papers/` out of the zip** and copy each paper once into a folder beside
   the zips, in the same place. A paper in there is never deleted by the app.
+- **A PDF that another program changed is copied again, beside the first.** The system's viewer can save
+  a highlight into the file. Restoring takes the newest copy, and nothing is written over.
 - **A backup made with the button holds everything,** papers included. It is the one to carry to
   another computer.
 - **Restoring an automatic backup takes the papers from the folder beside it.** If one is missing the
-  restore still goes through, names it, and the entries written from it keep their words.
+  restore still goes through, names it, and the entries written from it keep their words. Its PDF can
+  be chosen again on the paper's page.
 - **A copy made before a restore leaves papers out,** because a restore deletes no paper.
 
 ### Restore is not the same as import
@@ -589,13 +593,17 @@ stays.
   exists would mean choosing between two histories of the same entry, which is merging (§11).
 - **Log posts are not offered (§8),** for now. One deleted by mistake comes back only by restoring
   a whole copy.
+- **An entry brings its paper back with it,** PDF and all, if the diary has lost that too. A deleted
+  paper is not looked for by itself: like a log post, it comes back with a whole copy.
 - **No trash can.** A "deleted" marker in the file is one that every list and the ready pool must
   remember to skip, and forgetting once puts deleted entries into review.
 
 ### A readable export
 
 **One markdown file per entry (DECIDED):** its title, the day it was written, its tags and its body,
-in a new folder where the user chooses. It is what makes leaving easy for someone who does not
+in a new folder where the user chooses. An entry that came from a paper says so in words, with the
+paper's name and the page, but no PDF is copied: a folder of notes is easily handed on, and most papers
+may not be (above). It is what makes leaving easy for someone who does not
 read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
 offered. Nothing reads it back in. While the diary's list is filtered (§4), the export can be of
 only what it shows, as a second button: exporting everything stays what the first one does.
@@ -1009,8 +1017,17 @@ Settled on mockups before any of it was built.
 - **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
   so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
   app; nothing is ever looked up online.
+- **BibTeX is kept as it was pasted,** and authors, journal and year are read from it each time, so what
+  is shown and what "Copy BibTeX" gives cannot disagree. Text the app cannot read is kept too, and says
+  so. Only the title is the user's own to change.
 - **An entry can name its source,** a paper and a page. **In review it appears with the answer, never
-  before,** for the reason tags do (§10): where something comes from is a hint.
+  before,** for the reason tags do (§10): where something comes from is a hint. A click on it there
+  opens the PDF beside the session, which stays where it is.
+- **A source is set like a tag.** It is chosen while writing or added later, it is not an edit, and
+  nothing asks for one. A diary without papers never mentions it. The page is counted from 1, as a PDF
+  viewer counts, not as the journal printed it.
+- **Deleting a paper takes nothing that was written from it.** Those entries keep the paper's name and
+  the page as plain words, and lose only the link.
 - **Your own words come first.** An entry made from a page asks for the question and an answer in your
   own words, with the passage below them. Writing the entry is the first act of learning it, and an app
   that turned a paragraph into an entry with one click would have taken that part away.
@@ -1020,7 +1037,8 @@ Settled on mockups before any of it was built.
   fraction comes out as scattered symbols.
 - **A paper reopens where it was left.**
 - **A paper has one optional question:** *What did this paper show, and do I believe it?* Answered, it
-  is an ordinary entry. Unanswered, nothing asks again.
+  is an ordinary entry. Unanswered, nothing asks again. The entry's title names the paper, *What did
+  "…" show, and do I believe it?*, because in review the source is out of sight until the answer.
 - **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is
@@ -1058,6 +1076,8 @@ Settled on mockups before any of it was built. Which release brings which part i
   folded away behind a button beside it. The navigation names every tag, and a click there or on an
   entry's own tag shows that tag alone. In review a tag is not a button, since a click would leave
   the review.
+- **Papers have their own list and page,** in place of the entries, as the daily log has. What was written
+  from a paper is listed there in the order of its pages.
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
