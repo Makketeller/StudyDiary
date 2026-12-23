@@ -48,22 +48,26 @@
                            IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}" />
 
                 <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top"
+                    <!-- As tall as the buttons, so nothing moves when they go. -->
+                    <Panel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
+                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right"
                                     IsVisible="{Binding !IsConfirmingDelete}">
-                            <Button x:Name="CopyButton" Click="CopyBibTeX" Classes="quiet" IsVisible="{Binding SelectedRow.HasBibTeX}" />
+                            <Button x:Name="CopyButton" MinWidth="124" Click="CopyBibTeX" Classes="quiet" IsVisible="{Binding SelectedRow.HasBibTeX}" />
                             <Button Content="Edit" Command="{Binding Edit}" Classes="quiet" />
                             <Button Content="Delete" Command="{Binding AskToDelete}" Classes="quiet" />
                         </StackPanel>
-                        <TextBlock Text="{Binding SelectedRow.Details}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8,16,8" />
-                    </DockPanel>
+                    </Panel>
                     <ScrollViewer>
                         <Grid Margin="40,12,40,104">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" MaxWidth="640" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="24">
-                                <views:EntryText Text="{Binding SelectedRow.Title}" Look="title" />
+                                <StackPanel Spacing="8">
+                                    <views:EntryText Text="{Binding SelectedRow.Title}" Look="title" />
+                                    <TextBlock Text="{Binding SelectedRow.Details}" Classes="muted" TextWrapping="Wrap"
+                                               IsVisible="{Binding SelectedRow.Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
                                     <Button Command="{Binding OpenPdf}" Classes="accent">
                                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -86,15 +90,9 @@
                                 </Border>
 
                                 <StackPanel>
-                                    <DockPanel>
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-                                            <Button Content="Show in the diary" Command="{Binding ShowInDiary}" Classes="quiet"
-                                                    IsVisible="{Binding HasEntries}" />
-                                            <Button Content="Write an entry" Command="{Binding WriteFromIt}" />
-                                        </StackPanel>
-                                        <TextBlock Text="What you wrote from it" Classes="muted" FontSize="13" VerticalAlignment="Center" />
-                                    </DockPanel>
-                                    <ItemsControl ItemsSource="{Binding EntriesFromIt}" Margin="0,8,0,0">
+                                    <TextBlock Text="What you wrote from it" Classes="muted" FontSize="13" Margin="0,0,0,4"
+                                               IsVisible="{Binding HasEntries}" />
+                                    <ItemsControl ItemsSource="{Binding EntriesFromIt}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:PaperEntryRow">
                                                 <Button Command="{Binding Open}" Classes="line">
@@ -107,6 +105,11 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,12,0,0">
+                                        <Button Content="Write an entry" Command="{Binding WriteFromIt}" />
+                                        <Button Content="Show in the diary" Command="{Binding ShowInDiary}" Classes="quiet"
+                                                IsVisible="{Binding HasEntries}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

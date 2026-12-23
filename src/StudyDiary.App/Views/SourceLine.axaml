@@ -6,16 +6,17 @@
              x:Name="Root">
     <Panel HorizontalAlignment="Left">
         <!-- Only words where there is nothing to open. -->
-        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !#Root.CanOpen}">
-            <Path Classes="icon" Data="{StaticResource IconPaper}" Stroke="{DynamicResource Muted}" />
-            <TextBlock Text="{Binding #Root.Source.Text}" Classes="muted" />
-        </StackPanel>
-        <Button Command="{Binding #Root.Command}" Classes="quiet" Padding="8,0" Margin="-8,0" MinHeight="30"
+        <DockPanel IsVisible="{Binding !#Root.CanOpen}">
+            <Path DockPanel.Dock="Left" Classes="icon" Data="{StaticResource IconPaper}" Stroke="{DynamicResource Muted}"
+                  VerticalAlignment="Top" Margin="-3,-1,7,-3" />
+            <TextBlock Text="{Binding #Root.Source.Text}" Classes="muted" TextWrapping="Wrap" />
+        </DockPanel>
+        <Button Command="{Binding #Root.Command}" Classes="quiet" Padding="8,4" Margin="-8,0" MinHeight="30"
                 IsVisible="{Binding #Root.CanOpen}">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <Path Classes="icon" Data="{StaticResource IconPaper}" />
-                <TextBlock Text="{Binding #Root.Source.Text}" MaxWidth="560" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
+            <DockPanel>
+                <Path DockPanel.Dock="Left" Classes="icon" Data="{StaticResource IconPaper}" VerticalAlignment="Top" Margin="-3,-1,7,-3" />
+                <TextBlock Text="{Binding #Root.Source.Text}" TextWrapping="Wrap" />
+            </DockPanel>
         </Button>
     </Panel>
 </UserControl>

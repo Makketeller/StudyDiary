@@ -18,7 +18,7 @@
             </TextBox>
         </DockPanel>
 
-        <ScrollViewer IsVisible="{Binding IsUnfolded}" MaxHeight="320">
+        <ScrollViewer IsVisible="{Binding IsUnfolded}" MaxHeight="376">
             <StackPanel Spacing="8" Margin="4,4,14,8">
                 <TextBlock Text="Written" Classes="muted" FontSize="13" />
                 <ContentControl Content="{Binding Written}" />
@@ -28,6 +28,12 @@
                 <StackPanel Spacing="8" IsVisible="{Binding HasPapers}">
                     <TextBlock Text="Paper" Classes="muted" FontSize="13" />
                     <ComboBox ItemsSource="{Binding Papers}" SelectedItem="{Binding Paper}" AutomationProperties.Name="Paper">
+                        <!-- Closed, the box has room for the name only. -->
+                        <ComboBox.SelectionBoxItemTemplate>
+                            <DataTemplate x:DataType="vm:PaperChoice">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.SelectionBoxItemTemplate>
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:PaperChoice">
                                 <StackPanel Orientation="Horizontal" Spacing="10">

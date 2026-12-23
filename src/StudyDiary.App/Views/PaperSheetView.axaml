@@ -22,7 +22,7 @@
                             </StackPanel>
                             <TextBlock Text="{Binding PdfLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </DockPanel>
-                        <TextBlock Text="It is copied into your diary's folder, so the original can go." Classes="muted" FontSize="13"
+                        <TextBlock Text="It is copied into your diary's folder. You no longer need the original." Classes="muted" FontSize="13"
                                    IsVisible="{Binding HasPdf}" />
                         <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
                                              IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />

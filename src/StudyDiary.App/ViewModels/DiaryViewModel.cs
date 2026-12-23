@@ -470,6 +470,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entry = SelectedEntry
             ?? throw new InvalidOperationException("No entry is selected to tag.");
 
+        Sourcing = null; // one box at a time: Enter saves the open one
         Tagging = new TaggingViewModel(entry, _store, finished: () => FinishTagging(entry));
     }
 
@@ -489,7 +490,8 @@ public sealed class DiaryViewModel : ViewModelBase
     /// False in a diary without papers, where nothing asks for a source. One
     /// that is set is changed where the words are.
     /// </summary>
-    public bool CanAddSource => SelectedEntry is { Source: null } && Papers.HasPapers;
+    public bool CanAddSource =>
+        SelectedEntry is { Source: null } && Papers.HasPapers && Sourcing is null;
 
     /// <summary>The source being given on the page, or null.</summary>
     public SourcingViewModel? Sourcing
@@ -497,8 +499,11 @@ public sealed class DiaryViewModel : ViewModelBase
         get => _sourcing;
         private set
         {
-            if (SetField(ref _sourcing, value))
-                OnPropertyChanged(nameof(CanChooseAction));
+            if (!SetField(ref _sourcing, value))
+                return;
+
+            OnPropertyChanged(nameof(CanAddSource));
+            OnPropertyChanged(nameof(CanChooseAction));
         }
     }
 
@@ -507,6 +512,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entry = SelectedEntry
             ?? throw new InvalidOperationException("No entry is selected to give a source.");
 
+        Tagging = null;
         Sourcing = new SourcingViewModel(
             entry, new SourcePickerViewModel(Papers.All, entry.Source), _store,
             finished: () => FinishSourcing(entry));
