@@ -1094,8 +1094,10 @@ Settled on mockups before any of it was built. Which release brings which part i
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
-  and the line between it and the answer can be dragged. The diary stays visible, dimmed, behind it. A new entry
-  that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
+  and a dashed line sets it apart from the tags, which are easily taken for it. The line between
+  question and answer can be dragged, and so can the one between text and preview. The diary stays
+  visible, dimmed, behind the sheet. A new entry that is cancelled keeps its words until the app
+  closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
   is the same size for every entry: its height must not hint at the answer. Tags come below the

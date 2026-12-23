@@ -12,6 +12,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
 
@@ -44,6 +45,7 @@ public sealed class EntryText : Decorator
 
     private StackPanel _column;
     private ImmutableArray<TextBlockPart> _parts = [];
+    private List<AttachedImage> _imagesTakenOff = [];
 
     public EntryText() => Child = _column = Column([]);
 
@@ -85,8 +87,12 @@ public sealed class EntryText : Decorator
         while (after < shorter - before && parts[^(after + 1)].IsSameAs(_parts[^(after + 1)]))
             after++;
 
-        _column.Children.RemoveRange(before, _parts.Length - before - after);
+        var count = _parts.Length - before - after;
+        _imagesTakenOff = [.. _column.Children.Skip(before).Take(count)
+            .SelectMany(control => control.GetSelfAndLogicalDescendants()).OfType<AttachedImage>()];
+        _column.Children.RemoveRange(before, count);
         _column.Children.InsertRange(before, parts[before..^after].Select(ControlFor));
+        _imagesTakenOff = [];
         _parts = parts;
     }
 
@@ -108,7 +114,7 @@ public sealed class EntryText : Decorator
         CodePart code => Code(code),
         FormulaPart formula => FormulaOnItsOwn(formula),
         // Drawn again as soon as it is known where the images are.
-        ImagePart image => Attachments is null ? new Panel() : new AttachedImage(image, Attachments),
+        ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -118,6 +124,19 @@ public sealed class EntryText : Decorator
         var words = new LinkedText { Classes = { look } };
         words.Show(pieces);
         return words;
+    }
+
+    // An image already on screen is used again, or it would blink at every key
+    // while its name or the list around it is written.
+    private AttachedImage Image(ImagePart part, IAttachments attachments)
+    {
+        if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
+            return new AttachedImage(part, attachments);
+
+        _imagesTakenOff.Remove(shown);
+        (shown.Parent as Panel)?.Children.Remove(shown);
+        shown.Part = part;
+        return shown;
     }
 
     // Two columns, so that a long item's second line starts under its first.

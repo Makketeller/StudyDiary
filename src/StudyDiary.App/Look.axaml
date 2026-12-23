@@ -602,8 +602,27 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent" Width="16">
+                    <Border Width="1" Background="{DynamicResource Line}" />
+                    <Border x:Name="Grip" Width="5" Height="40" CornerRadius="2.5" Background="{DynamicResource Muted}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
     <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- Between two things that belong together. Fill makes it as wide as its place. -->
+    <Style Selector="Line.dashed">
+        <Setter Property="EndPoint" Value="1,0" />
+        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stroke" Value="{DynamicResource Muted}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeDashArray" Value="4,4" />
     </Style>
 
     <!-- A screen that is one column of text and buttons. -->

@@ -232,6 +232,7 @@ public class MarkdownReaderShould
     [InlineData("> a", "> b")]
     [InlineData("$$x$$", "$$y$$")]
     [InlineData("```\na\n```", "```\nb\n```")]
+    [InlineData("```\na\n```", "```python\na\n```")]
     public void KnowWhichPartsSayTheSame(string body, string other)
     {
         var part = Assert.Single(MarkdownReader.Read(body));
@@ -275,6 +276,14 @@ public class MarkdownReaderShould
     public void ReadBackTheLabelAnImageWasGiven(string label) =>
         Assert.Equal(
             [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
+
+    [Fact]
+    public void KeepAFormulaInAnImagesLabelAsTyped() =>
+        Assert.Equal([new ImagePart(Image, "$E$ over $k$")], MarkdownReader.Read($"![$E$ over $k$]({Image})"));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereIsAFormula() =>
+        Assert.Equal(["E = mc^2"], MarkdownReader.PlainLines($"![plot.png]({Image})\n\n$$E = mc^2$$"));
 
     [Fact]
     public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>

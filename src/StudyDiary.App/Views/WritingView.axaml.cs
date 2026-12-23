@@ -80,6 +80,12 @@ public partial class WritingView : UserControl
 
         TitleBox.TextChanged += (_, _) => PreviewSoon();
         BodyBox.TextChanged += (_, _) => PreviewSoon();
+        // An image just added is drawn later than the words around it.
+        Preview.ScrollChanged += (_, e) =>
+        {
+            if (e.ExtentDelta.Y != 0)
+                FollowInPreview();
+        };
     }
 
     // The row over the text keeps room for a question, tags and a source, where
@@ -90,8 +96,8 @@ public partial class WritingView : UserControl
         Boxes.RowDefinitions[0].MinHeight = DataContext switch
         {
             WritingViewModel { LogDay: not null } => 0,
-            WritingViewModel { Source.HasChoices: true } => 143,
-            _ => 93,
+            WritingViewModel { Source.HasChoices: true } => 150,
+            _ => 100,
         };
     }
 
