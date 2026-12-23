@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 and 0.9.0 built · **Tests:** 1319 green · **Repo:** 337 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 and 0.9.0 built · **Tests:** 1319 green · **Repo:** 339 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -58,7 +58,8 @@ in ARCHITECTURE §3 and §6:
 
 - **RaTeX draws, and the release builds its Windows library,** so nothing needs installing.
 - **`$…$` and `$$…$$`,** with rules that keep amounts of money as text.
-- **The preview stands beside the text** at all times, and the sheet is wider for it.
+- **The preview stands beside the text** at all times, and the sheet is wider for it. The line
+  between them can be dragged.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
 - **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
 
