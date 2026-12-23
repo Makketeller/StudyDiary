@@ -1,0 +1,80 @@
+{
+  "entries": [
+    {
+      "id": "921c9cbb-15db-4fa5-8eda-d86d26adf2fb",
+      "title": "What does this curve show?\n![plot.png](92faa9884f0e.png)",
+      "body": "A resonance at $\\omega_0$.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T22:05:17.4015531+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "physics",
+        "figures"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "09784e1c-1812-4add-872a-9ed0a555aab9",
+      "title": "What is this ring?",
+      "body": "Words before\n![ring \\[final\\].jpg](d28b625d55a8.jpg)\nand after. Edited.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T22:05:22.6353285+00:00",
+      "modifiedAt": "2026-12-23T22:05:56.7794645+00:00",
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "9234d1da-7e9e-4155-b685-7c4877470cbb",
+      "title": "",
+      "body": "![plot.png](0ace2c13eca4.png)",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T22:05:27.293153+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "88be7e4b-f13d-4a5a-9338-a001d0cf56ff",
+      "title": "How do I plot it?",
+      "body": "```python\nplt.plot(x, y)  # a line\n```",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T22:05:31.1203357+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": []
+}
