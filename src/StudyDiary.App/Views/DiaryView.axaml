@@ -33,7 +33,7 @@
                                 <TextBlock Text="Review" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding !ShowsDailyLog}" Command="{Binding ShowWholeDiary}">
+                        <Button Classes.here="{Binding ShowsEntries}" Command="{Binding ShowWholeDiary}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconDiary}" />
                                 <TextBlock Text="Diary" />
@@ -43,6 +43,12 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconLog}" />
                                 <TextBlock Text="Daily log" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes.here="{Binding ShowsPapers}" Command="{Binding OpenPapers}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconPaper}" />
+                                <TextBlock Text="Papers" />
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding StartNewEntry}">
@@ -90,7 +96,7 @@
                 </DockPanel>
             </Border>
 
-            <Border DockPanel.Dock="Left" Width="320" IsVisible="{Binding !ShowsDailyLog}"
+            <Border DockPanel.Dock="Left" Width="320" IsVisible="{Binding ShowsEntries}"
                     BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4" Spacing="8">
@@ -132,8 +138,9 @@
             <Panel>
                 <!-- In place of the entries, beside the same navigation. -->
                 <ContentControl Content="{Binding DailyLog}" IsVisible="{Binding ShowsDailyLog}" />
+                <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
 
-                <Panel IsVisible="{Binding !ShowsDailyLog}">
+                <Panel IsVisible="{Binding ShowsEntries}">
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -154,9 +161,14 @@
                                                  IsVisible="{Binding SelectedRow.HasTitle}" />
                                 <Panel>
                                     <views:TagLine Tags="{Binding SelectedRow.Tags}" Command="{Binding StartTagging}" TagCommand="{Binding ShowTag}"
+                                                   SourceCommand="{Binding StartSourcing}" CanAddSource="{Binding CanAddSource}"
                                                    IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
                                     <ContentControl Content="{Binding Tagging}" />
                                 </Panel>
+                                <ContentControl Content="{Binding Sourcing}"
+                                                IsVisible="{Binding Sourcing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <views:SourceLine Source="{Binding SelectedSource}" Command="{Binding OpenSource}"
+                                                  IsVisible="{Binding SelectedSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Body}"
                                                  IsVisible="{Binding SelectedRow.HasBody}" />
                             </StackPanel>
@@ -179,6 +191,10 @@
         <Panel IsVisible="{Binding Writing, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
             <ContentControl Content="{Binding Writing}" />
+        </Panel>
+        <Panel IsVisible="{Binding PaperSheet, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Background="{DynamicResource Page}" Opacity="0.82" />
+            <ContentControl Content="{Binding PaperSheet}" />
         </Panel>
         <Panel IsVisible="{Binding PracticeStart, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />

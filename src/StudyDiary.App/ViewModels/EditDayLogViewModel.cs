@@ -22,7 +22,7 @@ public sealed class EditDayLogViewModel : WritingViewModel
     internal EditDayLogViewModel(
         DayLog post, IDayLogStore store, IAttachments attachments, IFilePicker files,
         TimeProvider clock, Action finished)
-        : base(attachments, files, title: "", post.Body, tags: "")
+        : base(attachments, files, title: "", post.Body, tags: "", SourcePickerViewModel.Empty())
     {
         _post = post;
         _store = store;

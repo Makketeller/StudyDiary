@@ -20,6 +20,7 @@
                          FontSize="22" FontWeight="SemiBold" LineHeight="29"
                          AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150" />
                 <TextBox Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january" MinHeight="24" />
+                <views:SourcePickerView DataContext="{Binding Source}" IsVisible="{Binding HasChoices}" />
             </StackPanel>
             <Border DockPanel.Dock="Bottom" Padding="28,14"
                     TabIndex="3" KeyboardNavigation.TabNavigation="Local"

@@ -27,6 +27,7 @@ public abstract class SessionViewModel : ViewModelBase
 
     private readonly TimeProvider _clock;
     private readonly Func<DateOnly, IReadOnlyList<DayLog>> _logOf;
+    private readonly ISources _sources;
     private readonly Action<Entry> _tagged;
     private readonly Action _finished;
 
@@ -43,18 +44,22 @@ public abstract class SessionViewModel : ViewModelBase
     private TaggingViewModel? _tagging;
     private Undoable? _latest;
     private string? _latestAnswer;
+    private string? _sourceProblem;
 
     /// <param name="logOf">What the daily log holds for a day.</param>
+    /// <param name="sources">Where entries came from.</param>
     private protected SessionViewModel(
         IEntryStore store,
         TimeProvider clock,
         Func<DateOnly, IReadOnlyList<DayLog>> logOf,
+        ISources sources,
         Action<Entry> tagged,
         Action finished)
     {
         Store = store;
         _clock = clock;
         _logOf = logOf;
+        _sources = sources;
         _tagged = tagged;
         _finished = finished;
     }
@@ -78,12 +83,14 @@ public abstract class SessionViewModel : ViewModelBase
             // Undo goes from one answer straight to another, and the log that
             // was open belonged to the first.
             IsLogOpen = false;
+            SourceProblem = null;
 
             OnPropertyChanged(nameof(IsSessionOver));
             OnPropertyChanged(nameof(WrittenOn));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
             OnPropertyChanged(nameof(Tags));
+            OnPropertyChanged(nameof(Source));
             AnnounceWhatCanBeDone();
         }
     }
@@ -123,6 +130,31 @@ public abstract class SessionViewModel : ViewModelBase
 
     /// <summary>Shown with the answer: before it, a tag is a hint (DESIGN §10).</summary>
     public ImmutableArray<Tag> Tags => CurrentEntry?.Tags ?? [];
+
+    /// <summary>
+    /// Where the entry came from, or null. Shown with the answer, like the tags
+    /// (DESIGN §9).
+    /// </summary>
+    public SourceNote? Source => CurrentEntry is null ? null : _sources.NoteOf(CurrentEntry);
+
+    /// <summary>Why the paper could not be opened, or null.</summary>
+    public string? SourceProblem
+    {
+        get => _sourceProblem;
+        private set => SetField(ref _sourceProblem, value);
+    }
+
+    // Bound to the source under the answer: it only awaits (ARCHITECTURE).
+    public async void OpenSource() => await OpenSourceAsync();
+
+    /// <summary>
+    /// Opens the paper itself, beside the session, which carries on.
+    /// </summary>
+    public async Task OpenSourceAsync()
+    {
+        if (IsRevealed && Source is { Paper: { } paper, HasPdf: true })
+            SourceProblem = await _sources.OpenPdfAsync(paper);
+    }
 
     public bool IsRevealed
     {

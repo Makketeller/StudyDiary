@@ -12,9 +12,9 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// The writing sheet (DESIGN §10): the words and tags of one entry while they
-/// are being written, a new entry's or an old one's, or the words of one log
-/// post, which has neither title nor tags. It holds its own copies, so nothing
+/// The writing sheet (DESIGN §10): the words, tags and source of one entry
+/// while they are being written, a new entry's or an old one's, or the words of
+/// one log post, which has none of the rest. It holds its own copies, so nothing
 /// is touched until they are saved.
 /// </summary>
 public abstract class WritingViewModel : ViewModelBase
@@ -29,13 +29,15 @@ public abstract class WritingViewModel : ViewModelBase
     private bool _isAddingImages;
 
     private protected WritingViewModel(
-        IAttachments attachments, IFilePicker files, string title, string body, string tags)
+        IAttachments attachments, IFilePicker files, string title, string body, string tags,
+        SourcePickerViewModel source)
     {
         _attachments = attachments;
         _files = files;
         _title = title;
         _body = body;
         _tags = tags;
+        Source = source;
     }
 
     /// <summary>
@@ -72,6 +74,9 @@ public abstract class WritingViewModel : ViewModelBase
         get => _tags;
         set => SetField(ref _tags, value);
     }
+
+    /// <summary>The paper it came from, if any.</summary>
+    public SourcePickerViewModel Source { get; }
 
     /// <summary>
     /// False while images are being added, too: what stands for them in the

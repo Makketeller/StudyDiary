@@ -13,6 +13,9 @@
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
         <DataTemplate DataType="vm:DailyLogViewModel"><views:DailyLogView /></DataTemplate>
+        <DataTemplate DataType="vm:PapersViewModel"><views:PapersView /></DataTemplate>
+        <DataTemplate DataType="vm:PaperSheetViewModel"><views:PaperSheetView /></DataTemplate>
+        <DataTemplate DataType="vm:SourcingViewModel"><views:SourcingView /></DataTemplate>
         <DataTemplate DataType="vm:WritingViewModel"><views:WritingView /></DataTemplate>
         <DataTemplate DataType="vm:FilterViewModel"><views:FilterView /></DataTemplate>
         <!-- Used twice in a filter: for the day written and the day edited. -->
@@ -106,7 +109,7 @@
                         <Button Content="Export your daily log as text files…" Command="{Binding ExportLog}"
                                 IsVisible="{Binding HasLog}" IsEnabled="{Binding CanAct}" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="A backup is one file holding everything, images too. The text files are for reading, with your images beside them: they can't be brought back into StudyDiary. Your entries and your daily log are exported apart, so a folder of entries never holds your log." />
+                                   Text="A backup is one file holding everything, images and papers too. The text files are for reading, with your images beside them: they can't be brought back into StudyDiary. Your entries and your daily log are exported apart, so a folder of entries never holds your log." />
                         <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"
                                              IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
@@ -153,7 +156,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="Kept until you delete it" Classes="heading" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can, but take care with the images: an entry can't show one you have deleted." />
+                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can, but take care with the images: an entry can't show one you have deleted. The same goes for the PDFs of your papers." />
                         <ItemsControl ItemsSource="{Binding KeptFolders}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

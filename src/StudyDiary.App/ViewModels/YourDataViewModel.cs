@@ -6,7 +6,6 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using StudyDiary.Domain.Entries;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
@@ -22,7 +21,7 @@ public sealed class YourDataViewModel : ViewModelBase
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
     private readonly ShownEntries? _shown;
-    private readonly Action<Entry> _broughtBack;
+    private readonly Action<LostEntryOffer> _broughtBack;
     private readonly Action _finished;
 
     private IReadOnlyList<KeptFolder> _keptFolders = [];
@@ -44,7 +43,7 @@ public sealed class YourDataViewModel : ViewModelBase
         AutomaticBackupViewModel automaticBackup,
         ShownEntries? shown,
         bool hasLog,
-        Action<Entry> broughtBack,
+        Action<LostEntryOffer> broughtBack,
         Action finished)
     {
         ArgumentNullException.ThrowIfNull(keeper);
@@ -262,7 +261,7 @@ public sealed class YourDataViewModel : ViewModelBase
         LostMessage = "It is back in your diary, with its review history.";
 
         await lost.BringBack();
-        _broughtBack(lost.Entry);
+        _broughtBack(lost);
     }
 
     private void ForgetLostEntries()

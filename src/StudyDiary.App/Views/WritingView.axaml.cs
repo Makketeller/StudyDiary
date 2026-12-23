@@ -25,10 +25,10 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
-    private bool _isPreviewWaiting;
     // An image on the clipboard has no name of its own.
     private const string PastedImageLabel = "Pasted image";
 
+    private bool _isPreviewWaiting;
     private bool _isPastingText;
 
     public WritingView()

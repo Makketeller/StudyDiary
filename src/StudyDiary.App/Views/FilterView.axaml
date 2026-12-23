@@ -25,6 +25,21 @@
                 <TextBlock Text="Last edited" Classes="muted" FontSize="13" />
                 <ContentControl Content="{Binding Edited}" />
 
+                <StackPanel Spacing="8" IsVisible="{Binding HasPapers}">
+                    <TextBlock Text="Paper" Classes="muted" FontSize="13" />
+                    <ComboBox ItemsSource="{Binding Papers}" SelectedItem="{Binding Paper}" AutomationProperties.Name="Paper">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PaperChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="{Binding Name}" MaxWidth="380" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Title}" Classes="muted" MaxWidth="380" TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
                 <!-- Last, because there can be any number of them. -->
                 <StackPanel Spacing="8" IsVisible="{Binding HasTags}">
                     <TextBlock Text="Tags. Click twice to leave one out." Classes="muted" FontSize="13" TextWrapping="Wrap" />

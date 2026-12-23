@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.PaperSheetView"
+             x:DataType="vm:PaperSheetViewModel">
+    <Border Classes="sheet" MaxWidth="680" Margin="24" Padding="28,24" VerticalAlignment="Center"
+            KeyboardNavigation.TabNavigation="Cycle">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Heading}" Classes="heading" Margin="0,0,0,16" />
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" IsCancel="True" />
+                <Button Content="{Binding SaveText}" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
+            </StackPanel>
+            <ScrollViewer>
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="PDF" Classes="muted" />
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+                                <Button Content="Choose a PDF…" Command="{Binding ChoosePdf}" />
+                                <Button Content="Remove" Command="{Binding RemovePdf}" Classes="quiet" IsVisible="{Binding HasPdf}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding PdfLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </DockPanel>
+                        <TextBlock Text="It is copied into your diary's folder, so the original can go." Classes="muted" FontSize="13"
+                                   IsVisible="{Binding HasPdf}" />
+                        <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
+                                             IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="BibTeX" Classes="muted" />
+                        <TextBox Classes="framed" Text="{Binding BibTeX}" PlaceholderText="Paste it here" FontFamily="{StaticResource CodeFont}" FontSize="13"
+                                 FontFeatures="-calt" AcceptsReturn="True" TextWrapping="Wrap" Height="180" AutomationProperties.Name="BibTeX" />
+                        <TextBlock Text="No paper could be read from this. It is kept as it is, and you can write the title yourself."
+                                   TextWrapping="Wrap" IsVisible="{Binding IsBibTeXUnreadable}" />
+                    </StackPanel>
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Title" Classes="muted" />
+                        <TextBox Classes="framed" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.Name="Title" />
+                        <TextBlock Text="{Binding About}" Classes="muted" TextWrapping="Wrap"
+                                   IsVisible="{Binding About, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>
