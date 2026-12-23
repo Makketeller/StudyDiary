@@ -34,7 +34,7 @@ public interface IProfileStore : IEntryStore
 
     /// <summary>
     /// Holds a lost entry again, with its box and its review history as the
-    /// copy held them.
+    /// copy held them, and any of its images that this diary lacks.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// An entry with this id is already held. Nothing is changed.
@@ -65,8 +65,9 @@ public interface IProfileStore : IEntryStore
     bool IsOwnAutomaticBackup(DiaryCopy copy, string chosenFolder);
 
     /// <summary>
-    /// Writes each entry as a markdown file, into a new folder inside
-    /// <paramref name="chosenFolder"/>. Returns the new folder.
+    /// Writes each entry as a markdown file, with its images beside it, into a
+    /// new folder inside <paramref name="chosenFolder"/>. Returns the new
+    /// folder.
     /// </summary>
     /// <param name="only">The ids to write, or null for every entry.</param>
     Task<string> ExportAsync(string chosenFolder, IReadOnlySet<Guid>? only = null);

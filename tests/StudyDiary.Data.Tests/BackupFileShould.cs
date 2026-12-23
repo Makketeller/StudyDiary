@@ -103,6 +103,68 @@ public class BackupFileShould : IDisposable
     }
 
     [Fact]
+    public async Task BringTheImagesBackAfterTheDataFolderIsGone()
+    {
+        var store = await _profile.CreateAsync();
+        var image = await _profile.AddImageAsync(new string('x', 200_000));
+        await store.AddAsync(TestProfile.AnEntry("Phonons", $"![dispersion.png]({image})"));
+        var backup = await BackUpAsync(store);
+        Directory.Delete(Path.Combine(_profile.Root, "profiles"), recursive: true);
+
+        var restored = await RestoreAsync(backup);
+
+        Assert.Contains(image, Assert.Single(await restored.GetAllAsync()).Body);
+        Assert.Equal(
+            TestProfile.AnImage(new string('x', 200_000)), File.ReadAllBytes(_profile.AttachmentPath(image)));
+    }
+
+    [Fact]
+    public async Task KeepTheImagesOfTheDiaryARestoreReplaces()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        var backup = await BackUpAsync(store);
+        var image = await _profile.AddImageAsync();
+
+        await RestoreAsync(backup);
+
+        Assert.True(File.Exists(_profile.AttachmentPath(image)));
+    }
+
+    // After a lost disk the new diary has none of the old one's images.
+    [Fact]
+    public async Task GiveADeletedEntryItsImagesToo()
+    {
+        var store = await _profile.CreateAsync();
+        var (mine, other) = (await _profile.AddImageAsync(), await _profile.AddImageAsync());
+        await store.AddAsync(TestProfile.AnEntry("Phonons", $"![plot]({mine})"));
+        await store.AddAsync(TestProfile.AnEntry("Magnons", $"![plot]({other})"));
+        var backup = await BackUpAsync(store);
+        Directory.Delete(_profile.Folder, recursive: true);
+        store = await _profile.CreateAsync();
+
+        var lost = (await store.FindLostEntriesAsync(backup)).Single(lost => lost.Entry.Title == "Phonons");
+        await store.BringBackAsync(lost);
+
+        Assert.True(File.Exists(_profile.AttachmentPath(mine)));
+        Assert.False(File.Exists(_profile.AttachmentPath(other)));
+    }
+
+    [Fact]
+    public async Task GiveADeletedEntryItsWordsWhenTheBackupIsOutOfReach()
+    {
+        var store = await _profile.CreateAsync();
+        await store.AddAsync(TestProfile.AnEntry("Phonons", $"![plot]({await _profile.AddImageAsync()})"));
+        var backup = await BackUpAsync(store);
+        await store.DeleteAsync((await store.GetAllAsync())[0].Id);
+        var lost = Assert.Single(await store.FindLostEntriesAsync(backup));
+        File.Delete(BackupPath);
+
+        await store.BringBackAsync(lost);
+
+        Assert.Equal(["Phonons"], await _profile.TitlesOnDiskAsync());
+    }
+
+    [Fact]
     public async Task BeLeftAsItWasByARestore()
     {
         var backup = await BackUpAsync(await _profile.CreateWithAsync("Phonons"));

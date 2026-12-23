@@ -177,6 +177,30 @@ public class CrashShould
         },
         profile => RequireOneOfAsync(profile, ["Restored"], ["Restored", "Written since"]));
 
+    // Every file with an image's name is a whole image.
+    [Fact]
+    public Task LeaveNoHalfAnImageWhenItHitsTheKeepingOfOne() => AtEveryStepAsync(
+        async profile =>
+        {
+            await profile.CreateWithAsync("Old");
+            return async () =>
+            {
+                await profile.AddImageAsync();
+                await profile.AddImageAsync();
+            };
+        },
+        async profile =>
+        {
+            var folder = Path.Combine(profile.Folder, "attachments");
+            foreach (var file in Directory.Exists(folder) ? Directory.GetFiles(folder) : [])
+            {
+                if (AttachmentName.IsOne(Path.GetFileName(file)))
+                    Assert.Equal(TestProfile.AnImage(), File.ReadAllBytes(file));
+            }
+
+            await RequireOneOfAsync(profile, ["Old"]);
+        });
+
     [Fact]
     public Task LeaveSettingsThatCanBeReadWhenItHitsAChangeOfThem() => AtEveryStepAsync(
         async profile =>

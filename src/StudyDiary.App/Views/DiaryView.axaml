@@ -186,14 +186,14 @@
                         </DockPanel>
                         <ScrollViewer>
                             <StackPanel Margin="40,20,40,104" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                                <views:EntryText Text="{Binding SelectedRow.Title}" Look="title"
+                                <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Title}" Look="title"
                                                  IsVisible="{Binding SelectedRow.HasTitle}" />
                                 <Panel>
                                     <views:TagLine Tags="{Binding SelectedRow.Tags}" Command="{Binding StartTagging}" TagCommand="{Binding ShowTag}"
                                                    IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
                                     <ContentControl Content="{Binding Tagging}" />
                                 </Panel>
-                                <views:EntryText Text="{Binding SelectedRow.Body}"
+                                <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Body}"
                                                  IsVisible="{Binding SelectedRow.HasBody}" />
                             </StackPanel>
                         </ScrollViewer>

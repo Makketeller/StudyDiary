@@ -1,0 +1,39 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+namespace StudyDiary.Data.Tests;
+
+public class AttachmentNameShould
+{
+    [Theory]
+    [InlineData("a3f2c9d1b07e.png", true)]
+    [InlineData("a3f2c9d1b07e.jpg", true)]
+    [InlineData("a3f2c9d1b07e.exe", false)]
+    [InlineData("a3f2c9d1.png", false)]
+    [InlineData("A3F2C9D1B07E.png", false)]
+    [InlineData("a3f2c9d1b07e.png\n", false)]
+    [InlineData("folder/a3f2c9d1b07e.png", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void BeToldFromAnyOther(string? text, bool isOne) =>
+        Assert.Equal(isOne, AttachmentName.IsOne(text));
+
+    [Fact]
+    public void BeFoundInATextOnceEach() =>
+        Assert.Equal(
+            ["a3f2c9d1b07e.png", "000000000000.gif"],
+            AttachmentName.In("![a](a3f2c9d1b07e.png) ![b](000000000000.gif)\n![a](a3f2c9d1b07e.png) 1a3f2c9d1b07e.png"));
+
+    [Fact]
+    public void BeExchangedWhereverItStands() =>
+        Assert.Equal(
+            "![a](111111111111.png) and ![b](000000000000.gif)",
+            AttachmentName.Replace(
+                "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif)",
+                new Dictionary<string, string> { ["a3f2c9d1b07e.png"] = "111111111111.png" }));
+}

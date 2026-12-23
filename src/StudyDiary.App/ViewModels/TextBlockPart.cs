@@ -58,6 +58,10 @@ public sealed record CodePart(string Code, string? Language = null) : TextBlockP
 /// <param name="Typed">As it was written, dollar signs included.</param>
 public sealed record FormulaPart(string Latex, string Typed) : TextBlockPart;
 
+/// <param name="Name">The attachment's name (<see cref="Data.AttachmentName"/>).</param>
+/// <param name="Label">What the user knows the image by.</param>
+public sealed record ImagePart(string Name, string Label) : TextBlockPart;
+
 /// <summary>A line across the page.</summary>
 public sealed record RulePart : TextBlockPart;
 
