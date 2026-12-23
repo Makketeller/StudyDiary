@@ -473,9 +473,7 @@ reveal can hand over the answer.
 
 The day is the unit that gets surfaced, not the post: "the log for 3 March" is every DayLog with
 that created-day, in the order written. So each post carries its own id, a created-day and a
-timestamp that orders posts within the day — and possibly a title, which DESIGN §12 leaves open
-(a blog-like model implies one, a diary implies not). All of that is part of §12's per-entity
-schema question and has to be settled before this release writes a byte.
+timestamp that orders posts within the day, and no title (DESIGN §8).
 
 **First of the PhD edition,** because it only pays off months later: every week it exists sooner is
 a week of days worth coming back to. It is also the smallest part. Placed *after* the content
@@ -484,9 +482,8 @@ code blocks and images all work in a journal post because 0.7.0–0.11.0 already
 content pipeline and the one renderer. A DayLog is not a reduced journal format sitting beside the
 real one — and it is only free because of where this sits in the order.
 
-**Decide here:** whether the readable export from 0.4.0 includes DayLogs. It is the user's own
-copy for reading, not a share, so DESIGN §7's never-in-a-share rule does not decide it — but a
-folder of readable files is also the easiest thing to hand someone by mistake.
+The decisions this needed are in DESIGN: a post has no title and belongs to the day it was begun (§8),
+and the readable export keeps the log apart, in a folder and behind a button of its own (§7).
 
 *Done when:* write two posts on one day and one on another, and each day shows its own, in the order
 written. Review an entry from the first day: the log is offered after the answer is shown, never

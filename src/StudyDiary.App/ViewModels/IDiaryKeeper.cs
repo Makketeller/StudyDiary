@@ -50,6 +50,11 @@ public interface IDiaryKeeper : ICopyKeeper
     /// <param name="only">The ids to write, or null for every entry.</param>
     Task<string> ExportAsync(string folder, IReadOnlySet<Guid>? only = null);
 
+    /// <summary>
+    /// Writes the daily log as text files into a new folder and returns it.
+    /// </summary>
+    Task<string> ExportLogAsync(string folder);
+
     /// <summary>The entries a copy holds and the diary no longer does.</summary>
     Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy);
 

@@ -29,11 +29,7 @@ internal static class MarkdownExport
     public static async Task<string> WriteAsync(
         string chosenFolder, IEnumerable<Entry> entries, IAttachments attachments, TimeProvider clock)
     {
-        if (!Directory.Exists(chosenFolder))
-            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
-
-        var folder = NewFolder(chosenFolder, clock);
-        DiskSteps.CreateFolder(folder);
+        var folder = MakeFolder(chosenFolder, "StudyDiary export", clock);
 
         // Without regard to capitals: on Windows and macOS, names that differ
         // only there are one file.
@@ -41,7 +37,7 @@ internal static class MarkdownExport
 
         foreach (var entry in entries.OrderBy(entry => entry.CreatedAt))
         {
-            await CopyImagesAsync(entry, attachments, folder);
+            await CopyImagesAsync(AttachmentName.In(entry), attachments, folder);
 
             var name = NameFor(entry);
             for (var counter = 2; !used.Add(name); counter++)
@@ -57,9 +53,10 @@ internal static class MarkdownExport
     // Beside the text, where the bare name in it finds them, so any program
     // that shows markdown shows them too. One that is missing here is missing
     // there, and the text still has what it was called.
-    private static async Task CopyImagesAsync(Entry entry, IAttachments attachments, string folder)
+    internal static async Task CopyImagesAsync(
+        IEnumerable<string> names, IAttachments attachments, string folder)
     {
-        foreach (var name in AttachmentName.In(entry))
+        foreach (var name in names)
         {
             var target = Path.Combine(folder, name);
             if (File.Exists(target))
@@ -110,9 +107,13 @@ internal static class MarkdownExport
         return $"{Date(entry)} {safe}".TrimEnd('.', ' ');
     }
 
-    private static string NewFolder(string chosenFolder, TimeProvider clock)
+    // A new folder every time, so no export writes over an earlier one.
+    internal static string MakeFolder(string chosenFolder, string kind, TimeProvider clock)
     {
-        var name = "StudyDiary export "
+        if (!Directory.Exists(chosenFolder))
+            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
+
+        var name = kind + " "
             + clock.GetLocalNow().ToString(
                 DataLayout.TimestampFormat, CultureInfo.InvariantCulture);
         var folder = Path.Combine(chosenFolder, name);
@@ -120,6 +121,7 @@ internal static class MarkdownExport
         for (var counter = 2; Directory.Exists(folder); counter++)
             folder = Path.Combine(chosenFolder, $"{name}_{counter}");
 
+        DiskSteps.CreateFolder(folder);
         return folder;
     }
 

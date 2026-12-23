@@ -26,7 +26,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 11;
+    internal const int CurrentSchemaVersion = 12;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -285,6 +285,40 @@ public sealed class JsonEntryStore : IProfileStore
         });
     }
 
+    public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
+        Task.FromResult(DayLogMapping.ToDayLogs(_payload.DayLogs));
+
+    public Task AddDayLogAsync(DayLog post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+
+        return InTurnAsync(async () =>
+        {
+            if (_payload.DayLogs.Exists(dto => dto.Id == post.Id))
+                throw new InvalidOperationException($"Log post {post.Id} is already held.");
+
+            _payload.DayLogs.Add(DayLogMapping.ToDto(post));
+            await SaveAsync();
+        });
+    }
+
+    public Task UpdateDayLogAsync(DayLog post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+
+        return InTurnAsync(async () =>
+        {
+            _payload.DayLogs[IndexOfHeldDayLog(post.Id)] = DayLogMapping.ToDto(post);
+            await SaveAsync();
+        });
+    }
+
+    public Task DeleteDayLogAsync(Guid id) => InTurnAsync(async () =>
+    {
+        _payload.DayLogs.RemoveAt(IndexOfHeldDayLog(id));
+        await SaveAsync();
+    });
+
     public string ProfileName => _header.Name;
 
     public async Task<IReadOnlyList<LostEntry>> FindLostEntriesAsync(DiaryCopy copy)
@@ -346,7 +380,7 @@ public sealed class JsonEntryStore : IProfileStore
 
     public Task BackUpAutomaticallyAsync(string chosenFolder) => InTurnAsync(async () =>
     {
-        if (_payload.Entries.Count > 0)
+        if (_payload.Entries.Count > 0 || _payload.DayLogs.Count > 0)
             await AutomaticBackups.BackUpIfChangedAsync(
                 chosenFolder, _profileFolder, _header.Id, _clock);
     });
@@ -367,6 +401,14 @@ public sealed class JsonEntryStore : IProfileStore
                 .Where(entry => only is null || only.Contains(entry.Id)),
             _attachments,
             _clock));
+        return exported;
+    }
+
+    public async Task<string> ExportLogAsync(string chosenFolder)
+    {
+        var exported = "";
+        await InTurnAsync(async () => exported = await LogExport.WriteAsync(
+            chosenFolder, DayLogMapping.ToDayLogs(_payload.DayLogs), _attachments, _clock));
         return exported;
     }
 
@@ -395,7 +437,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// <summary>
     /// The whole check a profile's two files face, for a save's read-back
     /// and the recovery copies: a version this app reads, then each file
-    /// strictly, then every Entry rebuilt through the Domain (ARCHITECTURE).
+    /// strictly, then every Entry and log post rebuilt through the Domain (ARCHITECTURE).
     /// Open makes the same checks but answers a newer version as an outcome.
     /// </summary>
     /// <exception cref="RefusedFileException">
@@ -466,6 +508,15 @@ public sealed class JsonEntryStore : IProfileStore
         return index >= 0
             ? index
             : throw new KeyNotFoundException($"No entry {id} is held.");
+    }
+
+    private int IndexOfHeldDayLog(Guid id)
+    {
+        var index = _payload.DayLogs.FindIndex(dto => dto.Id == id);
+
+        return index >= 0
+            ? index
+            : throw new KeyNotFoundException($"No log post {id} is held.");
     }
 
     private async Task SaveAsync()
@@ -577,6 +628,7 @@ public sealed class JsonEntryStore : IProfileStore
         {
             var payload = Parse(payloadBytes, payloadPath, StudyDiaryJson.Context.PayloadDto);
             _ = EntryMapping.ToEntries(payload.Entries);
+            _ = DayLogMapping.ToDayLogs(payload.DayLogs);
 
             return payload;
         }

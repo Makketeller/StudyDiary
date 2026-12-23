@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 11. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 12. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -28,7 +28,7 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 | Key | Value |
 |---|---|
 | `entries` | A list of entries, below, in no promised order. |
-| `dayLogs` | A list, always empty so far. Meant for a daily journal. |
+| `dayLogs` | The daily log: a list of posts, below, in no promised order. Always empty before `schemaVersion` 12. |
 
 ### An entry
 
@@ -72,11 +72,21 @@ belong to the app and are not in the file.
 | `boxAfter` | The box it went to. |
 | `isPractice` | `true` for practice outside the schedule, which moves no box. Always `false` before `schemaVersion` 6. |
 
+### A post in `dayLogs`
+
+| Key | Value |
+|---|---|
+| `id` | The post's id. No two posts share one. |
+| `body` | Text, in the same markdown as an entry's, images too. Never empty. |
+| `createdOn` | The day the post belongs to. A day can have any number of them. |
+| `createdAt` | The moment it was saved, which orders the posts of one day. It can be past midnight, and so on the day after `createdOn`. |
+| `modifiedAt` | The moment its words were last changed, or `null` for never. |
+
 ## The rest of the folder
 
 | Name | Holds |
 |---|---|
-| `attachments/` | The images, one file each. A file that no entry names is left from one that was deleted or never saved. |
+| `attachments/` | The images, one file each. A file that no entry or post names is left from one that was deleted or never saved. |
 | `recovery/` | The app's own copies of the two files, one folder per copy. Older ones are deleted. |
 | `damaged/` | The two files as they were each time the app could not open them. |
 | `pre-upgrade/` | The two files as an older version of the app left them. |

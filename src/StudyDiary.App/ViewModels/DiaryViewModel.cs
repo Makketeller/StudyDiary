@@ -20,7 +20,7 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class DiaryViewModel : ViewModelBase
 {
-    private readonly IEntryStore _store;
+    private readonly IDiaryStore _store;
     private readonly TimeProvider _clock;
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
@@ -34,6 +34,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private DateOnly _today;
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
+    private bool _showsDailyLog;
     private SessionViewModel? _session;
     private readonly SymbolsViewModel _symbols = new();
     private WritingViewModel? _writing;
@@ -44,7 +45,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private string? _notice;
 
     private DiaryViewModel(
-        IEntryStore store,
+        IDiaryStore store,
         TimeProvider clock,
         IReviewScheduler scheduler,
         LeitnerLadder ladder,
@@ -53,7 +54,8 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         string? notice,
-        IEnumerable<Entry> newestFirst)
+        IEnumerable<Entry> newestFirst,
+        IEnumerable<DayLog> logPosts)
     {
         _store = store;
         _clock = clock;
@@ -69,13 +71,22 @@ public sealed class DiaryViewModel : ViewModelBase
             store, files, clock, _symbols, added: ShowNewEntry, closed: () => Writing = null);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
-        Filter = new FilterViewModel(clock, changed: ShowWhatMatches);
+        DailyLog = new DailyLogViewModel(
+            store, store.Attachments, files, clock, _symbols, logPosts, Entries,
+            write: sheet => Writing = sheet, openEntry: OpenEntry);
+        // A tag clicked beside the log asks for entries.
+        Filter = new FilterViewModel(clock, changed: () =>
+        {
+            ShowsDailyLog = false;
+            ShowWhatMatches();
+        });
         Filter.OfferTagsOf(Entries);
         ShowWhatMatches();
         Entries.CollectionChanged += (_, change) =>
         {
             FollowInRows(change);
             Filter.OfferTagsOf(Entries);
+            DailyLog.NoticeChangedEntries();
             OnPropertyChanged(nameof(EmptyPageText));
         };
     }
@@ -84,7 +95,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// Something to say once about the diary just opened, or null.
     /// </param>
     public static async Task<DiaryViewModel> LoadAsync(
-        IEntryStore store,
+        IDiaryStore store,
         TimeProvider clock,
         IReviewScheduler scheduler,
         LeitnerLadder ladder,
@@ -106,7 +117,8 @@ public sealed class DiaryViewModel : ViewModelBase
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, notice,
-            entries.OrderByDescending(entry => entry.CreatedAt));
+            entries.OrderByDescending(entry => entry.CreatedAt),
+            await store.GetDayLogsAsync());
     }
 
     public IAttachments Attachments => _store.Attachments;
@@ -247,6 +259,7 @@ public sealed class DiaryViewModel : ViewModelBase
     public void ShowWholeDiary()
     {
         ThemePicker = null;
+        ShowsDailyLog = false;
         Filter.Clear();
     }
 
@@ -361,11 +374,17 @@ public sealed class DiaryViewModel : ViewModelBase
 
     private void ShowNewEntry(Entry entry)
     {
-        // What was just written must be in sight.
+        Entries.Insert(0, entry);
+        OpenEntry(entry);
+    }
+
+    // What was just written, or asked for by name, must be in sight.
+    private void OpenEntry(Entry entry)
+    {
+        ShowsDailyLog = false;
         if (!Filter.Matches(entry))
             Filter.Clear();
 
-        Entries.Insert(0, entry);
         SelectedEntry = entry;
     }
 
@@ -421,6 +440,29 @@ public sealed class DiaryViewModel : ViewModelBase
         RedrawRow(entry);
     }
 
+    // The daily log (DESIGN §8)
+
+    public DailyLogViewModel DailyLog { get; }
+
+    /// <summary>
+    /// True while the daily log is in place of the entries, beside the same
+    /// navigation.
+    /// </summary>
+    public bool ShowsDailyLog
+    {
+        get => _showsDailyLog;
+        private set => SetField(ref _showsDailyLog, value);
+    }
+
+    public void OpenDailyLog()
+    {
+        // Both belong to the entry on the page that is about to go.
+        EntryToDelete = null;
+        Tagging = null;
+        ThemePicker = null;
+        ShowsDailyLog = true;
+    }
+
     // Reviewing
 
     /// <summary>
@@ -465,6 +507,7 @@ public sealed class DiaryViewModel : ViewModelBase
         PutAsideForASession();
         Session = new ReviewViewModel(
             entries, filter, _store, _scheduler, _ladder, _clock, _random,
+            logOf: DailyLog.PostsOf,
             tagged: RedrawRow,
             practise: AskHowToPractise,
             finished: () => Session = null);
@@ -501,6 +544,7 @@ public sealed class DiaryViewModel : ViewModelBase
         // (DESIGN §4).
         Session = new PracticeViewModel(
             EntriesShown(), order, Filter.Description, _store, _clock, _random,
+            logOf: DailyLog.PostsOf,
             tagged: RedrawRow,
             finished: () => Session = null);
         PracticeStart = null;
@@ -560,6 +604,7 @@ public sealed class DiaryViewModel : ViewModelBase
             shown: Filter.Description is { } filter
                 ? new ShownEntries(filter, EntriesShown().Select(entry => entry.Id).ToHashSet())
                 : null,
+            hasLog: DailyLog.HasPosts,
             broughtBack: Show,
             finished: () => YourData = null);
 

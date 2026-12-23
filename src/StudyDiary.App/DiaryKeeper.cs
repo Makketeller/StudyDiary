@@ -167,6 +167,9 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     public Task<string> ExportAsync(string folder, IReadOnlySet<Guid>? only = null) =>
         Task.Run(() => Store.ExportAsync(folder, only));
 
+    public Task<string> ExportLogAsync(string folder) =>
+        Task.Run(() => Store.ExportLogAsync(folder));
+
     public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
         [.. (await Store.FindLostEntriesAsync(copy))
             .Select(lost => new LostEntryOffer(lost.Entry, () => Store.BringBackAsync(lost)))];
@@ -240,13 +243,11 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         if (change is null)
             return null;
 
-        var parts = new List<string>();
-        if (change.Gone > 0)
-            parts.Add($"{Entries(change.Gone)} gone");
-        if (change.Added > 0)
-            parts.Add($"{Entries(change.Added)} new");
-        if (change.Changed > 0)
-            parts.Add($"{Entries(change.Changed)} different");
+        string[] parts =
+        [
+            .. Differences(change.Entries, "entry", "entries"),
+            .. Differences(change.DayLogs, "log post", "log posts"),
+        ];
 
         return "Your diary file is not as StudyDiary last saved it: "
             + string.Join(", ", parts)
@@ -254,5 +255,16 @@ internal sealed class DiaryKeeper : IDiaryKeeper
             + "an entry or a whole copy.";
     }
 
-    private static string Entries(int count) => count == 1 ? "1 entry is" : $"{count} entries are";
+    private static IEnumerable<string> Differences(
+        OutsideChange.Counts counts, string one, string several)
+    {
+        if (counts.Gone > 0)
+            yield return $"{HowMany(counts.Gone)} gone";
+        if (counts.Added > 0)
+            yield return $"{HowMany(counts.Added)} new";
+        if (counts.Changed > 0)
+            yield return $"{HowMany(counts.Changed)} different";
+
+        string HowMany(int count) => count == 1 ? $"1 {one} is" : $"{count} {several} are";
+    }
 }

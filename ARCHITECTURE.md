@@ -77,7 +77,7 @@ are scaffolded in the first release, since the thin slice persists.
 
 **Namespaces mirror the projects**, with `StudyDiary` as the root, and Domain is subdivided by
 concern — `StudyDiary.Domain.Scheduling` holds the ladder, the interval and the scheduler;
-`StudyDiary.Domain.Entries` holds `Entry` and, when it ships, `DayLog`. Keeping the subdivision is
+`StudyDiary.Domain.Entries` holds `Entry` and `DayLog`. Keeping the subdivision is
 worth the small friction: it is the cheapest available signal that a type has wandered into a
 neighbourhood it doesn't belong in. `Entries` referencing `Scheduling` is expected — an entry
 holds its own `ReviewState`. The reverse would not be: `Scheduling` never names a type from
@@ -320,7 +320,9 @@ written at 23:40 could silently move to the next day and lose its DayLog link. T
 which is the fact a diary wants.
 
 A DayLog carries the same pair for the same reasons (DESIGN §8): a created-day that decides which day
-it belongs to, and a timestamp that orders posts within that day.
+it belongs to, and a timestamp that orders posts within that day. The two can disagree on purpose: the
+day is settled when writing starts and the timestamp when it is saved, so a post finished past
+midnight stays on the day it is about.
 
 **`Entry.ModifiedAt` is a nullable `DateTimeOffset`,** null when the text was never edited (DESIGN
 §2). `Entry.Edit` is the only way to change the text, and it sets the timestamp in the same call,
@@ -446,7 +448,7 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
-        └── attachments/    the images in entries (DESIGN §7)
+        └── attachments/    the images in entries and log posts (DESIGN §7)
 ```
 
 **Profiles sit one level down from the first release, before profiles exist.** DESIGN §7 puts
@@ -467,8 +469,8 @@ skips it.
 **Every key and folder is described in FORMAT.md,** for someone reading a diary without the app. A
 test reads the keys from the serializer and fails when that file does not name one.
 
-`payload.json` has exactly two top-level keys, `entries` and `dayLogs`. `dayLogs` is written as
-an empty array from the first release: it is a collection rather than a field with semantics, so
+`payload.json` has exactly two top-level keys, `entries` and `dayLogs`. `dayLogs` was written as
+an empty array from the first release until DayLog existed: it is a collection rather than a field with semantics, so
 there is no wrong default available, and it makes the payload's shape legible to someone reading
 the file by eye — which is a promise DESIGN §1 makes about this format.
 
@@ -734,8 +736,7 @@ reader throw a `JsonException` (checked 2026-09), and the store treats it exactl
 that will not parse. The defaults skip an unknown key and keep the last of two, and a skipped key
 is gone at the next save (DESIGN §7). One consequence: removing a field is no longer free. An
 older file still carries the key, so the DTO keeps the property, read and ignored, or migration
-code removes it. `dayLogs` is held as raw JSON until DayLog exists, so nothing inside it is
-checked or dropped; its DTO is checked like any other once it exists.
+code removes it.
 A share file is the exception (DESIGN §7): it is read once and never written back, so an
 unknown key in one is skipped and reported, not refused. A duplicate key is still damage.
 
@@ -747,8 +748,7 @@ to write a null, which is the refuse-to-write rule above applied to one field. A
 legitimately be null says so in its type (`string?`). Absence is unaffected: the setting checks
 values that are present, never keys that are missing, so absent-reads-as-default still holds. It
 cannot see two places, and code covers both: a null inside a list, such as `"entries": [null]`, is
-left to the mapping, and a file that is only `null` to the store. A null inside `dayLogs` is raw
-JSON and passes through untouched, like everything else there.
+left to the mapping, and a file that is only `null` to the store.
 
 **A UTF-8 byte-order mark is skipped, not refused.** Some editors put three invisible bytes
 (`EF BB BF`) at the start of a file they save, and hand-edited files are expected (DESIGN §7);
@@ -857,8 +857,8 @@ images. `AttachmentName` says what such a name looks like, and `Open` refuses an
 pasted from anywhere cannot point at another file on the computer.
 
 **Images are reached through `IEntryStore.Attachments`.** They belong to entries, so whatever is handed
-the store has them, and nothing else had to be passed around. Data looks at how a file begins to see
-that it is an image, and never decodes one.
+the store has them, and only the daily log is handed them beside its own. Data looks at how a file
+begins to see that it is an image, and never decodes one.
 
 **Attachments are never shared between owners, and orphans are never collected.** The same image
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No
@@ -1021,6 +1021,14 @@ filter, a review, practice or the export, is handed the entries in `Rows`. So wh
 what they get, without a second reading of the filter. A new kind of question is a property, a line
 in `Matches` and one in `Parts`, which puts the filter into words. `Rows` is replaced as a whole when
 the filter changes, because a list control draws a new collection once and an altered one row by row.
+
+**The daily log is beside the entries, not over them.** `DailyLogViewModel` is always there on the diary,
+and `ShowsDailyLog` says which of the two stands next to the navigation. It keeps the posts and
+answers `PostsOf(day)`, which is all a session is handed of it: a function from a day to its posts,
+so a review can show the log and has no way to change it. The same split is in Data. `IDayLogStore` is
+apart from `IEntryStore`, and `IDiaryStore` is the two together, which only the diary takes. A post is
+written on the ordinary writing sheet, by two more view models over the same base, and `LogDay` is
+what tells the sheet to show a day in place of a title and tags.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it

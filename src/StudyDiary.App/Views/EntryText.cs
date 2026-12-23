@@ -19,7 +19,7 @@ using StudyDiary.Data;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// An entry's title or body, drawn. <see cref="MarkdownReader"/> says what each part
+/// An entry's title or body, or a log post, drawn. <see cref="MarkdownReader"/> says what each part
 /// is; this makes a control for it and gives it a class, and Look.axaml says
 /// how that class looks.
 /// </summary>

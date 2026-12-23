@@ -19,6 +19,8 @@
 
         <StreamGeometry x:Key="IconReview">M8,5 L19,12 L8,19 Z</StreamGeometry>
         <StreamGeometry x:Key="IconDiary">M5,4 H17 A2,2 0 0 1 19,6 V20 H7 A2,2 0 0 1 5,18 Z M5,18 A2,2 0 0 1 7,16 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconLog">M6,5 H18 A2,2 0 0 1 20,7 V19 A2,2 0 0 1 18,21 H6 A2,2 0 0 1 4,19 V7 A2,2 0 0 1 6,5 Z M4,10 H20 M8,3 V7 M16,3 V7</StreamGeometry>
+        <StreamGeometry x:Key="IconMore">M4,12 A2,2 0 1 1 8,12 A2,2 0 1 1 4,12 Z M10,12 A2,2 0 1 1 14,12 A2,2 0 1 1 10,12 Z M16,12 A2,2 0 1 1 20,12 A2,2 0 1 1 16,12 Z</StreamGeometry>
         <StreamGeometry x:Key="IconPractice">M4,12 A8,8 0 0 1 18,7 L20,9 M20,4 V9 H15 M20,12 A8,8 0 0 1 6,17 L4,15 M4,20 V15 H9</StreamGeometry>
         <StreamGeometry x:Key="IconSearch">M17,11 A6,6 0 1 1 5,11 A6,6 0 1 1 17,11 Z M20,20 L15.5,15.5</StreamGeometry>
         <StreamGeometry x:Key="IconFilter">M4,7 H20 M7,12 H17 M10,17 H14</StreamGeometry>
@@ -31,7 +33,7 @@
         <StreamGeometry x:Key="IconCode">M8,7 L3,12 L8,17 M16,7 L21,12 L16,17 M13.5,5 L10.5,19</StreamGeometry>
         <StreamGeometry x:Key="IconImage">M5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 V6 A2,2 0 0 1 5,4 Z M3,17 L9,11 L14,16 M12.5,14.5 L16,11 L21,16 M8.5,8 H8.51</StreamGeometry>
         <!-- There is a list under this button. -->
-        <StreamGeometry x:Key="IconMore">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
+        <StreamGeometry x:Key="IconDown">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
     </Styles.Resources>
 
     <!-- Plain controls -->
@@ -124,6 +126,32 @@
                      ListBox.bare ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter,
                      ListBox.bare ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- A list beside the page of what is chosen in it. With nothing to list
+         there is only the page, which says how to begin. -->
+    <Style Selector="Grid.panes > :is(Control).page">
+        <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="Grid.panes.empty > :is(Control).page">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="Grid.panes.empty > :is(Control).list, Grid.panes.empty > GridSplitter">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Rows with a heading over some of them: only the row lights up. -->
+    <Style Selector="ListBox.rows Border.row">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.rows Border.row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Side}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected Border.row">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
     </Style>
 
     <!-- Text -->
@@ -255,6 +283,31 @@
         <Setter Property="LineSpacing" Value="2.7" />
         <Setter Property="Margin" Value="0,1.35,0,-1.35" />
     </Style>
+    <!-- An entry or a day in a list. A formula there is never taller than
+         two lines. -->
+    <Style Selector="ListBox.rows Border.row TextBlock">
+        <Setter Property="FontFeatures" Value="-calt" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.headline">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.preview">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="ListBox.rows Border.row TextBlock.formulas, Button.line TextBlock.formulas">
+        <Setter Property="LineHeight" Value="NaN" />
+        <Setter Property="LineSpacing" Value="3" />
+        <Setter Property="Margin" Value="0,1.5,0,-1.5" />
+    </Style>
+    <Style Selector="ListBox.rows views|Formula, Button.line views|Formula">
+        <Setter Property="MaxHeight" Value="40" />
+    </Style>
     <!-- The letters of the formula fonts are smaller than Inter's, so they
          are set 1.2 times larger to look the same. -->
     <Style Selector="views|Formula > ratex|FormulaControl">
@@ -271,6 +324,15 @@
     </Style>
     <Style Selector="StackPanel.question ratex|FormulaControl">
         <Setter Property="FontSize" Value="36" />
+    </Style>
+    <Style Selector="TextBlock.headline ratex|FormulaControl">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="Button.line ratex|FormulaControl">
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.preview ratex|FormulaControl">
+        <Setter Property="FontSize" Value="15.5" />
     </Style>
     <Style Selector="Border.formula views|Formula">
         <!-- Room for the scroll bar, which would lie on the formula. -->
@@ -394,6 +456,25 @@
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- A line across the page that opens something. -->
+    <Style Selector="Button.line">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="0,10" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.line /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
     </Style>
 
     <!-- A key that does the same as the button it is on. -->

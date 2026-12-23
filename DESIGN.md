@@ -255,7 +255,7 @@ Two distinct mechanisms, kept separate on purpose.
 - The backlog shrinks through ordinary use and is **never surfaced as a number or counter**.
   The end of a session offers "keep going" or does not; it never says how much is left.
 - During review, an optional toggle reveals the DayLogs for **the entry's created-day** (§8)
-  after you answer — not today's DayLogs.
+  once the answer shows — not today's DayLogs. Free practice has it too.
 
 **Important separation:** all of the above is a *serving* concern — how items are handed out of
 the ready pool. It does not touch scheduling or the definition of "ready", so it cannot corrupt
@@ -420,7 +420,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      the images in entries, once there are any
+attachments/      the images in entries and log posts, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -518,8 +518,8 @@ service's doing and the user's choice.
 - **Taken when the diary has changed since the last one:** when the app closes, when it opens if
   closing did not manage it, and once a day while it stays open. The app compares the diary with
   the newest backup rather than remembering whether it made one, so a crash, a stick that was
-  not plugged in and a deleted backup are all made good the same way. A diary with no entries is
-  not backed up, since there is nothing to lose.
+  not plugged in and a deleted backup are all made good the same way. A diary with no entries and
+  no daily log is not backed up, since there is nothing to lose.
 - **The app writes only inside a folder it makes itself,** `StudyDiary backups`, in the folder the
   user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. A new diary on a new computer therefore never
   crowds out the backups of the old one.
@@ -588,6 +588,8 @@ stays.
 
 - **Only entries that are gone are offered.** Bringing back an older version of one that still
   exists would mean choosing between two histories of the same entry, which is merging (§11).
+- **Log posts are not offered (§8),** for now. One deleted by mistake comes back only by restoring
+  a whole copy.
 - **No trash can.** A "deleted" marker in the file is one that every list and the ready pool must
   remember to skip, and forgetting once puts deleted entries into review.
 
@@ -598,6 +600,11 @@ in a new folder where the user chooses. It is what makes leaving easy for someon
 read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
 offered. Nothing reads it back in. While the diary's list is filtered (§4), the export can be of
 only what it shows, as a second button: exporting everything stays what the first one does.
+
+**The daily log is exported apart (DECIDED),** by a button of its own, into a folder of its own, as one
+file for each day. Leaving must be as easy for a journal as for entries, so it can be exported. But a
+folder of readable entries is the easiest thing in the app to hand to someone, so no such folder ever
+holds the log, and no box to untick decides it.
 
 ### The format is written down
 
@@ -658,7 +665,7 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 - **Backups hold the images** and check them like the rest. An automatic backup is also made when an
   image has come back that the newest one lacks. An entry brought back from a backup brings its images.
 - **The readable export copies each entry's images beside its text,** under the same names, so any
-  markdown program shows them.
+  markdown program shows them. The daily log's export does the same.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.
@@ -873,6 +880,17 @@ offered — the same reason review history cannot be backfilled.
   A DayLog carries its own id, a created-day and a
   timestamp for ordering within it; "the log for 3 March" is every DayLog with that created-day,
   in the order written. This is why the review toggle below shows a day rather than a text.
+- **A post has no title (DECIDED).** The day is the heading, and the time stands beside each post. A
+  title would ask for one more thing before writing a line about the day.
+- **A new post belongs to today, and to the day its sheet was opened (DECIDED).** What is begun at
+  23:50 and saved after midnight is about the day that ended. There is no writing for an earlier day:
+  "what you wrote that day" stays true. Reopen if real use asks for it.
+- **A post can be edited and deleted,** and keeps its day. When its words last changed is recorded, as
+  for an entry (§2).
+- **Only days with something written are listed.** No empty days, no calendar with gaps, no streak: a
+  day without a post is not something to look at (§5).
+- **The log is a screen of its own beside the diary,** with the day's posts and, under them, the
+  entries written that day. It is never mixed into the diary's list.
 - **A DayLog is NOT an Entry** (§2). No review shape, no Leitner state; never reviewed, never in
   the ready pool. Journaling is a separate entity, full stop.
 - **A DayLog's body is the same markdown container as an Entry's (§9).** Images, maths
@@ -881,6 +899,9 @@ offered — the same reason review history cannot be backfilled.
 - **Surfaced during review, optionally.** After you answer or reveal an Entry, an optional
   toggle shows the DayLogs for *that entry's created-day* — "what you journaled the day you
   learned this". Pure read; touches nothing in scheduling.
+  - **It is offered only when that day has something,** and it is closed again for every entry, so it
+    is there when asked for and never in the way. L opens and closes it. Each post has its time
+    beside it, as on the log's own page.
   - Emergent nicety: reviewing a fact months later can resurface the context and mood of the
     day you first wrote it.
 
@@ -1048,7 +1069,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not. The line between the list and the entry
-  can be dragged, for longer titles or for more room to read.
+  can be dragged, for longer titles or for more room to read. While there is nothing to list, the page
+  has the room to itself and says how to begin.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between
@@ -1138,11 +1160,6 @@ undecided — if it appears below, no decision exists yet.
 - **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
   §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
   same cap is unexamined.
-- **`DayLog`'s JSON shape.** The file-level shape is settled (§7), the review-history event is
-  settled (§7), and `Entry`'s is now a Data concern rather than a design one — Data owns a DTO per
-  persisted type, so the shape is decided when Data is written (ARCHITECTURE). What remains is
-  `DayLog`: its id, its created-day, and the timestamp that orders posts within a day (§8),
-  together with the title question below. Due before DayLog ships.
 - **What happens to review history when the ladder changes.** `boxBefore`/`boxAfter` are stored
   precisely so the log stays true under a changed ladder, but nothing records *which* ladder was
   in effect. Probably fine — FSRS cares about outcomes and dates, not intervals — but unexamined
@@ -1152,9 +1169,6 @@ undecided — if it appears below, no decision exists yet.
   only" and does not mention images. Omitting them means a shared entry arrives with a broken
   image reference; including them means a share is a folder or an archive rather than a single
   file. Nothing depends on it before shared export ships.
-- **Does a DayLog post have a title?** A blog-like model implies one; a diary implies not. Free
-  to decide before the schema exists, annoying afterwards — so it belongs with the per-entity
-  schema question above.
 - **What becomes of a source in a share?** The paper itself never travels (§7). Its title and page
   could, as plain text, or the source could be dropped. Nothing depends on it before shared export
   ships.

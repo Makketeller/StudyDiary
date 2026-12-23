@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.11.0 released · **Tests:** 1500 green · **Repo:** 390 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.11.0 released, 0.12.0 built · **Tests:** 1556 green · **Repo:** 410 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after images (0.11.0) in ROADMAP.
+- Everything after the daily log (0.12.0) in ROADMAP.
+- 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 
 ## Known defects in committed code
 
@@ -54,7 +55,18 @@ the square brackets can be changed by hand.
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
 
+**A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
+for posts.
+
 ## Decided this session
+
+**0.12.0** (2026-12-23) adds the daily log. The rules are in DESIGN §7 and §8, and how it is built is
+in ARCHITECTURE §6:
+
+- **A post has no title,** and belongs to the day its sheet was opened.
+- **Only days with something written are listed.**
+- **In review the log is offered with the answer,** when that day has one. L opens it.
+- **The readable export keeps the log apart,** behind its own button.
 
 **0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
 ARCHITECTURE §5 and §6:

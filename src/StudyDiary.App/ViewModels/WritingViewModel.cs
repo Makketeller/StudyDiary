@@ -13,8 +13,9 @@ namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// The writing sheet (DESIGN §10): the words and tags of one entry while they
-/// are being written, a new entry's or an old one's. It holds its own copies,
-/// so no entry is touched until they are saved.
+/// are being written, a new entry's or an old one's, or the words of one log
+/// post, which has neither title nor tags. It holds its own copies, so nothing
+/// is touched until they are saved.
 /// </summary>
 public abstract class WritingViewModel : ViewModelBase
 {
@@ -37,6 +38,14 @@ public abstract class WritingViewModel : ViewModelBase
         _body = body;
         _tags = tags;
     }
+
+    /// <summary>
+    /// The day a log post belongs to, over its text, or null for an entry.
+    /// </summary>
+    public virtual string? LogDay => null;
+
+    /// <summary>What the empty text box says.</summary>
+    public string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
 
     /// <summary>The symbol panel at the side.</summary>
     public SymbolsViewModel Symbols { get; }

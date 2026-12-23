@@ -37,6 +37,18 @@ internal static class TimeText
     public static string ShortDay(DateOnly day) =>
         day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
+    /// <summary>Such as "December 2026", over the days of one month.</summary>
+    public static string Month(DateOnly day) =>
+        day.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>Such as "Tuesday 22", for a day under its month.</summary>
+    public static string DayOfMonth(DateOnly day) =>
+        day.ToString("dddd d", CultureInfo.InvariantCulture);
+
+    /// <summary>Such as "17:15", by the clock on the wall where it was.</summary>
+    public static string TimeOfDay(DateTimeOffset moment) =>
+        moment.ToString("HH:mm", CultureInfo.InvariantCulture);
+
     /// <summary>
     /// The same as <see cref="Day"/>, over a group of entries: "Today", and no
     /// year in this one.

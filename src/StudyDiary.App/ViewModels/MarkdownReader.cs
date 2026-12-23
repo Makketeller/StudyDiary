@@ -111,6 +111,13 @@ public static class MarkdownReader
         _ => [part],
     };
 
+    /// <summary>
+    /// The first line of a text, for a list. A text that is only marks, such
+    /// as "---", has none and is given as typed.
+    /// </summary>
+    public static ImmutableArray<TextPiece> FirstLine(string body) =>
+        Lines(body).FirstOrDefault([new TextPiece(body.Trim())]);
+
     // A formula on lines of its own becomes one within a line.
     private static ImmutableArray<TextPiece> PiecesOf(TextBlockPart part) => part switch
     {

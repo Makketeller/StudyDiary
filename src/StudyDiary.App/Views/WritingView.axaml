@@ -33,7 +33,7 @@
                     <Button x:Name="CodeButton" Classes="format">
                         <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
                             <Path Classes="icon" Data="{StaticResource IconCode}" />
-                            <Path Classes="icon" Data="{StaticResource IconMore}" />
+                            <Path Classes="icon" Data="{StaticResource IconDown}" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
@@ -67,7 +67,10 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" MinHeight="84" />
                     </Grid.RowDefinitions>
-                    <DockPanel Margin="28,20,28,8"
+                    <!-- A log post has its day here, and no question or tags. -->
+                    <TextBlock Text="{Binding LogDay}" Classes="heading" Margin="28,20,28,4"
+                               IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <DockPanel Margin="28,20,28,8" IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}"
                                TabIndex="1" KeyboardNavigation.TabNavigation="Local">
                         <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
                                  MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
@@ -77,8 +80,9 @@
                                  FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
                     </DockPanel>
-                    <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False" />
-                    <TextBox x:Name="BodyBox" ClearSelectionOnLostFocus="False" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="What did you learn?" TabIndex="2"
+                    <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False"
+                                  IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <TextBox x:Name="BodyBox" ClearSelectionOnLostFocus="False" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="{Binding BodyHint}" TabIndex="2"
                              FontSize="17" LineHeight="28" Margin="28,10,12,18"
                              AcceptsReturn="True" TextWrapping="Wrap" />
                 </Grid>
