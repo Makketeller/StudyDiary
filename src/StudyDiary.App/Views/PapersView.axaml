@@ -104,7 +104,7 @@
                                         <Button Content="Write an entry" Command="{Binding WriteFromIt}" />
                                         <Button Content="Write a summary entry" Command="{Binding WriteSummary}" Classes="quiet"
                                                 IsVisible="{Binding OffersSummary}" />
-                                        <Button Content="Show in the diary" Command="{Binding ShowInDiary}" Classes="quiet"
+                                        <Button Content="Filter the diary by this paper" Command="{Binding ShowInDiary}" Classes="quiet"
                                                 IsVisible="{Binding HasEntries}" />
                                     </WrapPanel>
                                 </StackPanel>
