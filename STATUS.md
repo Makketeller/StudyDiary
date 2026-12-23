@@ -1,9 +1,8 @@
-**Last updated:** 2026-12-23 · **Version:** 0.11.0 released, 0.12.0 built · **Tests:** 1556 green · **Repo:** 410 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.12.0 released · **Tests:** 1572 green · **Repo:** 414 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the daily log (0.12.0) in ROADMAP.
-- 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 
 ## Known defects in committed code
 

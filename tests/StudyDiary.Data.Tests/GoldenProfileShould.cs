@@ -53,7 +53,7 @@ public class GoldenProfileShould : IDisposable
         return Directory.Exists(folder) ? Directory.GetFiles(folder) : [];
     }
 
-    private async Task<IEntryStore> OpenAsync()
+    private async Task<IProfileStore> OpenAsync()
     {
         var outcome = await JsonEntryStore.OpenAsync(_folder, _clock);
         return Assert.IsType<OpenOutcome.Opened>(outcome).Store;
@@ -63,6 +63,11 @@ public class GoldenProfileShould : IDisposable
     private JsonArray EntriesOnDisk() =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, "payload.json")))!
             ["entries"]!.AsArray();
+
+    // Always empty before 0.12.0.
+    private JsonArray PostsOnDisk() =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, "payload.json")))!
+            ["dayLogs"]!.AsArray();
 
     private static void AssertMatches(JsonNode? onDisk, Entry entry)
     {
@@ -80,6 +85,16 @@ public class GoldenProfileShould : IDisposable
         Assert.Equal(
             (string?)onDisk["reviewState"]!["enteredOn"],
             entry.ReviewState.EnteredOn.ToString("yyyy-MM-dd"));
+    }
+
+    private static void AssertMatches(JsonNode? onDisk, DayLog post)
+    {
+        Assert.NotNull(onDisk);
+        Assert.Equal((Guid)onDisk["id"]!, post.Id);
+        Assert.Equal((string?)onDisk["body"], post.Body);
+        Assert.Equal((string?)onDisk["createdOn"], post.CreatedOn.ToString("yyyy-MM-dd"));
+        Assert.Equal((DateTimeOffset)onDisk["createdAt"]!, post.CreatedAt);
+        Assert.Equal((DateTimeOffset?)onDisk["modifiedAt"], post.ModifiedAt);
     }
 
     [Theory]
@@ -122,6 +137,22 @@ public class GoldenProfileShould : IDisposable
 
     [Theory]
     [MemberData(nameof(Releases))]
+    public async Task KeepEveryLogPostThroughItsFirstSave(string release)
+    {
+        CopyTheProfileOf(release);
+        var before = PostsOnDisk();
+        var store = await OpenAsync();
+
+        await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
+
+        var posts = await (await OpenAsync()).GetDayLogsAsync();
+        Assert.Equal(before.Count, posts.Count);
+        for (var i = 0; i < before.Count; i++)
+            AssertMatches(before[i], posts[i]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Releases))]
     public async Task KeepEveryImageThroughItsFirstSave(string release)
     {
         CopyTheProfileOf(release);
@@ -130,9 +161,12 @@ public class GoldenProfileShould : IDisposable
         await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
 
         var entries = await store.GetAllAsync();
+        var posts = await store.GetDayLogsAsync();
         Assert.Equal(
             ImagesOf(release).Select(Path.GetFileName).Order(),
-            entries.SelectMany(AttachmentName.In).Order());
+            entries.SelectMany(AttachmentName.In)
+                .Concat(posts.SelectMany(post => AttachmentName.In(post.Body)))
+                .Order());
         foreach (var image in ImagesOf(release))
         {
             using var kept = new MemoryStream();
