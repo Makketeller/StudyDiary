@@ -32,8 +32,9 @@ public sealed partial class PageText
     {
         _letters = letters;
         _lines = LinesOf(letters);
+        // Without the ones at the end of a line, which are what is asked about.
         _wordsWithHyphen = [.. WordWithHyphen()
-            .Matches(string.Concat(letters.Select(letter => letter.Character)))
+            .Matches(string.Concat(letters.Select(letter => letter.BreaksWord ? '\n' : letter.Character)))
             .Select(match => match.Value.ToLowerInvariant())];
         (_running, _letterOf) = Read(new TextRange(0, letters.Length), paragraphBreak: " ");
     }
@@ -305,7 +306,9 @@ public sealed partial class PageText
             if ((isOutOfLine && (!wasOutOfLine || endedEarly || HasListMark(i)
                     || Math.Abs(_lines[i].Box.Left - _lines[i - 1].Box.Left) > 0.4 * size))
                 || (endedEarly && StartsLikeASentence(i))
-                || (HasListMark(i) && HasListMark(starts[^1])))
+                || (HasListMark(i) && HasListMark(starts[^1])
+                    // A sentence can go on with "4." on a new line, but not under the mark.
+                    && _lines[i].Box.Left < _lines[starts[^1]].Box.Left + 0.4 * size))
                 starts.Add(i);
         }
 
@@ -351,7 +354,7 @@ public sealed partial class PageText
                 if (_letters[letter].BreaksWord)
                 {
                     if (letter + 1 >= range.End || i + 1 >= _lines.Length || BelongsToTheWord(letter, i + 1))
-                        Add('-'.ToString(), letter);
+                        Add("-", letter);
                 }
                 else
                 {
@@ -396,6 +399,7 @@ public sealed partial class PageText
     {
         >= '\uFB00' and <= '\uFB06' => letter.ToString().Normalize(NormalizationForm.FormKC),
         '\u00AD' or '\uFFFE' or '\uFEFF' => "",
+        _ when char.IsSurrogate(letter) => letter.ToString(),
         _ when char.IsWhiteSpace(letter) => " ",
         _ when char.IsControl(letter) => "",
         _ => letter.ToString(),

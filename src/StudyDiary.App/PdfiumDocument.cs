@@ -273,11 +273,23 @@ internal sealed class PdfiumDocument : IPdfDocument
                     : default;
                 var baseline = hasPlace ? toShown.Place(x, y).Y : 0;
 
-                // A sign outside the first 65536 of Unicode is two characters in
-                // .NET, which then share a place.
-                var characters = Rune.TryCreate(code, out var rune) ? rune.ToString() : "\uFFFD";
-                foreach (var character in isHyphen ? "-" : characters)
+                // A sign past the first 65536 of Unicode is two characters in .NET,
+                // and usually comes from the engine as the same two.
+                var characters = isHyphen ? "-"
+                    : code <= char.MaxValue ? ((char)code).ToString()
+                    : Rune.TryCreate(code, out var rune) ? rune.ToString()
+                    : "\uFFFD";
+                foreach (var character in characters)
                     letters.Add(new(character, place, baseline, BreaksWord: isHyphen));
+            }
+
+            // Half of such a pair is no text, and could not be saved.
+            for (var i = 0; i < letters.Count; i++)
+            {
+                if (i + 1 < letters.Count && char.IsSurrogatePair(letters[i].Character, letters[i + 1].Character))
+                    i++;
+                else if (char.IsSurrogate(letters[i].Character))
+                    letters[i] = letters[i] with { Character = '\uFFFD' };
             }
 
             return new PageText(letters.ToImmutable());
