@@ -583,6 +583,9 @@ measured against the four questions under "Beyond 1.0".
 **The order is a working order,** and each can trade places with its neighbour. Two things are fixed:
 the data page is made calmer before the tutorial, and the tutorial comes last.
 
+"Settled while building" says what a release turned out to do where the plan had left it open. Its rules
+join DESIGN together with the release itself.
+
 ### 0.16.0 — Look back.
 
 A page you go and open, where the diary shows you an old day. The framing is *retrospective, not
@@ -604,19 +607,21 @@ entries, never as a score.** "You still know 12 of your 40 entries from 2026" is
 makes it 9: same words, different feature. DESIGN §5 states the general rule and the rejected examples.
 
 **It must not depend on the exact day.** Someone who opens it once a month should find something new,
-without scrolling through old days to get there. The proposal is to look at the whole week around the
-date, open on its fullest day, lead from there to the written days before and after, and remember which
-days have been shown.
+without scrolling through old days to get there.
 
-**Open before building this:** whether that proposal is the one; what a diary younger than a year shows,
-where "a month ago" is the likely answer; and whether the page is always in the navigation or has to be
-switched on. Days studied is a count that only grows, but beside the diary's age it shows the days
-missed, so the two should not stand together.
+**Settled while building:**
+
+- It takes the fullest of the seven days around the date a year ago. With none there it goes further back,
+  and then to more recent days, down to a week old, so a young diary has something to show too.
+- Two cards lead on to the written days before and after, and "Another day" jumps to any other. A day that
+  was shown comes back only after half a year.
+- It is always in the navigation. It has no badge, so there is nothing to switch off.
+- Days studied is left out. It only grows, but beside the diary's first day it shows the days missed.
 
 *Done when:* open the page a few days after the date a full day was written last year, and that day is
 there with its entries and its log. Open it again, and it shows another day. An entry passed after a
-month is under "Still with you"; fail it, and it is gone from there with nothing said about it. No
-figure on the page can go down.
+month can turn up under "Still with you"; fail it, and it is gone from there with nothing said about it.
+Nothing on the page says how many entries are still known.
 
 ### 0.17.0 — Quick capture.
 
@@ -625,16 +630,23 @@ that would otherwise be lost. The friction between having a thought and recordin
 notes die.
 
 - **Write or paste, save, and be back** in the program you came from, without the diary coming up.
-- **What is saved is an ordinary entry,** kept in the same way as any other.
+- **What is saved is an ordinary entry,** of the day it was written. There is no inbox to empty.
 - **A screenshot is pasted,** and becomes an image in the entry (0.11.0).
 
-**Open before building this:** how a shortcut from anywhere works on each system, since Linux desktops
-differ in what they allow a program to listen for; whether the app has to be running already; and what
-the window does while the diary is showing a question of its own.
+**Settled while building:**
 
-*Done when:* with another program in front, press the shortcut, type a line, paste a screenshot and
-save, and you are back in that program. Both are in the diary under today. Do it on Linux and on
-Windows. Close the window without saving, and the diary is unchanged.
+- The shortcut is set once, in the system's own keyboard settings, and starts the app with `--capture`. An
+  app that listens for keys itself has to run all the time, and on Linux under Wayland it may not
+  listen at all.
+- The app does not have to be running. The window never opens the diary: an open diary takes the thought in
+  when its window is next used, and a closed one when it opens.
+- The window has one box. A question, tags and a source are added later, with *Edit*.
+- Closing the window keeps the words for the next time.
+
+*Done when:* set the shortcut. With another program in front, press it, type a line, paste a screenshot
+and save, and you are back in that program. Both are in the diary under today, whether it was open or
+closed. Close the window without saving, and nothing is in the diary, but the words are there the next
+time. Do it on Linux and on Windows.
 
 ### 0.18.0 — Hide parts of a figure.
 
@@ -646,6 +658,13 @@ whole entry to box 1, and the answer to that is a smaller entry.
 
 **It does not wait for cloze deletion.** It was planned to follow it, but covering part of a picture
 needs no new review shape.
+
+**Settled while building:**
+
+- A figure with parts hidden belongs to the question, also when it stands in the answer, so it is always
+  in sight, covered, before the answer is. With no question written, review asks "What is hidden here?".
+- Covers come off one at a time or all together, and there is one Pass or Fail for the entry.
+- The hidden parts are written in the entry's text beside the image, so the picture is never changed.
 
 *Done when:* cover three labels on a figure while writing. In review they are covered, can be lifted one
 at a time, and are all shown with the answer. The answer moves the entry one box, as for any entry.
@@ -664,8 +683,15 @@ For when you know what a symbol looks like, or what it is called, and not its La
 **Not a chatbot, and not whole equations.** Either needs a large model inside the app, and a small one
 gives wrong code with confidence.
 
-**Drawing depends on a trial:** whether there are example drawings that may be shipped in a GPL app, and
-how often the right symbol is among the five. If either fails, this release is the words alone.
+**The words need nothing more,** and can reach the app in an earlier release than this one.
+
+**Drawing passed its trial in December 2026:** on drawings it had not seen, the right symbol was among the
+five in 97 of 100 cases, by comparing with example drawings, with no model and no new dependency. The
+examples come from Detexify and Hand TeX under the Open Database License, so they ship as a file of their own
+with that licence and credit to both.
+
+**Open before building this:** whether it is as good with Markus's own hand. If not, this release is the
+words alone.
 
 *Done when:* with the network off, search "equation system" and fill in the blanks of what it inserts.
 Draw an integral sign and a Greek letter, and each is among the five shown. Click one, and it is in the
