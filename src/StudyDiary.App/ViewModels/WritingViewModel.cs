@@ -66,9 +66,17 @@ public abstract class WritingViewModel : ViewModelBase
         get => _body;
         set
         {
-            if (SetField(ref _body, value))
-                OnPropertyChanged(nameof(CanSave));
+            if (!SetField(ref _body, value))
+                return;
+
+            OnPropertyChanged(nameof(CanSave));
+            OnBodyChanged();
         }
+    }
+
+    /// <summary>For a sheet that shows something of the text elsewhere.</summary>
+    private protected virtual void OnBodyChanged()
+    {
     }
 
     /// <summary>The tags as typed, on one line.</summary>

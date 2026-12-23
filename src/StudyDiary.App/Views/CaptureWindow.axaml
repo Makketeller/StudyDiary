@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StudyDiary.App.ViewModels"
+        xmlns:views="using:StudyDiary.App.Views"
+        x:Class="StudyDiary.App.Views.CaptureWindow"
+        x:DataType="vm:CaptureViewModel"
+        Title="Quick capture - StudyDiary"
+        Width="560" Height="250" MinWidth="380" MinHeight="230"
+        WindowStartupLocation="CenterScreen" Topmost="True">
+    <!-- Above other windows, so that a value can be read off the one it is about. -->
+    <DockPanel Margin="20">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Keeps the words for the next time (Esc)" />
+                <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" ToolTip.Tip="Ctrl+Enter" />
+            </StackPanel>
+            <TextBlock Text="Ctrl+Enter saves" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <SelectableTextBlock Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                 IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                 IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <!-- Whole, however large the screen it is of. -->
+        <Viewbox x:Name="Pictures" DockPanel.Dock="Bottom" Height="200" Margin="0,14,0,0"
+                 StretchDirection="DownOnly" HorizontalAlignment="Left"
+                 IsVisible="{Binding Images, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Images}" />
+        </Viewbox>
+        <TextBox x:Name="ThoughtBox" Text="{Binding Body}" PlaceholderText="A thought, or a screenshot with Ctrl+V"
+                 FontFeatures="-calt" FontSize="17" LineHeight="28"
+                 AcceptsReturn="True" TextWrapping="Wrap" />
+    </DockPanel>
+</Window>

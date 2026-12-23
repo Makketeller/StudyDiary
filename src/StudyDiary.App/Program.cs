@@ -12,6 +12,12 @@ namespace StudyDiary.App;
 
 class Program
 {
+    /// <summary>
+    /// Opens the small window of quick capture in place of the diary. Users
+    /// put it in their system's keyboard settings, so it never changes.
+    /// </summary>
+    internal const string CaptureArgument = "--capture";
+
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.

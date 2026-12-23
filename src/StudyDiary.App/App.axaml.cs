@@ -69,6 +69,12 @@ public partial class App : Application
         var settings = await AppSettings.LoadAsync(profileFolder);
         var themes = new ThemeKeeper(this, settings);
 
+        if (desktop.Args?.Contains(Program.CaptureArgument) == true)
+        {
+            await StartCaptureAsync(desktop, profileFolder);
+            return;
+        }
+
         var viewModel = new MainWindowViewModel();
         var window = new MainWindow { DataContext = viewModel };
         var lastResort = LastResortHandler.Install(window);
@@ -90,7 +96,29 @@ public partial class App : Application
             profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
+        window.Activated += async (_, _) =>
+        {
+            // After a bug nothing more is written.
+            if (!lastResort.HasFailed)
+                await keeper.TakeInCapturedAsync();
+        };
         DispatcherTimer.Run(() => { BackUpOnceADay(keeper); return true; }, DailyBackupCheck);
+    }
+
+    // Quick capture (DESIGN §9). It takes no lock and opens no diary: that may
+    // be open in another window, or belong to a version this one can't read.
+    private static async Task StartCaptureAsync(
+        IClassicDesktopStyleApplicationLifetime desktop, string profileFolder)
+    {
+        var captures = new CapturedFolder(profileFolder);
+        var window = new CaptureWindow();
+        LastResortHandler.Install(window);
+        window.DataContext = new CaptureViewModel(
+            captures, new WindowFilePicker(window), TimeProvider.System,
+            unfinished: await captures.TakeUnfinishedAsync(),
+            closed: window.Close);
+        desktop.MainWindow = window;
+        window.Show();
     }
 
     // The timer's entry point: it only awaits (ARCHITECTURE).

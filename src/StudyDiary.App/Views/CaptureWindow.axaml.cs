@@ -1,0 +1,78 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
+
+namespace StudyDiary.App.Views;
+
+/// <summary>
+/// The small window of quick capture, the only one of a process of its own.
+/// </summary>
+public partial class CaptureWindow : Window
+{
+    public CaptureWindow()
+    {
+        InitializeComponent();
+        ImagePasting.AddTo(ThoughtBox);
+        Pictures.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == IsVisibleProperty)
+                MakeRoomForPictures();
+        };
+        // Before the text box, which would make a line break of Ctrl+Enter.
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        ThoughtBox.CaretIndex = ThoughtBox.Text?.Length ?? 0;
+        FocusOnce.Shown(ThoughtBox);
+    }
+
+    // Below the text, which keeps the room it had.
+    private void MakeRoomForPictures()
+    {
+        var room = Pictures.Height + Pictures.Margin.Top;
+        Height = Math.Max(MinHeight, Pictures.IsVisible ? Height + room : Height - room);
+    }
+
+    // Closing cannot await, so it is turned down until the words are kept. Not
+    // when the computer is shutting down: nothing holds that up.
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (DataContext is not CaptureViewModel { CanClose: false } capture)
+            return;
+
+        e.Cancel = e.CloseReason != WindowCloseReason.OSShutdown;
+        await capture.CancelAsync();
+    }
+
+    private void OnShortcut(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not CaptureViewModel capture)
+            return;
+
+        switch (e)
+        {
+            case { Key: Key.Enter, KeyModifiers: KeyModifiers.Control }:
+                capture.Save();
+                e.Handled = true;
+                break;
+
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None }:
+                capture.Cancel();
+                e.Handled = true;
+                break;
+        }
+    }
+}

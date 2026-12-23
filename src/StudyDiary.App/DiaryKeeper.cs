@@ -33,6 +33,9 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private IProfileStore? _store;
     private DiaryViewModel? _diary;
 
+    // False while a store is being closed or exchanged: it takes nothing more.
+    private bool _isInUse;
+
     public DiaryKeeper(
         MainWindowViewModel window, IFilePicker files, TimeProvider clock,
         AppSettings settings, IThemeKeeper themes, string diaryFolder)
@@ -92,6 +95,18 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     }
 
     /// <summary>
+    /// Shows what quick capture has left since the last look. Nothing when no
+    /// diary is open: it stays where it is until one is.
+    /// </summary>
+    public async Task TakeInCapturedAsync()
+    {
+        if (!_isInUse || _diary is not { } diary)
+            return;
+
+        diary.Show((await Store.TakeInCapturedAsync()).Entries);
+    }
+
+    /// <summary>
     /// Makes today's automatic backup if the diary has been left open and has
     /// none yet. Nothing when no diary is open.
     /// </summary>
@@ -109,6 +124,10 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
         if (_diary.Reader is { } reader)
             await reader.RememberPlaceAsync();
+
+        // Into the last backup too.
+        await TakeInCapturedAsync();
+        _isInUse = false;
         await _diary.AutomaticBackup.RunAsync();
         await Store.CloseAsync();
     }
@@ -132,6 +151,8 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     public async Task RestoreAsync(DiaryCopy copy)
     {
+        _isInUse = false;
+
         // The open store would write its own entries over the restored ones.
         if (_store is not null)
             await _store.CloseAsync();
@@ -222,10 +243,13 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private async Task ShowDiaryAsync(IProfileStore store, string? notice)
     {
         _store = store;
+        var taken = await store.TakeInCapturedAsync();
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, _themes, _opener, notice);
+            keeper: this, _files, _themes, _opener,
+            notice: Joined(notice, NoticeOf(taken.Unreadable)));
         _window.ShowDiary(_diary);
+        _isInUse = true;
 
         // After the diary shows: what closing did not manage is made good
         // now, and nobody waits for it.
@@ -243,6 +267,15 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
         await copies.LoadAsync();
     }
+
+    private static string? Joined(params string?[] notices) =>
+        string.Join('\n', notices.OfType<string>()) is { Length: > 0 } joined ? joined : null;
+
+    // Said once per start. The files are left for the user to look into.
+    private static string? NoticeOf(IReadOnlyList<string> unreadable) => unreadable.Count == 0
+        ? null
+        : "What quick capture saved here can't be read, and is not in your diary: "
+            + string.Join(", ", unreadable) + ".";
 
     private static string? NoticeOf(OutsideChange? change)
     {

@@ -926,12 +926,23 @@ public sealed class DiaryViewModel : ViewModelBase
         if (lost.Paper is { } paper)
             Papers.Take(paper);
 
-        var entry = lost.Entry;
-        var index = 0;
-        while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
-            index++;
+        Show([lost.Entry]);
+    }
 
-        KeepSelection(() => Entries.Insert(index, entry));
+    /// <summary>
+    /// Puts entries that came from elsewhere where they belong in time. What
+    /// is on the page stays there.
+    /// </summary>
+    internal void Show(IReadOnlyList<Entry> entries)
+    {
+        foreach (var entry in entries)
+        {
+            var index = 0;
+            while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
+                index++;
+
+            KeepSelection(() => Entries.Insert(index, entry));
+        }
     }
 
     // Picking a theme
