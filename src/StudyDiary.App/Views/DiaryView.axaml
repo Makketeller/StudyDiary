@@ -57,6 +57,12 @@
                                 <TextBlock Text="Search" />
                             </StackPanel>
                         </Button>
+                        <Button Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconLookBack}" />
+                                <TextBlock Text="Look back" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding StartNewEntry}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
@@ -146,6 +152,7 @@
                 <ContentControl Content="{Binding DailyLog}" IsVisible="{Binding ShowsDailyLog}" />
                 <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
                 <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
+                <ContentControl Content="{Binding LookBack}" IsVisible="{Binding ShowsLookBack}" />
 
                 <Panel IsVisible="{Binding ShowsEntries}">
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted"

@@ -1,0 +1,268 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using StudyDiary.App.ViewModels;
+using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Scheduling;
+
+namespace StudyDiary.App.Tests.ViewModels;
+
+/// <summary>An old day, from the button to what a click opens (DESIGN §5).</summary>
+public class LookBackViewModelShould : PaperTests
+{
+    // Now is 22 December 2026, so these are around the same date in 2025.
+    private const int AYear = 365;
+
+    private static DayLog APost(string body, int daysAgo, int hour = 0)
+    {
+        var at = Now.AddDays(-daysAgo).AddHours(hour);
+        return DayLog.Create(body, DateOnly.FromDateTime(at.DateTime), at);
+    }
+
+    private static Entry AKnownEntry(string title, int daysAgo = 100, int box = 4)
+    {
+        var entry = AnEntry(title, daysAgo: daysAgo);
+        entry.ApplyReview(new ReviewState(box, entry.CreatedOn));
+        return entry;
+    }
+
+    private async Task<DiaryViewModel> LookBackAt(IEnumerable<Entry> entries, params DayLog[] log)
+    {
+        var diary = await ADiary(new InMemoryEntryStore(entries, log));
+        diary.OpenLookBack();
+        return diary;
+    }
+
+    private static IEnumerable<string> Headlines(IEnumerable<LookBackEntryRow> rows) =>
+        rows.Select(row => row.Headline);
+
+    // The day
+
+    [Fact]
+    public async Task ShowEverythingFromThatDayInTheOrderItWasWritten()
+    {
+        var tagged = AnEntry("Bragg", daysAgo: AYear);
+        tagged.SetTags([new Tag("lab"), new Tag("xrd")]);
+        var diary = await LookBackAt(
+            [tagged, AnEntry("Other day", daysAgo: 200)],
+            APost("Evening", AYear, hour: 6), APost("Morning", AYear));
+        var page = diary.LookBack;
+
+        Assert.True(diary.ShowsLookBack);
+        Assert.False(diary.ShowsEntries);
+        Assert.Equal(("A year ago today", "Monday 22 December 2025"), (page.Heading, page.Date));
+        Assert.Equal(["12:00 Morning", "18:00 Evening"], page.Posts.Select(post => $"{post.Time} {post.Body}"));
+        var row = Assert.Single(page.EntriesOfTheDay);
+        Assert.Equal(("Bragg", "#lab #xrd"), (row.Headline, row.Note));
+    }
+
+    [Fact]
+    public async Task ShowADayWithOnlyAPostOrOnlyAnEntry()
+    {
+        var page = (await LookBackAt([], APost("Alone", AYear))).LookBack;
+        Assert.True(page is { HasDay: true, HasPosts: true, HasEntries: false });
+
+        page = (await LookBackAt([AnEntry("Alone", daysAgo: 30)])).LookBack;
+        Assert.True(page is { HasDay: true, HasPosts: false, HasEntries: true });
+    }
+
+    [Fact]
+    public async Task HaveNoDayInAYoungDiary()
+    {
+        var page = (await LookBackAt([AnEntry("New", daysAgo: 2)])).LookBack;
+
+        Assert.False(page.HasDay);
+        Assert.Null(page.Heading);
+        Assert.False(page.CanShowAnother);
+        Assert.Empty(ShownDays.All);
+    }
+
+    // Something new each time
+
+    [Fact]
+    public async Task ShowAnotherDayTheNextTimeSomeoneComes()
+    {
+        var diary = await LookBackAt(
+            [AnEntry("Full", daysAgo: AYear), AnEntry("Full too", daysAgo: AYear), AnEntry("Later", daysAgo: AYear - 2)]);
+        Assert.Equal("Monday 22 December 2025", diary.LookBack.Date);
+
+        diary.OpenLookBack();
+        Assert.Equal("Monday 22 December 2025", diary.LookBack.Date);
+
+        diary.ShowWholeDiary();
+        diary.OpenLookBack();
+        Assert.Equal("Wednesday 24 December 2025", diary.LookBack.Date);
+    }
+
+    [Fact]
+    public async Task RememberTheDaysShownAfterTheAppCloses()
+    {
+        Entry[] entries = [AnEntry("Full", daysAgo: AYear), AnEntry("Later", daysAgo: AYear - 2)];
+        await LookBackAt(entries);
+
+        var page = (await LookBackAt(entries)).LookBack;
+
+        Assert.Equal("Wednesday 24 December 2025", page.Date);
+        Assert.Equal(2, ShownDays.All.Count);
+    }
+
+    [Fact]
+    public async Task ForgetADayShownLongAgo()
+    {
+        var today = DateOnly.FromDateTime(Now.DateTime);
+        ShownDays.All = new Dictionary<DateOnly, DateOnly>
+        {
+            [today.AddYears(-2)] = today.AddMonths(-7),
+            [today.AddYears(-3)] = today.AddMonths(-5),
+        };
+
+        await LookBackAt([AnEntry("One", daysAgo: AYear)]);
+
+        Assert.Equal([today.AddYears(-3), today.AddYears(-1)], ShownDays.All.Keys.Order());
+    }
+
+    [Fact]
+    public async Task ShowAnotherDayWhenAsked()
+    {
+        var page = (await LookBackAt([AnEntry("One", daysAgo: AYear), AnEntry("Two", daysAgo: 100)])).LookBack;
+        Assert.True(page.CanShowAnother);
+
+        page.ShowAnother();
+
+        Assert.Equal(["Two"], Headlines(page.EntriesOfTheDay));
+    }
+
+    // From day to day
+
+    [Fact]
+    public async Task LeadToTheDaysBesideIt()
+    {
+        var page = (await LookBackAt(
+            [AnEntry("Untitled below", daysAgo: AYear), AnEntry("", body: "Words of **its** own\nMore", daysAgo: AYear - 14)],
+            APost("Two peaks", AYear), APost("On a Saturday\n\nMore", AYear + 2))).LookBack;
+
+        Assert.Equal(("Two days earlier", "On a Saturday"), (page.Earlier?.Name, page.Earlier?.Preview));
+        Assert.Equal(("Two weeks later", "Words of its own"), (page.Later?.Name, page.Later?.Preview));
+
+        page.ShowLater();
+        Assert.Equal("Monday 5 January 2026", page.Date);
+        Assert.Null(page.Later);
+
+        page.ShowEarlier();
+        page.ShowEarlier();
+        Assert.Equal("Saturday 20 December 2025", page.Date);
+        Assert.Null(page.Earlier);
+        Assert.Equal(3, ShownDays.All.Count);
+    }
+
+    // An entry
+
+    [Fact]
+    public async Task UnfoldAnEntryAndOpenItInTheDiary()
+    {
+        var entry = AnEntry("Bragg", daysAgo: AYear);
+        var diary = await LookBackAt([AnEntry("New"), entry]);
+        var row = diary.LookBack.EntriesOfTheDay[0];
+        Assert.True(row is { IsOpen: false, RepeatsTitle: false, HasBody: true });
+
+        row.Toggle();
+        Assert.True(row.IsOpen);
+
+        row.OpenInDiary();
+        Assert.True(diary.ShowsEntries);
+        Assert.Same(entry, diary.SelectedEntry);
+    }
+
+    [Theory]
+    [InlineData("Why is **this** so?")]
+    [InlineData("What is $S(q)$?")]
+    public async Task RepeatATitleTheLineCannotShow(string title)
+    {
+        var page = (await LookBackAt([AnEntry(title, daysAgo: AYear)])).LookBack;
+
+        Assert.True(page.EntriesOfTheDay[0].RepeatsTitle);
+    }
+
+    // Still with you
+
+    [Fact]
+    public async Task ListOnlyWhatWasPassedAfterAMonth()
+    {
+        var page = (await LookBackAt(
+            [
+                AnEntry("Day", daysAgo: AYear), AKnownEntry("Known"),
+                AKnownEntry("Older", daysAgo: 300, box: 5), AKnownEntry("Not yet", box: 3),
+            ]))
+            .LookBack;
+
+        Assert.Equal(["Older", "Known"], Headlines(page.StillWithYou));
+        Assert.Equal("25 February 2026", page.StillWithYou[0].Note);
+    }
+
+    [Fact]
+    public async Task ListAFewAndNotAlwaysTheSame()
+    {
+        var diary = await LookBackAt(Enumerable.Range(0, 20).Select(i => AKnownEntry($"#{i}", daysAgo: 100 + i)));
+        var lists = new HashSet<string>();
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(3, diary.LookBack.StillWithYou.Length);
+            lists.Add(string.Join(' ', Headlines(diary.LookBack.StillWithYou)));
+            diary.ShowWholeDiary();
+            diary.OpenLookBack();
+        }
+
+        Assert.True(lists.Count > 1);
+    }
+
+    [Fact]
+    public async Task NotListWhatIsOnThePageAlready()
+    {
+        var page = (await LookBackAt([AKnownEntry("Known", daysAgo: AYear)])).LookBack;
+
+        Assert.Equal(["Known"], Headlines(page.EntriesOfTheDay));
+        Assert.False(page.HasStillWithYou);
+    }
+
+    [Fact]
+    public async Task LetGoOfAnEntryFailedInAReviewStartedFromThePage()
+    {
+        // In box 4 for more than six months, so it is ready.
+        var diary = await LookBackAt([AKnownEntry("Known", daysAgo: 300), AnEntry("Day", daysAgo: AYear)]);
+        Assert.Equal(["Known"], Headlines(diary.LookBack.StillWithYou));
+
+        diary.StartReview();
+        var review = (ReviewViewModel)diary.Session!;
+        while (review.CurrentEntry is { } current)
+        {
+            review.Reveal();
+            await review.AnswerAsync(current.Title == "Known" ? ReviewOutcome.Fail : ReviewOutcome.Pass);
+        }
+
+        review.Finish();
+
+        Assert.True(diary.ShowsLookBack);
+        Assert.False(diary.LookBack.HasStillWithYou);
+        Assert.Equal("Kept since 22 December 2025: 2 entries and 2 reviews.", diary.LookBack.SinceText);
+    }
+
+    // The whole diary
+
+    [Fact]
+    public async Task CountOnlyWhatGrows()
+    {
+        Assert.Equal(
+            "Kept since 1 February 2026.", (await LookBackAt([], APost("Post", daysAgo: 324))).LookBack.SinceText);
+        Assert.Equal(
+            "Kept since 1 February 2026: 1 entry.",
+            (await LookBackAt([AnEntry("One", daysAgo: 324)])).LookBack.SinceText);
+        Assert.Equal(
+            "Kept since 1 February 2026: 1,200 entries.",
+            (await LookBackAt(Enumerable.Range(0, 1200).Select(_ => AnEntry("One", daysAgo: 324)))).LookBack.SinceText);
+    }
+}

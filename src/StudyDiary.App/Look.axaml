@@ -24,6 +24,7 @@
         <StreamGeometry x:Key="IconMore">M4,12 A2,2 0 1 1 8,12 A2,2 0 1 1 4,12 Z M10,12 A2,2 0 1 1 14,12 A2,2 0 1 1 10,12 Z M16,12 A2,2 0 1 1 20,12 A2,2 0 1 1 16,12 Z</StreamGeometry>
         <StreamGeometry x:Key="IconPractice">M4,12 A8,8 0 0 1 18,7 L20,9 M20,4 V9 H15 M20,12 A8,8 0 0 1 6,17 L4,15 M4,20 V15 H9</StreamGeometry>
         <StreamGeometry x:Key="IconSearch">M17,11 A6,6 0 1 1 5,11 A6,6 0 1 1 17,11 Z M20,20 L15.5,15.5</StreamGeometry>
+        <StreamGeometry x:Key="IconLookBack">M4,12 A8,8 0 1 0 7,5.8 M4,4 V8.5 H8.5 M12,8 V12.5 L15,14.5</StreamGeometry>
         <StreamGeometry x:Key="IconFilter">M4,7 H20 M7,12 H17 M10,17 H14</StreamGeometry>
         <StreamGeometry x:Key="IconNew">M12,5 V19 M5,12 H19</StreamGeometry>
         <StreamGeometry x:Key="IconMinus">M5,12 H19</StreamGeometry>
@@ -470,6 +471,24 @@
     </Style>
     <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- The way to another day: how far it is, over its first line. -->
+    <Style Selector="Button.step">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector="Button.step.later TextBlock">
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Button.step /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="Button.step:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
     </Style>
 
     <!-- A line of a table of contents, and the arrow before it. -->

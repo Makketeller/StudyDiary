@@ -110,7 +110,7 @@ public class WritingViewModelImagesShould
         var clock = new ManualTimeProvider(new(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)));
         var diary = await DiaryViewModel.LoadAsync(
             _store, clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
-            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener());
+            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
         diary.StartNewEntry();
         return diary.Writing!;
     }

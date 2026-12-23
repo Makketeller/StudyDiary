@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using System.Globalization;
 using StudyDiary.Domain.Scheduling;
 
@@ -57,6 +58,66 @@ internal static class TimeText
         day == today ? "Today"
         : day.Year == today.Year ? day.ToString("dddd d MMMM", CultureInfo.InvariantCulture)
         : Day(day);
+
+    /// <summary>
+    /// How long ago a day was, such as "A year ago today", "A year ago this
+    /// week" within three days of it, or "Nine months ago".
+    /// </summary>
+    public static string Ago(DateOnly day, DateOnly today)
+    {
+        var days = today.DayNumber - day.DayNumber;
+        if (days == 1)
+            return "Yesterday";
+        if (days < 7)
+            return $"{Counted(days, "day")} ago";
+
+        // The number of years it is nearest to, which can be just ahead.
+        var years = (int)Math.Round(days / 365.25);
+        if (years > 0 && Math.Abs(today.AddYears(-years).DayNumber - day.DayNumber) <= OldDays.DaysAround)
+            return $"{Counted(years, "year")} ago {(today.AddYears(-years) == day ? "today" : "this week")}";
+
+        var months = WholeMonths(day, today);
+        if (months >= 12)
+            return $"{Counted(months / 12, "year")} ago";
+        if (months > 0)
+            return $"{Counted(months, "month")} ago{(today.AddMonths(-months) == day ? " today" : "")}";
+
+        return $"{Counted(days / 7, "week")} ago{(days == 7 ? " today" : "")}";
+    }
+
+    /// <summary>
+    /// The way from one day to another, such as "The next day" or "Two weeks
+    /// earlier".
+    /// </summary>
+    public static string Step(DateOnly from, DateOnly to)
+    {
+        var days = Math.Abs(to.DayNumber - from.DayNumber);
+        var isLater = to > from;
+        if (days == 1)
+            return isLater ? "The next day" : "The day before";
+
+        var months = isLater ? WholeMonths(from, to) : WholeMonths(to, from);
+        var howFar = months >= 12 ? Counted(months / 12, "year")
+            : months > 0 ? Counted(months, "month")
+            : days >= 14 ? Counted(days / 7, "week")
+            : Counted(days, "day");
+        return $"{howFar} {(isLater ? "later" : "earlier")}";
+    }
+
+    private static int WholeMonths(DateOnly from, DateOnly to)
+    {
+        var months = (to.Year - from.Year) * 12 + to.Month - from.Month;
+        return from.AddMonths(months) > to ? months - 1 : months;
+    }
+
+    private static readonly ImmutableArray<string> SmallNumbers =
+        ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen"];
+
+    // At the start of a line: "A week", "Two weeks", "14 years".
+    private static string Counted(int count, string unit) =>
+        count == 1 ? $"A {unit}"
+        : count - 2 < SmallNumbers.Length ? $"{SmallNumbers[count - 2]} {unit}s"
+        : $"{count} {unit}s";
 
     /// <summary>
     /// When something put away for this long returns, such as "in a week".
