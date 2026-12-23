@@ -962,6 +962,12 @@ for each part and gives it a class, and `Look.axaml` says how that class looks, 
 every theme. Paragraphs after each other are one part, because a selection cannot leave its control.
 `LinkedText` is Avalonia's selectable text with links in it, found by where their words are drawn.
 
+**Code is coloured by one reader, and languages are data.** `CodeReader` cuts code into pieces, each of
+one kind, with a single regular expression per language: comments first, then strings, keywords,
+numbers and names. `CodeLanguage` holds what differs between languages, so a new one is an item in its
+list and a test. It knows no grammar, and so cannot tell a type from a variable. The pieces put
+together are always the code itself, which a test holds it to with long and broken input.
+
 **`FormulaReader` is the only class that calls the formula engine.** It gives back a layout or the reason
 there is none, and catches what a library outside .NET can do wrong, such as not being there at all.
 `Formula` draws the layout in the colour around it. A drawn formula takes one place in a line of text,

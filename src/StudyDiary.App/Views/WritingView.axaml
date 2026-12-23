@@ -30,7 +30,12 @@
                     <Button x:Name="BulletsButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconBullets}" /></Button>
                     <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
                     <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
-                    <Button x:Name="CodeButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconCode}" /></Button>
+                    <Button x:Name="CodeButton" Classes="format">
+                        <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
+                            <Path Classes="icon" Data="{StaticResource IconCode}" />
+                            <Path Classes="icon" Data="{StaticResource IconMore}" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
                     <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
                                   IsChecked="{Binding Symbols.IsOpen}" />

@@ -161,10 +161,27 @@ public sealed class EntryText : Decorator
         return grid;
     }
 
-    private static Border Code(CodePart code) => new()
+    private static Border Code(CodePart code)
     {
-        Classes = { "code" },
-        Child = Sideways(new SelectableTextBlock { Classes = { "code" }, Text = code.Code }),
+        var text = new SelectableTextBlock { Classes = { "code" } };
+        foreach (var piece in CodeReader.Read(code.Code, code.Language))
+        {
+            var run = new Run(piece.Text);
+            if (ClassFor(piece.Kind) is { } look)
+                run.Classes.Add(look);
+            text.Inlines!.Add(run);
+        }
+
+        return new Border { Classes = { "code" }, Child = Sideways(text) };
+    }
+
+    private static string? ClassFor(CodeKind kind) => kind switch
+    {
+        CodeKind.Keyword => "codeKeyword",
+        CodeKind.Text => "codeText",
+        CodeKind.Number => "codeNumber",
+        CodeKind.Comment => "codeComment",
+        _ => null,
     };
 
     // One that is wrong is shown as it was typed, and why.

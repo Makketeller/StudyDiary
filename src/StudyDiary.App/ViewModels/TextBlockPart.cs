@@ -51,7 +51,8 @@ public sealed record ListItemPart(string Mark, ImmutableArray<TextBlockPart> Par
 
 public sealed record QuotePart(ImmutableArray<TextBlockPart> Parts) : TextBlockPart;
 
-public sealed record CodePart(string Code) : TextBlockPart;
+/// <param name="Language">What was written after the ``` that opens it, or null.</param>
+public sealed record CodePart(string Code, string? Language = null) : TextBlockPart;
 
 /// <summary>A formula on lines of its own.</summary>
 /// <param name="Typed">As it was written, dollar signs included.</param>
