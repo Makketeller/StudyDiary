@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 built · **Tests:** 1324 green · **Repo:** 347 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.9.0 released · **Tests:** 1326 green · **Repo:** 350 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the symbol panel (0.9.0) in ROADMAP.
-- 0.9.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -147,7 +145,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.9.0 and release it** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+**0.10.0, coloured code** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
 a Windows without Visual C++ installed.
 
 Open, not blocking:
