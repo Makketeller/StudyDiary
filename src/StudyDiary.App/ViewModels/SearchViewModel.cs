@@ -123,10 +123,10 @@ public sealed class SearchViewModel : ViewModelBase
         _written = Task.Run(() => new Written(
             [.. entries.Select(entry => new SearchedEntry(
                 entry.Entry, entry.CreatedAt,
-                new(MarkdownReader.PlainWords(entry.Title)), new(MarkdownReader.PlainWords(entry.Body)),
+                new(MarkdownReader.AllWords(entry.Title)), new(MarkdownReader.AllWords(entry.Body)),
                 [.. entry.Tags.Select(tag => tag.Name)]))],
             [.. posts.Select(post => new SearchedPost(
-                post.Post, post.CreatedAt, new(MarkdownReader.PlainWords(post.Body))))]));
+                post.Post, post.CreatedAt, new(MarkdownReader.AllWords(post.Body))))]));
         return SearchAsync();
     }
 
@@ -175,7 +175,7 @@ public sealed class SearchViewModel : ViewModelBase
                 return DiarySearch.Find(
                     words, entries,
                     papers.Select(paper => new SearchedPaper(
-                        paper.Paper, new(MarkdownReader.PlainWords(paper.Title)),
+                        paper.Paper, new(MarkdownReader.AllWords(paper.Title)),
                         new(PaperText.Full(paper.Paper.Reference)), paper.Pages)),
                     posts, searching.Token);
             }, searching.Token);
@@ -228,7 +228,7 @@ public sealed class SearchViewModel : ViewModelBase
                 return null;
 
             var names = unread.Take(MostNamed).Select(
-                paper => $"{MarkdownReader.FirstLine(paper.ShortName)} ({_texts.ProblemWith(paper)})");
+                paper => $"{MarkdownReader.PlainFirstLine(paper.ShortName)} ({_texts.ProblemWith(paper)})");
             return $"Not searched inside: {string.Join(", ", names)}"
                 + (unread.Count > MostNamed ? $" and {unread.Count - MostNamed} more." : ".");
         }
@@ -271,10 +271,10 @@ public sealed class SearchViewModel : ViewModelBase
         var hasTitle = entry.Title.Text.Length > 0;
         return new(
             hasTitle
-                ? SearchSnippet.Whole(entry.Title.Text, match.Places[0])
-                : [new(new EntryRow(entry.Entry, dayHeading: null).Headline, IsFound: false)],
+                ? SearchSnippet.Whole(entry.Title, match.Places[0])
+                : SearchSnippet.Whole(new(MarkdownReader.FirstLine(entry.Entry.Body)), []),
             TimeText.ShortDay(entry.Entry.CreatedOn),
-            SearchSnippet.Around(entry.Body.Text, match.Places[1]),
+            SearchSnippet.Around(entry.Body, match.Places[1]),
             open: () =>
             {
                 _actions.OpenEntry(entry.Entry);
@@ -285,7 +285,7 @@ public sealed class SearchViewModel : ViewModelBase
     private SearchRow RowOf(FoundPost found) => new(
         [new(TimeText.Day(found.In.Post.CreatedOn), IsFound: false)],
         TimeText.TimeOfDay(found.In.Post.CreatedAt),
-        SearchSnippet.Around(found.In.Body.Text, found.Match.Places[0]),
+        SearchSnippet.Around(found.In.Body, found.Match.Places[0]),
         open: () =>
         {
             _actions.OpenDay(found.In.Post.CreatedOn);
@@ -297,8 +297,8 @@ public sealed class SearchViewModel : ViewModelBase
         var paper = found.In;
         if (found.Itself is { } itself)
             yield return new(
-                SearchSnippet.Whole(paper.Title.Text, itself.Places[0]), "",
-                SearchSnippet.Whole(paper.About.Text, itself.Places[1]),
+                SearchSnippet.Whole(paper.Title, itself.Places[0]), "",
+                SearchSnippet.Whole(paper.About, itself.Places[1]),
                 open: () =>
                 {
                     _actions.OpenPaper(paper.Paper);
@@ -312,8 +312,8 @@ public sealed class SearchViewModel : ViewModelBase
             var page = found.Pages[i];
             var isLast = i == shown - 1 && hidden > 0;
             yield return new(
-                SearchSnippet.Whole(paper.Title.Text, page.Match.Places[1]), $"p. {page.Number}",
-                SearchSnippet.Around(page.Text.Text, page.Match.Places[0]),
+                SearchSnippet.Whole(paper.Title, page.Match.Places[1]), $"p. {page.Number}",
+                SearchSnippet.Around(page.Text, page.Match.Places[0]),
                 open: () => _actions.ReadAsync(paper.Paper, page.Number, WordsToLight(page)),
                 moreText: !isLast ? null : hidden == 1 ? "1 more page in this paper" : $"{hidden} more pages in this paper",
                 showMore: () =>

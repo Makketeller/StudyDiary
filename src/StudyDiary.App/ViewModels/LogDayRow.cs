@@ -6,6 +6,8 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
+
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>One day in the daily log's list.</summary>
@@ -14,7 +16,7 @@ namespace StudyDiary.App.ViewModels;
 /// has its day).
 /// </param>
 /// <param name="Preview">The first line written that day.</param>
-public sealed record LogDayRow(DateOnly Day, string? MonthHeading, string Preview)
+public sealed record LogDayRow(DateOnly Day, string? MonthHeading, ImmutableArray<TextPiece> Preview)
 {
     /// <summary>Such as "Tuesday 22". The month is over it.</summary>
     public string Name => TimeText.DayOfMonth(Day);

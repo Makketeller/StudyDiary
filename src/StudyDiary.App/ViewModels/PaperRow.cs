@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.App.ViewModels;
@@ -27,7 +28,7 @@ public sealed class PaperRow
     public Paper Paper { get; }
 
     /// <summary>The title in one line, for the list.</summary>
-    public string Headline { get; }
+    public ImmutableArray<TextPiece> Headline { get; }
 
     /// <summary>Its first authors and year. May be empty.</summary>
     public string About { get; }

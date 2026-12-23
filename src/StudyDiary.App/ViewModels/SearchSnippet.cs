@@ -12,7 +12,8 @@ using System.Text;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>Some of a found text, and whether it is what was looked for.</summary>
-public readonly record struct SnippetPiece(string Text, bool IsFound);
+/// <param name="Latex">Set for a formula, which is drawn unless a word was found in it.</param>
+public readonly record struct SnippetPiece(string Text, bool IsFound, string? Latex = null);
 
 /// <summary>Shows found words in the sentence they stand in.</summary>
 internal static class SearchSnippet
@@ -24,20 +25,30 @@ internal static class SearchSnippet
     private const string Cut = "…";
 
     /// <summary>All of a text, such as a title.</summary>
-    public static ImmutableArray<SnippetPiece> Whole(string text, ImmutableArray<FoundPlace> places) =>
-        Pieces(text, new(0, text.Length), places);
+    public static ImmutableArray<SnippetPiece> Whole(SearchedText text, ImmutableArray<FoundPlace> places) =>
+        Pieces(text, new(0, text.Text.Length), places);
 
     /// <summary>
     /// The sentence with the first of the found words, or the part of the text
     /// with the most different ones. Without any it is the beginning.
     /// </summary>
-    public static ImmutableArray<SnippetPiece> Around(string text, ImmutableArray<FoundPlace> places)
+    public static ImmutableArray<SnippetPiece> Around(SearchedText searched, ImmutableArray<FoundPlace> places)
     {
+        var text = searched.Text;
         var (first, last) = Best(places);
         var start = StartBefore(text, first);
         var end = EndAfter(text, start, last);
 
-        var pieces = Pieces(text, new(start, end), places);
+        // Half a formula could not be drawn.
+        foreach (var (formula, _) in Drawn(searched, places))
+        {
+            if (formula.Start < start && start < formula.End)
+                start = formula.Start;
+            if (formula.Start < end && end < formula.End)
+                end = formula.End;
+        }
+
+        var pieces = Pieces(searched, new(start, end), places);
         if (pieces.IsEmpty)
             return pieces;
 
@@ -135,8 +146,17 @@ internal static class SearchSnippet
         return before < 0 || EndsASentence(text, before);
     }
 
-    private static ImmutableArray<SnippetPiece> Pieces(string text, TextRange shown, ImmutableArray<FoundPlace> places)
+    // One with a found word in it is shown as typed, with the word lit up.
+    private static IEnumerable<SearchedFormula> Drawn(SearchedText text, ImmutableArray<FoundPlace> places) =>
+        text.Formulas.Where(formula => !places.Any(place =>
+            place.Range.Start < formula.Range.End && formula.Range.Start < place.Range.End));
+
+    private static ImmutableArray<SnippetPiece> Pieces(
+        SearchedText searched, TextRange shown, ImmutableArray<FoundPlace> places)
     {
+        var text = searched.Text;
+        var formulas = Drawn(searched, places)
+            .Where(formula => shown.Start <= formula.Range.Start && formula.Range.End <= shown.End).ToList();
         var pieces = ImmutableArray.CreateBuilder<SnippetPiece>();
         var at = shown.Start;
         foreach (var (range, _) in places)
@@ -147,13 +167,25 @@ internal static class SearchSnippet
             if (from >= to)
                 continue;
 
-            Add(at, from, isFound: false);
+            AddBetween(at, from);
             Add(from, to, isFound: true);
             at = to;
         }
 
-        Add(at, shown.End, isFound: false);
+        AddBetween(at, shown.End);
         return pieces.ToImmutable();
+
+        void AddBetween(int from, int to)
+        {
+            foreach (var (range, latex) in formulas.Where(formula => from <= formula.Range.Start && formula.Range.End <= to))
+            {
+                Add(from, range.Start, isFound: false);
+                pieces.Add(new(text[range.Start..range.End], IsFound: false, latex));
+                from = range.End;
+            }
+
+            Add(from, to, isFound: false);
+        }
 
         void Add(int from, int to, bool isFound)
         {
@@ -161,7 +193,7 @@ internal static class SearchSnippet
                 return;
 
             var piece = new SnippetPiece(InOneLine(text[from..to]), isFound);
-            if (pieces.Count > 0 && pieces[^1].IsFound == isFound)
+            if (pieces.Count > 0 && pieces[^1].Latex is null && pieces[^1].IsFound == isFound)
                 pieces[^1] = pieces[^1] with { Text = pieces[^1].Text + piece.Text };
             else
                 pieces.Add(piece);

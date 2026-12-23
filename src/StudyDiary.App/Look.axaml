@@ -39,6 +39,8 @@
         <StreamGeometry x:Key="IconLink">M10,14 A4,4 0 0 0 16,14 L19,11 A4,4 0 0 0 13,5 L12,6 M14,10 A4,4 0 0 0 8,10 L5,13 A4,4 0 0 0 11,19 L12,18</StreamGeometry>
         <StreamGeometry x:Key="IconCode">M8,7 L3,12 L8,17 M16,7 L21,12 L16,17 M13.5,5 L10.5,19</StreamGeometry>
         <StreamGeometry x:Key="IconImage">M5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 V6 A2,2 0 0 1 5,4 Z M3,17 L9,11 L14,16 M12.5,14.5 L16,11 L21,16 M8.5,8 H8.51</StreamGeometry>
+        <!-- There is a list under this button. -->
+        <StreamGeometry x:Key="IconDownSmall">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
     </Styles.Resources>
 
     <!-- Plain controls -->
@@ -307,6 +309,31 @@
         <Setter Property="LineSpacing" Value="2.7" />
         <Setter Property="Margin" Value="0,1.35,0,-1.35" />
     </Style>
+    <!-- An entry or a day in a list. A formula there is never taller than
+         two lines. -->
+    <Style Selector="ListBox.rows Border.row TextBlock">
+        <Setter Property="FontFeatures" Value="-calt" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.headline">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.preview">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="ListBox.rows Border.row TextBlock.formulas, Button.line TextBlock.formulas">
+        <Setter Property="LineHeight" Value="NaN" />
+        <Setter Property="LineSpacing" Value="3" />
+        <Setter Property="Margin" Value="0,1.5,0,-1.5" />
+    </Style>
+    <Style Selector="ListBox.rows views|Formula, Button.line views|Formula">
+        <Setter Property="MaxHeight" Value="40" />
+    </Style>
     <!-- The letters of the formula fonts are smaller than Inter's, so they
          are set 1.2 times larger to look the same. -->
     <Style Selector="views|Formula > ratex|FormulaControl">
@@ -323,6 +350,15 @@
     </Style>
     <Style Selector="StackPanel.question ratex|FormulaControl">
         <Setter Property="FontSize" Value="36" />
+    </Style>
+    <Style Selector="TextBlock.headline ratex|FormulaControl">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="Button.line ratex|FormulaControl">
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.preview ratex|FormulaControl">
+        <Setter Property="FontSize" Value="15.5" />
     </Style>
     <Style Selector="Border.formula views|Formula">
         <!-- Room for the scroll bar, which would lie on the formula. -->
@@ -616,7 +652,7 @@
 
     <!-- The line between two parts of a sheet, with a grip to show that it can
          be dragged. It is easier to hit than it looks. -->
-    <Style Selector="Border.sheet GridSplitter">
+    <Style Selector="GridSplitter">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Height="16">
@@ -626,7 +662,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+    <Style Selector="GridSplitter[ResizeDirection=Columns]">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Width="16">
@@ -636,7 +672,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
+    <Style Selector="GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
     </Style>
 

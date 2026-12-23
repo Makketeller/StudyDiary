@@ -1007,7 +1007,8 @@ every theme. Paragraphs after each other are one part, because a selection canno
 **`FormulaReader` is the only class that calls the formula engine.** It gives back a layout or the reason
 there is none, and catches what a library outside .NET can do wrong, such as not being there at all.
 `Formula` draws the layout in the colour around it. A drawn formula takes one place in a line of text,
-so `LinkedText` remembers what was typed there, for copying.
+so `LinkedText` remembers what was typed there, for copying. `ListLine` draws the same pieces in the
+diary's list, where a click chooses the entry, so nothing in it can be selected or followed.
 
 **The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
 only those between the first and the last difference; making every control anew took 35 ms a key in an
