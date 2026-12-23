@@ -998,6 +998,8 @@ same one again takes the block away. Its key does what fits the text without ask
 - **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
   both sides of it end up above and below.
 - **A photo is shown the way the camera was held.**
+- **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
+  theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
   answer, like the rest of the question.
 

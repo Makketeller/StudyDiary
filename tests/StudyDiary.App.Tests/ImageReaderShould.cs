@@ -83,6 +83,34 @@ public class ImageReaderShould
         Assert.False(IsRed(image, 1 - x, 1 - y));
     }
 
+    // A frame and a filled part on a clear background, as a plot is saved.
+    private static byte[] AFigure(string frame, string fill)
+    {
+        using var bitmap = new SKBitmap(200, 100);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.Transparent);
+        canvas.DrawRect(60, 30, 80, 40, new SKPaint { Color = SKColor.Parse(fill) });
+        canvas.DrawRect(20, 10, 160, 80, new SKPaint { Color = SKColor.Parse(frame), IsStroke = true, StrokeWidth = 2 });
+        canvas.Flush();
+        return bitmap.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+    }
+
+    [Theory]
+    [InlineData("#000000", "#1F77B4", true)]
+    [InlineData("#000000", "#FFFFFF", true)]
+    [InlineData("#1F77B4", "#1F77B4", true)]
+    [InlineData("#FFFFFF", "#FFFFFF", false)]
+    [InlineData("#FFFFFF", "#8DD3C7", false)]
+    public void PutAFigureWithAClearBackgroundOnPaperThatShowsIt(string frame, string fill, bool isWhite)
+    {
+        using var image = ImageReader.ReadPixels(new MemoryStream(AFigure(frame, fill)), greatestWidth: 300);
+
+        var paper = image!.GetPixel(5, 5);
+        Assert.Equal(255, paper.Alpha);
+        Assert.Equal(isWhite, paper == SKColors.White);
+        Assert.Equal(SKColor.Parse(fill), image.GetPixel(100, 50));
+    }
+
     [Fact]
     public void GiveUpOnWhatIsNoImage() =>
         Assert.Null(ImageReader.ReadPixels(new MemoryStream("no image at all"u8.ToArray()), greatestWidth: 100));
