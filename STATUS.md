@@ -1,11 +1,10 @@
-**Last updated:** 2026-12-23 · **Version:** 0.11.0 released, 0.12.0 to 0.14.0 built · **Tests:** 1911 green · **Repo:** 497 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.12.0 released, 0.13.0 and 0.14.0 built · **Tests:** 1927 green · **Repo:** 502 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the reader (0.14.0) in ROADMAP.
 - 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
-- 0.12.0's golden profile, holding log posts, and the golden test comparing them.
 
 ## Known defects in committed code
 
