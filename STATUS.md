@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.8.0 built · **Tests:** 834 green · **Repo:** 318 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.8.0 built · **Tests:** 836 green · **Repo:** 318 commits, public, GPLv3.
 
 ## Does not exist yet
 
