@@ -107,14 +107,29 @@ public sealed class LookBackViewModel : ViewModelBase
 
     /// <summary>
     /// Brings the page up to date once an entry has come, changed or gone. One
-    /// that is no longer known leaves without a word.
+    /// that is no longer known leaves without a word. Someone may be reading,
+    /// so what is unfolded stays so.
     /// </summary>
     internal void NoticeChangedEntries()
     {
-        StillWithYou = [.. StillWithYou.Select(row => row.Entry)
+        StillWithYou = UnfoldedAs(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
             .Where(entry => _entries.Contains(entry) && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
-            .Select(StillKnownRow)];
+            .Select(StillKnownRow)]);
+        EntriesOfTheDay = UnfoldedAs(EntriesOfTheDay, RowsOfTheDay());
         AnnounceTheDay();
+    }
+
+    // An entry announces no changes, so its row is made anew (ARCHITECTURE).
+    private static ImmutableArray<LookBackEntryRow> UnfoldedAs(
+        ImmutableArray<LookBackEntryRow> before, ImmutableArray<LookBackEntryRow> rows)
+    {
+        foreach (var row in rows)
+        {
+            if (before.Any(old => old.Entry == row.Entry && old.IsOpen))
+                row.Toggle();
+        }
+
+        return rows;
     }
 
     // The day
@@ -133,7 +148,10 @@ public sealed class LookBackViewModel : ViewModelBase
     /// <summary>Such as "A year ago this week", or null for no day.</summary>
     public string? Heading => _day is { } day ? TimeText.Ago(day, _today) : null;
 
-    /// <summary>Such as "Monday 22 December 2025", or null for no day.</summary>
+    /// <summary>
+    /// Such as "Monday 22 December 2025", or null for no day. Announced only
+    /// when a day is shown, which the view goes to the top of the page for.
+    /// </summary>
     public string? Date => _day is { } day ? TimeText.Day(day) : null;
 
     public ImmutableArray<LogPostText> Posts => _day is not { } day
@@ -168,7 +186,9 @@ public sealed class LookBackViewModel : ViewModelBase
     private async Task ShowAsync(DateOnly? day)
     {
         _day = day;
+        EntriesOfTheDay = RowsOfTheDay();
         AnnounceTheDay();
+        OnPropertyChanged(nameof(Date));
         if (day is not { } shown)
             return;
 
@@ -194,16 +214,15 @@ public sealed class LookBackViewModel : ViewModelBase
     private IEnumerable<Entry> EntriesOf(DateOnly day) =>
         _entries.Where(entry => entry.CreatedOn == day).OrderBy(entry => entry.CreatedAt);
 
+    private ImmutableArray<LookBackEntryRow> RowsOfTheDay() => _day is not { } day
+        ? []
+        : [.. EntriesOf(day).Select(entry => new LookBackEntryRow(
+            entry, TagText.Show(entry.Tags), openInDiary: () => _openEntry(entry)))];
+
     private void AnnounceTheDay()
     {
-        EntriesOfTheDay = _day is not { } day
-            ? []
-            : [.. EntriesOf(day).Select(entry => new LookBackEntryRow(
-                entry, TagText.Show(entry.Tags), openInDiary: () => _openEntry(entry)))];
-
         OnPropertyChanged(nameof(HasDay));
         OnPropertyChanged(nameof(Heading));
-        OnPropertyChanged(nameof(Date));
         OnPropertyChanged(nameof(Posts));
         OnPropertyChanged(nameof(HasPosts));
         OnPropertyChanged(nameof(EntriesOfTheDay));
