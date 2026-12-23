@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.13.0 built · **Tests:** 1667 green · **Repo:** 404 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.13.0 built · **Tests:** 1675 green · **Repo:** 422 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -63,7 +63,7 @@ for posts.
 
 **A deleted paper comes back only with a whole copy,** or with a deleted entry that came from it.
 
-**A paper's title in a list shows its LaTeX,** as an entry's does.
+**A paper's title shows its LaTeX where a source is named or chosen,** which takes plain words only.
 
 ## Decided this session
 
