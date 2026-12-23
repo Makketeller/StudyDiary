@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0 and 0.12.0 built · **Tests:** 815 green · **Repo:** 310 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0 and 0.12.0 built · **Tests:** 817 green · **Repo:** 312 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -50,7 +50,7 @@ rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
 
-**0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
 - **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in

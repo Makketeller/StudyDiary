@@ -945,7 +945,9 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 
 ### How an entry's markdown is read (DECIDED)
 
-- **The body is markdown, and the title is not.** A title is a question, shown as it was typed.
+- **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
+  chemistry as much as its answer does. The diary's list shows its words without the marks. Its
+  running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
 - **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
