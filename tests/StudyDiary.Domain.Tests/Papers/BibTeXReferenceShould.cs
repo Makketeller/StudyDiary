@@ -152,6 +152,8 @@ public class BibTeXReferenceShould
     [InlineData("Johannes Diderik van der Waals", "Johannes Diderik", "van der Waals")]
     [InlineData("King, Jr., Martin Luther", "Martin Luther", "King Jr.")]
     [InlineData("{The ATLAS Collaboration}", "", "The ATLAS Collaboration")]
+    [InlineData("The LIGO Scientific Collaboration", "", "The LIGO Scientific Collaboration")]
+    [InlineData("the Virgo Collaboration", "", "the Virgo Collaboration")]
     [InlineData("Plato", "", "Plato")]
     public void TellAFamilyNameFromTheRest(string typed, string first, string last) =>
         Assert.Equal(

@@ -72,9 +72,12 @@ public sealed record BibTeXReference(
         if (parts.Count == 2)
             return new(LaTeXText.ToPlain(parts[1]), LaTeXText.ToPlain(parts[0]));
 
+        var words = LaTeXText.SplitOutsideBraces(name, " ");
+        if (words.Count > 0 && IsAGroup(words[^1]))
+            return new("", LaTeXText.ToPlain(name));
+
         // The family name is the last word, and starts earlier at a word in
         // small letters, such as "van". Braces hold a name together.
-        var words = LaTeXText.SplitOutsideBraces(name, " ");
         var last = words.FindIndex(IsInSmallLetters);
         if (last < 0)
             last = words.Count - 1;
@@ -85,6 +88,11 @@ public sealed record BibTeXReference(
                 LaTeXText.ToPlain(string.Join(' ', words[..last])),
                 LaTeXText.ToPlain(string.Join(' ', words[last..])));
     }
+
+    // Braces should hold these together too, but arXiv leaves them out.
+    private static bool IsAGroup(string lastWord) =>
+        lastWord.Equals("Collaboration", StringComparison.OrdinalIgnoreCase)
+        || lastWord.Equals("Consortium", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsInSmallLetters(string word) => char.IsLower(word[0]);
 }
