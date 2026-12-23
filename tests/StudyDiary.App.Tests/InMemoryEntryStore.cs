@@ -137,6 +137,10 @@ internal sealed class InMemoryEntryStore(
 
     IPaperFiles IPaperStore.PaperFiles => PaperFiles;
 
+    public FakePaperTexts PaperTexts { get; } = new();
+
+    IPaperTexts IPaperStore.PaperTexts => PaperTexts;
+
     public Task<IReadOnlyList<Paper>> GetPapersAsync() =>
         Task.FromResult<IReadOnlyList<Paper>>([.. _papers]);
 
