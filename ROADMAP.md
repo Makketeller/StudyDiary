@@ -266,7 +266,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.16.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.22.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -286,7 +286,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.16.0.
+  with 0.22.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -295,7 +295,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.16.0).
+someone who is not the author (all 0.22.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -573,9 +573,145 @@ first, since an index is a second copy of the diary that can disagree with it.
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
+## After the PhD edition — 0.16.0 to 0.21.0
+
+Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
+about an app that has stopped changing. Four of them were planned for after 1.0. Every one is still
+measured against the four questions under "Beyond 1.0".
+
+**The order is a working order,** and each can trade places with its neighbour. Two things are fixed:
+the data page is made calmer before the tutorial, and the tutorial comes last.
+
+### 0.16.0 — Look back.
+
+A page you go and open, where the diary shows you an old day. The framing is *retrospective, not
+scoreboard*: it reports things that happened rather than grading them (DESIGN §5). Never on the review
+screen, never a badge, never a number on the main window.
+
+- **A day from about a year ago:** everything written that day, the entries and every DayLog, in the
+  order written (DESIGN §8). Distinct from the review screen's DayLog toggle, which is triggered by an
+  entry becoming ready and shows one entry's created-day. Here the calendar is the trigger and the day
+  is the subject, so it can surface entries nowhere near ready, and days with only a journal.
+- **"Still with you":** entries first written long ago and still known.
+- **How long the diary has been kept,** and other counts that can only grow.
+
+**Settled on mockups:** it is one page, and *"still know"* means that the latest answer was a Pass after
+a wait of a month or longer. That is a claim about retention, the only one the app makes.
+
+**"Still with you" can shrink, and survives on one condition: it is rendered as a list of specific
+entries, never as a score.** "You still know 12 of your 40 entries from 2026" is a score, and a bad week
+makes it 9: same words, different feature. DESIGN §5 states the general rule and the rejected examples.
+
+**It must not depend on the exact day.** Someone who opens it once a month should find something new,
+without scrolling through old days to get there. The proposal is to look at the whole week around the
+date, open on its fullest day, lead from there to the written days before and after, and remember which
+days have been shown.
+
+**Open before building this:** whether that proposal is the one; what a diary younger than a year shows,
+where "a month ago" is the likely answer; and whether the page is always in the navigation or has to be
+switched on. Days studied is a count that only grows, but beside the diary's age it shows the days
+missed, so the two should not stand together.
+
+*Done when:* open the page a few days after the date a full day was written last year, and that day is
+there with its entries and its log. Open it again, and it shows another day. An entry passed after a
+month is under "Still with you"; fail it, and it is gone from there with nothing said about it. No
+figure on the page can go down.
+
+### 0.17.0 — Quick capture.
+
+A keyboard shortcut that works from any program opens a small window, for a thought or a screenshot
+that would otherwise be lost. The friction between having a thought and recording it is where most
+notes die.
+
+- **Write or paste, save, and be back** in the program you came from, without the diary coming up.
+- **What is saved is an ordinary entry,** kept in the same way as any other.
+- **A screenshot is pasted,** and becomes an image in the entry (0.11.0).
+
+**Open before building this:** how a shortcut from anywhere works on each system, since Linux desktops
+differ in what they allow a program to listen for; whether the app has to be running already; and what
+the window does while the diary is showing a question of its own.
+
+*Done when:* with another program in front, press the shortcut, type a line, paste a screenshot and
+save, and you are back in that program. Both are in the diary under today. Do it on Linux and on
+Windows. Close the window without saving, and the diary is unchanged.
+
+### 0.18.0 — Hide parts of a figure.
+
+Cover regions of a figure and recall what is underneath: the labels on a phase diagram, a circuit, a
+Feynman diagram, an apparatus. Works on any image in an entry, one picked from a paper included.
+
+**One entry, one ladder,** however many parts are covered (DESIGN §2). Failing one part returns the
+whole entry to box 1, and the answer to that is a smaller entry.
+
+**It does not wait for cloze deletion.** It was planned to follow it, but covering part of a picture
+needs no new review shape.
+
+*Done when:* cover three labels on a figure while writing. In review they are covered, can be lifted one
+at a time, and are all shown with the answer. The answer moves the entry one box, as for any entry.
+Change a cover afterwards, and the picture itself is untouched. Back up and restore, and the covers are
+still in place.
+
+### 0.19.0 — Find a symbol by drawing it, or by asking in words.
+
+For when you know what a symbol looks like, or what it is called, and not its LaTeX. Both are part of
+0.9.0's symbol panel, and both work offline.
+
+- **Ask in words:** the panel's search learns many more ordinary words, so "equation system" finds the
+  code for one, with blanks to fill in.
+- **Draw it:** draw a single symbol, see the five closest, and click one to insert it.
+
+**Not a chatbot, and not whole equations.** Either needs a large model inside the app, and a small one
+gives wrong code with confidence.
+
+**Drawing depends on a trial:** whether there are example drawings that may be shipped in a GPL app, and
+how often the right symbol is among the five. If either fails, this release is the words alone.
+
+*Done when:* with the network off, search "equation system" and fill in the blanks of what it inserts.
+Draw an integral sign and a Greek letter, and each is among the five shown. Click one, and it is in the
+formula.
+
+### 0.20.0 — Read back through the daily log.
+
+Going through what you wrote, day after day, without studying. No question, no cover, no Pass or Fail,
+and no ladder: a DayLog is never reviewed (DESIGN §8), and reading it is only reading.
+
+**Different from its neighbours.** The log's page from 0.12.0 is for writing and for opening one day
+from a list. Look back picks a day for you. Here you choose where to begin and read on, as in a paper
+diary.
+
+**It comes beside what the log already does, and replaces none of it.** In review, the log from the day
+an entry was written is still offered with the answer (0.12.0), and the log's page still shows the
+entries written that day.
+
+- **The days follow each other as one text,** with only the days that have something written.
+- **Nothing is recorded:** not that it was read, how much, or when. An unread mark would be a debt.
+
+**Open before building this:** whether it is a way of showing the log's page or a page of its own, which
+way the days run, and whether the entries written on a day are shown there too.
+
+*Done when:* choose a day some months back and read forward through several days without going back to
+a list. Formulas and images show as they do in the log. Nothing asks for an answer, and afterwards the
+same entries are ready as before. Review an entry, and the log from its day is still offered with the
+answer.
+
+### 0.21.0 — A calmer data page.
+
+"Your data" has gained a part with nearly every release since 0.4.0, and shows all of it at once. It is
+overwhelming when you are tired, which is also when a mistake with a backup is easiest to make.
+
+**Nothing it can do is taken away.** What is there is sorted by how often it is needed: where the diary
+is and whether it is backed up come first, and the rest is opened when wanted. A backup that is failing
+is still said at once, wherever the rest is kept. No rule in DESIGN §7 changes.
+
+**Mockups first,** as for 0.5.0. Last before the tutorial, so that nothing is added to the page after it
+has been sorted.
+
+*Done when:* open the page and see at a glance whether the diary is safely backed up. Make a backup, go
+back to an earlier copy, bring back a deleted entry and export the log, each without searching for it.
+
 ## Finishing
 
-### 0.16.0 — Tutorial, last settings and polish.
+### 0.22.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
@@ -756,42 +892,9 @@ build that matters**; `osx-x64` only if someone asks.
 
 ## 1.x — deepening what exists
 
-The first two have a stated order: retrospect first, then the algorithm.
-
-**Retrospect — the first thing after 1.0.** An opt-in, off-by-default screen you have to go and
-open. Never on the review screen, never a badge, never a number on the main window. The framing is
-*retrospective, not scoreboard*: it reports things that happened rather than grading them.
-
-- "A year ago today you wrote this."
-- "Here are twelve entries you first wrote in 2026 and still know."
-- "You've been keeping this for 1,400 days."
-- Entries written, reviews completed, days studied — all monotonic, all safe.
-
-"A year ago today" — the day resurfaced: everything you wrote that day, and **every DayLog for
-that day** if there are any (DESIGN §8: any number per day, in the order written). Distinct from
-the review screen's DayLog toggle, which is triggered by an entry becoming ready and shows one
-entry's created-day. Here the calendar is the trigger and the day is the subject, so it can
-surface entries nowhere near ready — and days with no entries at all, just a journal.
-
-The second bullet needs its own defence, because the underlying set *can* shrink. It survives on
-one condition: **it is rendered as a list of specific entries, never as a score.** "You still
-know 12 of your 40 entries from 2026" is a score, and a bad week makes it 9 — same words,
-different feature. DESIGN §5 states the general rule: a count describes a list, a denominator
-or a comparison over time is a score.
-
-*"Still know" is undefined and has to be pinned before this ships.* Currently in box 4 or 5? Never
-failed? Passed most recently? Each produces a different list, and the third shrinks most
-violently. Whichever is chosen is a claim about retention — the only one the app makes.
-
-Apply the can-it-decrease rule ruthlessly (DESIGN §5 has the rejected examples).
-
-This is the diary axis doing work no flashcard app can copy — memory as a record of your own life
-rather than a performance metric. Placed first deliberately: it is the feature a stranger would
-switch for, whereas FSRS is one a stranger cannot see.
-
-**FSRS scheduling (highest single value, second in order).** The one change that measurably
-improves retention per minute studied. `IReviewScheduler` exists precisely for this, so it is a
-swap, not a rewrite. Ships alongside Leitner rather than replacing it: the user picks, and
+**FSRS scheduling — the first thing after 1.0, and the highest single value.** The one change that
+measurably improves retention per minute studied. `IReviewScheduler` exists precisely for this, so it
+is a swap, not a rewrite. Ships alongside Leitner rather than replacing it: the user picks, and
 existing box state maps onto initial FSRS parameters. Requires full review *history* — which is
 why 0.1.0 records every outcome from the first release.
 
@@ -816,10 +919,6 @@ punitive leech suspension, offer: *would you like to split this?* Diagnostic, no
 DESIGN §2 names splitting as the answer to one-ladder's cost and DESIGN §5 rejects per-box
 distribution charts because the diagnosis belongs on the entry rather than in a chart — so this
 is where that signal surfaces. **Before cloze**, which multiplies the failure mode it addresses.
-
-**Image occlusion.** Hide regions of a figure and recall what's underneath. Circuit diagrams,
-Feynman diagrams, phase diagrams, apparatus schematics. Depends on images and on cloze existing as
-a shape concept, and rides the same single ladder for the same reason.
 
 **Encryption-at-rest and an optional per-profile password.** Deferred, not rejected (DESIGN §8 and
 §11), and **demand-gated rather than ordered**: reopen if a real user asks, not preemptively.
@@ -847,9 +946,6 @@ per-subject *ladders* would violate DESIGN §2.
 
 **More from papers.** Highlights and notes kept on the page itself, reading a Zotero library's exported
 file rather than one pasted entry at a time, and references written out as a list for a thesis.
-
-**Quick capture.** A global hotkey opening a minimal capture window, plus paste-a-screenshot-to-
-entry. The friction between having a thought and recording it is where most notes die.
 
 **Interop: import.** Anki `.apkg` import, markdown-folder import, CSV. The export half, which
 matters more, shipped at 0.4.0: it is the data-portability promise made real, and it is what lets
