@@ -335,6 +335,7 @@ beside them. The filter narrows a list to work on, and this finds something agai
   first. A paper with the word itself on some pages shows only those pages.
 - **What is found is shown in its sentence,** and a click opens it: the entry, the day of the log, or the
   paper at that page with the word lit up. Coming back, the search is as it was.
+- **Formulas in what is found are drawn.** One is shown as typed only when the word was found in its LaTeX.
 
 ---
 

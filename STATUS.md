@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1957 green · **Repo:** 453 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1962 green · **Repo:** 457 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -81,7 +81,8 @@ review from 2008 every "c" is missing, in other programs too. The page looks rig
 **A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
 names it.
 
-**A formula is searched as it was typed,** in LaTeX. Inside papers formulas are scattered signs.
+**A formula is searched as it was typed,** in LaTeX. The search draws it, unless the word was found in it.
+Inside papers formulas are scattered signs.
 
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
