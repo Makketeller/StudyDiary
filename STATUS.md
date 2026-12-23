@@ -1,10 +1,8 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 built · **Tests:** 1486 green · **Repo:** 386 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.11.0 released · **Tests:** 1500 green · **Repo:** 390 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after images (0.11.0) in ROADMAP.
-- 0.11.0's golden profile, with an image in it, saved in `tests/StudyDiary.Data.Tests/Golden/` when it
-  is released.
 
 ## Known defects in committed code
 
