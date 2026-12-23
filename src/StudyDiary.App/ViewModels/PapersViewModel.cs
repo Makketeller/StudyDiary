@@ -205,7 +205,7 @@ public sealed class PapersViewModel : ViewModelBase, ISources
             return null;
 
         var paper = source.PaperId is { } id ? _papers.Find(paper => paper.Id == id) : null;
-        var name = MarkdownReader.FirstLine(paper?.ShortName ?? source.PaperName ?? "");
+        var name = MarkdownReader.PlainFirstLine(paper?.ShortName ?? source.PaperName ?? "");
         return new SourceNote(
             source.Page is { } page ? $"{name}, p. {page}" : name, paper, HasPdf: paper?.Pdf is not null);
     }

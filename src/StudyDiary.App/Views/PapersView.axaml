@@ -29,10 +29,8 @@
                             <DataTemplate x:DataType="vm:PaperRow">
                                 <Border Classes="row">
                                     <StackPanel Spacing="3">
-                                        <TextBlock Text="{Binding Headline}" FontFeatures="-calt" FontSize="14" LineHeight="20" FontWeight="SemiBold"
-                                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding About}" Classes="muted" FontSize="13" LineHeight="20"
-                                                   MaxLines="1" TextTrimming="CharacterEllipsis"
+                                        <views:ListLine Pieces="{Binding Headline}" Classes="headline" />
+                                        <TextBlock Text="{Binding About}" Classes="muted preview"
                                                    IsVisible="{Binding About, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                     </StackPanel>
                                 </Border>
@@ -88,8 +86,8 @@
                                                 <Button Command="{Binding Open}" Classes="line">
                                                     <DockPanel>
                                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Page}" Classes="muted" FontSize="13" Margin="20,0,0,0" />
-                                                        <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
-                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
+                                                                        TextTrimming="CharacterEllipsis" />
                                                     </DockPanel>
                                                 </Button>
                                             </DataTemplate>

@@ -228,7 +228,7 @@ public class DiaryViewModelSourcesShould : PaperTests
         diary.Papers.ShowInDiary();
 
         Assert.True(diary.ShowsEntries);
-        Assert.Equal("One", Assert.Single(diary.Rows).Headline);
+        Assert.Equal("One", TextOf(Assert.Single(diary.Rows).Headline));
         Assert.Equal("Filter: from Author 2024", diary.Filter.Description);
 
         diary.ShowWholeDiary();

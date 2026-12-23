@@ -24,7 +24,7 @@ internal static class MissingPdfs
     {
         var missing = papers
             .Where(paper => paper.Pdf is { } pdf && files.Find(pdf.Name) is null)
-            .Select(paper => MarkdownReader.FirstLine(paper.FullName))
+            .Select(paper => MarkdownReader.PlainFirstLine(paper.FullName))
             .ToList();
         if (missing.Count == 0)
             return null;

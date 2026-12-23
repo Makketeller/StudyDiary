@@ -21,7 +21,7 @@ public class PapersViewModelShould : PaperTests
     {
         var diary = await ADiary([], APaper("Old", daysAgo: 5), APaper("New"), APaper("Middle", daysAgo: 2));
 
-        Assert.Equal(["New", "Middle", "Old"], diary.Papers.Rows.Select(row => row.Headline));
+        Assert.Equal(["New", "Middle", "Old"], diary.Papers.Rows.Select(row => TextOf(row.Headline)));
         Assert.Equal("New", diary.Papers.SelectedRow?.Title);
     }
 
@@ -112,7 +112,7 @@ public class PapersViewModelShould : PaperTests
 
         Assert.Equal(
             [("Early", "p. 3"), ("Late", "p. 12"), ("Whole", "")],
-            diary.Papers.EntriesFromIt.Select(row => (row.Headline, row.Page)));
+            diary.Papers.EntriesFromIt.Select(row => (TextOf(row.Headline), row.Page)));
     }
 
     [Fact]
