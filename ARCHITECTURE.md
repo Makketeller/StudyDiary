@@ -959,7 +959,8 @@ every theme. Paragraphs after each other are one part, because a selection canno
 **`FormulaReader` is the only class that calls the formula engine.** It gives back a layout or the reason
 there is none, and catches what a library outside .NET can do wrong, such as not being there at all.
 `Formula` draws the layout in the colour around it. A drawn formula takes one place in a line of text,
-so `LinkedText` remembers what was typed there, for copying.
+so `LinkedText` remembers what was typed there, for copying. `ListLine` draws the same pieces in the
+diary's list, where a click chooses the entry, so nothing in it can be selected or followed.
 
 **The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
 only those between the first and the last difference; making every control anew took 35 ms a key in an
@@ -970,6 +971,14 @@ are handled, so several quick ones are drawn once.
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
 function with its button and key, and types only the part that differs over the old, as one step of
 Undo.
+
+**The symbol panel is the same mechanism.** A `Symbol` is a line of data, its LaTeX with a mark for each
+blank, and `FormulaWriting` is the function from text to text that puts one in. `FormulaPlace` says
+which formula the cursor is in: it asks `MarkdownReader`, so the panel and the page agree on what a
+formula is, and looks for one only begun by itself. The next blank is found from what stands around
+blanks in the symbols, so nothing has to be remembered while the user types. One thing is: that a
+symbol was just written, because a letter typed right after `\alpha` needs a space first. The tests go
+through every symbol, so a new line of data is checked by being there.
 
 **The list shows rows, not entries.** `EntryRow` is an entry with what the list and the page show of
 it: a headline, a preview line, and the day's heading on the first entry of each day. The headings
