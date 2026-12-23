@@ -17,11 +17,12 @@ namespace StudyDiary.App.ViewModels;
 /// expressions, in which "^" and "$" are the ends of a line. One left open
 /// must run to the end of its line or of the code, as in an editor.
 /// </summary>
-/// <param name="Names">What may stand after the ``` that opens a block.</param>
+/// <param name="Title">What people call it.</param>
+/// <param name="Names">What may stand after the ``` that opens a block. The app writes the first.</param>
 /// <param name="Keywords">Separated by spaces.</param>
 /// <param name="KeywordInPlace">Words that are keywords only in some places, if any.</param>
 public sealed record CodeLanguage(
-    string[] Names, string Comment, string Text, string Keywords, string? KeywordInPlace = null)
+    string Title, string[] Names, string Comment, string Text, string Keywords, string? KeywordInPlace = null)
 {
     private const string SlashComment = @"//.*|/\*[\s\S]*?(?:\*/|\z)";
     private const string HashComment = "#.*";
@@ -35,9 +36,10 @@ public sealed record CodeLanguage(
     // After a name, a number or a closing bracket, ' is a transpose.
     private const string NoTranspose = @"(?<![\w)\]}'.])";
 
-    private static readonly CodeLanguage[] All =
+    /// <summary>Every language, in the order they are offered.</summary>
+    public static IReadOnlyList<CodeLanguage> All { get; } =
     [
-        new(["python", "py", "python3"],
+        new("Python", ["python", "py", "python3"],
             HashComment,
             $@"(?i:\b[rbuft]{{1,2}})?(?:{TripleQuoted}|'''(?:[^\\]|\\[\s\S])*?(?:'''|\z)|{DoubleQuoted}|{SingleQuoted})",
             "False None True and as assert async await break class continue def del elif else except "
@@ -46,7 +48,7 @@ public sealed record CodeLanguage(
             // "match" is a common name too: only a line such as "match x:" is the keyword.
             @"\b(?:match|case)\b(?<=^[ \t]*\w+)(?=[^=\n]*:[ \t]*(?:\#.*)?$|[ \t]+[^=\s].*:)"),
 
-        new(["matlab", "octave", "m"],
+        new("MATLAB", ["matlab", "octave", "m"],
             // %{ and %} stand alone on their lines. After ... a line is a comment.
             @"^[ \t]*%\{[ \t]*$[\s\S]*?(?:^[ \t]*%\}[ \t]*$|\z)|%.*|\.\.\..*",
             $@"{NoTranspose}'(?:[^'\n]|'')*'?|""(?:[^""\n]|"""")*""?",
@@ -55,7 +57,7 @@ public sealed record CodeLanguage(
             // Sections of a class or a function. Elsewhere they are names.
             @"\b(?:properties|methods|events|enumeration|arguments)\b(?<=^[ \t]*\w+)(?=[ \t]*(?:\(.*\)[ \t]*)?(?:%.*)?$)"),
 
-        new(["c#", "csharp", "cs"],
+        new("C#", ["c#", "csharp", "cs"],
             SlashComment,
             @"\$*(?<quotes>""{3,})[\s\S]*?(?:\k<quotes>(?!"")|\z)"
             + @"|(?:\$@|@\$?)""(?:[^""]|"""")*""?"
@@ -69,7 +71,7 @@ public sealed record CodeLanguage(
             + "ushort using var virtual void volatile when where while with yield",
             Directive),
 
-        new(["c++", "cpp", "cxx", "cc", "c", "h", "hpp"],
+        new("C, C++", ["c++", "cpp", "cxx", "cc", "c", "h", "hpp"],
             SlashComment,
             $@"\b(?:u8|[uUL])?R""(?<mark>[^()\\\s]{{0,16}})\([\s\S]*?(?:\)\k<mark>""|\z)|{DoubleQuoted}|{SingleQuoted}",
             "alignas alignof auto bool break case catch char class concept const const_cast consteval "
@@ -81,7 +83,7 @@ public sealed record CodeLanguage(
             + "typedef typeid typename union unsigned using virtual void volatile wchar_t while",
             Directive),
 
-        new(["java"],
+        new("Java", ["java"],
             SlashComment,
             $"{TripleQuoted}|{DoubleQuoted}|{SingleQuoted}",
             "abstract assert boolean break byte case catch char class const continue default do double "
@@ -90,7 +92,7 @@ public sealed record CodeLanguage(
             + "short static strictfp super switch synchronized this throw throws transient true try "
             + "var void volatile while yield"),
 
-        new(["javascript", "js", "jsx", "typescript", "ts", "tsx"],
+        new("JavaScript, TypeScript", ["javascript", "js", "jsx", "typescript", "ts", "tsx"],
             SlashComment,
             $@"`(?:[^`\\]|\\[\s\S])*`?|{DoubleQuoted}|{SingleQuoted}",
             "abstract as async await break case catch class const continue debugger default delete do "
@@ -99,7 +101,7 @@ public sealed record CodeLanguage(
             + "super switch this throw true try typeof undefined var void while with yield",
             @"\btype(?=[ \t]+\w+[ \t]*[=<])"),
 
-        new(["julia", "jl"],
+        new("Julia", ["julia", "jl"],
             @"\#=[\s\S]*?(?:=\#|\z)|\#.*",
             $@"{TripleQuoted}|{DoubleQuoted}|{NoTranspose}'(?:[^'\\\n]|\\[^\n][^'\n]*)'",
             "baremodule begin break catch const continue do else elseif end export false finally for "
@@ -107,7 +109,7 @@ public sealed record CodeLanguage(
             + "using where while",
             @"\b(?:mutable(?=[ \t]+struct\b)|(?:abstract|primitive)(?=[ \t]+type\b)|(?<=\b(?:abstract|primitive)[ \t]+)type\b)"),
 
-        new(["r"],
+        new("R", ["r"],
             HashComment,
             $@"\b[rR]""\([\s\S]*?(?:\)""|\z)|{DoubleQuoted}|{SingleQuoted}",
             "FALSE Inf NA NULL NaN TRUE break else for function if in next repeat return while"),
