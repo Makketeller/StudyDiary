@@ -1,11 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 and 0.12.0 built · **Tests:** 1542 green · **Repo:** 405 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.11.0 released, 0.12.0 built · **Tests:** 1556 green · **Repo:** 408 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the daily log (0.12.0) in ROADMAP.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
-- 0.11.0's golden profile, with an image in it, saved in `tests/StudyDiary.Data.Tests/Golden/` when it
-  is released.
 
 ## Known defects in committed code
 
