@@ -1052,9 +1052,10 @@ Settled on mockups before any of it was built.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
   fraction comes out as scattered symbols.
 - **A paper reopens where it was left.**
-- **A paper has one optional question:** *What did this paper show, and do I believe it?* Answered, it
-  is an ordinary entry. Unanswered, nothing asks again. The entry's title names the paper, *What did
-  "…" show, and do I believe it?*, because in review the source is out of sight until the answer.
+- **A paper can have one summary entry,** and never has to. A button on its page starts an ordinary
+  entry with the question already written: *What did "…" show, and do I believe it?* It names the
+  paper, because in review the source is out of sight until the answer. The page only has the button
+  and does not ask the question itself: shown there, it read as a task to be done.
 - **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is

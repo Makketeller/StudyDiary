@@ -70,7 +70,7 @@ ARCHITECTURE §5 and §6:
 
 - **BibTeX is read by the app,** with no package, and kept as it was pasted.
 - **A deleted paper leaves its name** on what was written from it.
-- **The paper's question names the paper** once it is an entry, since review hides the source.
+- **A paper's summary entry names the paper** in its question, since review hides the source.
 - **A PDF changed by another program is copied again** beside the automatic backups.
 - **A click on a source** goes to the paper's page from the diary, and opens the PDF from a review.
 - **Images work in log posts too,** which bringing 0.11.0 and 0.12.0 together made possible.

@@ -84,16 +84,6 @@
                                                          IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </StackPanel>
 
-                                <!-- An offer and not a task: nothing marks it as open (DESIGN §9). -->
-                                <Border Classes="card" IsVisible="{Binding OffersQuestion}">
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Text="What did this paper show, and do I believe it?" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock Text="Answer this once and it comes back in review like any entry. Leave it, and nothing happens."
-                                                   Classes="muted" TextWrapping="Wrap" />
-                                        <Button Content="Answer it" Command="{Binding AnswerQuestion}" Margin="0,4,0,0" />
-                                    </StackPanel>
-                                </Border>
-
                                 <StackPanel>
                                     <TextBlock Text="What you wrote from it" Classes="muted" FontSize="13" Margin="0,0,0,4"
                                                IsVisible="{Binding HasEntries}" />
@@ -110,11 +100,13 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,12,0,0">
+                                    <WrapPanel ItemSpacing="4" LineSpacing="4" Margin="0,12,0,0">
                                         <Button Content="Write an entry" Command="{Binding WriteFromIt}" />
+                                        <Button Content="Write a summary entry" Command="{Binding WriteSummary}" Classes="quiet"
+                                                IsVisible="{Binding OffersSummary}" />
                                         <Button Content="Show in the diary" Command="{Binding ShowInDiary}" Classes="quiet"
                                                 IsVisible="{Binding HasEntries}" />
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

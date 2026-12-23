@@ -500,9 +500,8 @@ A paper becomes something the diary knows about, and an entry can say which one 
   typed by hand is enough.
 - **A source on an entry:** a paper and, if wanted, a page. Set while writing or added later, like a
   tag, and like a tag it is not an edit. In review it appears with the answer.
-- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and the optional
-  question *What did this paper show, and do I believe it?*, which becomes an ordinary entry once it
-  is answered.
+- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and a button for an
+  optional summary entry, which starts with *What did this paper show, and do I believe it?*
 - **Open the PDF** in the system's viewer. The app's own reader is the next release.
 - **Filter by paper,** wherever 0.6.0's filters are.
 
