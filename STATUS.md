@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.9.0 released · **Tests:** 1326 green · **Repo:** 350 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.9.0 released, 0.10.0 built · **Tests:** 1398 green · **Repo:** 350 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the symbol panel (0.9.0) in ROADMAP.
+- Everything after coloured code (0.10.0) in ROADMAP.
+- 0.10.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released.
 
 ## Known defects in committed code
 
@@ -45,7 +46,21 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
 ## Decided this session
+
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **The code button opens a list of the languages,** because Markus could not tell that one is written
+  after the ```.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
 ARCHITECTURE §6:
@@ -145,7 +160,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.10.0, coloured code** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+**Try 0.10.0 and release it.** Then 0.11.0, images (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
 a Windows without Visual C++ installed.
 
 Open, not blocking:

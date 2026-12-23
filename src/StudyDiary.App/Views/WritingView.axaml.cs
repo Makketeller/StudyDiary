@@ -48,7 +48,9 @@ public partial class WritingView : UserControl
         Offer(BulletsButton, "Bulleted list", Key.L, KeyModifiers.Control, Formatting.BulletList);
         Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
-        Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
+        // The key does what fits the text; the button lets the writer choose.
+        OnKey(Label(CodeButton, "Code", Key.E, KeyModifiers.Control), Formatting.Code);
+        CodeButton.Click += (_, _) => ShowCodeMenu();
 
         ToolTip.SetTip(SymbolsButton, $"Symbols ({SymbolsKey})");
         AutomationProperties.SetName(SymbolsButton, "Symbols");
@@ -169,11 +171,20 @@ public partial class WritingView : UserControl
     private void Offer(
         Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format)
     {
+        OnKey(Label(button, name, key, modifiers), format);
+        button.Click += (_, _) => Apply(_box, format);
+    }
+
+    private static KeyGesture Label(Button button, string name, Key key, KeyModifiers modifiers)
+    {
         var gesture = new KeyGesture(key, modifiers);
         ToolTip.SetTip(button, $"{name} ({gesture})");
         AutomationProperties.SetName(button, name);
+        return gesture;
+    }
 
-        button.Click += (_, _) => Apply(_box, format);
+    private void OnKey(KeyGesture gesture, Func<SelectedText, SelectedText> format)
+    {
         TitleBox.KeyDown += OnKeyDown;
         BodyBox.KeyDown += OnKeyDown;
 
@@ -184,6 +195,35 @@ public partial class WritingView : UserControl
 
             Apply((TextBox)sender!, format);
             e.Handled = true;
+        }
+    }
+
+    // Made anew each time, because it shows what the cursor stands in: the
+    // block's language is ticked, and choosing it again takes the block away.
+    private void ShowCodeMenu()
+    {
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        var current = Formatting.BlockLanguage(TextIn(_box));
+        var known = CodeLanguage.Named(current);
+
+        Add("Words in a line", isTicked: false, Formatting.CodeWords).IsEnabled = current is null;
+        Add("Block without colours", current == "", text => Formatting.CodeBlock(text, ""));
+        menu.Items.Add(new Separator());
+        foreach (var language in CodeLanguage.All)
+        {
+            // Another name for the same language, such as "py", stays as typed.
+            var name = language == known ? current! : language.Names[0];
+            Add(language.Title, language == known, text => Formatting.CodeBlock(text, name));
+        }
+
+        menu.ShowAt(CodeButton);
+
+        MenuItem Add(string words, bool isTicked, Func<SelectedText, SelectedText> format)
+        {
+            var item = new MenuItem { Header = words, ToggleType = MenuItemToggleType.CheckBox, IsChecked = isTicked };
+            item.Click += (_, _) => Apply(_box, format);
+            menu.Items.Add(item);
+            return item;
         }
     }
 
