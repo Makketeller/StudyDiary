@@ -1,0 +1,82 @@
+{
+  "entries": [
+    {
+      "id": "73c51343-2bd7-4748-84f0-30d7c1dd457a",
+      "title": "What does `f(3)` give, and *why*?\n\n```python\ndef f(n):\n    return n * f(n - 1) if n else 1\n```",
+      "body": "**6**, because it is 3 & 2 & 1 <multiplied>.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T00:58:24.6224529+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "python",
+        "Recursion"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "dad344ce-0d8c-4289-990b-733107a332ed",
+      "title": "Phases of matter",
+      "body": "- solid\n- liquid\n\n[more](en.wikipedia.org/wiki/Phase_(matter)) Edited.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T00:58:31.4774223+00:00",
+      "modifiedAt": "2026-12-23T00:59:24.9036665+00:00",
+      "tags": [
+        "chemistry"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "3e242539-3279-4f7f-b301-04efdd7f6cc4",
+      "title": "",
+      "body": "åkte till labbet. Provet sprack vid <4 K>.\nandra raden",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T00:58:35.7882759+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "4d6dbd82-af97-4a6e-acf5-0700d0ebcbde",
+      "title": "Forgotten entry",
+      "body": "Never reviewed",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T00:58:39.6528787+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    }
+  ],
+  "dayLogs": []
+}
