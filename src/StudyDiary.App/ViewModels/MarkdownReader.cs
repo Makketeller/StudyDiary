@@ -12,6 +12,7 @@ using Markdig;
 using Markdig.Extensions.AutoLinks;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using StudyDiary.Data;
 
 namespace StudyDiary.App.ViewModels;
 
@@ -52,12 +53,18 @@ public static class MarkdownReader
 
     /// <summary>
     /// The lines that have words on them, without the marks: what the diary's
-    /// list shows of an entry.
+    /// list shows of an entry. Images are named only when there are no words.
     /// </summary>
-    public static IEnumerable<string> PlainLines(string body) =>
-        Read(body).SelectMany(PlainTexts)
+    public static IEnumerable<string> PlainLines(string body)
+    {
+        var parts = Read(body).SelectMany(WithPartsInside).ToList();
+        var lines = parts.Select(PlainText)
             .SelectMany(text => text.Split(
-                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .ToList();
+
+        return lines.Count > 0 ? lines : parts.OfType<ImagePart>().Select(image => image.Label);
+    }
 
     /// <summary>
     /// The first line of a text in plain words, for a list. A text that is
@@ -65,15 +72,20 @@ public static class MarkdownReader
     /// </summary>
     public static string FirstLine(string body) => PlainLines(body).FirstOrDefault() ?? body.Trim();
 
-    private static IEnumerable<string> PlainTexts(TextBlockPart part) => part switch
+    private static IEnumerable<TextBlockPart> WithPartsInside(TextBlockPart part) => part switch
     {
-        ProsePart prose => [PlainText(prose.Pieces)],
-        HeadingPart heading => [PlainText(heading.Pieces)],
-        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PlainTexts),
-        QuotePart quote => quote.Parts.SelectMany(PlainTexts),
-        CodePart code => [code.Code],
-        FormulaPart formula => [formula.Latex],
-        _ => [],
+        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(WithPartsInside),
+        QuotePart quote => quote.Parts.SelectMany(WithPartsInside),
+        _ => [part],
+    };
+
+    private static string PlainText(TextBlockPart part) => part switch
+    {
+        ProsePart prose => PlainText(prose.Pieces),
+        HeadingPart heading => PlainText(heading.Pieces),
+        CodePart code => code.Code,
+        FormulaPart formula => formula.Latex,
+        _ => "",
     };
 
     private static string PlainText(ImmutableArray<TextPiece> pieces) =>
@@ -86,9 +98,8 @@ public static class MarkdownReader
         {
             var parts = ImmutableArray.CreateBuilder<TextBlockPart>();
 
-            foreach (var block in InOrder(container))
+            foreach (var part in InOrder(container).SelectMany(Parts))
             {
-                var part = Part(block);
                 if (part is ProsePart next && parts.Count > 0 && parts[^1] is ProsePart before)
                     parts[^1] = new ProsePart([.. before.Pieces, new TextPiece("\n\n"), .. next.Pieces]);
                 else
@@ -105,29 +116,47 @@ public static class MarkdownReader
                 .SelectMany(block => block is LinkReferenceDefinitionGroup group ? group.AsEnumerable() : [block])
                 .OrderBy(block => block.Span.Start);
 
-        private TextBlockPart Part(Block block) => block switch
+        // One part, or several when there are images among the words.
+        private IEnumerable<TextBlockPart> Parts(Block block) => block switch
         {
-            HeadingBlock heading => new HeadingPart(heading.Level, Pieces(heading.Inline)),
-            ParagraphBlock paragraph => new ProsePart(Pieces(paragraph.Inline)),
-            ListBlock list => new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))]),
-            QuoteBlock quote => new QuotePart(Parts(quote)),
-            FormulaMarkdown.OnItsOwn { IsWhole: true } formula => new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula)),
-            CodeBlock code => new CodePart(
+            HeadingBlock heading => Parts(heading.Inline, words => new HeadingPart(heading.Level, words)),
+            ParagraphBlock paragraph => Parts(paragraph.Inline, words => new ProsePart(words)),
+            ListBlock list => [new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))])],
+            QuoteBlock quote => [new QuotePart(Parts(quote))],
+            FormulaMarkdown.OnItsOwn { IsWhole: true } formula => [new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula))],
+            CodeBlock code => [new CodePart(
                 code.Lines.ToString().ReplaceLineEndings("\n"),
-                code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null),
-            ThematicBreakBlock => new RulePart(),
-            _ => new ProsePart([new TextPiece(AsTyped(block))]),
+                code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null)],
+            ThematicBreakBlock => [new RulePart()],
+            _ => [new ProsePart([new TextPiece(AsTyped(block))])],
         };
 
         private ListItemPart Item(ListBlock list, ListItemBlock item) =>
             new(list.IsOrdered ? $"{item.Order}{list.OrderedDelimiter}" : "•", Parts(item));
 
-        private ImmutableArray<TextPiece> Pieces(ContainerInline? words)
+        // An image stands on its own, so the words around it are cut there.
+        private List<TextBlockPart> Parts(
+            ContainerInline? words, Func<ImmutableArray<TextPiece>, TextBlockPart> around)
         {
+            var parts = new List<TextBlockPart>();
             var pieces = ImmutableArray.CreateBuilder<TextPiece>();
             if (words is not null)
                 Add(words, TextStyle.Plain, address: null);
-            return pieces.ToImmutable();
+
+            if (parts.Count == 0)
+                return [around(pieces.ToImmutable())];
+
+            EndWords();
+            return parts;
+
+            void EndWords()
+            {
+                // The line breaks beside an image are the image's own.
+                var trimmed = Trimmed(pieces);
+                if (trimmed.Length > 0)
+                    parts.Add(around(trimmed));
+                pieces.Clear();
+            }
 
             void Add(ContainerInline container, TextStyle style, Uri? address)
             {
@@ -165,6 +194,11 @@ public static class MarkdownReader
                             AddText(auto.Url, style, to);
                             break;
 
+                        case LinkInline { IsImage: true } image when AttachmentName.IsOne(image.Url):
+                            EndWords();
+                            parts.Add(new ImagePart(image.Url!, LabelOf(image)));
+                            break;
+
                         case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:
                             Add(link, style, to);
                             break;
@@ -179,7 +213,8 @@ public static class MarkdownReader
                             Add(other, style, address);
                             break;
 
-                        // An image, a link to nowhere, and whatever comes.
+                        // An image from elsewhere, a link to nowhere, and
+                        // whatever comes.
                         default:
                             AddText(AsTyped(inline), style, address);
                             break;
@@ -196,6 +231,40 @@ public static class MarkdownReader
                 else
                     pieces.Add(new TextPiece(text, style, address));
             }
+        }
+
+        private static ImmutableArray<TextPiece> Trimmed(IEnumerable<TextPiece> pieces)
+        {
+            var words = pieces.ToList();
+            while (words.Count > 0 && words[0].Text.TrimStart() is var start && start != words[0].Text)
+            {
+                words[0] = words[0] with { Text = start };
+                if (start == "")
+                    words.RemoveAt(0);
+            }
+
+            while (words.Count > 0 && words[^1].Text.TrimEnd() is var end && end != words[^1].Text)
+            {
+                words[^1] = words[^1] with { Text = end };
+                if (end == "")
+                    words.RemoveAt(words.Count - 1);
+            }
+
+            return [.. words];
+        }
+
+        private static string LabelOf(LinkInline image)
+        {
+            var label = string.Concat(image.Descendants().Select(part => part switch
+            {
+                LiteralInline literal => literal.Content.ToString(),
+                CodeInline code => code.Content,
+                HtmlEntityInline entity => entity.Transcoded.ToString(),
+                LineBreakInline => " ",
+                _ => "",
+            }));
+
+            return string.IsNullOrWhiteSpace(label) ? "Image" : label.Trim();
         }
 
         private string HalfOf(LinkInline link)

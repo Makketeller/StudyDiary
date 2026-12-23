@@ -31,6 +31,10 @@ internal sealed class InMemoryEntryStore(
     public Task<IReadOnlyList<Entry>> GetAllAsync() =>
         Task.FromResult<IReadOnlyList<Entry>>([.. _entries]);
 
+    public FakeAttachments Attachments { get; } = new();
+
+    IAttachments IEntryStore.Attachments => Attachments;
+
     public Task AddAsync(Entry entry)
     {
         if (_entries.Exists(held => held.Id == entry.Id))

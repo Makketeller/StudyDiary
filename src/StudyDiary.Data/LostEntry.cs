@@ -16,13 +16,17 @@ namespace StudyDiary.Data;
 /// </summary>
 public sealed class LostEntry
 {
-    internal LostEntry(Entry entry, EntryDto dto)
+    internal LostEntry(Entry entry, EntryDto dto, DiaryCopy copy)
     {
         Entry = entry;
         Dto = dto;
+        Copy = copy;
     }
 
     public Entry Entry { get; }
 
     internal EntryDto Dto { get; }
+
+    // Where it was found, which may hold its images too.
+    internal DiaryCopy Copy { get; }
 }

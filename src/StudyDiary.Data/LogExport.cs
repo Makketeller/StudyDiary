@@ -20,12 +20,15 @@ namespace StudyDiary.Data;
 internal static class LogExport
 {
     public static async Task<string> WriteAsync(
-        string chosenFolder, IEnumerable<DayLog> posts, TimeProvider clock)
+        string chosenFolder, IEnumerable<DayLog> posts, IAttachments attachments, TimeProvider clock)
     {
         var folder = MarkdownExport.MakeFolder(chosenFolder, "StudyDiary daily log", clock);
 
         foreach (var day in posts.GroupBy(post => post.CreatedOn))
         {
+            foreach (var post in day)
+                await MarkdownExport.CopyImagesAsync(AttachmentName.In(post.Body), attachments, folder);
+
             var name = day.Key.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".md";
             await DiskSteps.WriteAsync(
                 Path.Combine(folder, name), Encoding.UTF8.GetBytes(TextOf(day.Key, day)));

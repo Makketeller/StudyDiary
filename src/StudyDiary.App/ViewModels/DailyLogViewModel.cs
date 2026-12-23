@@ -21,6 +21,7 @@ namespace StudyDiary.App.ViewModels;
 public sealed class DailyLogViewModel : ViewModelBase
 {
     private readonly IDayLogStore _store;
+    private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly Action<WritingViewModel?> _write;
@@ -37,6 +38,8 @@ public sealed class DailyLogViewModel : ViewModelBase
     /// <param name="openEntry">Shows an entry in the diary.</param>
     internal DailyLogViewModel(
         IDayLogStore store,
+        IAttachments attachments,
+        IFilePicker files,
         TimeProvider clock,
         IEnumerable<DayLog> posts,
         IReadOnlyCollection<Entry> entries,
@@ -44,14 +47,20 @@ public sealed class DailyLogViewModel : ViewModelBase
         Action<Entry> openEntry)
     {
         _store = store;
+        Attachments = attachments;
+        _files = files;
         _clock = clock;
         _posts = [.. posts];
         _entries = entries;
         _write = write;
         _openEntry = openEntry;
-        _newPost = new NewDayLogViewModel(store, clock, added: Add, closed: () => _write(null));
+        _newPost = new NewDayLogViewModel(
+            store, attachments, files, clock, added: Add, closed: () => _write(null));
         ShowDays(select: _posts.Count == 0 ? null : _posts.Max(post => post.CreatedOn));
     }
+
+    /// <summary>Where the images in the posts are.</summary>
+    public IAttachments Attachments { get; }
 
     public bool HasPosts => _posts.Count > 0;
 
@@ -164,7 +173,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     private void Edit(DayLog post)
     {
         PostToDelete = null;
-        _write(new EditDayLogViewModel(post, _store, _clock, finished: () =>
+        _write(new EditDayLogViewModel(post, _store, Attachments, _files, _clock, finished: () =>
         {
             _write(null);
             ShowDays(_selected);

@@ -67,11 +67,12 @@ public sealed class DiaryViewModel : ViewModelBase
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _newEntry = new NewEntryViewModel(
-            store, clock, added: ShowNewEntry, closed: () => Writing = null);
+            store, files, clock, added: ShowNewEntry, closed: () => Writing = null);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
         DailyLog = new DailyLogViewModel(
-            store, clock, logPosts, Entries, write: sheet => Writing = sheet, openEntry: OpenEntry);
+            store, store.Attachments, files, clock, logPosts, Entries,
+            write: sheet => Writing = sheet, openEntry: OpenEntry);
         // A tag clicked beside the log asks for entries.
         Filter = new FilterViewModel(clock, changed: () =>
         {
@@ -118,6 +119,8 @@ public sealed class DiaryViewModel : ViewModelBase
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync());
     }
+
+    public IAttachments Attachments => _store.Attachments;
 
     /// <summary>Every entry, also the ones the filter hides.</summary>
     public ObservableCollection<Entry> Entries { get; }
@@ -391,7 +394,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entry = SelectedEntry
             ?? throw new InvalidOperationException("No entry is selected to edit.");
 
-        Writing = new EditViewModel(entry, _store, _clock, finished: () => FinishEdit(entry));
+        Writing = new EditViewModel(entry, _store, _files, _clock, finished: () => FinishEdit(entry));
     }
 
     private void FinishEdit(Entry entry)

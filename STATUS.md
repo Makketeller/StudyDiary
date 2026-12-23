@@ -46,6 +46,11 @@ belongs on lines of its own, where it scrolls.
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
 
+**A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
+the square brackets can be changed by hand.
+
+**An animated GIF shows its first picture only.**
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
@@ -75,6 +80,14 @@ in ARCHITECTURE §3 and §6:
   C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
 - **An unnamed language is never guessed,** and one the app does not know is plain.
 - **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 7 to 11,** the numbers between being for 0.8.0 to 0.10.0.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:

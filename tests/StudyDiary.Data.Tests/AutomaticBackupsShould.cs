@@ -63,6 +63,26 @@ public class AutomaticBackupsShould : IDisposable
         Assert.Single(BackupNames());
     }
 
+    // Such as an image the user found and put back: no entry has changed.
+    [Fact]
+    public async Task NoticeAnImageTheNewestLacks()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        var gone = await _profile.AddImageAsync();
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        _profile.Clock.Advance(TimeSpan.FromDays(1));
+        await _profile.AddImageAsync();
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Assert.Equal(2, BackupNames().Length);
+
+        // One that went missing is no reason: the newest backup still has it.
+        File.Delete(_profile.AttachmentPath(gone));
+        _profile.Clock.Advance(TimeSpan.FromDays(1));
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Assert.Equal(2, BackupNames().Length);
+    }
+
     [Fact]
     public async Task SkipADiaryWithNoEntries()
     {

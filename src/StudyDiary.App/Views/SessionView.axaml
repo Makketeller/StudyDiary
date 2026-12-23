@@ -25,7 +25,7 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <views:EntryText Text="{Binding Prompt}" Look="question" />
+                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->
@@ -34,7 +34,7 @@
                             Content="The answer is under here" IsVisible="{Binding !IsRevealed}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <views:EntryText Text="{Binding Answer}"
+                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Answer}"
                                          IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
@@ -58,7 +58,10 @@
                                         <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate><views:EntryText Text="{Binding Body}" /></DataTemplate>
+                                        <DataTemplate>
+                                            <views:EntryText Text="{Binding Body}"
+                                                             Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
+                                        </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>

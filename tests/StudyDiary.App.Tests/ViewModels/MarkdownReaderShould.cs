@@ -61,7 +61,7 @@ public class MarkdownReaderShould
     public void UnderstandALinkAsPeopleWriteIt(string body, string words, string address) =>
         Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
 
-    // An image is one until the app can show images, and it is never fetched.
+    // An image from anywhere but the diary's own folder is never fetched.
     [Theory]
     [InlineData("[run](file:///usr/bin/env)")]
     [InlineData("[run](javascript:alert)")]
@@ -71,6 +71,9 @@ public class MarkdownReaderShould
     [InlineData("[see](C:/notes/a.txt)")]
     [InlineData("[see](notes/a.txt)")]
     [InlineData("![plot](https://example.org/plot.png)")]
+    [InlineData("![plot](plot.png)")]
+    [InlineData("![plot](../a3f2c9d1b07e.png)")]
+    [InlineData("![plot](file:///home/me/a3f2c9d1b07e.png)")]
     [InlineData("[1]: https://example.org")]
     public void ShowWhatItDoesNotOpenAsItWasTyped(string body) =>
         Assert.Equal([new(body)], Prose(body));
@@ -236,6 +239,52 @@ public class MarkdownReaderShould
         Assert.True(part.IsSameAs(Assert.Single(MarkdownReader.Read(body))));
         Assert.False(part.IsSameAs(Assert.Single(MarkdownReader.Read(other))));
     }
+
+    [Fact]
+    public void ReadAnImageOnALineOfItsOwn() =>
+        Assert.Equal([new ImagePart(Image, "plot.png")], MarkdownReader.Read($"![plot.png]({Image})"));
+
+    [Theory]
+    [InlineData("Before ![p](a3f2c9d1b07e.png) after")]
+    [InlineData("Before\n![p](a3f2c9d1b07e.png)\nafter")]
+    [InlineData("Before\n\n![p](a3f2c9d1b07e.png)\n\nafter")]
+    public void PutAnImageBetweenTheWordsAroundIt(string body) =>
+        Assert.Collection(MarkdownReader.Read(body),
+            part => Assert.Equal("Before", Assert.Single(Assert.IsType<ProsePart>(part).Pieces).Text),
+            part => Assert.Equal(new ImagePart(Image, "p"), part),
+            part => Assert.Equal("after", Assert.Single(Assert.IsType<ProsePart>(part).Pieces).Text));
+
+    [Fact]
+    public void FindImagesInsideListsQuotesAndHeadings()
+    {
+        var parts = MarkdownReader.Read($"- one ![p]({Image})\n\n> ![p]({Image})\n\n# Why ![p]({Image})");
+
+        var image = new ImagePart(Image, "p");
+        Assert.Equal(image, Assert.IsType<ListPart>(parts[0]).Items[0].Parts[1]);
+        Assert.Equal(image, Assert.Single(Assert.IsType<QuotePart>(parts[1]).Parts));
+        Assert.IsType<HeadingPart>(parts[2]);
+        Assert.Equal(image, parts[3]);
+    }
+
+    [Theory]
+    [InlineData("plot.png")]
+    [InlineData("my_long_file_name.png")]
+    [InlineData("www.example.org.png")]
+    [InlineData("__init__ [final] (2) *new* \\ `x` $E$ & <b>.png")]
+    [InlineData("Skärmbild från 2026-12-22 14-30-00.png")]
+    public void ReadBackTheLabelAnImageWasGiven(string label) =>
+        Assert.Equal(
+            [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
+        Assert.Equal(["What is this?"], MarkdownReader.PlainLines($"What is this?\n![plot.png]({Image})"));
+
+    [Fact]
+    public void ListOnlyImagesByTheirLabels() =>
+        Assert.Equal(["plot.png", "Image"], MarkdownReader.PlainLines($"![plot.png]({Image})\n![]({Image})"));
+
+    private const string Image = "a3f2c9d1b07e.png";
 
     private static IEnumerable<TextPiece> Prose(string body) =>
         Joined(Assert.IsType<ProsePart>(Assert.Single(MarkdownReader.Read(body))));

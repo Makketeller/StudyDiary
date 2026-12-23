@@ -20,8 +20,9 @@ public sealed class EditDayLogViewModel : WritingViewModel
     private readonly Action _finished;
 
     internal EditDayLogViewModel(
-        DayLog post, IDayLogStore store, TimeProvider clock, Action finished)
-        : base(title: "", post.Body, tags: "")
+        DayLog post, IDayLogStore store, IAttachments attachments, IFilePicker files,
+        TimeProvider clock, Action finished)
+        : base(attachments, files, title: "", post.Body, tags: "")
     {
         _post = post;
         _store = store;

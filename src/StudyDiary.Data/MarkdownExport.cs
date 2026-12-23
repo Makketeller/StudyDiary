@@ -27,7 +27,7 @@ internal static class MarkdownExport
     private const string ForbiddenInNames = "<>:\"/\\|?*";
 
     public static async Task<string> WriteAsync(
-        string chosenFolder, IEnumerable<Entry> entries, TimeProvider clock)
+        string chosenFolder, IEnumerable<Entry> entries, IAttachments attachments, TimeProvider clock)
     {
         var folder = MakeFolder(chosenFolder, "StudyDiary export", clock);
 
@@ -37,6 +37,8 @@ internal static class MarkdownExport
 
         foreach (var entry in entries.OrderBy(entry => entry.CreatedAt))
         {
+            await CopyImagesAsync(AttachmentName.In(entry), attachments, folder);
+
             var name = NameFor(entry);
             for (var counter = 2; !used.Add(name); counter++)
                 name = $"{NameFor(entry)}_{counter}";
@@ -46,6 +48,24 @@ internal static class MarkdownExport
         }
 
         return folder;
+    }
+
+    // Beside the text, where the bare name in it finds them, so any program
+    // that shows markdown shows them too. One that is missing here is missing
+    // there, and the text still has what it was called.
+    internal static async Task CopyImagesAsync(
+        IEnumerable<string> names, IAttachments attachments, string folder)
+    {
+        foreach (var name in names)
+        {
+            var target = Path.Combine(folder, name);
+            if (File.Exists(target))
+                continue;
+
+            await using var image = attachments.Open(name);
+            if (image is not null)
+                await DiskSteps.WriteAsync(target, file => image.CopyToAsync(file));
+        }
     }
 
     internal static string TextOf(Entry entry)
@@ -69,7 +89,8 @@ internal static class MarkdownExport
 
     internal static string NameFor(Entry entry)
     {
-        var words = OnOneLine(string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title);
+        var words = OnOneLine(AttachmentName.WithoutReferences(
+            string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title));
         var safe = string.Concat(words.Select(c =>
             char.IsControl(c) || ForbiddenInNames.Contains(c) ? '-' : c));
 

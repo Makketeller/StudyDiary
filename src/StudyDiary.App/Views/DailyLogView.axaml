@@ -58,7 +58,8 @@
                                         <DataTemplate x:DataType="vm:LogPostRow">
                                             <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8">
                                                 <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
-                                                <views:EntryText Grid.Column="1" Text="{Binding Body}" />
+                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
+                                                                 Attachments="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).Attachments}" />
                                                 <Button Grid.Column="2" Classes="format quiet" VerticalAlignment="Top" Margin="0,-4,0,0"
                                                         AutomationProperties.Name="Edit or delete" ToolTip.Tip="Edit or delete">
                                                     <Path Classes="icon solid" Data="{StaticResource IconMore}" />

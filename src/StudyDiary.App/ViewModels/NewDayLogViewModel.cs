@@ -26,8 +26,9 @@ public sealed class NewDayLogViewModel : WritingViewModel
     private DateOnly _day;
 
     internal NewDayLogViewModel(
-        IDayLogStore store, TimeProvider clock, Action<DayLog> added, Action closed)
-        : base(title: "", body: "", tags: "")
+        IDayLogStore store, IAttachments attachments, IFilePicker files, TimeProvider clock,
+        Action<DayLog> added, Action closed)
+        : base(attachments, files, title: "", body: "", tags: "")
     {
         _store = store;
         _clock = clock;
@@ -53,11 +54,17 @@ public sealed class NewDayLogViewModel : WritingViewModel
 
         // Emptied and closed before the save, as for a new entry.
         Body = "";
-        _closed();
+        Close();
 
         await _store.AddDayLogAsync(post);
         _added(post);
     }
 
-    public override void Cancel() => _closed();
+    public override void Cancel() => Close();
+
+    private void Close()
+    {
+        ImageProblem = null;
+        _closed();
+    }
 }

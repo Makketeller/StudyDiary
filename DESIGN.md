@@ -398,7 +398,7 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
-  `lock` file that says the diary is open, an `attachments/` folder once images ship, and a
+  `lock` file that says the diary is open, an `attachments/` folder once an image is added, and a
   `papers/` folder once papers do.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
@@ -419,7 +419,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      once images ship
+attachments/      the images in entries, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -637,12 +637,12 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 **Decided, not open.**
 
 - **An attachment is referenced by bare filename, never a path — with the original name kept
-  as a label.** Attachments are named from a generated id plus the original extension
-  (`a3f2c9d1.png`) and resolved relative to the data folder at load time. An absolute path
+  as a label.** Attachments are named from a generated id plus the extension for what the file
+  holds (`a3f2c9d1b07e.png`) and resolved relative to the data folder at load time. An absolute path
   breaks the moment the folder is copied to another machine, which is the whole backup story;
   the user's original filename breaks the moment two `diagram.png` files meet. So the original
   name is stored alongside the reference as a **label only** — nothing ever resolves through
-  it. It exists because `a3f2c9d1.png` tells the user nothing about which image is missing,
+  it. It exists because `a3f2c9d1b07e.png` tells the user nothing about which image is missing,
   while `benzene-ring.png` does: a missing-file message shows both, recognisable name first.
 - **Attachments are never shared between owners.** Every attachment belongs to exactly
   one Entry or one DayLog; pasting the same image twice writes two files with two ids.
@@ -656,6 +656,15 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
   delete path that can remove the wrong one. If the folder ever grows uncomfortably, a
   "find unreferenced attachments" action can report them for the user to delete — but
   nothing deletes files automatically. This is a stated non-goal, not an oversight.
+
+- **An image is kept the moment it is added, not when the entry is saved.** A cancelled entry
+  therefore leaves a stray file, like a deleted one does.
+- **Pasting text that names an image copies the image too,** so an entry made from another's words
+  has files of its own.
+- **Backups hold the images** and check them like the rest. An automatic backup is also made when an
+  image has come back that the newest one lacks. An entry brought back from a backup brings its images.
+- **The readable export copies each entry's images beside its text,** under the same names, so any
+  markdown program shows them.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.
@@ -940,8 +949,8 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
-The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
-Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
+The toolbar has eight buttons: bold, italic, heading, bulleted list, numbered list, link, code and image.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except link and image.
 
 ### How an entry's markdown is read (DECIDED)
 
@@ -950,7 +959,7 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
-- **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
+- **No word goes missing.** Whatever the app does not draw, such as HTML or an image on the web, is shown
   as it was typed.
 - **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
   user's own browser, only when clicked, and says where it goes before that. Only web and mail
@@ -982,6 +991,15 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 - **The preview is always there** while writing, title and body as the diary will show them, and typing
   never waits for it.
 - **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
+
+### Images (DECIDED)
+
+- **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
+  both sides of it end up above and below.
+- **A photo is shown the way the camera was held.**
+- **In the title too,** so a question can be about a figure. In review it is then in sight before the
+  answer, like the rest of the question.
 
 ### Papers (DECIDED)
 

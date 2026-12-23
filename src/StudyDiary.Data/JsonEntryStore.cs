@@ -32,6 +32,7 @@ public sealed class JsonEntryStore : IProfileStore
     private readonly TimeProvider _clock;
     private readonly ProfileDto _header;
     private readonly PayloadDto _payload;
+    private readonly AttachmentFolder _attachments;
 
     // One save, backup or export at a time, in the order they were asked
     // for: a second save would otherwise write over the first one's
@@ -51,6 +52,7 @@ public sealed class JsonEntryStore : IProfileStore
         _clock = clock;
         _header = header;
         _payload = payload;
+        _attachments = new AttachmentFolder(profileFolder);
         _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
@@ -206,7 +208,7 @@ public sealed class JsonEntryStore : IProfileStore
 
         DiskSteps.CreateFolder(profileFolder);
         if (copy is BackupFile backup)
-            await backup.AddArchivesToAsync(profileFolder);
+            await backup.AddOtherFilesToAsync(profileFolder);
 
         var store = new JsonEntryStore(profileFolder, clock, header, payload, files);
         await store.SaveAsync();
@@ -215,6 +217,8 @@ public sealed class JsonEntryStore : IProfileStore
 
     public Task<IReadOnlyList<Entry>> GetAllAsync() =>
         Task.FromResult(EntryMapping.ToEntries(_payload.Entries));
+
+    public IAttachments Attachments => _attachments;
 
     public Task AddAsync(Entry entry)
     {
@@ -325,7 +329,7 @@ public sealed class JsonEntryStore : IProfileStore
         var held = _payload.Entries.Select(dto => dto.Id).ToHashSet();
 
         return EntryMapping.ToEntries(payload.Entries)
-            .Zip(payload.Entries, (entry, dto) => new LostEntry(entry, dto))
+            .Zip(payload.Entries, (entry, dto) => new LostEntry(entry, dto, copy))
             .Where(lost => !held.Contains(lost.Entry.Id))
             .ToList();
     }
@@ -338,9 +342,32 @@ public sealed class JsonEntryStore : IProfileStore
         {
             RequireNotHeld(lost.Entry.Id);
 
+            if (lost.Copy is BackupFile backup)
+                await TryAddImagesAsync(backup, AttachmentName.In(lost.Entry));
+
             _payload.Entries.Add(lost.Dto);
             await SaveAsync();
         });
+    }
+
+    // A deleted entry's images are normally still here. They are not when the
+    // backup is of an earlier diary, on a disk that was lost. The words come
+    // back even when the stick is gone by now, and the entry then says which
+    // image is missing.
+    private async Task TryAddImagesAsync(BackupFile backup, IReadOnlyList<string> names)
+    {
+        if (names.Count == 0)
+            return;
+
+        var wanted = names.Select(DataLayout.AttachmentInBackup).ToHashSet();
+        try
+        {
+            await backup.AddOtherFilesToAsync(_profileFolder, wanted.Contains);
+        }
+        catch (Exception e) when (
+            e is IOException or UnauthorizedAccessException or InvalidDataException or RefusedFileException)
+        {
+        }
     }
 
     public Task BackUpAsync(string file)
@@ -372,6 +399,7 @@ public sealed class JsonEntryStore : IProfileStore
             chosenFolder,
             EntryMapping.ToEntries(_payload.Entries)
                 .Where(entry => only is null || only.Contains(entry.Id)),
+            _attachments,
             _clock));
         return exported;
     }
@@ -380,7 +408,7 @@ public sealed class JsonEntryStore : IProfileStore
     {
         var exported = "";
         await InTurnAsync(async () => exported = await LogExport.WriteAsync(
-            chosenFolder, DayLogMapping.ToDayLogs(_payload.DayLogs), _clock));
+            chosenFolder, DayLogMapping.ToDayLogs(_payload.DayLogs), _attachments, _clock));
         return exported;
     }
 

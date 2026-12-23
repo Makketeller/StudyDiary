@@ -27,8 +27,8 @@ nothing is lost in a pile, and nothing is thrown in your face either.
 
 ## Your data, for years
 
-Your diary is a pair of plain JSON files in a folder on your computer, readable in any text
-editor. There is no account, nothing to sign into, and nothing in the app's own code connects to a
+Your diary is a folder on your computer: a pair of plain JSON files, readable in any text editor,
+with your images beside them as ordinary image files. There is no account, nothing to sign into, and nothing in the app's own code connects to a
 network.
 
 Every save is written to the side, read back and checked, and only then swapped in, so a crash
@@ -70,7 +70,8 @@ get it in your app menu, download `studydiary.desktop` too, change its `Exec=` l
 path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on
-Linux. Copy that folder and you have copied everything.
+Linux. Copy that whole folder and you have copied everything. The JSON files alone leave your images
+behind.
 
 ## Why this exists
 

@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 
 namespace StudyDiary.App.Views;
 
@@ -25,6 +26,9 @@ public sealed class EntryText : Decorator
 {
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<EntryText, string?>(nameof(Text));
+
+    public static readonly StyledProperty<IAttachments?> AttachmentsProperty =
+        AvaloniaProperty.Register<EntryText, IAttachments?>(nameof(Attachments));
 
     public static readonly StyledProperty<string> LookProperty =
         AvaloniaProperty.Register<EntryText, string>(nameof(Look), Body);
@@ -49,16 +53,23 @@ public sealed class EntryText : Decorator
         set => SetValue(TextProperty, value);
     }
 
+    /// <summary>Where the images in the text are.</summary>
+    public IAttachments? Attachments
+    {
+        get => GetValue(AttachmentsProperty);
+        set => SetValue(AttachmentsProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == LookProperty)
+        if (change.Property == LookProperty || change.Property == AttachmentsProperty)
         {
             Child = _column = Column([]);
             _parts = [];
         }
 
-        if (change.Property == TextProperty || change.Property == LookProperty)
+        if (change.Property == TextProperty || change.Property == LookProperty || change.Property == AttachmentsProperty)
             Show(MarkdownReader.Read(Text ?? ""));
     }
 
@@ -96,6 +107,8 @@ public sealed class EntryText : Decorator
         QuotePart quote => new Border { Classes = { "quote" }, Child = Column(quote.Parts) },
         CodePart code => Code(code),
         FormulaPart formula => FormulaOnItsOwn(formula),
+        // Drawn again as soon as it is known where the images are.
+        ImagePart image => Attachments is null ? new Panel() : new AttachedImage(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };

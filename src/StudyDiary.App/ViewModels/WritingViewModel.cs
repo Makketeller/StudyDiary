@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.App.ViewModels;
@@ -18,12 +19,20 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public abstract class WritingViewModel : ViewModelBase
 {
+    private readonly IAttachments _attachments;
+    private readonly IFilePicker _files;
+
     private string _title;
     private string _body;
     private string _tags;
+    private string? _imageProblem;
+    private bool _isAddingImages;
 
-    private protected WritingViewModel(string title, string body, string tags)
+    private protected WritingViewModel(
+        IAttachments attachments, IFilePicker files, string title, string body, string tags)
     {
+        _attachments = attachments;
+        _files = files;
         _title = title;
         _body = body;
         _tags = tags;
@@ -64,7 +73,116 @@ public abstract class WritingViewModel : ViewModelBase
         set => SetField(ref _tags, value);
     }
 
-    public bool CanSave => !Entry.IsBlank(Title, Body);
+    /// <summary>
+    /// False while images are being added, too: what stands for them in the
+    /// body would come after the entry is saved.
+    /// </summary>
+    public bool CanSave => !Entry.IsBlank(Title, Body) && !_isAddingImages;
+
+    // Images. Each is kept as a file at once, and the body gets a line that
+    // names it. The view knows where the cursor is, so it is given the line.
+
+    /// <summary>Where they are, for the preview.</summary>
+    public IAttachments Attachments => _attachments;
+
+    /// <summary>Why an image could not be added, or null.</summary>
+    public string? ImageProblem
+    {
+        get => _imageProblem;
+        private protected set => SetField(ref _imageProblem, value);
+    }
+
+    /// <summary>
+    /// Asks for image files and keeps them. Returns what to write in the body,
+    /// or null for nothing.
+    /// </summary>
+    public async Task<string?> ChooseImagesAsync() => await AddImagesAsync(await _files.ChooseImagesAsync());
+
+    /// <summary>
+    /// Keeps the images. Returns what to write in the body, or null for
+    /// nothing.
+    /// </summary>
+    public async Task<string?> AddImagesAsync(IReadOnlyList<NewImage> images)
+    {
+        ArgumentNullException.ThrowIfNull(images);
+
+        var references = new List<string>();
+        var problems = new List<string>();
+
+        await WhileAddingAsync(async () =>
+        {
+            foreach (var image in images)
+            {
+                try
+                {
+                    await using var content = await image.OpenAsync();
+                    if (await KeepAsync(content) is { } name)
+                        references.Add(Formatting.ImageReference(image.Label, name));
+                    else
+                        problems.Add($"{image.Label} is not an image StudyDiary can show. "
+                            + "It shows PNG, JPEG, GIF, WebP and BMP.");
+                }
+                catch (Exception e) when (OutsideFailure.Is(e))
+                {
+                    problems.Add($"{image.Label} couldn't be added. {e.Message}");
+                }
+            }
+        });
+
+        ImageProblem = problems.Count == 0 ? null : string.Join('\n', problems);
+        return references.Count == 0 ? null : string.Join('\n', references);
+    }
+
+    /// <summary>
+    /// Pasted text, where each image it names is now a file of its own: a file
+    /// belongs to one entry only (DESIGN §7).
+    /// </summary>
+    public async Task<string> WithOwnImagesAsync(string pasted)
+    {
+        ArgumentNullException.ThrowIfNull(pasted);
+
+        var newNames = new Dictionary<string, string>();
+        await WhileAddingAsync(async () =>
+        {
+            foreach (var name in AttachmentName.In(pasted))
+            {
+                try
+                {
+                    await using var content = _attachments.Open(name);
+                    if (content is not null && await KeepAsync(content) is { } newName)
+                        newNames[name] = newName;
+                }
+                // The text is still pasted, and shows the image it names.
+                catch (Exception e) when (OutsideFailure.Is(e))
+                {
+                }
+            }
+        });
+
+        return AttachmentName.Replace(pasted, newNames);
+    }
+
+    // On another thread: a photo from a slow stick must not freeze the window.
+    private Task<string?> KeepAsync(Stream image) => Task.Run(() => _attachments.AddAsync(image));
+
+    private async Task WhileAddingAsync(Func<Task> action)
+    {
+        SetAdding(true);
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            SetAdding(false);
+        }
+    }
+
+    private void SetAdding(bool isAdding)
+    {
+        _isAddingImages = isAdding;
+        OnPropertyChanged(nameof(CanSave));
+    }
 
     // Bound to the Save button: it only awaits (ARCHITECTURE).
     public async void Save() => await SaveAsync();
