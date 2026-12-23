@@ -1168,7 +1168,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not. The line between the list and the entry
-  can be dragged, for longer titles or for more room to read.
+  can be dragged, for longer titles or for more room to read. While there is nothing to list, the page
+  has the room to itself and says how to begin.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between

@@ -6,14 +6,14 @@
              x:DataType="vm:DailyLogViewModel">
     <Panel>
         <!-- As the diary's list and page. -->
-        <Grid x:Name="Panes" IsVisible="{Binding !IsReading}">
+        <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}" IsVisible="{Binding !IsReading}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" MinWidth="240" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
-            <DockPanel>
-                <Button DockPanel.Dock="Top" Command="{Binding Read}" IsVisible="{Binding HasPosts}"
+            <DockPanel Classes="list">
+                <Button DockPanel.Dock="Top" Command="{Binding Read}"
                         HorizontalAlignment="Stretch" Margin="12,12,12,4">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <Path Classes="icon" Data="{StaticResource IconDiary}" />
@@ -39,7 +39,7 @@
                 </ListBox>
             </DockPanel>
 
-            <DockPanel Grid.Column="2">
+            <DockPanel Classes="page">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                     <Button DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="10">
