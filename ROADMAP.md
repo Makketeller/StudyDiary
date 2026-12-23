@@ -532,8 +532,8 @@ without leaving the page (DESIGN §9).
   reopens where it was left: the same page, the same place, the same zoom. The place is kept in
   `settings.json` rather than the diary, because turning a page is not a change to a diary and must
   not set off a backup.
-- **Pick a paragraph** with a click, any run of text by dragging, or a figure or an equation by
-  drawing a box around it. The entry opens beside the page, so the paper stays in view.
+- **Pick a paragraph or an equation** with a click, any run of text by dragging, or a figure by drawing a
+  box around it. The entry opens beside the page, so the paper stays in view.
 - **The entry asks for the question and your own words first.** What was picked is included below
   them, as text or as a picture, or left out, chosen each time. Paper and page are filled in.
 - **The source opens the paper at its page,** from the diary and from review.
@@ -547,9 +547,10 @@ package. A trial in December 2026 settled the choice: DESIGN §13 has the reason
   kept as a picture.
 - **Its version is raised at every release,** patches included, as 0.1.0's release steps now say.
 
-**Settled while building:** links inside a PDF, its table of contents and a page number to type are
-left out until someone misses them. A paragraph that goes on in the next column is picked one column
-at a time, or whole by dragging.
+- **Links and the table of contents work,** and so does typing a page number. Each jump has a way back.
+- **A click takes the whole of what was clicked:** a paragraph that goes on in the next column or on the
+  next page, or an equation on its own line, as a picture. A manuscript's line numbers are left out.
+- **A PDF locked with a password** asks for it, and the app never keeps it.
 
 *Done when:* open a two-column paper, click a paragraph, and that paragraph is in the new entry with
 its hyphenated words whole. Draw a box around a figure, and it is there as a picture, sharp. Choose

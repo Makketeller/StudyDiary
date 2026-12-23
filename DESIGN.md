@@ -1074,7 +1074,9 @@ Settled on mockups before any of it was built.
 - **Text is kept as a quote, and reads as it did on the page.** Words broken at the end of a line are
   made whole, and signs that markdown would take for its own are written as plain ones.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
-  fraction comes out as scattered symbols.
+  fraction comes out as scattered symbols. A click on one that has its own line picks the whole of it.
+- **A click picks the whole paragraph,** also when it goes on in the next column or on the next page. The
+  entry names the page the paragraph begins on. A manuscript's line numbers are left out of the text.
 - **A picture from a page is a little larger than in print,** so that its letters are as large as the
   diary's own, and has the detail for a screen of twice the usual sharpness.
 - **Words begun beside a page are kept** when another passage is picked, and until the app closes when
@@ -1083,6 +1085,11 @@ Settled on mockups before any of it was built.
   white paper, and turning their colours round changes what they say.
 - **A paper reopens where it was left:** the page, the place on it and the zoom. Looking up a source
   does not move that place, until another page is turned to from there.
+- **Links and the table of contents in a PDF work,** and after a jump there is a way back. An address on
+  the web opens in the browser, only on a click, and only web and mail addresses are links: a PDF comes
+  from others, and must not start a file or a program on the computer.
+- **A PDF locked with a password asks for it every time.** The password is used to open the file and is
+  never saved.
 - **A paper can have one summary entry,** and never has to. A button on its page starts an ordinary
   entry with the question already written: *What did "…" show, and do I believe it?* It names the
   paper, because in review the source is out of sight until the answer. The page only has the button

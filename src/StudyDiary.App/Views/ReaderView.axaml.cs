@@ -10,6 +10,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -34,6 +35,10 @@ public partial class ReaderView : UserControl
     // True while the pages are moved from here, which is no scrolling to follow.
     private bool _isMoving;
 
+    /// <summary>How far a line of the table of contents is pushed in.</summary>
+    public static readonly IValueConverter Indent =
+        new FuncValueConverter<int, Thickness>(depth => new(14 * Math.Min(depth, 5), 0, 0, 0));
+
     public ReaderView()
     {
         InitializeComponent();
@@ -45,13 +50,25 @@ public partial class ReaderView : UserControl
         Label(PreviousButton, "The one before (Shift+Enter)");
         Label(NextButton, "The next one (Enter)");
         Label(StopButton, "Close (Esc)");
+        Label(OutlineButton, "Table of contents (F4)");
+        Label(GoBackButton, "Back to where you were (Alt+Left)");
+        AutomationProperties.SetName(PageBox, "Page");
+        ToolTip.SetTip(PageBox, "Go to a page (Ctrl+G)");
+        PasswordBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+                _reader?.Unlock();
+        };
+        PageBox.LostFocus += (_, _) => _reader?.GoToTypedPage();
 
-        Pages.ParagraphPicked += (page, text, letter) => _reader?.PickParagraph(page, text, letter);
+        Pages.ParagraphPicked += (page, text, letter) => _reader?.PickAround(page, text, letter);
+        Pages.LinkFollowed += Open;
         Pages.ClickedBesideText += text => _reader?.ClickBesideText(text);
         Pages.TextPicked += (page, text, range) => _reader?.PickText(page, text, range);
         Pages.AreaPicked += (page, area) => _reader?.PickArea(page, area);
 
         Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
+        SizeChanged += (_, _) => MakeRoomForTheContents();
         Scroller.SizeChanged += (_, _) => FitTheRoom();
         // Before the scroll viewer itself, which would scroll.
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
@@ -97,6 +114,7 @@ public partial class ReaderView : UserControl
             _reader.PropertyChanged -= OnReaderChanged;
             _reader.Writing.PropertyChanged -= OnWritingChanged;
             _reader.Shown -= BringIntoSight;
+            _reader.Jumped -= Jump;
         }
 
         _reader = reader;
@@ -109,6 +127,8 @@ public partial class ReaderView : UserControl
         reader.PropertyChanged += OnReaderChanged;
         reader.Writing.PropertyChanged += OnWritingChanged;
         reader.Shown += BringIntoSight;
+        reader.Jumped += Jump;
+        MakeRoomForTheContents();
         ShowDocument();
     }
 
@@ -130,6 +150,16 @@ public partial class ReaderView : UserControl
 
             case nameof(ReaderViewModel.Current):
                 Pages.Current = _reader!.Current;
+                break;
+
+            case nameof(ReaderViewModel.IsLocked) when _reader!.IsLocked:
+                FocusOnce.Shown(PasswordBox);
+                break;
+
+            case nameof(ReaderViewModel.ShowsOutline):
+                MakeRoomForTheContents();
+                if (!_reader!.ShowsOutline)
+                    Pages.Focus();
                 break;
 
             case nameof(ReaderViewModel.IsFinding) when _reader!.IsFinding:
@@ -155,6 +185,13 @@ public partial class ReaderView : UserControl
     }
 
     // Where the pages are
+
+    // With less than this, the pages between the contents and the entry would
+    // be too small to read.
+    private const double WideEnough = 1100;
+
+    private void MakeRoomForTheContents() => Scroller.Margin =
+        _reader is { ShowsOutline: true } && Bounds.Width >= WideEnough ? new Thickness(Contents.Width, 0, 0, 0) : default;
 
     private void ShowDocument()
     {
@@ -236,6 +273,37 @@ public partial class ReaderView : UserControl
         Scroller.Offset = new Vector(x, y);
     }
 
+    // To a place in the paper, at the top of the window. Sideways only when the
+    // page is wider than the window and what is meant is out of sight.
+    private void Jump(ReadingPlace place, double? across)
+    {
+        if (Pages.Layout is not { } layout)
+            return;
+
+        var x = Scroller.Offset.X;
+        if (across is { } point)
+        {
+            var left = layout.PlaceOf(place.Page, new PageRect(point, 0, point, 0)).Left;
+            if (left < x || left > x + Scroller.Viewport.Width * 0.8)
+                x = left - PageLayout.Gap;
+        }
+
+        Scroller.Offset = new Vector(x, layout.HeightOf(place.Page, place.Down));
+        // What was chosen in contents that lie over the pages is under them.
+        if (_reader is { ShowsOutline: true } && Bounds.Width < WideEnough)
+            _reader.ToggleOutline();
+        Pages.Focus();
+    }
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void Open(PageLink link)
+    {
+        if (link.To is { } place)
+            _reader?.GoTo(place);
+        else if (link.Address is { } address && TopLevel.GetTopLevel(this) is { } window)
+            await window.Launcher.LaunchUriAsync(address);
+    }
+
     // Zooming. What is under the mouse stays there, as in a browser.
 
     private void OnWheel(object? sender, PointerWheelEventArgs e)
@@ -283,6 +351,28 @@ public partial class ReaderView : UserControl
     {
         switch (pressed)
         {
+            case { Key: Key.F4, KeyModifiers: KeyModifiers.None }:
+                reader.ToggleOutline();
+                return true;
+
+            case { Key: Key.Left, KeyModifiers: KeyModifiers.Alt }:
+                reader.GoBack();
+                return true;
+
+            case { Key: Key.G, KeyModifiers: KeyModifiers.Control }:
+                FocusOnce.Shown(() => { PageBox.SelectAll(); return PageBox; });
+                return true;
+
+            // Leaving the box is what goes to the page.
+            case { Key: Key.Enter, KeyModifiers: KeyModifiers.None } when PageBox.IsFocused:
+                Pages.Focus();
+                return true;
+
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when PageBox.IsFocused:
+                reader.TypedPage = "";
+                Pages.Focus();
+                return true;
+
             case { KeyModifiers: KeyModifiers.Control, Key: Key.F }:
                 reader.StartFinding();
                 FocusOnce.Shown(() => { FindBox.SelectAll(); return FindBox; });

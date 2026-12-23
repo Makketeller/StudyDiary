@@ -23,16 +23,22 @@ internal sealed class FakePaperOpener : IPaperOpener
     /// <summary>Why nothing opens, when set.</summary>
     public string? Refusal { get; set; }
 
+    /// <summary>What it is locked with, when set.</summary>
+    public string? Password { get; set; }
+
     /// <summary>Awaited before a paper opens, when set.</summary>
     public Task? Delay { get; set; }
 
     public Dictionary<Guid, ReadingPlace> Places { get; } = [];
 
-    public async Task<PdfOpening> OpenAsync(string file)
+    public async Task<PdfOpening> OpenAsync(string file, string? password = null)
     {
         Opened = file;
         if (Delay is not null)
             await Delay;
+
+        if (Password != password)
+            return new PdfOpening.Locked();
 
         return Refusal is null ? new PdfOpening.Opened(Document) : new PdfOpening.Refused(Refusal);
     }
