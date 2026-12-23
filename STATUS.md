@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released · **Tests:** 766 green · **Repo:** 317 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 built · **Tests:** 838 green · **Repo:** 329 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP.
+- Everything after LaTeX and chemistry (0.8.0) in ROADMAP.
+- 0.8.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -32,6 +34,11 @@ labelled for a bug report. Separate wording is deferred (DESIGN §11).
 **A selection stays within one part of an entry.** It reaches across paragraphs, but not from a
 paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select everything.
 
+**A formula on lines of its own cannot be selected.** Its LaTeX is reached with *Edit*.
+
+**A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
+belongs on lines of its own, where it scrolls.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
@@ -47,6 +54,16 @@ its line as a string.
   C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
 - **An unnamed language is never guessed,** and one the app does not know is plain.
 - **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
+
+**0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
+in ARCHITECTURE §3 and §6:
+
+- **RaTeX draws, and the release builds its Windows library,** so nothing needs installing.
+- **`$…$` and `$$…$$`,** with rules that keep amounts of money as text.
+- **The preview stands beside the text** at all times, and the sheet is wider for it. The line
+  between them can be dragged.
+- **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
+- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -127,7 +144,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.8.0, LaTeX and chemistry** (ROADMAP).
+**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
+without Visual C++ installed. Then 0.9.0 (ROADMAP).
 
 Open, not blocking:
 

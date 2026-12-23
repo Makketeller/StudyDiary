@@ -16,8 +16,9 @@ using Markdig.Syntax.Inlines;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Reads an entry's title or body as markdown (DESIGN §9). The only class that names
-/// Markdig: it turns what the library found into <see cref="TextBlockPart"/>s.
+/// Reads an entry's title or body as markdown (DESIGN §9). With
+/// <see cref="FormulaMarkdown"/> the only class that names Markdig: it turns
+/// what the library found into <see cref="TextBlockPart"/>s.
 /// Whatever is not drawn as something else is shown as it was typed, so no
 /// word of an entry can go missing.
 /// </summary>
@@ -28,6 +29,7 @@ public static class MarkdownReader
         .UsePreciseSourceLocation()
         .UseAutoLinks(new AutoLinkOptions { UseHttpsForWWWLinks = true })
         .DisableHtml()
+        .UseFormulas()
         .Build();
 
     public static ImmutableArray<TextBlockPart> Read(string body)
@@ -64,6 +66,7 @@ public static class MarkdownReader
         ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(PlainTexts),
         QuotePart quote => quote.Parts.SelectMany(PlainTexts),
         CodePart code => [code.Code],
+        FormulaPart formula => [formula.Latex],
         _ => [],
     };
 
@@ -105,6 +108,7 @@ public static class MarkdownReader
             CodeBlock code => new CodePart(
                 code.Lines.ToString().ReplaceLineEndings("\n"),
                 code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null),
+            FormulaMarkdown.OnItsOwn { IsWhole: true } formula => new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula)),
             ThematicBreakBlock => new RulePart(),
             _ => new ProsePart([new TextPiece(AsTyped(block))]),
         };
@@ -137,6 +141,10 @@ public static class MarkdownReader
 
                         case CodeInline code:
                             AddText(code.Content, style | TextStyle.Code, address);
+                            break;
+
+                        case FormulaMarkdown.Within formula:
+                            pieces.Add(new TextPiece(formula.Typed, style, address, formula.Latex));
                             break;
 
                         case HtmlEntityInline entity:
@@ -177,7 +185,7 @@ public static class MarkdownReader
             // more of them than it has styles.
             void AddText(string text, TextStyle style, Uri? address)
             {
-                if (pieces.Count > 0 && pieces[^1] is var last && last.Style == style && last.Address == address)
+                if (pieces.Count > 0 && pieces[^1] is { Latex: null } last && last.Style == style && last.Address == address)
                     pieces[^1] = last with { Text = last.Text + text };
                 else
                     pieces.Add(new TextPiece(text, style, address));
