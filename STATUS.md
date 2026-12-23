@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 and 0.9.0 built · **Tests:** 1319 green · **Repo:** 339 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 built · **Tests:** 1321 green · **Repo:** 345 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the symbol panel (0.9.0) in ROADMAP.
-- The golden profiles of 0.8.0 and 0.9.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
+- 0.9.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code
@@ -142,8 +142,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
-without Visual C++ installed. Then 0.9.0.
+**Try 0.9.0 and release it** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+a Windows without Visual C++ installed.
 
 Open, not blocking:
 
