@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 13;
+    internal const int CurrentSchemaVersion = 14;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
