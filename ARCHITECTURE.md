@@ -993,13 +993,15 @@ so `LinkedText` remembers what was typed there, for copying.
 **The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
 only those between the first and the last difference; making every control anew took 35 ms a key in an
 entry with fifteen formulas, and this takes 3. The preview is also drawn at a lower priority than keys
-are handled, so several quick ones are drawn once.
+are handled, so several quick ones are drawn once. An image in a part that did change is put in its new
+place instead of being read again, which would make it blink at every key.
 
 **Code is coloured by one reader, and languages are data.** `CodeReader` cuts code into pieces, each of
 one kind, with a single regular expression per language: comments first, then strings, keywords,
 numbers and names. `CodeLanguage` holds what differs between languages, so a new one is an item in its
 list and a test. It knows no grammar, and so cannot tell a type from a variable. The pieces put
 together are always the code itself, which a test holds it to with long and broken input.
+
 **`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
 is the only class that names it. Avalonia's own reader ignores how the camera was held, so phone
 photos would lie on their side. `AttachedImage` reads its file on another thread each time it comes on

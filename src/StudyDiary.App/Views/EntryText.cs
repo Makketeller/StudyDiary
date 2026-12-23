@@ -114,7 +114,7 @@ public sealed class EntryText : Decorator
         CodePart code => Code(code),
         FormulaPart formula => FormulaOnItsOwn(formula),
         // Drawn again as soon as it is known where the images are.
-        ImagePart image => Attachments is null ? new Panel() : new AttachedImage(image, Attachments),
+        ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };

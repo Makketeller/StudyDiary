@@ -80,6 +80,12 @@ public partial class WritingView : UserControl
 
         TitleBox.TextChanged += (_, _) => PreviewSoon();
         BodyBox.TextChanged += (_, _) => PreviewSoon();
+        // An image just added is drawn later than the words around it.
+        Preview.ScrollChanged += (_, e) =>
+        {
+            if (e.ExtentDelta.Y != 0)
+                FollowInPreview();
+        };
     }
 
     // The row over the text keeps room for a question, tags and a source, where

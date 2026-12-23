@@ -91,7 +91,7 @@ public abstract class WritingViewModel : ViewModelBase
     // names it. The view knows where the cursor is, so it is given the line.
 
     /// <summary>Where they are, for the preview.</summary>
-    public IAttachments Attachments => _attachments;
+    public IAttachments Attachments { get; }
 
     /// <summary>Why an image could not be added, or null.</summary>
     public string? ImageProblem
