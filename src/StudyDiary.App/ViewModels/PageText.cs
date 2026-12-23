@@ -46,7 +46,9 @@ public sealed partial class PageText
 
     // Lines
 
-    private readonly record struct Line(TextRange Range, PageRect Box, double Baseline, double Size);
+    /// <param name="TextRight">Where its text ends, without a fraction after it.</param>
+    private readonly record struct Line(
+        TextRange Range, PageRect Box, double Baseline, double Size, double TextRight);
 
     private static ImmutableArray<Line> LinesOf(ImmutableArray<PageLetter> letters)
     {
@@ -61,7 +63,13 @@ public sealed partial class PageText
             var end = i < letters.Length && letters[i].BreaksWord ? i + 1 : i;
             if (LineOf(letters, new TextRange(start, end)) is { } line)
             {
-                if (lines.Count > 0 && ContinuesOnTheSameLine(lines[^1], line))
+                if (lines.Count > 0 && StandsInTheLine(lines[^1], line))
+                    lines[^1] = lines[^1] with
+                    {
+                        Range = lines[^1].Range with { End = end },
+                        Box = lines[^1].Box with { Right = Math.Max(lines[^1].Box.Right, line.Box.Right) },
+                    };
+                else if (lines.Count > 0 && ContinuesOnTheSameLine(lines[^1], line))
                     lines[^1] = LineOf(letters, new TextRange(lines[^1].Range.Start, end))!.Value;
                 else
                     lines.Add(line);
@@ -85,13 +93,15 @@ public sealed partial class PageText
         var size = Median(placed.Select(letter => letter.Box.Height));
         var baseline = Median(placed.Select(letter => letter.Baseline));
         var usual = placed.Where(letter => letter.Box.Height <= size * 1.2).ToList();
+        var right = placed.Max(letter => letter.Box.Right);
         return new(
             range,
             new PageRect(
                 placed.Min(letter => letter.Box.Left), Median(usual.Select(letter => letter.Box.Top)),
-                placed.Max(letter => letter.Box.Right), Median(usual.Select(letter => letter.Box.Bottom))),
+                right, Median(usual.Select(letter => letter.Box.Bottom))),
             baseline,
-            size);
+            size,
+            right);
     }
 
     // A formula in a line has letters above and below it, which the engine
@@ -103,6 +113,14 @@ public sealed partial class PageText
         return shared > 0.5 * Math.Min(line.Box.Height, next.Box.Height)
             && gap > -0.5 * line.Size && gap < 1.5 * line.Size;
     }
+
+    // The parts of a fraction within a line: smaller letters, a little above
+    // or below it, right after its text. The line keeps its own measures.
+    private static bool StandsInTheLine(Line line, Line next) =>
+        next.Size < 0.9 * line.Size
+        && Math.Abs(next.Box.CentreY - line.Box.CentreY) < 0.8 * line.Size
+        && next.Box.Left > line.TextRight - 0.5 * line.Size
+        && next.Box.Left < line.Box.Right + 1.5 * line.Size;
 
     private static double Median(IEnumerable<double> values)
     {
@@ -273,7 +291,9 @@ public sealed partial class PageText
         var shared = Math.Min(upper.Box.Right, lower.Box.Right) - Math.Max(upper.Box.Left, lower.Box.Left);
         return HaveOneSize(upper, lower)
             && step > 0.3 * upper.Size && step <= MostSpacing * spacing
-            && shared > 0.5 * Math.Min(upper.Box.Width, lower.Box.Width);
+            // One last word can lie mostly before a first line that is pushed in.
+            && (shared > 0.5 * Math.Min(upper.Box.Width, lower.Box.Width)
+                || (shared > 0 && Math.Abs(upper.Box.Left - lower.Box.Left) < 3 * upper.Size));
     }
 
     // The lines of a block that begin a paragraph. Most lines begin at the same

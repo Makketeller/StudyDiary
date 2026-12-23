@@ -108,6 +108,35 @@ public class PageTextShould
         Assert.StartsWith("•", ParagraphAt(page, "Any other"), StringComparison.Ordinal);
     }
 
+    // Set as the letters above the bar, the ones below it, and the rest of the
+    // line, each apart.
+    [Fact]
+    public void GoOnPastAFractionInALine()
+    {
+        var page = new PageWriter()
+            .Line("The products are scaled by a factor of", 50, 100)
+            .Line("just", 50, 112)
+            .Line("1", 78, 109, size: 7)
+            .Line("dk", 76, 117, size: 7)
+            .Line(". It is learned, and it is the same in", 86, 112)
+            .Line("every layer of the network.", 50, 124);
+
+        var paragraph = ParagraphAt(page, "every");
+
+        Assert.StartsWith("The products", paragraph, StringComparison.Ordinal);
+        Assert.Contains("just 1 dk . It is learned", paragraph);
+    }
+
+    [Fact]
+    public void TakeInALastWordThatIsShorterThanTheFirstLineIsPushedIn()
+    {
+        var page = new PageWriter()
+            .Line("In this limit the metric that we have", 70, 100)
+            .Line("becomes", 50, 112);
+
+        Assert.EndsWith("we have becomes", ParagraphAt(page, "limit"), StringComparison.Ordinal);
+    }
+
     // Words
 
     [Fact]

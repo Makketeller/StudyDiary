@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 to 0.14.0 built · **Tests:** 1784 green · **Repo:** 387 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 to 0.14.0 built · **Tests:** 1786 green · **Repo:** 387 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -84,8 +84,8 @@ page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTUR
 - **Looking up a source does not move where the paper was left.**
 - **A picture that says how large it is meant to be is shown at that size,** wherever it came from.
 - **`schemaVersion` is 14** with no key changed, since every minor raises it.
-- **Tried on 60 papers and manuals made with journals' own templates,** on Linux. Not on Windows, and not
-  on papers as publishers print them.
+- **Tried on 13 papers from arxiv.org and 60 PDFs made with journals' templates,** on Linux. On Windows only
+  the tests have run.
 
 **0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
 after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in
