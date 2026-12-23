@@ -1,11 +1,11 @@
-**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0 to 0.13.0 built · **Tests:** 1660 green · **Repo:** 371 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 to 0.13.0 built · **Tests:** 1662 green · **Repo:** 387 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after papers (0.13.0) in ROADMAP.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
-- The golden profiles of 0.7.0 to 0.11.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
+- The golden profiles of 0.8.0 to 0.11.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code
@@ -194,8 +194,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.7.0 and release it,** then 0.8.0, on Windows too: its formula library has never run on a
-Windows without Visual C++ installed. Then 0.9.0.
+**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
+without Visual C++ installed. Then 0.9.0.
 
 Open, not blocking:
 
