@@ -22,14 +22,15 @@ public sealed class EntryRow
         Entry = entry;
         DayHeading = dayHeading;
 
-        // An entry with no title is listed by its own first words. One that
-        // is only marks, such as "---", has none and is listed as typed.
-        var lines = MarkdownReader.PlainLines(entry.Body).Take(2).ToArray();
-        if (lines.Length == 0)
-            lines = [entry.Body.Trim()];
-        Headline = HasTitle ? entry.Title.Trim() : lines[0];
-        Preview = lines.Skip(HasTitle ? 0 : 1).FirstOrDefault() ?? "";
+        // An entry with no title is listed by its own first words.
+        Headline = string.Join('\n', HasTitle ? LinesOf(entry.Title) : LinesOf(entry.Body).Take(1));
+        Preview = LinesOf(entry.Body).Skip(HasTitle ? 0 : 1).FirstOrDefault() ?? "";
     }
+
+    // Text that is only marks, such as "---", has no words and is listed as
+    // typed.
+    private static IEnumerable<string> LinesOf(string text) =>
+        MarkdownReader.PlainLines(text).DefaultIfEmpty(text.Trim());
 
     public Entry Entry { get; }
 

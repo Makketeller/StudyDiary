@@ -362,7 +362,7 @@ ready session, and the next session starts unfiltered.
 
 ### 0.7.0 — Markdown + formatting toolbar.
 
-Markdown becomes the body format: bold, italic, headings, lists, links, fenced code blocks
+Markdown becomes the format of an entry, its title included: bold, italic, headings, lists, links, fenced code blocks
 rendered monospace. A toolbar and keyboard shortcuts wrap the selection in the corresponding
 syntax (DESIGN §9 for why not WYSIWYG).
 

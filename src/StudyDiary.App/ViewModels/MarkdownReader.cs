@@ -16,7 +16,7 @@ using Markdig.Syntax.Inlines;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Reads an entry's body as markdown (DESIGN §9). The only class that names
+/// Reads an entry's title or body as markdown (DESIGN §9). The only class that names
 /// Markdig: it turns what the library found into <see cref="TextBlockPart"/>s.
 /// Whatever is not drawn as something else is shown as it was typed, so no
 /// word of an entry can go missing.

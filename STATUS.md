@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.10.0 built · **Tests:** 814 green · **Repo:** 310 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 and 0.10.0 built · **Tests:** 816 green · **Repo:** 312 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -50,7 +50,7 @@ its line as a string.
 - **An unnamed language is never guessed,** and one the app does not know is plain.
 - **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
-**0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
 - **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in

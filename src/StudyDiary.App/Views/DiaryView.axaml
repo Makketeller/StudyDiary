@@ -154,8 +154,8 @@
                     </DockPanel>
                     <ScrollViewer>
                         <StackPanel Margin="40,20,40,104" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                            <SelectableTextBlock Text="{Binding SelectedRow.Title}" Classes="title"
-                                                 IsVisible="{Binding SelectedRow.HasTitle}" />
+                            <views:EntryText Text="{Binding SelectedRow.Title}" Look="title"
+                                             IsVisible="{Binding SelectedRow.HasTitle}" />
                             <Panel>
                                 <views:TagLine Tags="{Binding SelectedRow.Tags}" Command="{Binding StartTagging}" TagCommand="{Binding ShowTag}"
                                                IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
