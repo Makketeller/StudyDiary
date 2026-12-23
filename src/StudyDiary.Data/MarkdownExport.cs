@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 using System.Globalization;
 using System.Text;
 
@@ -27,9 +28,12 @@ internal static class MarkdownExport
     private const string ForbiddenInNames = "<>:\"/\\|?*";
 
     public static async Task<string> WriteAsync(
-        string chosenFolder, IEnumerable<Entry> entries, IAttachments attachments, TimeProvider clock)
+        string chosenFolder, IEnumerable<Entry> entries, IEnumerable<Paper> papers,
+        IAttachments attachments, TimeProvider clock)
     {
         var folder = MakeFolder(chosenFolder, "StudyDiary export", clock);
+
+        var byId = papers.ToDictionary(paper => paper.Id);
 
         // Without regard to capitals: on Windows and macOS, names that differ
         // only there are one file.
@@ -44,7 +48,7 @@ internal static class MarkdownExport
                 name = $"{NameFor(entry)}_{counter}";
 
             await DiskSteps.WriteAsync(
-                Path.Combine(folder, name + ".md"), Encoding.UTF8.GetBytes(TextOf(entry)));
+                Path.Combine(folder, name + ".md"), Encoding.UTF8.GetBytes(TextOf(entry, byId)));
         }
 
         return folder;
@@ -68,7 +72,7 @@ internal static class MarkdownExport
         }
     }
 
-    internal static string TextOf(Entry entry)
+    internal static string TextOf(Entry entry, IReadOnlyDictionary<Guid, Paper> papers)
     {
         var parts = new List<string>();
 
@@ -81,11 +85,18 @@ internal static class MarkdownExport
         if (entry.Tags.Length > 0)
             parts.Add(string.Join(' ', entry.Tags.Select(tag => $"#{tag.Name}")));
 
+        if (entry.Source is { } source)
+            parts.Add($"Source: {NameOf(source, papers)}{(source.Page is { } page ? $", p. {page}" : "")}");
+
         if (!string.IsNullOrWhiteSpace(entry.Body))
             parts.Add(entry.Body);
 
         return string.Join("\n\n", parts) + "\n";
     }
+
+    // In full, since a folder of text files has no page for the paper.
+    private static string NameOf(Source source, IReadOnlyDictionary<Guid, Paper> papers) =>
+        OnOneLine(source.PaperId is { } id ? papers[id].FullName : source.PaperName!);
 
     internal static string NameFor(Entry entry)
     {

@@ -29,6 +29,7 @@ public static class DataLayout
     internal const string PreUpgradeFolderName = "pre-upgrade";
     internal const string PreRestoreFolderName = "pre-restore";
     internal const string AttachmentsFolderName = "attachments";
+    internal const string PapersFolderName = "papers";
     internal const string LockFileName = "lock";
     internal const string SettingsFileName = "settings.json";
     internal const string BackupsFolderName = "StudyDiary backups";
@@ -69,6 +70,8 @@ public static class DataLayout
 
     // Relative to the profile's folder. A zip has / in names on every system.
     internal static string AttachmentInBackup(string name) => $"{AttachmentsFolderName}/{name}";
+
+    internal static string PaperInBackup(string name) => $"{PapersFolderName}/{name}";
 
     // Beside the profiles, one folder per profile, so a restore never
     // replaces the folder its own safety copy is in (DESIGN §7).

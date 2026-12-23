@@ -12,7 +12,7 @@ namespace StudyDiary.Data;
 
 /// <summary>
 /// <c>payload.json</c> as it sits on disk: everything except the header
-/// (DESIGN §7), in exactly two top-level keys (ARCHITECTURE).
+/// (DESIGN §7), in exactly three top-level keys (ARCHITECTURE).
 /// </summary>
 internal sealed class PayloadDto
 {
@@ -21,4 +21,8 @@ internal sealed class PayloadDto
 
     [JsonRequired]
     public List<DayLogDto> DayLogs { get; set; } = [];
+
+    // Not required: files written before schemaVersion 13 lack the key, and
+    // absent reads as no papers (DESIGN §7).
+    public List<PaperDto> Papers { get; set; } = [];
 }

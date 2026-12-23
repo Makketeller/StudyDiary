@@ -34,7 +34,8 @@ public interface IProfileStore : IDiaryStore
 
     /// <summary>
     /// Holds a lost entry again, with its box and its review history as the
-    /// copy held them, and any of its images that this diary lacks.
+    /// copy held them, and any of its images that this diary lacks, and the
+    /// paper it came from likewise.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// An entry with this id is already held. Nothing is changed.

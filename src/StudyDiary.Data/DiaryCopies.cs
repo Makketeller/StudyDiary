@@ -38,6 +38,8 @@ public static class DiaryCopies
         [
             Measure(Archive.Attachments,
                 Path.Combine(profileFolder, DataLayout.AttachmentsFolderName)),
+            Measure(Archive.Papers,
+                Path.Combine(profileFolder, DataLayout.PapersFolderName)),
             Measure(Archive.Damaged,
                 Path.Combine(profileFolder, DataLayout.DamagedFolderName)),
             Measure(Archive.PreUpgrade,

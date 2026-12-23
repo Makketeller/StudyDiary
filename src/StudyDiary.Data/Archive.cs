@@ -17,4 +17,5 @@ public enum Archive
     PreUpgrade,
     PreRestore,
     Attachments,
+    Papers,
 }

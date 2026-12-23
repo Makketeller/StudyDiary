@@ -40,6 +40,10 @@ internal sealed class EntryDto
     // absent reads as no tags (DESIGN §7).
     public List<string> Tags { get; set; } = [];
 
+    // Not required: files written before schemaVersion 13 lack the key, and
+    // absent reads as null, no source (DESIGN §7).
+    public SourceDto? Source { get; set; }
+
     [JsonRequired]
     public ReviewStateDto ReviewState { get; set; } = new();
     
