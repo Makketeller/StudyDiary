@@ -59,7 +59,7 @@ internal static class MarkdownExport
     // there, and the text still has what it was called.
     private static async Task CopyImagesAsync(Entry entry, IAttachments attachments, string folder)
     {
-        foreach (var name in AttachmentName.In(entry.Body))
+        foreach (var name in AttachmentName.In(entry))
         {
             var target = Path.Combine(folder, name);
             if (File.Exists(target))

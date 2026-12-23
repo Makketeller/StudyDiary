@@ -309,7 +309,7 @@ public sealed class JsonEntryStore : IProfileStore
             RequireNotHeld(lost.Entry.Id);
 
             if (lost.Copy is BackupFile backup)
-                await TryAddImagesAsync(backup, AttachmentName.In(lost.Entry.Body));
+                await TryAddImagesAsync(backup, AttachmentName.In(lost.Entry));
 
             _payload.Entries.Add(lost.Dto);
             await SaveAsync();

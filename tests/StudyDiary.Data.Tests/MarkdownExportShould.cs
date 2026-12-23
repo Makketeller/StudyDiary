@@ -120,6 +120,14 @@ public class MarkdownExportShould : IDisposable
     }
 
     [Fact]
+    public async Task FindTheImagesOfATitleToo()
+    {
+        var image = await _profile.AddImageAsync();
+
+        Assert.Contains(image, await ExportedNamesAsync(Titled($"What is this? ![plot]({image})")));
+    }
+
+    [Fact]
     public async Task NotCreateAMissingFolder()
     {
         var missing = Path.Combine(_profile.Chosen, "stick");

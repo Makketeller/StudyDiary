@@ -8,6 +8,7 @@
 
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.Data;
 
@@ -30,6 +31,9 @@ public static partial class AttachmentName
     /// <summary>Every name in a text, each once, in the order they come.</summary>
     public static IReadOnlyList<string> In(string text) =>
         [.. Pattern().Matches(text).Select(match => match.Value).Distinct()];
+
+    /// <summary>Every image an entry names, in its title or its body.</summary>
+    internal static IReadOnlyList<string> In(Entry entry) => In($"{entry.Title}\n{entry.Body}");
 
     /// <summary>The text with every name in it exchanged for another.</summary>
     public static string Replace(string text, IReadOnlyDictionary<string, string> newNames) =>
