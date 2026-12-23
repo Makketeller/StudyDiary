@@ -64,9 +64,12 @@
                                         <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <views:EntryText Text="{Binding Body}"
-                                                             Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
+                                        <DataTemplate x:DataType="vm:LogPostText">
+                                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
+                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
+                                                                 Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
+                                            </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

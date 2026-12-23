@@ -239,7 +239,8 @@ public abstract class SessionViewModel : ViewModelBase
     }
 
     /// <summary>The posts on screen, in the order written. Empty while closed.</summary>
-    public IReadOnlyList<DayLog> ShownLog => IsLogOpen ? LogOfTheDay : [];
+    public ImmutableArray<LogPostText> ShownLog =>
+        IsLogOpen ? [.. LogOfTheDay.Select(post => new LogPostText(post))] : [];
 
     public void ToggleLog() => IsLogOpen = CanToggleLog && !IsLogOpen;
 

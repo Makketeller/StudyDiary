@@ -371,6 +371,7 @@ public class DailyLogViewModelShould
 
         review.ToggleLog();
         Assert.Equal(["Morning", "Evening"], review.ShownLog.Select(post => post.Body));
+        Assert.Equal(["08:00", "17:00"], review.ShownLog.Select(post => post.Time));
 
         review.ToggleLog();
         Assert.Empty(review.ShownLog);

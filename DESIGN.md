@@ -907,7 +907,8 @@ offered — the same reason review history cannot be backfilled.
   toggle shows the DayLogs for *that entry's created-day* — "what you journaled the day you
   learned this". Pure read; touches nothing in scheduling.
   - **It is offered only when that day has something,** and it is closed again for every entry, so it
-    is there when asked for and never in the way. L opens and closes it.
+    is there when asked for and never in the way. L opens and closes it. Each post has its time
+    beside it, as on the log's own page.
   - Emergent nicety: reviewing a fact months later can resurface the context and mood of the
     day you first wrote it.
 
