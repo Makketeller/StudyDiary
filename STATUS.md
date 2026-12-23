@@ -59,6 +59,8 @@ its line as a string.
 - **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
   C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
 - **An unnamed language is never guessed,** and one the app does not know is plain.
+- **The code button opens a list of the languages,** because Markus could not tell that one is written
+  after the ```.
 - **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
