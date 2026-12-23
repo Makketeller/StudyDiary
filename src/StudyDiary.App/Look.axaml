@@ -379,6 +379,22 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <!-- The line between two parts of a sheet, with a grip to show that it can
+         be dragged. It is easier to hit than it looks. -->
+    <Style Selector="Border.sheet GridSplitter">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent" Height="16">
+                    <Border Height="1" Background="{DynamicResource Line}" />
+                    <Border x:Name="Grip" Width="40" Height="5" CornerRadius="2.5" Background="{DynamicResource Muted}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- A screen that is one column of text and buttons. -->
     <Style Selector="StackPanel.column">
         <Setter Property="MaxWidth" Value="720" />

@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -20,9 +21,17 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    // The one of the two boxes written in last: a button writes there.
+    private TextBox _box;
+
     public WritingView()
     {
         InitializeComponent();
+        _box = TitleBox;
+        TitleBox.GotFocus += (_, _) => _box = TitleBox;
+        BodyBox.GotFocus += (_, _) => _box = BodyBox;
+        // Before the divider itself, which looks at the rows when it is pressed.
+        Divider.AddHandler(PointerPressedEvent, (_, _) => ShareHeight(), RoutingStrategies.Tunnel);
 
         // The button and its key are given together, so they cannot come to
         // mean different things.
@@ -48,8 +57,7 @@ public partial class WritingView : UserControl
         ToolTip.SetTip(button, $"{name} ({gesture})");
         AutomationProperties.SetName(button, name);
 
-        // A button takes no focus, so the box being written in still has it.
-        button.Click += (_, _) => Apply(TitleBox.IsFocused ? TitleBox : BodyBox, format);
+        button.Click += (_, _) => Apply(_box, format);
         TitleBox.KeyDown += OnKeyDown;
         BodyBox.KeyDown += OnKeyDown;
 
@@ -61,6 +69,15 @@ public partial class WritingView : UserControl
             Apply((TextBox)sender!, format);
             e.Handled = true;
         }
+    }
+
+    // From here on the question is as high as it is dragged, not as its text.
+    // Shares rather than heights, so that both still fit in a smaller window.
+    private void ShareHeight()
+    {
+        foreach (var row in new[] { Boxes.RowDefinitions[0], Boxes.RowDefinitions[2] })
+            row.Height = new GridLength(row.ActualHeight, GridUnitType.Star);
+        TitleBox.MaxHeight = double.PositiveInfinity;
     }
 
     // Only the part that differs is typed over, as one step, so Ctrl+Z takes
