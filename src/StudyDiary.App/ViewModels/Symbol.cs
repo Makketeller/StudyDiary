@@ -102,7 +102,7 @@ public sealed record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Sym
         [
             new("matrix", @"\begin{pmatrix} □ & □ \\ □ & □ \end{pmatrix}", @"\begin{pmatrix} a & b \\ c & d \end{pmatrix}", "table grid array rows columns") { HasRows = true },
             new("larger matrix", @"\begin{pmatrix} □ & □ & □ \\ □ & □ & □ \\ □ & □ & □ \end{pmatrix}", @"\begin{pmatrix} a & b & c \\ d & e & f \\ g & h & i \end{pmatrix}", "3x3 three by") { HasRows = true },
-            new("square matrix brackets", @"\begin{bmatrix} □ & □ \\ □ & □ \end{bmatrix}", @"\begin{bmatrix} a & b \\ c & d \end{bmatrix}", "bmatrix") { HasRows = true },
+            new("bracket matrix", @"\begin{bmatrix} □ & □ \\ □ & □ \end{bmatrix}", @"\begin{bmatrix} a & b \\ c & d \end{bmatrix}", "bmatrix square brackets") { HasRows = true },
             new("column", @"\begin{pmatrix} □ \\ □ \end{pmatrix}", @"\begin{pmatrix} x \\ y \end{pmatrix}", "vector") { HasRows = true },
             new("determinant", @"\begin{vmatrix} □ & □ \\ □ & □ \end{vmatrix}", @"\begin{vmatrix} a & b \\ c & d \end{vmatrix}", "matrix") { HasRows = true },
             new("cases", @"\begin{cases} □ & □ \\ □ & □ \end{cases}", @"\begin{cases} 1 & x > 0 \\ 0 & x < 0 \end{cases}", "piecewise if otherwise brace function conditions") { HasRows = true },

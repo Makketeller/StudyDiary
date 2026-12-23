@@ -971,6 +971,9 @@ It stands above the question and the answer, because it works on both: on the on
   it always does.
 - **Symbols are found by ordinary words,** such as "divide" for a fraction, and by their LaTeX. The
   keyboard is enough: Ctrl+M, a word, Enter.
+- **A question finds them too,** such as "how do I write an equation system?". It is still a search
+  and not a chatbot: it can only answer with symbols that are in the panel, so never with code that is
+  wrong.
 - **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
 - **It is closed until asked for,** then stays as it was left until the app closes.
 
