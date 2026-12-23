@@ -135,8 +135,6 @@ public sealed class HidingCanvas : Control
         if (_image is null || _hiding is null || place.Width <= 0)
             return;
 
-        // White behind it, as on a page: a figure can be see-through.
-        context.FillRectangle(Brushes.White, place);
         context.DrawImage(_image.Bitmap, place);
 
         for (var i = 0; i < _hiding.Parts.Length; i++)
