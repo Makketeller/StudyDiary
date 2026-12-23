@@ -6,13 +6,13 @@
              x:DataType="vm:DailyLogViewModel">
     <Panel>
         <!-- As the diary's list and page. -->
-        <Grid x:Name="Panes">
+        <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" MinWidth="240" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
-            <ListBox Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+            <ListBox Classes="bare rows list" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
                      Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:LogDayRow">
@@ -30,7 +30,7 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <DockPanel Grid.Column="2">
+            <DockPanel Classes="page">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                     <Button DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="10">
