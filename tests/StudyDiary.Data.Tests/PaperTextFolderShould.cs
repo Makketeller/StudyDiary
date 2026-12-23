@@ -61,10 +61,10 @@ public sealed class PaperTextFolderShould : IDisposable
     [Theory]
     [InlineData("")]
     [InlineData("null")]
-    [InlineData("{ \"version\": 1")]
-    [InlineData("{ \"version\": 1, \"pdfBytes\": 6 }")]
-    [InlineData("{ \"version\": 0, \"pdfBytes\": 6, \"pages\": [\"Old\"] }")]
-    [InlineData("{ \"version\": 1, \"pdfBytes\": 6, \"pages\": [null] }")]
+    [InlineData("{ \"version\": 2")]
+    [InlineData("{ \"version\": 2, \"pdfBytes\": 6 }")]
+    [InlineData("{ \"version\": 1, \"pdfBytes\": 6, \"pages\": [\"Old\"] }")]
+    [InlineData("{ \"version\": 2, \"pdfBytes\": 6, \"pages\": [null] }")]
     public async Task GiveNothingWhenItsFileIsNoGood(string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(TextOf(Name))!);
