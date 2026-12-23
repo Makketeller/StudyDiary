@@ -71,6 +71,12 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
         return Task.FromResult(folder + "/export");
     }
 
+    public Task<string> ExportLogAsync(string folder)
+    {
+        Do($"export log to {folder}");
+        return Task.FromResult(folder + "/log");
+    }
+
     public Task<IReadOnlyList<KeptCopy>> FindCopiesAsync() =>
         Task.FromResult<IReadOnlyList<KeptCopy>>([.. Copies]);
 
