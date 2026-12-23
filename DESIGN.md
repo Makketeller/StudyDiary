@@ -983,6 +983,10 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 link and image. It stands above the question and the answer, because it works on both: on the one written
 in last.
 
+**Nobody has to know markdown to use what it can do.** So the code button opens a list with every
+language the app colours, and inside a block it ticks the block's own: another one changes it, and the
+same one again takes the block away. Its key does what fits the text without asking.
+
 ### How an entry's markdown is read (DECIDED)
 
 - **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
