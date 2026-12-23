@@ -115,9 +115,9 @@
                                                IsVisible="{Binding DayHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     <Border Classes="row">
                                         <StackPanel Spacing="3">
-                                            <TextBlock Text="{Binding Headline}" FontSize="14" LineHeight="20" FontWeight="SemiBold"
+                                            <TextBlock Text="{Binding Headline}" FontFeatures="-calt" FontSize="14" LineHeight="20" FontWeight="SemiBold"
                                                        TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Preview}" Classes="muted" FontSize="13" LineHeight="20"
+                                            <TextBlock Text="{Binding Preview}" FontFeatures="-calt" Classes="muted" FontSize="13" LineHeight="20"
                                                        MaxLines="1" TextTrimming="CharacterEllipsis"
                                                        IsVisible="{Binding Preview, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                         </StackPanel>

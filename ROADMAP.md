@@ -386,10 +386,10 @@ An old entry written over several lines still shows them as separate lines.
 Inline and block maths embedded in markdown with live preview beside the input. **mhchem support
 is a hard selection criterion for the renderer** (DESIGN §9).
 
-The renderer is RaTeX, the only one in 0.7.0's trial that drew chemistry. Settle these before relying
-on it: its .NET package (`RaTeX.Avalonia`) is from October 2026 and has one author, and its Windows
-library needs `VCRUNTIME140.dll`, which a fresh Windows may not have. Neither the Windows nor the Linux
-library contains calls to the network.
+The renderer is RaTeX, the only one in 0.7.0's trial that drew chemistry. Two doubts were settled first.
+Its .NET package is from October 2026 and has one author, so little of the app knows about it, and a
+formula it cannot draw is shown as typed (ARCHITECTURE §6). Its Windows library needs a file that a
+fresh Windows lacks, so the release builds that library itself (ARCHITECTURE §3).
 
 *Done when:* type `$E = mc^2$` in a sentence and a matrix or an integral on its own line, and both
 are drawn beside the input as you type. `\ce{H2SO4}` and `\ce{CO2 + C <=> 2CO}` come out as proper

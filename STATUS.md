@@ -1,9 +1,11 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.12.0 built · **Tests:** 819 green · **Repo:** 317 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 and 0.12.0 built · **Tests:** 891 green · **Repo:** 341 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after markdown (0.7.0) in ROADMAP, except the daily log (0.12.0).
+- Everything after LaTeX and chemistry (0.8.0) in ROADMAP, except the daily log (0.12.0).
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
+- 0.8.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -33,6 +35,11 @@ labelled for a bug report. Separate wording is deferred (DESIGN §11).
 **A selection stays within one part of an entry.** It reaches across paragraphs, but not from a
 paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select everything.
 
+**A formula on lines of its own cannot be selected.** Its LaTeX is reached with *Edit*.
+
+**A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
+belongs on lines of its own, where it scrolls.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
@@ -40,13 +47,23 @@ for posts.
 
 ## Decided this session
 
-**0.12.0** (2026-12-23, built ahead of 0.8.0 to 0.11.0 and released after them) adds the daily log. The
+**0.12.0** (2026-12-23, built ahead of 0.9.0 to 0.11.0 and released after them) adds the daily log. The
 rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 
 - **A post has no title,** and belongs to the day its sheet was opened.
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
+
+**0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
+in ARCHITECTURE §3 and §6:
+
+- **RaTeX draws, and the release builds its Windows library,** so nothing needs installing.
+- **`$…$` and `$$…$$`,** with rules that keep amounts of money as text.
+- **The preview stands beside the text** at all times, and the sheet is wider for it. The line
+  between them can be dragged.
+- **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
+- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -127,7 +144,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.8.0, LaTeX and chemistry** (ROADMAP).
+**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
+without Visual C++ installed. Then 0.9.0 (ROADMAP).
 
 Open, not blocking:
 

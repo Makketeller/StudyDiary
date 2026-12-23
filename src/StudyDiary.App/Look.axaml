@@ -1,5 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ratex="using:RaTeX.Avalonia"
+        xmlns:views="using:StudyDiary.App.Views">
     <!-- The one shared look (DESIGN §10): fonts, sizes, spacing and icons. A
          view asks for a role by class, such as Classes="accent", and never
          names a size or a colour of its own. The first half styles plain
@@ -230,6 +232,70 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="LineHeight" Value="22" />
     </Style>
+    <!-- Lines with formulas in them are as far apart as others, but a tall
+         formula makes its line taller. So the usual height is what the font
+         itself takes, 1.21 of its size, and the rest as spacing, half of it
+         moved from below to above. -->
+    <Style Selector=":is(TextBlock).formulas">
+        <Setter Property="LineHeight" Value="NaN" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.reading, :is(TextBlock).formulas.heading3">
+        <Setter Property="LineSpacing" Value="7.4" />
+        <Setter Property="Margin" Value="0,3.7,0,-3.7" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.heading2">
+        <Setter Property="LineSpacing" Value="5.0" />
+        <Setter Property="Margin" Value="0,2.5,0,-2.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.heading1">
+        <Setter Property="LineSpacing" Value="3.4" />
+        <Setter Property="Margin" Value="0,1.7,0,-1.7" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.title">
+        <Setter Property="LineSpacing" Value="2.5" />
+        <Setter Property="Margin" Value="0,1.25,0,-1.25" />
+    </Style>
+    <Style Selector=":is(TextBlock).formulas.question">
+        <Setter Property="LineSpacing" Value="2.7" />
+        <Setter Property="Margin" Value="0,1.35,0,-1.35" />
+    </Style>
+    <!-- The letters of the formula fonts are smaller than Inter's, so they
+         are set 1.2 times larger to look the same. -->
+    <Style Selector="views|Formula > ratex|FormulaControl">
+        <Setter Property="FontSize" Value="20.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).heading1 ratex|FormulaControl">
+        <Setter Property="FontSize" Value="26.5" />
+    </Style>
+    <Style Selector=":is(TextBlock).heading2 ratex|FormulaControl">
+        <Setter Property="FontSize" Value="23" />
+    </Style>
+    <Style Selector="StackPanel.title ratex|FormulaControl">
+        <Setter Property="FontSize" Value="31" />
+    </Style>
+    <Style Selector="StackPanel.question ratex|FormulaControl">
+        <Setter Property="FontSize" Value="36" />
+    </Style>
+    <Style Selector="Border.formula views|Formula">
+        <!-- Room for the scroll bar, which would lie on the formula. -->
+        <Setter Property="Margin" Value="0,2,0,12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <!-- A formula with something wrong in it, shown as it was typed. -->
+    <Style Selector="StackPanel.problem">
+        <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Run.problem">
+        <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+        <Setter Property="TextDecorations">
+            <TextDecorationCollection>
+                <TextDecoration Location="Underline" StrokeThicknessUnit="Pixel" StrokeThickness="1.5" StrokeDashArray="3,2" />
+            </TextDecorationCollection>
+        </Setter>
+    </Style>
     <Style Selector="Run.bold">
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -425,8 +491,27 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent" Width="16">
+                    <Border Width="1" Background="{DynamicResource Line}" />
+                    <Border x:Name="Grip" Width="5" Height="40" CornerRadius="2.5" Background="{DynamicResource Muted}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
     <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- Between two things that belong together. Fill makes it as wide as its place. -->
+    <Style Selector="Line.dashed">
+        <Setter Property="EndPoint" Value="1,0" />
+        <Setter Property="Stretch" Value="Fill" />
+        <Setter Property="Stroke" Value="{DynamicResource Muted}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeDashArray" Value="4,4" />
     </Style>
 
     <!-- A screen that is one column of text and buttons. -->
