@@ -42,13 +42,7 @@ public sealed class LogReadingDay : ViewModelBase
         get => _entries;
         internal set
         {
-            foreach (var row in value)
-            {
-                if (_entries.Any(old => old.Entry == row.Entry && old.IsOpen))
-                    row.Toggle();
-            }
-
-            _entries = value;
+            _entries = UnfoldingEntryRow.UnfoldedAs(_entries, value);
             OnPropertyChanged(nameof(Entries));
             OnPropertyChanged(nameof(HasEntries));
         }

@@ -112,24 +112,11 @@ public sealed class LookBackViewModel : ViewModelBase
     /// </summary>
     internal void NoticeChangedEntries()
     {
-        StillWithYou = UnfoldedAs(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
+        StillWithYou = UnfoldingEntryRow.UnfoldedAs(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
             .Where(entry => _entries.Contains(entry) && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
             .Select(StillKnownRow)]);
-        EntriesOfTheDay = UnfoldedAs(EntriesOfTheDay, RowsOfTheDay());
+        EntriesOfTheDay = UnfoldingEntryRow.UnfoldedAs(EntriesOfTheDay, RowsOfTheDay());
         AnnounceTheDay();
-    }
-
-    // An entry announces no changes, so its row is made anew (ARCHITECTURE).
-    private static ImmutableArray<UnfoldingEntryRow> UnfoldedAs(
-        ImmutableArray<UnfoldingEntryRow> before, ImmutableArray<UnfoldingEntryRow> rows)
-    {
-        foreach (var row in rows)
-        {
-            if (before.Any(old => old.Entry == row.Entry && old.IsOpen))
-                row.Toggle();
-        }
-
-        return rows;
     }
 
     // The day

@@ -33,6 +33,22 @@ public sealed class UnfoldingEntryRow : ViewModelBase
     internal static UnfoldingEntryRow OnItsDay(Entry entry, Action openInDiary) =>
         new(entry, TagText.Show(entry.Tags), openInDiary);
 
+    /// <summary>
+    /// Unfolds those of the new rows whose entry was unfolded before. An entry
+    /// announces no changes, so its row is made anew (ARCHITECTURE).
+    /// </summary>
+    internal static ImmutableArray<UnfoldingEntryRow> UnfoldedAs(
+        ImmutableArray<UnfoldingEntryRow> before, ImmutableArray<UnfoldingEntryRow> rows)
+    {
+        foreach (var row in rows)
+        {
+            if (before.Any(old => old.Entry == row.Entry && old.IsOpen))
+                row.Toggle();
+        }
+
+        return rows;
+    }
+
     internal Entry Entry => _row.Entry;
 
     public ImmutableArray<TextPiece> Headline => _row.Headline;
