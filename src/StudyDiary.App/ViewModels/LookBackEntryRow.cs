@@ -25,6 +25,8 @@ public sealed class LookBackEntryRow : ViewModelBase
     internal LookBackEntryRow(Entry entry, string note, Action openInDiary)
     {
         _row = new EntryRow(entry, dayHeading: null);
+        Title = entry.Title;
+        Body = entry.Body;
         Note = note;
         _openInDiary = openInDiary;
     }
@@ -35,9 +37,9 @@ public sealed class LookBackEntryRow : ViewModelBase
 
     public string Note { get; }
 
-    public string Title => _row.Title;
+    public string Title { get; }
 
-    public string Body => _row.Body;
+    public string Body { get; }
 
     /// <summary>
     /// True when the line shows less than the title is, such as an image by its
@@ -52,6 +54,10 @@ public sealed class LookBackEntryRow : ViewModelBase
         get => _isOpen;
         private set => SetField(ref _isOpen, value);
     }
+
+    /// <summary>False once the entry has been changed since the other row.</summary>
+    internal bool ShowsTheSameAs(LookBackEntryRow other) =>
+        Entry == other.Entry && Title == other.Title && Body == other.Body && Note == other.Note;
 
     public void Toggle() => IsOpen = !IsOpen;
 

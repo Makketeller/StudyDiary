@@ -108,28 +108,36 @@ public sealed class LookBackViewModel : ViewModelBase
     /// <summary>
     /// Brings the page up to date once an entry has come, changed or gone. One
     /// that is no longer known leaves without a word. Someone may be reading,
-    /// so what is unfolded stays so.
+    /// so what is unfolded stays so, and what did not change is not announced:
+    /// drawing an image again loses the place on the page.
     /// </summary>
     internal void NoticeChangedEntries()
     {
-        StillWithYou = UnfoldedAs(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
+        StillWithYou = Updated(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
             .Where(entry => _entries.Contains(entry) && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
             .Select(StillKnownRow)]);
-        EntriesOfTheDay = UnfoldedAs(EntriesOfTheDay, RowsOfTheDay());
+        EntriesOfTheDay = Updated(EntriesOfTheDay, RowsOfTheDay());
         AnnounceTheDay();
     }
 
-    // An entry announces no changes, so its row is made anew (ARCHITECTURE).
-    private static ImmutableArray<LookBackEntryRow> UnfoldedAs(
+    // An entry announces no changes, so a changed one gets a new row
+    // (ARCHITECTURE). The others keep theirs.
+    private static ImmutableArray<LookBackEntryRow> Updated(
         ImmutableArray<LookBackEntryRow> before, ImmutableArray<LookBackEntryRow> rows)
     {
-        foreach (var row in rows)
-        {
-            if (before.Any(old => old.Entry == row.Entry && old.IsOpen))
-                row.Toggle();
-        }
+        ImmutableArray<LookBackEntryRow> updated = [.. rows.Select(row => UpdatedRow(before, row))];
+        return updated.SequenceEqual(before) ? before : updated;
+    }
 
-        return rows;
+    private static LookBackEntryRow UpdatedRow(ImmutableArray<LookBackEntryRow> before, LookBackEntryRow row)
+    {
+        var old = before.FirstOrDefault(old => old.Entry == row.Entry);
+        if (old is not null && old.ShowsTheSameAs(row))
+            return old;
+
+        if (old is { IsOpen: true })
+            row.Toggle();
+        return row;
     }
 
     // The day
@@ -154,22 +162,49 @@ public sealed class LookBackViewModel : ViewModelBase
     /// </summary>
     public string? Date => _day is { } day ? TimeText.Day(day) : null;
 
-    public ImmutableArray<LogPostText> Posts => _day is not { } day
-        ? []
-        : [.. _log.PostsOf(day).Select(post => new LogPostText(post))];
+    /// <summary>
+    /// The day's log. It cannot change while the page is open, since a post is
+    /// only changed on the log's own page.
+    /// </summary>
+    public ImmutableArray<LogPostText> Posts { get; private set; } = [];
 
     public bool HasPosts => !Posts.IsEmpty;
 
+    private ImmutableArray<LookBackEntryRow> _entriesOfTheDay = [];
+
     /// <summary>What was written in the diary that day, in the order it was.</summary>
-    public ImmutableArray<LookBackEntryRow> EntriesOfTheDay { get; private set; } = [];
+    public ImmutableArray<LookBackEntryRow> EntriesOfTheDay
+    {
+        get => _entriesOfTheDay;
+        private set
+        {
+            if (value == _entriesOfTheDay)
+                return;
+
+            _entriesOfTheDay = value;
+            OnPropertyChanged(nameof(EntriesOfTheDay));
+            OnPropertyChanged(nameof(HasEntries));
+        }
+    }
 
     public bool HasEntries => !EntriesOfTheDay.IsEmpty;
 
+    private LookBackStep? _earlier;
+    private LookBackStep? _later;
+
     /// <summary>The written day before this one, or null.</summary>
-    public LookBackStep? Earlier => _day is { } day ? StepTo(Days().Before(day), from: day) : null;
+    public LookBackStep? Earlier
+    {
+        get => _earlier;
+        private set => SetField(ref _earlier, value);
+    }
 
     /// <summary>The written day after this one, or null.</summary>
-    public LookBackStep? Later => _day is { } day ? StepTo(Days().After(day), from: day) : null;
+    public LookBackStep? Later
+    {
+        get => _later;
+        private set => SetField(ref _later, value);
+    }
 
     /// <summary>False when there is no other day to show.</summary>
     public bool CanShowAnother => Days().HasOtherThan(_day);
@@ -186,8 +221,11 @@ public sealed class LookBackViewModel : ViewModelBase
     private async Task ShowAsync(DateOnly? day)
     {
         _day = day;
+        Posts = day is { } written ? [.. _log.PostsOf(written).Select(post => new LogPostText(post))] : [];
         EntriesOfTheDay = RowsOfTheDay();
         AnnounceTheDay();
+        OnPropertyChanged(nameof(Posts));
+        OnPropertyChanged(nameof(HasPosts));
         OnPropertyChanged(nameof(Date));
         if (day is not { } shown)
             return;
@@ -221,14 +259,12 @@ public sealed class LookBackViewModel : ViewModelBase
 
     private void AnnounceTheDay()
     {
+        var days = Days();
+        Earlier = _day is { } from ? StepTo(days.Before(from), from) : null;
+        Later = _day is { } start ? StepTo(days.After(start), start) : null;
+
         OnPropertyChanged(nameof(HasDay));
         OnPropertyChanged(nameof(Heading));
-        OnPropertyChanged(nameof(Posts));
-        OnPropertyChanged(nameof(HasPosts));
-        OnPropertyChanged(nameof(EntriesOfTheDay));
-        OnPropertyChanged(nameof(HasEntries));
-        OnPropertyChanged(nameof(Earlier));
-        OnPropertyChanged(nameof(Later));
         OnPropertyChanged(nameof(CanShowAnother));
         OnPropertyChanged(nameof(SinceText));
     }
@@ -247,6 +283,9 @@ public sealed class LookBackViewModel : ViewModelBase
         get => _stillWithYou;
         private set
         {
+            if (value == _stillWithYou)
+                return;
+
             _stillWithYou = value;
             OnPropertyChanged(nameof(StillWithYou));
             OnPropertyChanged(nameof(HasStillWithYou));
