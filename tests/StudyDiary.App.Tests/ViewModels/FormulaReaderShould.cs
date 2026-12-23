@@ -41,6 +41,19 @@ public class FormulaReaderShould
         }
     }
 
+    // As every matrix is while it is being filled in.
+    [Theory]
+    [InlineData(@"\begin{pmatrix} 1 & 0 \\ 7 & \end{pmatrix}", @"\begin{pmatrix} 1 & 0 \\ 7 & 1 \end{pmatrix}")]
+    [InlineData(@"\begin{cases} 1 & 0 \\ 7 &\end{cases}", @"\begin{cases} 1 & 0 \\ 7 & 1 \end{cases}")]
+    public void KeepARowWhoseLastPlaceIsEmpty(string latex, string filled)
+    {
+        var layout = FormulaReader.Read(latex, isOnItsOwn: true).Layout!;
+        var whole = FormulaReader.Read(filled, isOnItsOwn: true).Layout!;
+
+        Assert.Equal(whole.TotalHeight, layout.TotalHeight, 0.01);
+        Assert.Equal(whole.Items.Count() - 1, layout.Items.Count());
+    }
+
     [Fact]
     public void SetAFormulaWithinALineSmaller()
     {
