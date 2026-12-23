@@ -13,6 +13,7 @@
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
         <DataTemplate DataType="vm:DailyLogViewModel"><views:DailyLogView /></DataTemplate>
+        <DataTemplate DataType="vm:LogReadingViewModel"><views:LogReadingView /></DataTemplate>
         <DataTemplate DataType="vm:PapersViewModel"><views:PapersView /></DataTemplate>
         <DataTemplate DataType="vm:SearchViewModel"><views:SearchView /></DataTemplate>
         <DataTemplate DataType="vm:LookBackViewModel"><views:LookBackView /></DataTemplate>

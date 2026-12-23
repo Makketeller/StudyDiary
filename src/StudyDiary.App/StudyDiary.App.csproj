@@ -6,7 +6,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>StudyDiary</AssemblyName>
-    <Version>0.16.0</Version>
+    <Version>0.20.0</Version>
     <!-- For Pdfium.cs alone, which calls a library that is not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

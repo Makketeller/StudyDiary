@@ -33,6 +33,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     private ImmutableArray<LogDayRow> _days = [];
     private DateOnly? _selected;
     private DayLog? _postToDelete;
+    private LogReadingViewModel? _reading;
 
     /// <param name="entries">The diary's own collection, as it changes.</param>
     /// <param name="write">Shows a writing sheet, or with null closes it.</param>
@@ -105,7 +106,11 @@ public sealed class DailyLogViewModel : ViewModelBase
     }
 
     /// <summary>Puts a day on the page.</summary>
-    internal void Show(DateOnly day) => SelectedDay = Days.FirstOrDefault(row => row.Day == day);
+    internal void Show(DateOnly day)
+    {
+        Reading = null;
+        SelectedDay = Days.FirstOrDefault(row => row.Day == day);
+    }
 
     private void ShowDays(DateOnly? select)
     {
@@ -125,6 +130,8 @@ public sealed class DailyLogViewModel : ViewModelBase
         // is set after them.
         Days = rows.ToImmutable();
         _selected = select;
+        // It holds the posts as they were.
+        Reading = null;
         AnnounceThePage();
     }
 
@@ -153,6 +160,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(EntriesOfTheDay));
         OnPropertyChanged(nameof(HasEntries));
+        Reading?.NoticeChangedEntries();
     }
 
     private void AnnounceThePage()
@@ -161,6 +169,36 @@ public sealed class DailyLogViewModel : ViewModelBase
         OnPropertyChanged(nameof(Heading));
         OnPropertyChanged(nameof(Posts));
         NoticeChangedEntries();
+    }
+
+    // Reading back
+
+    /// <summary>
+    /// The log as one text, or null while its list and page are shown. It stays
+    /// while someone looks at an entry in the diary, and is gone once the app
+    /// closes.
+    /// </summary>
+    public LogReadingViewModel? Reading
+    {
+        get => _reading;
+        private set
+        {
+            if (SetField(ref _reading, value))
+                OnPropertyChanged(nameof(IsReading));
+        }
+    }
+
+    public bool IsReading => Reading is not null;
+
+    /// <summary>Reads from the day on the page towards now.</summary>
+    public void Read()
+    {
+        if (!HasPosts)
+            return;
+
+        PostToDelete = null;
+        Reading = new LogReadingViewModel(
+            this, from: _selected ?? Days[0].Day, _entries, _openEntry, openDay: Show, close: () => Reading = null);
     }
 
     // Writing
