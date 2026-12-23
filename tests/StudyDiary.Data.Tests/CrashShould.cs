@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Scheduling;
 
 namespace StudyDiary.Data.Tests;
@@ -243,4 +244,46 @@ public class CrashShould
             Assert.False(settings.CouldNotBeRead);
             Assert.Contains(settings.AutomaticBackupFolder, new[] { "/old", "/new" });
         });
+
+    // Whenever it dies, the thought is in the diary or still waiting, and the
+    // next start ends with exactly one of it.
+    [Fact]
+    public Task NeitherLoseNorDoubleAThoughtWhenItHitsTheTakingIn() => AtEveryStepAsync(
+        async profile =>
+        {
+            var store = await profile.CreateWithAsync("Old");
+            await new CapturedFolder(profile.Folder).KeepAsync(AThought());
+            return () => store.TakeInCapturedAsync();
+        },
+        async profile =>
+        {
+            var store = (await profile.OpenAsync()).Store;
+            await store.TakeInCapturedAsync();
+
+            Assert.Equal(["Old", ""], await TestProfile.TitlesInAsync(store));
+        });
+
+    // What the diary finds is a whole thought or none, never a half one.
+    [Fact]
+    public Task LeaveNoHalfAThoughtWhenItHitsTheKeepingOfOne() => AtEveryStepAsync(
+        async profile =>
+        {
+            await profile.CreateWithAsync("Old");
+            var captures = new CapturedFolder(profile.Folder);
+            return async () =>
+            {
+                await captures.KeepAsync(AThought());
+                await captures.KeepAsync(AThought());
+            };
+        },
+        async profile =>
+        {
+            var taken = await (await profile.OpenAsync()).Store.TakeInCapturedAsync();
+
+            Assert.Empty(taken.Unreadable);
+            Assert.All(taken.Entries, entry => Assert.Equal("A thought", entry.Body));
+        });
+
+    private static Entry AThought() =>
+        Entry.Create("", "A thought", new DateOnly(2026, 12, 22), TestProfile.Start);
 }

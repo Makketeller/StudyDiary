@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 15. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 17. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -119,19 +119,33 @@ belong to the app and are not in the file.
 | `recovery/` | The app's own copies of the two files, one folder per copy. Older ones are deleted. |
 | `damaged/` | The two files as they were each time the app could not open them. |
 | `pre-upgrade/` | The two files as an older version of the app left them. |
+| `captured/` | What quick capture has written and the diary has not taken in yet, below. |
 | `lock` | Nothing. The app holds it while the diary is open. |
 
-Each folder inside the last three is named for when it was made: `2026-12-22_14-30-05+0100` is the
+Each folder inside `recovery/`, `damaged/` and `pre-upgrade/` is named for when it was made: `2026-12-22_14-30-05+0100` is the
 local time, then the distance from UTC. `_2` at the end is the second one in that second. Folders
 from before 0.4.0 lack the distance.
 
 Beside the profile's folder, `pre-restore/default/` holds a backup of every diary that a restore
 replaced.
 
+### A thought in `captured/`
+
+Each is a file named for its `id`, ending in `.json`. The app makes an entry of it, in box 1 and without
+a title, and deletes the file. `unfinished.txt` beside them is plain text: the words a capture window
+was closed on without saving, for the next one to begin with. New in `schemaVersion` 17.
+
+| Key | Value |
+|---|---|
+| `id` | The id its entry gets. |
+| `body` | Its text, in the same markdown as an entry's. Never empty. |
+| `createdOn` | The day it was written. |
+| `createdAt` | The moment it was written. |
+
 ## A backup
 
-An ordinary zip file holding the profile's folder as `profiles/default/`, without `recovery/` and
-`lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
+An ordinary zip file holding the profile's folder as `profiles/default/`, without `recovery/`,
+`captured/` and `lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
 over the two in the diary's folder, and add the files in its `attachments/` and `papers/` to the diary's.
 
 Automatic backups are in `StudyDiary backups/default-3f2a9c1e/` in the folder you chose, where the

@@ -44,6 +44,26 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
+    public async Task PutCapturedThoughtsInOrderAndKeepThePage()
+    {
+        var oldest = AnEntry("Oldest", new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero));
+        var newest = AnEntry("Newest", new DateTimeOffset(2026, 10, 3, 9, 0, 0, TimeSpan.Zero));
+        var diary = await ADiary(new InMemoryEntryStore([newest, oldest]));
+        diary.SelectedEntry = oldest;
+
+        diary.Show(
+        [
+            AnEntry("Between", new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero)),
+            AnEntry("Just now", new DateTimeOffset(2026, 10, 4, 9, 0, 0, TimeSpan.Zero)),
+        ]);
+
+        Assert.Equal(
+            new[] { "Just now", "Newest", "Between", "Oldest" },
+            diary.Rows.Select(row => row.Entry.Title));
+        Assert.Equal(oldest, diary.SelectedEntry);
+    }
+
+    [Fact]
     public async Task ShowYourDataInPlaceOfTheListUntilItIsFinished()
     {
         var diary = await AnEmptyDiary();
