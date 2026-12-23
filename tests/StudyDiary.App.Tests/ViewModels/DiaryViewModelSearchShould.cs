@@ -253,6 +253,19 @@ public class DiaryViewModelSearchShould : PaperTests
         Assert.StartsWith("[Lenses]", Rows(diary, 0).Single());
     }
 
+    [Fact]
+    public async Task FindAThoughtCapturedMeanwhileAndStayOpen()
+    {
+        var diary = await ADiary([AnEntry("Films")]);
+        await SearchFor(diary, "lenses");
+        diary.Show([AnEntry("Lenses")]);
+
+        await diary.Search.SearchAsync();
+
+        Assert.True(diary.ShowsSearch);
+        Assert.StartsWith("[Lenses]", Rows(diary, 0).Single());
+    }
+
     // The text inside papers
 
     [Fact]
