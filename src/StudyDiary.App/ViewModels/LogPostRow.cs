@@ -14,22 +14,17 @@ namespace StudyDiary.App.ViewModels;
 /// One post on the daily log's page, with what can be done to it: each post
 /// has its own buttons, so each carries its own functions.
 /// </summary>
-public sealed class LogPostRow
+public sealed class LogPostRow : LogPostText
 {
     private readonly Action _edit;
     private readonly Action _askToDelete;
 
     internal LogPostRow(DayLog post, Action edit, Action askToDelete)
+        : base(post)
     {
-        Time = TimeText.TimeOfDay(post.CreatedAt);
-        Body = post.Body;
         _edit = edit;
         _askToDelete = askToDelete;
     }
-
-    public string Time { get; }
-
-    public string Body { get; }
 
     public void Edit() => _edit();
 
