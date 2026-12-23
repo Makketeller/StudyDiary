@@ -38,6 +38,7 @@ public sealed class ReaderViewModel : ViewModelBase
     private int? _askedFor;
     private double _shownZoom = 1;
     private string? _saved;
+    private string? _hint;
 
     /// <param name="page">The page to open at, or null for where it was left.</param>
     /// <param name="entries">The diary's own collection, as it changes.</param>
@@ -171,6 +172,7 @@ public sealed class ReaderViewModel : ViewModelBase
 
     private void AnnounceThePage()
     {
+        Hint = null;
         OnPropertyChanged(nameof(Page));
         OnPropertyChanged(nameof(PageText));
         NoticeChangedEntries();
@@ -377,6 +379,24 @@ public sealed class ReaderViewModel : ViewModelBase
         private set => SetField(ref _saved, value);
     }
 
+    /// <summary>What to do instead when a click could not work, or null.</summary>
+    public string? Hint
+    {
+        get => _hint;
+        private set => SetField(ref _hint, value);
+    }
+
+    /// <summary>
+    /// A click beside every letter. On most pages it says nothing, but a
+    /// scanned page has no letters at all, and that cannot be seen.
+    /// </summary>
+    public void ClickBesideText(PageText text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (!text.HasText)
+            Hint = "This page is a picture, so it has no text to click. Drag a box around what you want to keep.";
+    }
+
     /// <summary>The whole paragraph a letter is in.</summary>
     public void PickParagraph(int page, PageText text, int letter)
     {
@@ -412,6 +432,7 @@ public sealed class ReaderViewModel : ViewModelBase
     {
         var document = Document!;
         Saved = null;
+        Hint = null;
         Writing.TakeUp(passage, () => document.CutOutAsync(passage.Page, passage.Area));
     }
 

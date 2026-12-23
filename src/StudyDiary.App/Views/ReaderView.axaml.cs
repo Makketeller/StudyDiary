@@ -47,6 +47,7 @@ public partial class ReaderView : UserControl
         Label(StopButton, "Close (Esc)");
 
         Pages.ParagraphPicked += (page, text, letter) => _reader?.PickParagraph(page, text, letter);
+        Pages.ClickedBesideText += text => _reader?.ClickBesideText(text);
         Pages.TextPicked += (page, text, range) => _reader?.PickText(page, text, range);
         Pages.AreaPicked += (page, area) => _reader?.PickArea(page, area);
 

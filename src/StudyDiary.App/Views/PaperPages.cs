@@ -82,6 +82,9 @@ public sealed class PaperPages : Control
     /// <summary>A paragraph is clicked.</summary>
     internal event Action<int, PageText, int>? ParagraphPicked;
 
+    /// <summary>A click where no letter is, told with the page's text.</summary>
+    internal event Action<PageText>? ClickedBesideText;
+
     /// <summary>Some text is dragged over.</summary>
     internal event Action<int, PageText, TextRange>? TextPicked;
 
@@ -423,6 +426,8 @@ public sealed class PaperPages : Control
         {
             if (press.Letter is { } letter)
                 ParagraphPicked?.Invoke(press.Page, _texts[press.Page], letter);
+            else if (_texts.TryGetValue(press.Page, out var text))
+                ClickedBesideText?.Invoke(text);
         }
         else if (RangeOf(press) is { } range)
         {
