@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 14;
+    internal const int CurrentSchemaVersion = 15;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -35,6 +35,7 @@ public sealed class JsonEntryStore : IProfileStore
     private readonly PayloadDto _payload;
     private readonly AttachmentFolder _attachments;
     private readonly PaperFolder _papers;
+    private readonly PaperTextFolder _paperTexts;
 
     // One save, backup or export at a time, in the order they were asked
     // for: a second save would otherwise write over the first one's
@@ -56,6 +57,7 @@ public sealed class JsonEntryStore : IProfileStore
         _payload = payload;
         _attachments = new AttachmentFolder(profileFolder);
         _papers = new PaperFolder(profileFolder);
+        _paperTexts = new PaperTextFolder(profileFolder);
         _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
@@ -329,6 +331,8 @@ public sealed class JsonEntryStore : IProfileStore
         Task.FromResult(PaperMapping.ToPapers(_payload.Papers));
 
     public IPaperFiles PaperFiles => _papers;
+
+    public IPaperTexts PaperTexts => _paperTexts;
 
     public Task AddPaperAsync(Paper paper)
     {
