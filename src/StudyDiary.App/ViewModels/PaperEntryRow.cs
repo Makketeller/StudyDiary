@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.App.ViewModels;
@@ -22,7 +23,7 @@ public sealed class PaperEntryRow
         _open = open;
     }
 
-    public string Headline { get; }
+    public ImmutableArray<TextPiece> Headline { get; }
 
     /// <summary>Such as "p. 3", or empty for no page.</summary>
     public string Page { get; }

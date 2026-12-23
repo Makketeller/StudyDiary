@@ -966,7 +966,7 @@ in last.
 ### How an entry's markdown is read (DECIDED)
 
 - **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
-  chemistry as much as its answer does. The diary's list shows its words without the marks. Its
+  chemistry as much as its answer does. The diary's list draws it too, only smaller. Its
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
@@ -1001,7 +1001,9 @@ in last.
   keeps it, except black, which a dark theme would hide.
 - **The preview is always there** while writing, title and body as the diary will show them, and typing
   never waits for it.
-- **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
+- **The diary's list draws formulas too,** in the title and in the line under it. It is a list of short
+  lines, so a formula there is never taller than two of them: a taller one is drawn smaller. One that
+  cannot be drawn is shown as typed, and the entry's page says why.
 
 ### The symbol panel (DECIDED)
 
@@ -1100,7 +1102,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
-  entries, where one long page or a wall of cards does not.
+  entries, where one long page or a wall of cards does not. The line between the list and the entry
+  can be dragged, for longer titles or for more room to read.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between

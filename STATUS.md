@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.14.0 built · **Tests:** 1853 green · **Repo:** 431 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.14.0 built · **Tests:** 1861 green · **Repo:** 443 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -42,6 +42,9 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 **A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
 belongs on lines of its own, where it scrolls.
 
+**A title cut short in the list does not always end in "…".** Avalonia 12.1.0 leaves it
+out when the second line is clearly shorter than the first (`TextLayout`, its source).
+
 **The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
 is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
 
@@ -61,7 +64,7 @@ for posts.
 
 **A deleted paper comes back only with a whole copy,** or with a deleted entry that came from it.
 
-**A paper's title in a list shows its LaTeX,** as an entry's does.
+**A paper's title shows its LaTeX where a source is named or chosen,** which takes plain words only.
 
 **A passage chosen by dragging stays on one page.** Only a click follows a paragraph to the next.
 
@@ -113,6 +116,8 @@ ARCHITECTURE §6:
 - **A panel at the side of the sheet,** as in the mockups, opened by a button or Ctrl+M.
 - **Tab goes from blank to blank** and then out of the formula.
 - **RaTeX drops the last row of a matrix whose last place is empty.** `FormulaReader` works around it.
+- **The diary's list draws formulas,** and the line beside it can be dragged. The width lasts until the
+  app closes.
 
 **0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §3 and §6:
@@ -122,7 +127,7 @@ in ARCHITECTURE §3 and §6:
 - **The preview stands beside the text** at all times, and the sheet is wider for it. The line
   between them can be dragged.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
-- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
+- **In the diary's list a formula is its LaTeX** (until 0.9.0).
 
 **0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
 §10, and how it is built is in ARCHITECTURE §6:

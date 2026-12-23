@@ -23,14 +23,19 @@ public sealed class EntryRow
         DayHeading = dayHeading;
 
         // An entry with no title is listed by its own first words.
-        Headline = string.Join('\n', HasTitle ? LinesOf(entry.Title) : LinesOf(entry.Body).Take(1));
-        Preview = LinesOf(entry.Body).Skip(HasTitle ? 0 : 1).FirstOrDefault() ?? "";
+        Headline = OnLines(HasTitle ? LinesOf(entry.Title) : LinesOf(entry.Body).Take(1));
+        Preview = LinesOf(entry.Body).Skip(HasTitle ? 0 : 1).FirstOrDefault([]);
     }
 
     // Text that is only marks, such as "---", has no words and is listed as
     // typed.
-    private static IEnumerable<string> LinesOf(string text) =>
-        MarkdownReader.PlainLines(text).DefaultIfEmpty(text.Trim());
+    private static IEnumerable<ImmutableArray<TextPiece>> LinesOf(string text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : MarkdownReader.Lines(text).DefaultIfEmpty([new TextPiece(text.Trim())]);
+
+    private static ImmutableArray<TextPiece> OnLines(IEnumerable<ImmutableArray<TextPiece>> lines) =>
+        [.. lines.SelectMany((line, i) => i == 0 ? line : line.Insert(0, new TextPiece("\n")))];
 
     public Entry Entry { get; }
 
@@ -40,10 +45,10 @@ public sealed class EntryRow
     /// </summary>
     public string? DayHeading { get; }
 
-    public string Headline { get; }
+    public ImmutableArray<TextPiece> Headline { get; }
 
     /// <summary>One line of what follows the headline. May be empty.</summary>
-    public string Preview { get; }
+    public ImmutableArray<TextPiece> Preview { get; }
 
     public string Day => TimeText.Day(Entry.CreatedOn);
 

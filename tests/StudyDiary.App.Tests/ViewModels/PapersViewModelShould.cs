@@ -22,8 +22,16 @@ public class PapersViewModelShould : PaperTests
     {
         var diary = await ADiary([], APaper("Old", daysAgo: 5), APaper("New"), APaper("Middle", daysAgo: 2));
 
-        Assert.Equal(["New", "Middle", "Old"], diary.Papers.Rows.Select(row => row.Headline));
+        Assert.Equal(["New", "Middle", "Old"], diary.Papers.Rows.Select(row => TextOf(row.Headline)));
         Assert.Equal("New", diary.Papers.SelectedRow?.Title);
+    }
+
+    [Fact]
+    public async Task KeepTheFormulasInATitleForTheListToDraw()
+    {
+        var diary = await ADiary([], APaper("On $E$"));
+
+        Assert.Equal([new("On "), new("$E$", Latex: "E")], Assert.Single(diary.Papers.Rows).Headline);
     }
 
     [Fact]
@@ -113,7 +121,7 @@ public class PapersViewModelShould : PaperTests
 
         Assert.Equal(
             [("Early", "p. 3"), ("Late", "p. 12"), ("Whole", "")],
-            diary.Papers.EntriesFromIt.Select(row => (row.Headline, row.Page)));
+            diary.Papers.EntriesFromIt.Select(row => (TextOf(row.Headline), row.Page)));
     }
 
     [Fact]
@@ -237,7 +245,7 @@ public class PapersViewModelShould : PaperTests
         await diary.Papers.ReadPdfAsync();
 
         Assert.Equal("/diary/papers/one.pdf", Opener.Opened);
-        Assert.Equal("Edge", diary.Reader?.Title);
+        Assert.Equal("Edge", TextOf(diary.Reader!.Title));
         Assert.Null(diary.Papers.Problem);
         Assert.Null(Files.OpenedFile);
     }

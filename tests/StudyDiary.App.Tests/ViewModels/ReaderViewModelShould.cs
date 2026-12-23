@@ -40,7 +40,7 @@ public class ReaderViewModelShould : PaperTests
 
         Assert.Same(Document, reader.Document);
         Assert.Equal(("1", "of 5"), (reader.TypedPage, reader.PageCountText));
-        Assert.Equal("Edge transport in thin films", reader.Title);
+        Assert.Equal("Edge transport in thin films", TextOf(reader.Title));
         Assert.True(reader.FitsWidth);
         Assert.False(reader.IsOpening);
         Assert.Null(reader.Problem);
@@ -463,7 +463,7 @@ public class ReaderViewModelShould : PaperTests
 
         reader.Place = new ReadingPlace(2);
 
-        Assert.Equal("One", Assert.Single(reader.EntriesFromThisPage).Headline);
+        Assert.Equal("One", TextOf(Assert.Single(reader.EntriesFromThisPage).Headline));
     }
 
     [Fact]
