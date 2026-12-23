@@ -37,8 +37,20 @@ public class GoldenProfileShould : IDisposable
 
     private void CopyTheProfileOf(string release)
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(GoldenFolder, release)))
-            File.Copy(file, Path.Combine(_folder, Path.GetFileName(file)));
+        var golden = Path.Combine(GoldenFolder, release);
+        foreach (var file in Directory.GetFiles(golden, "*", SearchOption.AllDirectories))
+        {
+            var copy = Path.Combine(_folder, Path.GetRelativePath(golden, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
+    }
+
+    // None before 0.11.0.
+    private static string[] ImagesOf(string release)
+    {
+        var folder = Path.Combine(GoldenFolder, release, "attachments");
+        return Directory.Exists(folder) ? Directory.GetFiles(folder) : [];
     }
 
     private async Task<IEntryStore> OpenAsync()
@@ -105,6 +117,28 @@ public class GoldenProfileShould : IDisposable
             AssertMatches(before[i], entries[i]);
             Assert.True(JsonNode.DeepEquals(
                 before[i]!["reviewHistory"], after[i]!["reviewHistory"]));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Releases))]
+    public async Task KeepEveryImageThroughItsFirstSave(string release)
+    {
+        CopyTheProfileOf(release);
+        var store = await OpenAsync();
+
+        await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
+
+        var entries = await store.GetAllAsync();
+        Assert.Equal(
+            ImagesOf(release).Select(Path.GetFileName).Order(),
+            entries.SelectMany(AttachmentName.In).Order());
+        foreach (var image in ImagesOf(release))
+        {
+            using var kept = new MemoryStream();
+            using (var file = store.Attachments.Open(Path.GetFileName(image))!)
+                file.CopyTo(kept);
+            Assert.Equal(File.ReadAllBytes(image), kept.ToArray());
         }
     }
 }
