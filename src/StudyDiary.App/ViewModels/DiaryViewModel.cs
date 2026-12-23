@@ -121,6 +121,9 @@ public sealed class DiaryViewModel : ViewModelBase
             DailyLog.NoticeChangedEntries();
             Papers.NoticeChangedEntries();
             LookBack.NoticeChangedEntries();
+            // It looks again by itself each time it is opened.
+            if (ShowsSearch)
+                Search.NoticeChangedEntries();
             OnPropertyChanged(nameof(EmptyPageText));
         };
     }
@@ -767,8 +770,6 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         Reader = null;
         Papers.NoticeChangedPlace();
-        if (ShowsSearch)
-            Search.NoticeChanges();
     }
 
     private void LeaveTheReaderFor(Entry entry)

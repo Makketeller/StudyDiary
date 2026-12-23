@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Papers;
 
@@ -214,6 +215,42 @@ public class DiaryViewModelSearchShould : PaperTests
         await diary.Search.SearchAsync();
 
         Assert.Equal(["Entries", "Papers"], diary.Search.Sections.Select(section => section.Heading));
+    }
+
+    // The search stays open behind a review and "Your data", and is not opened
+    // again after them.
+    [Fact]
+    public async Task FindAnEntryTaggedInAReviewMeanwhile()
+    {
+        var diary = await ADiary([AnEntry("Lenses", daysAgo: 1)]);
+        await SearchFor(diary, "#optics");
+        diary.StartReview();
+        diary.Session!.StartTagging();
+        diary.Session.Tagging!.Tags = "optics";
+        await diary.Session.Tagging.SaveAsync();
+
+        await diary.Search.SearchAsync();
+
+        Assert.StartsWith("Lenses", Rows(diary, 0).Single());
+    }
+
+    [Fact]
+    public async Task FindAnEntryThatCameBackMeanwhile()
+    {
+        Keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
+        Keeper.LostEntries.Add(new LostEntryOffer(AnEntry("Lenses"), Paper: null, () => Task.CompletedTask));
+        var diary = await ADiary([AnEntry("Films")]);
+        await SearchFor(diary, "lenses");
+        await diary.OpenYourDataAsync();
+        var yourData = diary.YourData!;
+        yourData.Copies.Selected = yourData.Copies.Rows[0];
+        await yourData.FindLostEntriesAsync();
+        yourData.SelectedLostEntry = yourData.LostEntries[0];
+        await yourData.BringBackAsync();
+
+        await diary.Search.SearchAsync();
+
+        Assert.StartsWith("[Lenses]", Rows(diary, 0).Single());
     }
 
     // The text inside papers
