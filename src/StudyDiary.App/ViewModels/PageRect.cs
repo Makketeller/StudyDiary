@@ -21,6 +21,8 @@ public readonly record struct PageRect(double Left, double Top, double Right, do
 
     public double Height => Bottom - Top;
 
+    public double CentreX => (Left + Right) / 2;
+
     public double CentreY => (Top + Bottom) / 2;
 
     /// <summary>The part between two corners, whichever they are.</summary>
@@ -29,6 +31,9 @@ public readonly record struct PageRect(double Left, double Top, double Right, do
 
     public bool Contains(PagePoint point) =>
         point.X >= Left && point.X <= Right && point.Y >= Top && point.Y <= Bottom;
+
+    public bool Overlaps(PageRect other) =>
+        Left < other.Right && other.Left < Right && Top < other.Bottom && other.Top < Bottom;
 
     public PageRect Union(PageRect other) => new(
         Math.Min(Left, other.Left), Math.Min(Top, other.Top),
@@ -41,6 +46,10 @@ public readonly record struct PageRect(double Left, double Top, double Right, do
         Math.Clamp(Left, 0, page.Width), Math.Clamp(Top, 0, page.Height),
         Math.Clamp(Right, 0, page.Width), Math.Clamp(Bottom, 0, page.Height));
 }
+
+/// <summary>A part of one of the pages.</summary>
+/// <param name="Page">Counted from 1.</param>
+public readonly record struct PagePart(int Page, PageRect Area);
 
 /// <summary>How large a page is, in points, the way it is shown.</summary>
 public readonly record struct PageSize(double Width, double Height);

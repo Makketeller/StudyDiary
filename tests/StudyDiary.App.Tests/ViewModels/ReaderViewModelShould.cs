@@ -39,7 +39,7 @@ public class ReaderViewModelShould : PaperTests
         var reader = await AReader();
 
         Assert.Same(Document, reader.Document);
-        Assert.Equal("Page 1 of 5", reader.PageText);
+        Assert.Equal(("1", "of 5"), (reader.TypedPage, reader.PageCountText));
         Assert.Equal("Edge transport in thin films", reader.Title);
         Assert.True(reader.FitsWidth);
         Assert.False(reader.IsOpening);
@@ -54,7 +54,7 @@ public class ReaderViewModelShould : PaperTests
         var reader = await AReader();
 
         Assert.Equal("This PDF can't be read here. It is damaged, or no PDF.", reader.Problem);
-        Assert.Equal("", reader.PageText);
+        Assert.Null(reader.Document);
         Assert.False(reader.IsOpening);
     }
 
@@ -150,6 +150,109 @@ public class ReaderViewModelShould : PaperTests
         reader.GoToPage(99);
 
         Assert.Equal([3, 1, 5], shown);
+    }
+
+    [Fact]
+    public async Task GoToThePageThatIsTyped()
+    {
+        var reader = await AReader();
+        var shown = new List<int>();
+        reader.Shown += (page, _) =>
+        {
+            shown.Add(page);
+            reader.Place = new ReadingPlace(page);
+        };
+
+        reader.TypedPage = "4";
+        reader.GoToTypedPage();
+        Assert.Equal([4], shown);
+        Assert.Equal("Back to page 1", reader.GoBackText);
+
+        reader.TypedPage = "four";
+        reader.GoToTypedPage();
+        reader.GoToTypedPage();
+        Assert.Equal([4], shown);
+        Assert.Equal("4", reader.TypedPage);
+    }
+
+    // A password
+
+    [Fact]
+    public async Task AskForThePasswordOfALockedPaper()
+    {
+        Opener.Password = "sesame";
+        var reader = await AReader();
+        Assert.True(reader.IsLocked);
+        Assert.Null(reader.PasswordProblem);
+
+        reader.Password = "wrong";
+        await reader.UnlockAsync();
+        Assert.True(reader.IsLocked);
+        Assert.Equal(("That isn't its password.", ""), (reader.PasswordProblem, reader.Password));
+
+        reader.Password = "sesame";
+        await reader.UnlockAsync();
+        Assert.False(reader.IsLocked);
+        Assert.Same(Document, reader.Document);
+        Assert.Equal("", reader.Password);
+    }
+
+    // Links and the table of contents
+
+    [Fact]
+    public async Task FollowALinkAndComeBack()
+    {
+        var reader = await AReader();
+        var jumps = new List<ReadingPlace>();
+        reader.Jumped += (place, _) =>
+        {
+            jumps.Add(place);
+            reader.Place = place;
+        };
+        var from = new ReadingPlace(2, 0.5, 1.5);
+        reader.Place = from;
+        Assert.False(reader.CanGoBack);
+
+        // Halfway down, less the room above it.
+        await reader.GoToAsync(new PdfPlace(4, 50, 400));
+        Assert.Equal(new ReadingPlace(4, 388 / 800.0, 1.5), jumps[^1]);
+        await reader.GoToAsync(new PdfPlace(5));
+        Assert.Equal(new ReadingPlace(5, 0, 1.5), jumps[^1]);
+
+        Assert.Equal("Back to page 4", reader.GoBackText);
+        reader.GoBack();
+        reader.GoBack();
+        Assert.Equal(from, reader.Place);
+        Assert.False(reader.CanGoBack);
+        reader.GoBack();
+        Assert.Equal(4, jumps.Count);
+    }
+
+    [Fact]
+    public async Task FollowNoLinkToAPageThatIsNotThere()
+    {
+        var reader = await AReader();
+
+        await reader.GoToAsync(new PdfPlace(6));
+
+        Assert.False(reader.CanGoBack);
+    }
+
+    [Fact]
+    public async Task OfferATableOfContentsOnlyWhenThePaperHasOne()
+    {
+        var reader = await AReader();
+        Assert.Null(reader.Outline);
+        reader.ToggleOutline();
+        Assert.False(reader.ShowsOutline);
+        await reader.CloseAsync();
+
+        Document.Outline = [new("Methods", 0, new PdfPlace(3))];
+        reader = await AReader();
+        reader.ToggleOutline();
+        Assert.True(reader.ShowsOutline);
+        reader.Place = new ReadingPlace(3);
+        Assert.True(Assert.Single(reader.Outline!.Rows).IsHere);
     }
 
     // Zoom
@@ -266,13 +369,48 @@ public class ReaderViewModelShould : PaperTests
         var page = new PageWriter().Lines(50, 100, "The edge of a film carries a cur¬", "rent that lasts.");
         var reader = await AReader();
 
-        reader.PickParagraph(2, page.Read(), page.IndexOf("lasts"));
+        await reader.PickAroundAsync(2, page.Read(), page.IndexOf("lasts"));
 
         var passage = reader.Writing.Passage!;
         Assert.Equal((2, "The edge of a film carries a current that lasts."), (passage.Page, passage.Text));
         Assert.Equal(2, passage.Marks.Length);
         Assert.Equal("Author 2024, p. 2", reader.Writing.SourceText);
-        Assert.Equal(new PageRect(46, 96, 219, 126), passage.Area);
+        Assert.Equal([new PagePart(2, new PageRect(46, 96, 219, 126))], passage.Areas);
+    }
+
+    [Fact]
+    public async Task FollowAParagraphToTheNextPage()
+    {
+        var first = new PageWriter().Lines(50, 700, "The edge of a film carries a current", "that the middle of it does not carry");
+        Document.Texts[2] = first.Read();
+        Document.Texts[3] = new PageWriter().Lines(50, 50, "at all, as was seen in many films and", "at every field.").Read();
+        var reader = await AReader();
+
+        await reader.PickAroundAsync(2, Document.Texts[2], first.IndexOf("edge"));
+
+        var passage = reader.Writing.Passage!;
+        Assert.Equal(
+            "The edge of a film carries a current that the middle of it does not carry at all, as was seen in many "
+            + "films and at every field.", passage.Text);
+        Assert.Equal(2, passage.Page);
+        Assert.Equal([2, 2, 3, 3], passage.Marks.Select(mark => mark.Page));
+        reader.Writing.UsePicture();
+        Assert.Equal([2, 3], Assert.Single(Document.CutOuts).Select(part => part.Page));
+    }
+
+    [Fact]
+    public async Task PickAWholeFormulaAsAPicture()
+    {
+        var page = new PageWriter()
+            .Line("The conductance of the film is", 50, 100)
+            .Line("G = 2e", 150, 130, isMath: true)
+            .Line("h", 170, 142, isMath: true);
+        var reader = await AReader();
+
+        await reader.PickAroundAsync(1, page.Read(), page.IndexOf("G"));
+
+        Assert.Null(reader.Writing.Passage!.Text);
+        Assert.Equal(new PageRect(146, 126, 184, 156), Assert.Single(reader.Writing.Passage.Areas).Area);
     }
 
     [Fact]
@@ -283,8 +421,8 @@ public class ReaderViewModelShould : PaperTests
         reader.PickArea(1, new PageRect(500, 700, 900, 900));
 
         Assert.Null(reader.Writing.Passage!.Text);
-        Assert.Equal(new PageRect(500, 700, 600, 800), reader.Writing.Passage.Area);
-        Assert.Equal([(1, new PageRect(500, 700, 600, 800))], Document.CutOuts);
+        Assert.Equal([new PagePart(1, new PageRect(500, 700, 600, 800))], reader.Writing.Passage.Areas);
+        Assert.Equal([new PagePart(1, new PageRect(500, 700, 600, 800))], Assert.Single(Document.CutOuts));
     }
 
     [Fact]

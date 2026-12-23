@@ -16,11 +16,11 @@ namespace StudyDiary.App;
 /// </summary>
 internal sealed class PaperOpener(AppSettings settings) : IPaperOpener
 {
-    public async Task<PdfOpening> OpenAsync(string file)
+    public async Task<PdfOpening> OpenAsync(string file, string? password = null)
     {
         try
         {
-            return await PdfiumDocument.OpenAsync(file);
+            return await PdfiumDocument.OpenAsync(file, password);
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {

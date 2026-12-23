@@ -9,7 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What came of opening a PDF: the document, or why there is none, in a sentence.
+/// What came of opening a PDF: the document, or why there is none.
 /// </summary>
 public abstract record PdfOpening
 {
@@ -19,5 +19,9 @@ public abstract record PdfOpening
 
     public sealed record Opened(IPdfDocument Document) : PdfOpening;
 
+    /// <summary>It needs a password, or another one than it was given.</summary>
+    public sealed record Locked : PdfOpening;
+
+    /// <param name="Reason">A sentence.</param>
     public sealed record Refused(string Reason) : PdfOpening;
 }

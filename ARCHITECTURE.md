@@ -1081,6 +1081,12 @@ up to one that is pushed in or follows one that ended early. It is geometry and 
 tested on pages made of a few lines. The tests of the engine write their own small PDFs, and so also show
 that the library works on each system they run on.
 
+**Three small classes stand around `PageText`.** `LineNumbers` takes a manuscript's numbers out of the
+letters before any line is made of them. `WholeParagraph` follows a paragraph to the next column or page
+and is handed a function that reads a page, so it needs no PDF in its tests. `OutlineViewModel` is the
+table of contents, which knows the place being read and marks its section. What is picked is a `Passage`
+with parts on one page or more, and `CutOutAsync` puts their pictures under each other.
+
 **The reader is one view model over the diary or a session.** `ReaderViewModel` holds the place, the zoom,
 what is looked for and what is picked. `DiaryViewModel` holds it as `Reader`, over what was there, which
 is why a review waits as it was. `PageLayout` is where every page lies at a zoom, and `PaperPages` is one

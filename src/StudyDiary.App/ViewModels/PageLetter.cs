@@ -17,8 +17,15 @@ namespace StudyDiary.App.ViewModels;
 /// <param name="BreaksWord">
 /// True for a hyphen at the end of a line with the rest of its word on the next.
 /// </param>
+/// <param name="IsMath">True for one from a font that only formulas use.</param>
+/// <param name="Ink">
+/// What is drawn, for a sign of a formula: its font can be many times as high.
+/// </param>
 public readonly record struct PageLetter(
-    char Character, PageRect Box, double Baseline, bool BreaksWord = false)
+    char Character, PageRect Box, double Baseline, bool BreaksWord = false, bool IsMath = false, PageRect? Ink = null)
 {
+    /// <summary>The part of the page it takes up.</summary>
+    public PageRect Reach => Ink ?? Box;
+
     public bool HasPlace => Box.Width > 0 && Box.Height > 0;
 }

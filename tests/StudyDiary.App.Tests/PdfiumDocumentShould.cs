@@ -105,7 +105,7 @@ public sealed class PdfiumDocumentShould : IDisposable
         using var document = await ADocument(ASquare);
 
         var png = await document.CutOutAsync(
-            1, new PageRect(40, 40, 160, 100), TestContext.Current.CancellationToken);
+            [new(1, new PageRect(40, 40, 160, 100))], TestContext.Current.CancellationToken);
 
         using var picture = SKBitmap.Decode(png);
         Assert.Equal((600, 300), (picture.Width, picture.Height));
@@ -113,6 +113,118 @@ public sealed class PdfiumDocumentShould : IDisposable
         Assert.Equal(SKColors.Black, picture.GetPixel(300, 200));
         // 120 points are 160 units on a screen, and it is shown a quarter larger.
         Assert.Equal(200, PngPicture.WidthOf(png)!.Value, tolerance: 0.1);
+    }
+
+    [Fact]
+    public async Task PutThePartsOfAPictureUnderEachOther()
+    {
+        using var document = await ADocument(ASquare, ASquare);
+
+        var png = await document.CutOutAsync(
+            [new(1, new PageRect(40, 40, 160, 100)), new(2, new PageRect(60, 60, 100, 80))],
+            TestContext.Current.CancellationToken);
+
+        using var picture = SKBitmap.Decode(png);
+        Assert.Equal((600, 400), (picture.Width, picture.Height));
+        Assert.Equal(SKColors.White, picture.GetPixel(20, 20));
+        Assert.Equal(SKColors.Black, picture.GetPixel(100, 350));
+        Assert.Equal(SKColors.White, picture.GetPixel(300, 350)); // beside the narrower one
+    }
+
+    // Links and contents
+
+    private static string Link(string where, string to) =>
+        $"<< /Type /Annot /Subtype /Link /Rect [{where}] {to} >>";
+
+    [Fact]
+    public async Task ReadWhereTheLinksOfAPageLead()
+    {
+        var second = SmallPdf.NumberOf(2);
+        using var document = await ADocument(
+            SmallPdf.Text("A page") with
+            {
+                more = "/Annots ["
+                    + Link("50 300 80 310", $"/Dest [{second} 0 R /XYZ 40 380 null]")
+                    + Link("50 280 80 290", $"/A << /S /GoTo /D [{second} 0 R /FitH 200] >>")
+                    + Link("50 260 80 270", $"/Dest [{second} 0 R /Fit]")
+                    + Link("50 240 80 250", "/A << /S /URI /URI (https://example.org/a) >>")
+                    + Link("50 220 80 230", "/A << /S /URI /URI (file:///etc/passwd) >>")
+                    + Link("50 200 80 210", "/A << /S /Launch /F (run.exe) >>")
+                    + "]",
+            },
+            SmallPdf.Text("Two"));
+
+        var links = await document.ReadLinksAsync(1, TestContext.Current.CancellationToken);
+
+        // The last two would open a file or start a program.
+        Assert.Equal(
+            [
+                new PdfPlace(2, 40, 380), new PdfPlace(2, 0, 200), new PdfPlace(2), null,
+            ],
+            links.Select(link => link.To));
+        Assert.Equal("https://example.org/a", links[3].Address?.ToString());
+        Assert.True(links[0].Area.Contains(new PagePoint(60, 95)));
+        Assert.Equal(
+            new PagePoint(40, 20), await document.LocateAsync(links[0].To!, TestContext.Current.CancellationToken));
+        Assert.Null(await document.LocateAsync(links[2].To!, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task MakeALinkOfAnAddressThatIsOnlyWrittenOut()
+    {
+        using var document = await ADocument(SmallPdf.Text("See https://example.org/data for more."));
+
+        var link = Assert.Single(await document.ReadLinksAsync(1, TestContext.Current.CancellationToken));
+
+        Assert.Equal("https://example.org/data", link.Address?.ToString());
+        Assert.InRange(link.Area.Left, 65, 80);
+        Assert.InRange(link.Area.CentreY, 50, 62);
+    }
+
+    [Fact]
+    public async Task ReadTheTableOfContents()
+    {
+        // Objects 8 to 11 come after two pages.
+        var pdf = SmallPdf.Write(
+            [SmallPdf.Text("One"), SmallPdf.Text("Two")], "/Outlines 8 0 R",
+            "<< /First 9 0 R /Last 11 0 R >>",
+            $"<< /Title (Methods) /Parent 8 0 R /Next 11 0 R /First 10 0 R /Last 10 0 R /Dest [{SmallPdf.NumberOf(1)} 0 R /XYZ 0 300 null] >>",
+            $"<< /Title <FEFF004B00FC0068006C0065006E> /Parent 9 0 R /Dest [{SmallPdf.NumberOf(2)} 0 R /Fit] >>",
+            // Its next one is the first: a broken PDF can go round in circles.
+            "<< /Title (Nowhere) /Parent 8 0 R /Next 9 0 R >>");
+        using var document = Assert.IsType<PdfOpening.Opened>(await OpenAsync(pdf)).Document;
+
+        Assert.Equal(
+            [
+                new OutlineItem("Methods", 0, new PdfPlace(1, 0, 300)),
+                new OutlineItem("Kühlen", 1, new PdfPlace(2)),
+                new OutlineItem("Nowhere", 0, null),
+            ],
+            await document.ReadOutlineAsync(TestContext.Current.CancellationToken));
+    }
+
+    // A password
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("wrong")]
+    public async Task StayLockedWithoutTheRightPassword(string? password)
+    {
+        await File.WriteAllBytesAsync(_file, LockedPdf.Content, TestContext.Current.CancellationToken);
+
+        Assert.IsType<PdfOpening.Locked>(await PdfiumDocument.OpenAsync(_file, password));
+    }
+
+    [Fact]
+    public async Task OpenWithItsPassword()
+    {
+        await File.WriteAllBytesAsync(_file, LockedPdf.Content, TestContext.Current.CancellationToken);
+
+        using var document = Assert.IsType<PdfOpening.Opened>(
+            await PdfiumDocument.OpenAsync(_file, LockedPdf.Password)).Document;
+
+        Assert.Single((await ReadAsync(document)).Find("Behind the lock"));
     }
 
     [Fact]

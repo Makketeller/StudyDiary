@@ -295,6 +295,17 @@ public class DiaryViewModelSearchShould : PaperTests
     }
 
     [Fact]
+    public async Task NameAPaperThatIsLocked()
+    {
+        var (diary, _) = await ADiaryWithEverything();
+        Opener.Password = "secret";
+
+        await SearchFor(diary, "transport");
+
+        Assert.Contains("its PDF is locked with a password", diary.Search.UnreadText);
+    }
+
+    [Fact]
     public async Task TryAgainAPaperThatCameBack()
     {
         var (diary, store) = await ADiaryWithEverything();
