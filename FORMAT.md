@@ -53,6 +53,11 @@ Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and th
 the square brackets is what the user knows it by, which is only shown. Any other name or address
 there is not looked up, and appears as typed. Before `schemaVersion` 11 every image did.
 
+`![phase diagram.png](a3f2c9d1b07e.png "hidden: 12.5 30 20 8, 40 50 10 5")` is an image with two parts
+that review covers until the answer shows. Each is left, top, width and height, in percent of the
+image's width and height, counted from its top left corner. From `schemaVersion` 18 on; before that,
+and with any other words there, the quotes held a caption the app does not show.
+
 ### `source`
 
 | Key | Value |

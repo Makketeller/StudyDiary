@@ -1018,6 +1018,18 @@ photos would lie on their side. `AttachedImage` reads its file on another thread
 screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
 to.
 
+**Hidden parts of a figure are text, read into a value.** They stand in the image's markdown title, as
+FORMAT.md describes. `HiddenPart` is one of them in percent of the figure, `HiddenPartsText` reads and
+writes them, and `ImagePart` carries them to the view. Neither Domain nor the scheduler can know of them,
+because to both they are part of a string. `Formatting.HideParts` writes them into a text and changes
+nothing else in it, which needs to know where markdown thinks the image ends: `MarkdownReader.ImagesIn`.
+
+**Drawing the boxes is a view model that knows percent and no pixels.** `HidingViewModel` is told where the
+mouse is pressed, dragged and released, and decides whether that draws, moves or pulls a corner, so all
+of it is tested without a window. `HidingCanvas` turns pixels into percent and draws. The sheet and the
+reader both hold one as `Hiding`, from the writing base. `CoveredPicture` puts the covers on in review.
+Which are lifted is the view's alone, since nothing is decided by it.
+
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
 and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
 is only text.

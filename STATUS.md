@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1949 green · **Repo:** 439 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 and 0.18.0 built · **Tests:** 2007 green · **Repo:** 443 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the search (0.15.0) in ROADMAP.
+- 0.18.0's golden profile, holding a figure with parts hidden.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
@@ -57,6 +58,11 @@ the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
+**The parts of a figure can only be hidden with the mouse.** With the keyboard alone, the numbers can be
+typed after the image's name.
+
+**An image whose name stands elsewhere in the text,** as `![label][1]`, has its parts hidden by hand too.
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
@@ -83,6 +89,16 @@ names it.
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
 ## Decided this session
+
+**0.18.0** (2026-12-23, built on 0.15.0 and released after 0.16.0 and 0.17.0, which are not in it yet)
+hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
+  written in the entry's text.
+- **One entry, one ladder** (DESIGN §2) holds as it was written.
+- **A figure with parts hidden is a question by itself,** also from a paper.
+- **`schemaVersion` is 18,** the numbers between being for 0.16.0 and 0.17.0.
+- **Tried on screen on Linux.** On Windows only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
