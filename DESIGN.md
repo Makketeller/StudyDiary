@@ -922,6 +922,7 @@ markdown syntax gives the Word gesture (select, click **B**) with none of that �
 
 The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
 Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
+It stands above the question and the answer, because it works on both: on the one written in last.
 
 ### How an entry's markdown is read (DECIDED)
 
@@ -991,7 +992,8 @@ Settled on mockups before any of it was built. Which release brings which part i
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
-  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it. A new entry
+  the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
+  and the line between it and the answer can be dragged. The diary stays visible, dimmed, behind it. A new entry
   that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
