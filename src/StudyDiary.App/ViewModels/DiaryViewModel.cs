@@ -35,6 +35,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Entry? _selectedEntry;
     private Entry? _entryToDelete;
     private SessionViewModel? _session;
+    private readonly SymbolsViewModel _symbols = new();
     private WritingViewModel? _writing;
     private PracticeStartViewModel? _practiceStart;
     private TaggingViewModel? _tagging;
@@ -65,7 +66,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _newEntry = new NewEntryViewModel(
-            store, clock, added: ShowNewEntry, closed: () => Writing = null);
+            store, clock, _symbols, added: ShowNewEntry, closed: () => Writing = null);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
         Filter = new FilterViewModel(clock, changed: ShowWhatMatches);
@@ -373,7 +374,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entry = SelectedEntry
             ?? throw new InvalidOperationException("No entry is selected to edit.");
 
-        Writing = new EditViewModel(entry, _store, _clock, finished: () => FinishEdit(entry));
+        Writing = new EditViewModel(entry, _store, _clock, _symbols, finished: () => FinishEdit(entry));
     }
 
     private void FinishEdit(Entry entry)
