@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.7.0 released, 0.8.0 built · **Tests:** 838 green · **Repo:** 329 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 built · **Tests:** 1324 green · **Repo:** 347 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after LaTeX and chemistry (0.8.0) in ROADMAP.
-- 0.8.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+- Everything after the symbol panel (0.9.0) in ROADMAP.
+- 0.9.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code
@@ -39,6 +39,12 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 **A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
 belongs on lines of its own, where it scrolls.
 
+**A title cut short in the list does not always end in "…".** Avalonia 12.1.0 leaves it
+out when the second line is clearly shorter than the first (`TextLayout`, its source).
+
+**The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
+is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
@@ -55,6 +61,15 @@ its line as a string.
 - **An unnamed language is never guessed,** and one the app does not know is plain.
 - **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
+**0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
+ARCHITECTURE §6:
+
+- **A panel at the side of the sheet,** as in the mockups, opened by a button or Ctrl+M.
+- **Tab goes from blank to blank** and then out of the formula.
+- **RaTeX drops the last row of a matrix whose last place is empty.** `FormulaReader` works around it.
+- **The diary's list draws formulas,** and the line beside it can be dragged. The width lasts until the
+  app closes.
+
 **0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §3 and §6:
 
@@ -63,7 +78,7 @@ in ARCHITECTURE §3 and §6:
 - **The preview stands beside the text** at all times, and the sheet is wider for it. The line
   between them can be dragged.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
-- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
+- **In the diary's list a formula is its LaTeX** (until 0.9.0).
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -144,8 +159,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.8.0 and release it,** on Windows too: its formula library has never run on a Windows
-without Visual C++ installed. Then 0.9.0 (ROADMAP).
+**Try 0.9.0 and release it** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+a Windows without Visual C++ installed.
 
 Open, not blocking:
 

@@ -77,7 +77,11 @@ internal static class FormulaMarkdown
             if (marks == 1 && (char.IsWhiteSpace(latex[0]) || char.IsWhiteSpace(latex[^1]) || char.IsAsciiDigit(next)))
                 return false;
 
-            processor.Inline = new Within(latex.Trim(), text[start..after]);
+            var place = processor.GetSourcePosition(start);
+            processor.Inline = new Within(latex.Trim(), text[start..after])
+            {
+                Span = new SourceSpan(place, place + after - start - 1),
+            };
             slice.Start = after;
             return true;
         }

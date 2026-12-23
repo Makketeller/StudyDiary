@@ -22,8 +22,8 @@ public sealed class EditViewModel : WritingViewModel
     private readonly TimeProvider _clock;
     private readonly Action _finished;
 
-    internal EditViewModel(Entry entry, IEntryStore store, TimeProvider clock, Action finished)
-        : base(entry.Title, entry.Body, TagText.Write(entry.Tags))
+    internal EditViewModel(Entry entry, IEntryStore store, TimeProvider clock, SymbolsViewModel symbols, Action finished)
+        : base(entry.Title, entry.Body, TagText.Write(entry.Tags), symbols)
     {
         _entry = entry;
         _store = store;
