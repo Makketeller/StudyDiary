@@ -279,6 +279,20 @@ public class DiaryViewModelSearchShould : PaperTests
     }
 
     [Fact]
+    public async Task DrawTheFormulasInWhatWasFound()
+    {
+        var titled = AnEntry("What is $E$?", body: "The energy.");
+        var untitled = AnEntry("", body: "Here $p$ counts.\n\nSo does the energy.");
+        var diary = await ADiary(new InMemoryEntryStore([titled, untitled]));
+
+        await SearchFor(diary, "energy");
+
+        Assert.Equal(
+            ["E", "p"],
+            diary.Search.Sections.Single().Rows.SelectMany(row => row.Title).Select(piece => piece.Latex).OfType<string>().Order());
+    }
+
+    [Fact]
     public async Task NameThePapersItCannotSearchInside()
     {
         var scan = APaper("A scan", pdf: new PdfFile("scan.pdf", "scan.pdf"));

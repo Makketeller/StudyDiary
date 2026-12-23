@@ -63,7 +63,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
 
     /// <summary>Such as "Author 2024, p. 3".</summary>
     public string SourceText =>
-        Passage is null ? "" : $"{MarkdownReader.FirstLine(_paper.ShortName)}, p. {Passage.Page}";
+        Passage is null ? "" : $"{MarkdownReader.PlainFirstLine(_paper.ShortName)}, p. {Passage.Page}";
 
     /// <summary>
     /// Takes up a passage in place of the one before. The words typed so far

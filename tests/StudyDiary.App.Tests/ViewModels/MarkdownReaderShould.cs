@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 
+using System.Collections.Immutable;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Tests.ViewModels;
@@ -198,7 +199,7 @@ public class MarkdownReaderShould
 
         Assert.Equal("Next", Assert.IsType<HeadingPart>(parts[^2]).Pieces[0].Text);
         Assert.Equal("y", Assert.IsType<FormulaPart>(parts[^1]).Latex);
-        Assert.Contains("$$", string.Concat(MarkdownReader.PlainLines(unfinished)));
+        Assert.Contains("$$", string.Concat(MarkdownReader.Lines(unfinished).Select(TextOf)));
     }
 
     [Theory]
@@ -219,8 +220,34 @@ public class MarkdownReaderShould
     {
         Assert.Equal(
             ["Why", "a bold word", "one", "two", "x = 1"],
-            MarkdownReader.PlainLines("# Why\n\na **bold** word\n\n- one\n- [two](https://example.org)\n\n---\n```\nx = 1\n```"));
+            MarkdownReader.Lines("# Why\n\na **bold** word\n\n- one\n- [two](https://example.org)\n\n---\n```\nx = 1\n```").Select(TextOf));
     }
+
+    [Fact]
+    public void KeepTheFormulasAndStylesInALine()
+    {
+        var line = Assert.Single(MarkdownReader.Lines("  *For* $T \\ll T_F$ \n \n"));
+
+        Assert.Equal(
+            [new("For", TextStyle.Italic), new(" "), new("$T \\ll T_F$", Latex: "T \\ll T_F")], line);
+    }
+
+    [Fact]
+    public void GiveAFormulaOnItsOwnALineOfItsOwn()
+    {
+        var lines = MarkdownReader.Lines("before\n\n$$\nx\n+ y\n$$\n\nafter").ToList();
+
+        Assert.Equal(["before", "$$ x + y $$", "after"], lines.Select(TextOf));
+        Assert.Equal("x\n+ y", Assert.Single(lines[1]).Latex);
+    }
+
+    [Theory]
+    [InlineData("# On $E$\nmore", "On $E$")]
+    [InlineData("---", "---")]
+    public void GiveTheFirstLineInPlainWords(string text, string line) =>
+        Assert.Equal(line, MarkdownReader.PlainFirstLine(text));
+
+    private static string TextOf(ImmutableArray<TextPiece> line) => string.Concat(line.Select(piece => piece.Text));
 
     // What the preview keeps while something else is being typed.
     [Theory]
@@ -283,15 +310,15 @@ public class MarkdownReaderShould
 
     [Fact]
     public void LeaveImagesOutOfTheLinesWhenThereIsAFormula() =>
-        Assert.Equal(["E = mc^2"], MarkdownReader.PlainLines($"![plot.png]({Image})\n\n$$E = mc^2$$"));
+        Assert.Equal(["$$E = mc^2$$"], MarkdownReader.Lines($"![plot.png]({Image})\n\n$$E = mc^2$$").Select(TextOf));
 
     [Fact]
     public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
-        Assert.Equal(["What is this?"], MarkdownReader.PlainLines($"What is this?\n![plot.png]({Image})"));
+        Assert.Equal(["What is this?"], MarkdownReader.Lines($"What is this?\n![plot.png]({Image})").Select(TextOf));
 
     [Fact]
     public void ListOnlyImagesByTheirLabels() =>
-        Assert.Equal(["plot.png", "Image"], MarkdownReader.PlainLines($"![plot.png]({Image})\n![]({Image})"));
+        Assert.Equal(["plot.png", "Image"], MarkdownReader.Lines($"![plot.png]({Image})\n![]({Image})").Select(TextOf));
 
     [Fact]
     public void ReadWhichPartsOfAnImageAreHidden()

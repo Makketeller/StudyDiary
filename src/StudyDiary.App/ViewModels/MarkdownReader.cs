@@ -123,39 +123,58 @@ public static class MarkdownReader
         Read(text).SelectMany(WithPartsInside).Any(part => part switch
         {
             ImagePart image => image.Hidden.Length == 0,
-            ProsePart prose => !string.IsNullOrWhiteSpace(PlainText(prose)),
+            ProsePart prose => prose.Pieces.Any(piece => !string.IsNullOrWhiteSpace(piece.Text)),
             _ => true,
         });
 
     /// <summary>
-    /// The lines that have words on them, without the marks: what the diary's
-    /// list shows of an entry. Images are named only when there are no words.
+    /// The lines that have something on them, without the marks that make them
+    /// a heading or a list: what the diary's list shows of an entry. Images are
+    /// named only when there is nothing else.
     /// </summary>
-    public static IEnumerable<string> PlainLines(string body)
+    public static IEnumerable<ImmutableArray<TextPiece>> Lines(string body)
     {
         var parts = Read(body).SelectMany(WithPartsInside).ToList();
-        var lines = parts.Select(PlainText)
-            .SelectMany(text => text.Split(
-                '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .ToList();
+        var lines = parts.Select(PiecesOf).SelectMany(LinesOf).ToList();
 
-        return lines.Count > 0 ? lines : parts.OfType<ImagePart>().Select(image => image.Label);
+        return lines.Count > 0
+            ? lines
+            : parts.OfType<ImagePart>().Select(image => ImmutableArray.Create(new TextPiece(image.Label)));
     }
 
     /// <summary>
     /// Everything there is to read in a text, without the marks: what a search
-    /// goes through. Images are there by name.
+    /// goes through. Images are there by name, and formulas as typed.
     /// </summary>
-    public static string PlainWords(string body) => string.Join('\n', Read(body)
-        .SelectMany(WithPartsInside)
-        .Select(part => part is ImagePart image ? image.Label : PlainText(part))
-        .Where(text => text.Length > 0));
+    public static ImmutableArray<TextPiece> AllWords(string body)
+    {
+        var words = ImmutableArray.CreateBuilder<TextPiece>();
+        foreach (var part in Read(body).SelectMany(WithPartsInside))
+        {
+            var pieces = part is ImagePart image ? [new TextPiece(image.Label)] : PiecesOf(part);
+            if (pieces.All(piece => piece.Text.Length == 0))
+                continue;
+
+            if (words.Count > 0)
+                words.Add(new TextPiece("\n"));
+            words.AddRange(pieces);
+        }
+
+        return words.ToImmutable();
+    }
 
     /// <summary>
-    /// The first line of a text in plain words, for a list. A text that is
-    /// only marks, such as "---", has none and is given as typed.
+    /// The first line of a text, for a list. A text that is only marks, such
+    /// as "---", has none and is given as typed.
     /// </summary>
-    public static string FirstLine(string body) => PlainLines(body).FirstOrDefault() ?? body.Trim();
+    public static ImmutableArray<TextPiece> FirstLine(string body) =>
+        Lines(body).FirstOrDefault([new TextPiece(body.Trim())]);
+
+    /// <summary>
+    /// The same where only plain words fit. A formula is as typed.
+    /// </summary>
+    public static string PlainFirstLine(string body) =>
+        string.Concat(FirstLine(body).Select(piece => piece.Text));
 
     private static IEnumerable<TextBlockPart> WithPartsInside(TextBlockPart part) => part switch
     {
@@ -164,17 +183,57 @@ public static class MarkdownReader
         _ => [part],
     };
 
-    private static string PlainText(TextBlockPart part) => part switch
+    // A formula on lines of its own becomes one within a line.
+    private static ImmutableArray<TextPiece> PiecesOf(TextBlockPart part) => part switch
     {
-        ProsePart prose => PlainText(prose.Pieces),
-        HeadingPart heading => PlainText(heading.Pieces),
-        CodePart code => code.Code,
-        FormulaPart formula => formula.Latex,
-        _ => "",
+        ProsePart prose => prose.Pieces,
+        HeadingPart heading => heading.Pieces,
+        CodePart code => [new TextPiece(code.Code, TextStyle.Code)],
+        FormulaPart formula => [new TextPiece(formula.Typed.ReplaceLineEndings(" "), Latex: formula.Latex)],
+        _ => [],
     };
 
-    private static string PlainText(ImmutableArray<TextPiece> pieces) =>
-        string.Concat(pieces.Select(piece => piece.Text));
+    private static IEnumerable<ImmutableArray<TextPiece>> LinesOf(ImmutableArray<TextPiece> pieces)
+    {
+        var line = new List<TextPiece>();
+        foreach (var piece in pieces)
+        {
+            if (piece.Latex is not null)
+            {
+                line.Add(piece);
+                continue;
+            }
+
+            var texts = piece.Text.Split('\n');
+            line.Add(piece with { Text = texts[0] });
+            foreach (var text in texts.Skip(1))
+            {
+                if (Trimmed(line) is { Length: > 0 } ended)
+                    yield return ended;
+                line = [piece with { Text = text }];
+            }
+        }
+
+        if (Trimmed(line) is { Length: > 0 } last)
+            yield return last;
+    }
+
+    // Without the spaces at either end, which may be pieces of their own.
+    private static ImmutableArray<TextPiece> Trimmed(List<TextPiece> line)
+    {
+        var first = line.FindIndex(HasSomething);
+        if (first < 0)
+            return [];
+
+        var last = line.FindLastIndex(HasSomething);
+        if (line[first].Latex is null)
+            line[first] = line[first] with { Text = line[first].Text.TrimStart() };
+        if (line[last].Latex is null)
+            line[last] = line[last] with { Text = line[last].Text.TrimEnd() };
+        return [.. line[first..(last + 1)].Where(piece => piece.Text.Length > 0)];
+
+        static bool HasSomething(TextPiece piece) => !string.IsNullOrWhiteSpace(piece.Text);
+    }
 
     // One reading of one body, which it keeps to show parts of it as typed.
     private sealed class Reading(string body)
@@ -237,7 +296,7 @@ public static class MarkdownReader
             void EndWords()
             {
                 // The line breaks beside an image are the image's own.
-                var trimmed = Trimmed(pieces);
+                var trimmed = Trimmed([.. pieces]);
                 if (trimmed.Length > 0)
                     parts.Add(around(trimmed));
                 pieces.Clear();
@@ -316,26 +375,6 @@ public static class MarkdownReader
                 else
                     pieces.Add(new TextPiece(text, style, address));
             }
-        }
-
-        private static ImmutableArray<TextPiece> Trimmed(IEnumerable<TextPiece> pieces)
-        {
-            var words = pieces.ToList();
-            while (words.Count > 0 && words[0].Text.TrimStart() is var start && start != words[0].Text)
-            {
-                words[0] = words[0] with { Text = start };
-                if (start == "")
-                    words.RemoveAt(0);
-            }
-
-            while (words.Count > 0 && words[^1].Text.TrimEnd() is var end && end != words[^1].Text)
-            {
-                words[^1] = words[^1] with { Text = end };
-                if (end == "")
-                    words.RemoveAt(words.Count - 1);
-            }
-
-            return [.. words];
         }
 
         private static string LabelOf(LinkInline image)

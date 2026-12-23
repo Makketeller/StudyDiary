@@ -14,7 +14,7 @@ using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
-/// <summary>Some text with the found words in it lit up.</summary>
+/// <summary>Some text with the found words in it lit up, and its formulas drawn.</summary>
 public sealed class SnippetText : TextBlock
 {
     public static readonly StyledProperty<ImmutableArray<SnippetPiece>> PiecesProperty =
@@ -36,12 +36,18 @@ public sealed class SnippetText : TextBlock
             return;
 
         Inlines!.Clear();
-        foreach (var piece in Pieces)
-        {
-            var run = new Run(piece.Text);
-            if (piece.IsFound)
-                run.Classes.Add("found");
-            Inlines.Add(run);
-        }
+        Inlines.AddRange(Pieces.Select(Drawn));
+        Classes.Set("formulas", Inlines.OfType<InlineUIContainer>().Any());
+    }
+
+    private static Inline Drawn(SnippetPiece piece)
+    {
+        if (piece.Latex is not null)
+            return ListLine.Drawn(new TextPiece(piece.Text, Latex: piece.Latex));
+
+        var run = new Run(piece.Text);
+        if (piece.IsFound)
+            run.Classes.Add("found");
+        return run;
     }
 }

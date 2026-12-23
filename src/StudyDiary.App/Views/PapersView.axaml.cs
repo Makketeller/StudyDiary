@@ -23,6 +23,7 @@ public partial class PapersView : UserControl
     public PapersView()
     {
         InitializeComponent();
+        DiaryView.KeepPageInSight(Panes);
         CopyButton.Content = CopyText;
         _copied.Tick += (_, _) =>
         {

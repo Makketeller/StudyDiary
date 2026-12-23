@@ -70,7 +70,7 @@ public sealed class ReaderViewModel : ViewModelBase
     public Paper Paper { get; }
 
     /// <summary>The title in one line.</summary>
-    public string Title => MarkdownReader.FirstLine(Paper.Title);
+    public ImmutableArray<TextPiece> Title => MarkdownReader.FirstLine(Paper.Title);
 
     /// <summary>Where closing it leads, on the button that does.</summary>
     public string BackText => _actions.BackText;
