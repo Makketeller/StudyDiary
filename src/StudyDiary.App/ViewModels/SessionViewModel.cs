@@ -117,6 +117,8 @@ public abstract class SessionViewModel : ViewModelBase
 
     private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
 
+    public IAttachments Attachments => Store.Attachments;
+
     public string Answer => CurrentEntry?.Body ?? "";
 
     /// <summary>Shown with the answer: before it, a tag is a hint (DESIGN §10).</summary>

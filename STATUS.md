@@ -1,9 +1,11 @@
-**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.12.0 built · **Tests:** 1455 green · **Repo:** 384 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.10.0 released, 0.11.0 and 0.12.0 built · **Tests:** 1542 green · **Repo:** 405 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after coloured code (0.10.0) in ROADMAP, except the daily log (0.12.0).
+- Everything after the daily log (0.12.0) in ROADMAP.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
+- 0.11.0's golden profile, with an image in it, saved in `tests/StudyDiary.Data.Tests/Golden/` when it
+  is released.
 
 ## Known defects in committed code
 
@@ -46,6 +48,11 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
+the square brackets can be changed by hand.
+
+**An animated GIF shows its first picture only.**
+
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
@@ -55,13 +62,21 @@ for posts.
 
 ## Decided this session
 
-**0.12.0** (2026-12-23, built ahead of 0.11.0 and released after it) adds the daily log. The
-rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
+**0.12.0** (2026-12-23) adds the daily log. The rules are in DESIGN §7 and §8, and how it is built is
+in ARCHITECTURE §6:
 
 - **A post has no title,** and belongs to the day its sheet was opened.
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 10 to 11,** though no key is new: an older version would back up without the images.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
 **0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
 §10, and how it is built is in ARCHITECTURE §6:

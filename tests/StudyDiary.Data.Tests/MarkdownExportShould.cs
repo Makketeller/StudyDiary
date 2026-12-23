@@ -16,12 +16,14 @@ public class MarkdownExportShould : IDisposable
 
     public void Dispose() => _profile.Dispose();
 
+    private AttachmentFolder Attachments => new(_profile.Folder);
+
     private static Entry Titled(string title, string body = "A body.") =>
         Entry.Create(title, body, new DateOnly(2026, 12, 22), TestProfile.Start);
 
     private async Task<string[]> ExportedNamesAsync(params Entry[] entries)
     {
-        var folder = await MarkdownExport.WriteAsync(_profile.Chosen, entries, _profile.Clock);
+        var folder = await MarkdownExport.WriteAsync(_profile.Chosen, entries, Attachments, _profile.Clock);
         return [.. Directory.GetFiles(folder).Select(path => Path.GetFileName(path)).Order()];
     }
 
@@ -58,6 +60,12 @@ public class MarkdownExportShould : IDisposable
         Assert.Equal("2026-12-22 Only a body", MarkdownExport.NameFor(Titled("", "Only a body")));
 
     [Fact]
+    public void NameAFileByTheLabelOfAnImage() =>
+        Assert.Equal(
+            "2026-12-22 What is plot.png",
+            MarkdownExport.NameFor(Titled("What is ![plot.png](a3f2c9d1b07e.png)")));
+
+    [Fact]
     public void ShortenALongNameWithoutSplittingACharacter()
     {
         var name = MarkdownExport.NameFor(Titled(new string('a', 59) + "😀 and more"));
@@ -75,8 +83,8 @@ public class MarkdownExportShould : IDisposable
     [Fact]
     public async Task WriteEachExportToANewFolder()
     {
-        var first = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("One")], _profile.Clock);
-        var second = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("Two")], _profile.Clock);
+        var first = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("One")], Attachments, _profile.Clock);
+        var second = await MarkdownExport.WriteAsync(_profile.Chosen, [Titled("Two")], Attachments, _profile.Clock);
 
         Assert.NotEqual(first, second);
         Assert.Single(Directory.GetFiles(first));
@@ -103,13 +111,35 @@ public class MarkdownExportShould : IDisposable
         Assert.EndsWith("Phonons.md", Assert.Single(Directory.GetFiles(folder)));
     }
 
+    // Beside the text, where the name in it finds them.
+    [Fact]
+    public async Task PutTheImagesOfAnEntryBesideItsText()
+    {
+        var (used, unused) = (await _profile.AddImageAsync(), await _profile.AddImageAsync());
+        const string missing = "a3f2c9d1b07e.png";
+        var entry = Titled("Phonons", $"![plot]({used})\n![gone]({missing})\n![again]({used})");
+
+        var names = await ExportedNamesAsync(entry);
+
+        Assert.Equal(new[] { "2026-12-22 Phonons.md", used }.Order(), names);
+        Assert.DoesNotContain(unused, names);
+    }
+
+    [Fact]
+    public async Task FindTheImagesOfATitleToo()
+    {
+        var image = await _profile.AddImageAsync();
+
+        Assert.Contains(image, await ExportedNamesAsync(Titled($"What is this? ![plot]({image})")));
+    }
+
     [Fact]
     public async Task NotCreateAMissingFolder()
     {
         var missing = Path.Combine(_profile.Chosen, "stick");
 
         await Assert.ThrowsAsync<DirectoryNotFoundException>(
-            () => MarkdownExport.WriteAsync(missing, [Titled("One")], _profile.Clock));
+            () => MarkdownExport.WriteAsync(missing, [Titled("One")], Attachments, _profile.Clock));
 
         Assert.False(Directory.Exists(missing));
     }

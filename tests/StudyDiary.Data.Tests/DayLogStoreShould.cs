@@ -194,6 +194,18 @@ public class DayLogStoreShould : IDisposable
     }
 
     [Fact]
+    public async Task ExportTheImagesOfThePosts()
+    {
+        var store = await _profile.CreateAsync();
+        var image = await _profile.AddImageAsync();
+        await store.AddDayLogAsync(APost($"![plot.png]({image})"));
+
+        var folder = await store.ExportLogAsync(_profile.Chosen);
+
+        Assert.Equal(TestProfile.AnImage(), File.ReadAllBytes(Path.Combine(folder, image)));
+    }
+
+    [Fact]
     public async Task LeaveTheLogOutOfTheExportedEntries()
     {
         var store = await _profile.CreateWithAsync("Phonons");

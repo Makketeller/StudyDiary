@@ -23,7 +23,7 @@
   base `Control`, obsolete APIs removed. **Ignore Avalonia-11-era tutorials.**
 - **Persistence: JSON via `System.Text.Json`** — in the BCL, so no dependency. **Two files per
   profile**, a plaintext `profile.json` header and a `payload.json` blob, plus an `attachments/`
-  folder once images ship; `schemaVersion`, Guid ids, atomic write-then-replace. DESIGN §7 has the
+  folder for images; `schemaVersion`, Guid ids, atomic write-then-replace. DESIGN §7 has the
   shape and the argument for two files rather than one. SQLite is **not a scheduled migration**: if
   it ever lands it arrives as a second `IEntryStore` implementation behind the existing interface,
   and the access approach (raw `Microsoft.Data.Sqlite` vs an ORM) gets weighed against the
@@ -448,7 +448,7 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
-        └── attachments/    once images ship
+        └── attachments/    the images in entries and log posts (DESIGN §7)
 ```
 
 **Profiles sit one level down from the first release, before profiles exist.** DESIGN §7 puts
@@ -848,11 +848,17 @@ worth stopping for (DESIGN §7).
 entry and changes nothing else. The entry keeps its reference, and the payload is never rewritten to
 "clean up" a file the user may be about to restore.
 
-**Attachments are referenced by bare filename** — a generated id plus the original extension
-(`a3f2c9d1.png`), resolved relative to the data folder at load time. Never an absolute path, which
+**Attachments are referenced by bare filename** — a generated id plus the extension for what the file
+holds (`a3f2c9d1b07e.png`), resolved relative to the data folder at load time. Never an absolute path, which
 breaks the moment the folder is copied; never the user's filename, which breaks the moment two
 `diagram.png` files meet. The original name is stored alongside as a **display label only**; nothing
-ever resolves through it.
+ever resolves through it. Both are in the body, as `![label](name)`, so the file has no key for
+images. `AttachmentName` says what such a name looks like, and `Open` refuses any other, so an entry
+pasted from anywhere cannot point at another file on the computer.
+
+**Images are reached through `IEntryStore.Attachments`.** They belong to entries, so whatever is handed
+the store has them, and only the daily log is handed them beside its own. Data looks at how a file
+begins to see that it is an image, and never decodes one.
 
 **Attachments are never shared between owners, and orphans are never collected.** The same image
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No
@@ -971,7 +977,19 @@ diary's list, where a click chooses the entry, so nothing in it can be selected 
 **The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
 only those between the first and the last difference; making every control anew took 35 ms a key in an
 entry with fifteen formulas, and this takes 3. The preview is also drawn at a lower priority than keys
-are handled, so several quick ones are drawn once.
+are handled, so several quick ones are drawn once. An image in a part that did change is put in its new
+place instead of being read again, which would make it blink at every key.
+
+**`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
+is the only class that names it. Avalonia's own reader ignores how the camera was held, so phone
+photos would lie on their side. It also puts paper under a figure with a clear background, choosing
+white or dark by what is drawn on it and not by the theme. `AttachedImage` reads its file on another thread each time it comes on
+screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
+to.
+
+**Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
+and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
+is only text.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each

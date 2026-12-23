@@ -21,5 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="..\StudyDiary.Domain\StudyDiary.Domain.csproj" />
     <ProjectReference Include="..\StudyDiary.Data\StudyDiary.Data.csproj" />
+    <InternalsVisibleTo Include="StudyDiary.App.Tests" />
   </ItemGroup>
 </Project>

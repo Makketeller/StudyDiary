@@ -92,7 +92,8 @@ internal static class AutomaticBackups
             var now = await ProfileFiles.ReadAsync(profileFolder);
 
             return backedUp.Header.AsSpan().SequenceEqual(now.Header)
-                && backedUp.Payload.AsSpan().SequenceEqual(now.Payload);
+                && backedUp.Payload.AsSpan().SequenceEqual(now.Payload)
+                && newest.HoldsAttachmentsOf(profileFolder);
         }
         catch (RefusedFileException)
         {

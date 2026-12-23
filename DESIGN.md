@@ -305,8 +305,9 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, and words in its title or body. The date reads
-  the entry's created-day; it is not a tag. What is asked of different things must all hold.
+  entry was written, the day its words last changed, and words in its title or body. Of an
+  image that is its label, never its file name. The date reads the entry's created-day; it is not a
+  tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
@@ -398,7 +399,7 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
-  `lock` file that says the diary is open, an `attachments/` folder once images ship, and a
+  `lock` file that says the diary is open, an `attachments/` folder once an image is added, and a
   `papers/` folder once papers do.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
@@ -419,7 +420,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      once images ship
+attachments/      the images in entries and log posts, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -637,12 +638,12 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 **Decided, not open.**
 
 - **An attachment is referenced by bare filename, never a path — with the original name kept
-  as a label.** Attachments are named from a generated id plus the original extension
-  (`a3f2c9d1.png`) and resolved relative to the data folder at load time. An absolute path
+  as a label.** Attachments are named from a generated id plus the extension for what the file
+  holds (`a3f2c9d1b07e.png`) and resolved relative to the data folder at load time. An absolute path
   breaks the moment the folder is copied to another machine, which is the whole backup story;
   the user's original filename breaks the moment two `diagram.png` files meet. So the original
   name is stored alongside the reference as a **label only** — nothing ever resolves through
-  it. It exists because `a3f2c9d1.png` tells the user nothing about which image is missing,
+  it. It exists because `a3f2c9d1b07e.png` tells the user nothing about which image is missing,
   while `benzene-ring.png` does: a missing-file message shows both, recognisable name first.
 - **Attachments are never shared between owners.** Every attachment belongs to exactly
   one Entry or one DayLog; pasting the same image twice writes two files with two ids.
@@ -656,6 +657,15 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
   delete path that can remove the wrong one. If the folder ever grows uncomfortably, a
   "find unreferenced attachments" action can report them for the user to delete — but
   nothing deletes files automatically. This is a stated non-goal, not an oversight.
+
+- **An image is kept the moment it is added, not when the entry is saved.** A cancelled entry
+  therefore leaves a stray file, like a deleted one does.
+- **Pasting text that names an image copies the image too,** so an entry made from another's words
+  has files of its own.
+- **Backups hold the images** and check them like the rest. An automatic backup is also made when an
+  image has come back that the newest one lacks. An entry brought back from a backup brings its images.
+- **The readable export copies each entry's images beside its text,** under the same names, so any
+  markdown program shows them. The daily log's export does the same.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.
@@ -941,8 +951,8 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
-The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
-Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
+The toolbar has eight buttons: bold, italic, heading, bulleted list, numbered list, link, code and image.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except link and image.
 It stands above the question and the answer, because it works on both: on the one written in last.
 
 **Nobody has to know markdown to use what it can do.** So the code button opens a list with every
@@ -956,7 +966,7 @@ same one again takes the block away. Its key does what fits the text without ask
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
-- **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
+- **No word goes missing.** Whatever the app does not draw, such as HTML or an image on the web, is shown
   as it was typed.
 - **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
   user's own browser, only when clicked, and says where it goes before that. Only web and mail
@@ -1003,6 +1013,17 @@ same one again takes the block away. Its key does what fits the text without ask
   keyboard is enough: Ctrl+M, a word, Enter.
 - **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
 - **It is closed until asked for,** then stays as it was left until the app closes.
+
+### Images (DECIDED)
+
+- **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
+  both sides of it end up above and below.
+- **A photo is shown the way the camera was held.**
+- **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
+  theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
+- **In the title too,** so a question can be about a figure. In review it is then in sight before the
+  answer, like the rest of the question.
 
 ### Papers (DECIDED)
 

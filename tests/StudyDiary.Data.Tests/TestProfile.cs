@@ -42,8 +42,9 @@ internal sealed class TestProfile : IDisposable
 
     public string PreRestoreFolder => Path.Combine(Root, "profiles", "pre-restore", "default");
 
-    public static Entry AnEntry(string title = "Bloch's theorem") => new(
-        Guid.NewGuid(), title, "ψ(r + R) = e^{ik·R} ψ(r)",
+    public static Entry AnEntry(
+        string title = "Bloch's theorem", string body = "ψ(r + R) = e^{ik·R} ψ(r)") => new(
+        Guid.NewGuid(), title, body,
         new DateOnly(2026, 10, 6), Start,
         new ReviewState(3, new DateOnly(2026, 10, 20)), Start.AddDays(15),
         [new Tag("chemistry"), new Tag("exam-january")]);
@@ -60,6 +61,19 @@ internal sealed class TestProfile : IDisposable
 
         return store;
     }
+
+    /// <summary>
+    /// The bytes of an image as far as the app looks at them when it keeps one.
+    /// </summary>
+    public static byte[] AnImage(string rest = "pixels") =>
+        [0x89, .. "PNG\r\n\x1a\n"u8, .. System.Text.Encoding.UTF8.GetBytes(rest)];
+
+    /// <summary>Keeps an image in the profile and returns its name.</summary>
+    public async Task<string> AddImageAsync(string rest = "pixels") =>
+        await new AttachmentFolder(Folder).AddAsync(new MemoryStream(AnImage(rest)))
+        ?? throw new InvalidOperationException("The image was refused.");
+
+    public string AttachmentPath(string name) => Path.Combine(Folder, "attachments", name);
 
     public async Task<OpenOutcome.Opened> OpenAsync() =>
         Assert.IsType<OpenOutcome.Opened>(await JsonEntryStore.OpenAsync(Folder, Clock));
