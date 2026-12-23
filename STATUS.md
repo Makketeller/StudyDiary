@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1949 green · **Repo:** 439 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.16.0 built · **Tests:** 1949 green · **Repo:** 439 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the search (0.15.0) in ROADMAP.
+- Everything after "Look back" (0.16.0) in ROADMAP.
+- 0.16.0's golden profile. It needs nothing special: looking back adds nothing to the diary's files.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
@@ -83,6 +84,17 @@ names it.
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
 ## Decided this session
+
+**0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
+day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
+ARCHITECTURE §6:
+
+- **One page, settled on mockups,** always in the navigation and never with a badge.
+- **"Still known" is a pass after a month or longer.**
+- **It opens on a day not shown in the last half year,** so it needs no daily visit.
+- **Which days were shown is kept in `settings.json`,** on this computer only.
+- **`schemaVersion` is 16** with no key changed, since every minor raises it.
+- **Tried on Linux,** in every theme. On Windows only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
