@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 
+using System.Collections.Immutable;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Tests.ViewModels;
@@ -186,7 +187,7 @@ public class MarkdownReaderShould
 
         Assert.Equal("Next", Assert.IsType<HeadingPart>(parts[^2]).Pieces[0].Text);
         Assert.Equal("y", Assert.IsType<FormulaPart>(parts[^1]).Latex);
-        Assert.Contains("$$", string.Concat(MarkdownReader.PlainLines(unfinished)));
+        Assert.Contains("$$", string.Concat(MarkdownReader.Lines(unfinished).Select(TextOf)));
     }
 
     [Theory]
@@ -207,8 +208,28 @@ public class MarkdownReaderShould
     {
         Assert.Equal(
             ["Why", "a bold word", "one", "two", "x = 1"],
-            MarkdownReader.PlainLines("# Why\n\na **bold** word\n\n- one\n- [two](https://example.org)\n\n---\n```\nx = 1\n```"));
+            MarkdownReader.Lines("# Why\n\na **bold** word\n\n- one\n- [two](https://example.org)\n\n---\n```\nx = 1\n```").Select(TextOf));
     }
+
+    [Fact]
+    public void KeepTheFormulasAndStylesInALine()
+    {
+        var line = Assert.Single(MarkdownReader.Lines("  *For* $T \\ll T_F$ \n \n"));
+
+        Assert.Equal(
+            [new("For", TextStyle.Italic), new(" "), new("$T \\ll T_F$", Latex: "T \\ll T_F")], line);
+    }
+
+    [Fact]
+    public void GiveAFormulaOnItsOwnALineOfItsOwn()
+    {
+        var lines = MarkdownReader.Lines("before\n\n$$\nx\n+ y\n$$\n\nafter").ToList();
+
+        Assert.Equal(["before", "$$ x + y $$", "after"], lines.Select(TextOf));
+        Assert.Equal("x\n+ y", Assert.Single(lines[1]).Latex);
+    }
+
+    private static string TextOf(ImmutableArray<TextPiece> line) => string.Concat(line.Select(piece => piece.Text));
 
     // What the preview keeps while something else is being typed.
     [Theory]

@@ -60,6 +60,21 @@ public class DailyLogViewModelShould
     private static IEnumerable<string> BodiesOf(DiaryViewModel diary) =>
         diary.DailyLog.Posts.Select(post => post.Body);
 
+    private static string TextOf(IEnumerable<TextPiece> pieces) => string.Concat(pieces.Select(piece => piece.Text));
+
+    [Fact]
+    public async Task KeepTheSymbolPanelAsItWasLeftInAnEntry()
+    {
+        var diary = await ADiaryOnItsLog();
+        diary.StartNewEntry();
+        diary.Writing!.Symbols.IsOpen = true;
+        diary.Writing.Cancel();
+
+        diary.DailyLog.Write();
+
+        Assert.True(diary.Writing!.Symbols.IsOpen);
+    }
+
     // The days
 
     [Fact]
@@ -81,7 +96,17 @@ public class DailyLogViewModelShould
         var diary = await ADiaryOnItsLog(
             APost("Later", hour: 17), APost("**Read** the paper.\n\nMore.", hour: 8));
 
-        Assert.Equal("Read the paper.", Assert.Single(diary.DailyLog.Days).Preview);
+        Assert.Equal("Read the paper.", TextOf(Assert.Single(diary.DailyLog.Days).Preview));
+    }
+
+    [Fact]
+    public async Task PreviewAFormulaAsOne()
+    {
+        var diary = await ADiaryOnItsLog(APost("Got $T_c$ at last."));
+
+        Assert.Equal(
+            [new("Got "), new("$T_c$", Latex: "T_c"), new(" at last.")],
+            Assert.Single(diary.DailyLog.Days).Preview);
     }
 
     [Fact]
@@ -200,7 +225,7 @@ public class DailyLogViewModelShould
 
         Assert.Null(diary.Writing);
         Assert.Equal(["After"], BodiesOf(diary));
-        Assert.Equal("After", diary.DailyLog.Days[1].Preview);
+        Assert.Equal("After", TextOf(diary.DailyLog.Days[1].Preview));
         Assert.Equal(Now, post.ModifiedAt);
         Assert.Equal(["UpdateDayLogAsync"], store.Calls);
     }
@@ -285,7 +310,7 @@ public class DailyLogViewModelShould
 
         var entry = Assert.Single(diary.DailyLog.EntriesOfTheDay);
 
-        Assert.Equal("That day", entry.Headline);
+        Assert.Equal("That day", TextOf(entry.Headline));
         Assert.Equal("#lab #xrd", entry.Tags);
     }
 

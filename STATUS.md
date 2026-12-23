@@ -1,9 +1,11 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.12.0 built · **Tests:** 893 green · **Repo:** 345 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 and 0.12.0 built · **Tests:** 1379 green · **Repo:** 361 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after LaTeX and chemistry (0.8.0) in ROADMAP, except the daily log (0.12.0).
+- Everything after the symbol panel (0.9.0) in ROADMAP, except the daily log (0.12.0).
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
+- 0.9.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -38,6 +40,12 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 **A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
 belongs on lines of its own, where it scrolls.
 
+**A title cut short in the list does not always end in "…".** Avalonia 12.1.0 leaves it
+out when the second line is clearly shorter than the first (`TextLayout`, its source).
+
+**The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
+is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
@@ -45,13 +53,22 @@ for posts.
 
 ## Decided this session
 
-**0.12.0** (2026-12-23, built ahead of 0.9.0 to 0.11.0 and released after them) adds the daily log. The
+**0.12.0** (2026-12-23, built ahead of 0.10.0 and 0.11.0 and released after them) adds the daily log. The
 rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 
 - **A post has no title,** and belongs to the day its sheet was opened.
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
+
+**0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
+ARCHITECTURE §6:
+
+- **A panel at the side of the sheet,** as in the mockups, opened by a button or Ctrl+M.
+- **Tab goes from blank to blank** and then out of the formula.
+- **RaTeX drops the last row of a matrix whose last place is empty.** `FormulaReader` works around it.
+- **The diary's list draws formulas,** and the line beside it can be dragged. The width lasts until the
+  app closes.
 
 **0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §3 and §6:
@@ -61,7 +78,7 @@ in ARCHITECTURE §3 and §6:
 - **The preview stands beside the text** at all times, and the sheet is wider for it. The line
   between them can be dragged.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
-- **In the diary's list a formula is its LaTeX,** where there is no room to draw it.
+- **In the diary's list a formula is its LaTeX** (until 0.9.0).
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -142,7 +159,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.9.0, the symbol panel** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
+**Try 0.9.0 and release it** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
 a Windows without Visual C++ installed.
 
 Open, not blocking:

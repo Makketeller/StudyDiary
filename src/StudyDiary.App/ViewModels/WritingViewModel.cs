@@ -22,8 +22,9 @@ public abstract class WritingViewModel : ViewModelBase
     private string _body;
     private string _tags;
 
-    private protected WritingViewModel(string title, string body, string tags)
+    private protected WritingViewModel(string title, string body, string tags, SymbolsViewModel symbols)
     {
+        Symbols = symbols;
         _title = title;
         _body = body;
         _tags = tags;
@@ -36,6 +37,9 @@ public abstract class WritingViewModel : ViewModelBase
 
     /// <summary>What the empty text box says.</summary>
     public string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
+
+    /// <summary>The symbol panel at the side.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     public string Title
     {

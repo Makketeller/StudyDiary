@@ -259,6 +259,31 @@
         <Setter Property="LineSpacing" Value="2.7" />
         <Setter Property="Margin" Value="0,1.35,0,-1.35" />
     </Style>
+    <!-- An entry or a day in a list. A formula there is never taller than
+         two lines. -->
+    <Style Selector="ListBox.rows Border.row TextBlock">
+        <Setter Property="FontFeatures" Value="-calt" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.headline">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+    </Style>
+    <Style Selector="ListBox.rows TextBlock.preview">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="ListBox.rows Border.row TextBlock.formulas, Button.line TextBlock.formulas">
+        <Setter Property="LineHeight" Value="NaN" />
+        <Setter Property="LineSpacing" Value="3" />
+        <Setter Property="Margin" Value="0,1.5,0,-1.5" />
+    </Style>
+    <Style Selector="ListBox.rows views|Formula, Button.line views|Formula">
+        <Setter Property="MaxHeight" Value="40" />
+    </Style>
     <!-- The letters of the formula fonts are smaller than Inter's, so they
          are set 1.2 times larger to look the same. -->
     <Style Selector="views|Formula > ratex|FormulaControl">
@@ -275,6 +300,15 @@
     </Style>
     <Style Selector="StackPanel.question ratex|FormulaControl">
         <Setter Property="FontSize" Value="36" />
+    </Style>
+    <Style Selector="TextBlock.headline ratex|FormulaControl">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="Button.line ratex|FormulaControl">
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.preview ratex|FormulaControl">
+        <Setter Property="FontSize" Value="15.5" />
     </Style>
     <Style Selector="Border.formula views|Formula">
         <!-- Room for the scroll bar, which would lie on the formula. -->
@@ -347,14 +381,45 @@
     </Style>
 
     <!-- One of the formatting buttons over the text being written. -->
-    <Style Selector="Button.format">
+    <Style Selector=":is(Button).format">
         <Setter Property="MinWidth" Value="36" />
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="15" />
     </Style>
-    <Style Selector="Button.format /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector=":is(Button).format /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.format">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- One of the symbols: what it writes, over its name. -->
+    <Style Selector="Button.symbol">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.symbol views|Formula">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.symbol views|Formula > ratex|FormulaControl">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+    <Style Selector="TextBlock.name">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
     <!-- A line across the page that opens something. -->
@@ -479,9 +544,19 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <!-- Except one that searches, which must look like a place to type. -->
+    <Style Selector="Border.search">
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.search:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- The line between two parts of a sheet, with a grip to show that it can
          be dragged. It is easier to hit than it looks. -->
-    <Style Selector="Border.sheet GridSplitter">
+    <Style Selector="GridSplitter">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Height="16">
@@ -491,7 +566,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter[ResizeDirection=Columns]">
+    <Style Selector="GridSplitter[ResizeDirection=Columns]">
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Background="Transparent" Width="16">
@@ -501,7 +576,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="Border.sheet GridSplitter:pointerover /template/ Border#Grip">
+    <Style Selector="GridSplitter:pointerover /template/ Border#Grip">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
     </Style>
 

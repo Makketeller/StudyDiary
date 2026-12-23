@@ -22,6 +22,7 @@ public sealed class DailyLogViewModel : ViewModelBase
 {
     private readonly IDayLogStore _store;
     private readonly TimeProvider _clock;
+    private readonly SymbolsViewModel _symbols;
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly Action<WritingViewModel?> _write;
     private readonly Action<Entry> _openEntry;
@@ -38,6 +39,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     internal DailyLogViewModel(
         IDayLogStore store,
         TimeProvider clock,
+        SymbolsViewModel symbols,
         IEnumerable<DayLog> posts,
         IReadOnlyCollection<Entry> entries,
         Action<WritingViewModel?> write,
@@ -45,11 +47,12 @@ public sealed class DailyLogViewModel : ViewModelBase
     {
         _store = store;
         _clock = clock;
+        _symbols = symbols;
         _posts = [.. posts];
         _entries = entries;
         _write = write;
         _openEntry = openEntry;
-        _newPost = new NewDayLogViewModel(store, clock, added: Add, closed: () => _write(null));
+        _newPost = new NewDayLogViewModel(store, clock, symbols, added: Add, closed: () => _write(null));
         ShowDays(select: _posts.Count == 0 ? null : _posts.Max(post => post.CreatedOn));
     }
 
@@ -164,7 +167,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     private void Edit(DayLog post)
     {
         PostToDelete = null;
-        _write(new EditDayLogViewModel(post, _store, _clock, finished: () =>
+        _write(new EditDayLogViewModel(post, _store, _clock, _symbols, finished: () =>
         {
             _write(null);
             ShowDays(_selected);

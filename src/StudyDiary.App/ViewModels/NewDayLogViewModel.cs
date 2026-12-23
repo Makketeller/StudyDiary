@@ -26,8 +26,8 @@ public sealed class NewDayLogViewModel : WritingViewModel
     private DateOnly _day;
 
     internal NewDayLogViewModel(
-        IDayLogStore store, TimeProvider clock, Action<DayLog> added, Action closed)
-        : base(title: "", body: "", tags: "")
+        IDayLogStore store, TimeProvider clock, SymbolsViewModel symbols, Action<DayLog> added, Action closed)
+        : base(title: "", body: "", tags: "", symbols)
     {
         _store = store;
         _clock = clock;

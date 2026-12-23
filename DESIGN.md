@@ -948,7 +948,7 @@ It stands above the question and the answer, because it works on both: on the on
 ### How an entry's markdown is read (DECIDED)
 
 - **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
-  chemistry as much as its answer does. The diary's list shows its words without the marks. Its
+  chemistry as much as its answer does. The diary's list draws it too, only smaller. Its
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
@@ -978,7 +978,22 @@ It stands above the question and the answer, because it works on both: on the on
   keeps it, except black, which a dark theme would hide.
 - **The preview is always there** while writing, title and body as the diary will show them, and typing
   never waits for it.
-- **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
+- **The diary's list draws formulas too,** in the title and in the line under it. It is a list of short
+  lines, so a formula there is never taller than two of them: a taller one is drawn smaller. One that
+  cannot be drawn is shown as typed, and the entry's page says why.
+
+### The symbol panel (DECIDED)
+
+- **It writes what a person would have typed,** dollar signs and `\ce{…}` included where they are missing.
+  So nobody has to know LaTeX, and whoever looks at the text learns some.
+- **It goes on from what is there.** In a formula it adds to that formula. A power goes on what stands
+  before it, and what is selected fills the first blank.
+- **Tab goes to the next blank,** and after the last one out of the formula. Anywhere else Tab does what
+  it always does.
+- **Symbols are found by ordinary words,** such as "divide" for a fraction, and by their LaTeX. The
+  keyboard is enough: Ctrl+M, a word, Enter.
+- **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
+- **It is closed until asked for,** then stays as it was left until the app closes.
 
 ### Papers (DECIDED)
 
@@ -1023,7 +1038,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
-  entries, where one long page or a wall of cards does not.
+  entries, where one long page or a wall of cards does not. The line between the list and the entry
+  can be dragged, for longer titles or for more room to read.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between

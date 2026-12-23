@@ -4,18 +4,24 @@
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.WritingView"
              x:DataType="vm:WritingViewModel">
-    <!-- The symbols join it here, beside the text (DESIGN §10). In both boxes
+    <!-- The symbols are at the side, beside the text (DESIGN §10). In both boxes
          the font may not make an arrow of "->": they show what was typed.
          The Tab key goes down the sheet, so to the buttons last. -->
     <Border Classes="sheet" MaxWidth="1240" Margin="24"
             KeyboardNavigation.TabNavigation="Cycle">
         <DockPanel>
+            <!-- Last for the Tab key too: Ctrl+M is the short way there. -->
+            <Border DockPanel.Dock="Right" Width="260" IsVisible="{Binding Symbols.IsOpen}"
+                    TabIndex="4" KeyboardNavigation.TabNavigation="Local"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+                <views:SymbolsView x:Name="SymbolPanel" DataContext="{Binding Symbols}" />
+            </Border>
             <!-- Over both boxes, because it writes in both. Its buttons are not
                  focusable: the text keeps its selection for the next one. -->
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
                 <StackPanel x:Name="FormatBar" Orientation="Horizontal" Spacing="2" Margin="22,12">
                     <StackPanel.Styles>
-                        <Style Selector="Button"><Setter Property="Focusable" Value="False" /></Style>
+                        <Style Selector=":is(Button)"><Setter Property="Focusable" Value="False" /></Style>
                     </StackPanel.Styles>
                     <Button x:Name="BoldButton" Classes="format" Content="B" FontWeight="Bold" />
                     <!-- A slanted letter leans out of its own box, which would cut it. -->
@@ -25,6 +31,8 @@
                     <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
                     <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
                     <Button x:Name="CodeButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconCode}" /></Button>
+                    <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
+                                  IsChecked="{Binding Symbols.IsOpen}" />
                 </StackPanel>
             </Border>
             <Border DockPanel.Dock="Bottom" Padding="28,14"
@@ -60,13 +68,13 @@
                                  MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
                         <!-- So that nobody takes the tags for the question. -->
                         <Line DockPanel.Dock="Bottom" Classes="dashed" Margin="0,10,0,0" />
-                        <TextBox x:Name="TitleBox" Text="{Binding Title}" FontFeatures="-calt" PlaceholderText="Question or title"
+                        <TextBox x:Name="TitleBox" ClearSelectionOnLostFocus="False" Text="{Binding Title}" FontFeatures="-calt" PlaceholderText="Question or title"
                                  FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
                     </DockPanel>
                     <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False"
                                   IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}" />
-                    <TextBox x:Name="BodyBox" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="{Binding BodyHint}" TabIndex="2"
+                    <TextBox x:Name="BodyBox" ClearSelectionOnLostFocus="False" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="{Binding BodyHint}" TabIndex="2"
                              FontSize="17" LineHeight="28" Margin="28,10,12,18"
                              AcceptsReturn="True" TextWrapping="Wrap" />
                 </Grid>
