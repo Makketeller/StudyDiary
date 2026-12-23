@@ -1,0 +1,68 @@
+{
+  "entries": [
+    {
+      "id": "baa7f353-3242-4c18-bcf8-a6f2e9628dd6",
+      "title": "What does this print?\n\n```python\nfor x in range(3):\n    print(f\"{x}\", 2 * x)  # twice\n```",
+      "body": "0 0, 1 2 and 2 4",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T17:12:09.6106912+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "python",
+        "code"
+      ],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "71064276-6aff-4b21-a329-b8193f93ac83",
+      "title": "How do I transpose in MATLAB?",
+      "body": "```matlab\ny = x' * x.'; % it's a transpose\ndisp('it''s done')\n```\nEdited.",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T17:12:16.2671186+00:00",
+      "modifiedAt": "2026-12-23T17:12:40.0469227+00:00",
+      "tags": [
+        "matlab"
+      ],
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-23",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "0f362c9c-e533-4b3c-bd3b-3a592dce04cb",
+      "title": "",
+      "body": "Untitled with `x = 1` in it.\n\n```pseudocode\nif x then stop\n```",
+      "createdOn": "2026-12-22",
+      "createdAt": "2026-12-22T17:12:20.4210788+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-22"
+      },
+      "reviewHistory": []
+    }
+  ],
+  "dayLogs": []
+}
