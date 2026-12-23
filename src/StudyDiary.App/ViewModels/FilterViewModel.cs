@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using System.Collections.Immutable;
+using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.App.ViewModels;
@@ -225,10 +226,14 @@ public sealed class FilterViewModel : ViewModelBase
     }
 
     private static bool IsIn(Entry entry, string word) =>
-        entry.Title.Contains(word, StringComparison.OrdinalIgnoreCase)
-        || entry.Body.Contains(word, StringComparison.OrdinalIgnoreCase)
+        IsInText(entry.Title, word)
+        || IsInText(entry.Body, word)
         || (word.StartsWith('#') && entry.Tags.Any(tag =>
             tag.Name.StartsWith(word[1..], StringComparison.OrdinalIgnoreCase)));
+
+    // An image's file name is random and never shown, so only its label counts.
+    private static bool IsInText(string text, string word) =>
+        AttachmentName.WithoutReferences(text).Contains(word, StringComparison.OrdinalIgnoreCase);
 
     private string[] WordsTyped() =>
         Words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries); // null: any white space

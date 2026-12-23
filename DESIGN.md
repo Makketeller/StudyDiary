@@ -305,8 +305,9 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, and words in its title or body. The date reads
-  the entry's created-day; it is not a tag. What is asked of different things must all hold.
+  entry was written, the day its words last changed, and words in its title or body. Of an
+  image that is its label, never its file name. The date reads the entry's created-day; it is not a
+  tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
