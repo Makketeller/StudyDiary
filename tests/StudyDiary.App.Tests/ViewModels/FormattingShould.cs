@@ -1,0 +1,134 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+
+using StudyDiary.App.ViewModels;
+
+namespace StudyDiary.App.Tests.ViewModels;
+
+// In these texts [ and ] are the ends of the selection, and | is the cursor.
+public class FormattingShould
+{
+    [Theory]
+    [InlineData("a [word] here", "a **[word]** here")]
+    [InlineData("a **[word]** here", "a [word] here")]
+    [InlineData("a [**word**] here", "a [word] here")]
+    [InlineData("a[ word ]here", "a[ **word** ]here")]
+    [InlineData("a *[word]* here", "a ***[word]*** here")]
+    [InlineData("a ***[word]*** here", "a *[word]* here")]
+    [InlineData("a | here", "a **|** here")]
+    [InlineData("a **|** here", "a | here")]
+    [InlineData("|", "**|**")]
+    public void MakeWordsBoldAndBack(string before, string after) =>
+        AssertMakes(before, after, Formatting.Bold);
+
+    [Theory]
+    [InlineData("a [word] here", "a *[word]* here")]
+    [InlineData("a *[word]* here", "a [word] here")]
+    [InlineData("a **[word]** here", "a ***[word]*** here")]
+    [InlineData("a ***[word]*** here", "a **[word]** here")]
+    public void MakeWordsItalicAndBack(string before, string after) =>
+        AssertMakes(before, after, Formatting.Italic);
+
+    [Theory]
+    [InlineData("a [word] here", "a `[word]` here")]
+    [InlineData("a `[word]` here", "a [word] here")]
+    public void MakeWordsCodeAndBack(string before, string after) =>
+        AssertMakes(before, after, Formatting.Code);
+
+    [Theory]
+    [InlineData("[one\n\ntwo]", "**[one**\n\n**two]**")]
+    [InlineData("[one\r\ntwo]", "**[one**\r\n**two]**")]
+    [InlineData("[- one\n- two]", "[- **one**\n- **two]**")]
+    [InlineData("[# one]", "[# **one]**")]
+    [InlineData("[**one**\ntwo]", "[**one**\n**two]**")]
+    [InlineData("[**one**\n**two**]", "[one\ntwo]")]
+    public void MarkEachLineByItself(string before, string after) =>
+        AssertMakes(before, after, Formatting.Bold);
+
+    [Theory]
+    [InlineData("[ ]")]
+    [InlineData("a[\n\n]b")]
+    public void LeaveEmptySpaceAlone(string text) => AssertMakes(text, text, Formatting.Bold);
+
+    [Theory]
+    [InlineData("see [this page] now", "see [this page](|) now")]
+    [InlineData("see [this ]now", "see [this](|) now")]
+    [InlineData("see [https://example.org] now", "see [|](https://example.org) now")]
+    [InlineData("see [www.example.org] now", "see [|](www.example.org) now")]
+    [InlineData("see | now", "see [|]() now")]
+    public void AskForTheHalfOfALinkThatIsMissing(string before, string after)
+    {
+        // Links have brackets of their own, so only | is read in the result.
+        var made = Formatting.Link(Read(before));
+
+        Assert.Equal(after.Replace("|", ""), made.Text);
+        Assert.Equal(after.IndexOf('|'), made.Start);
+        Assert.Equal(made.Start, made.End);
+    }
+
+    [Theory]
+    [InlineData("wo|rd", "# wo|rd")]
+    [InlineData("# wo|rd", "## wo|rd")]
+    [InlineData("## wo|rd", "### wo|rd")]
+    [InlineData("### wo|rd", "wo|rd")]
+    [InlineData("|word", "# |word")]
+    [InlineData("a\nwo|rd\nb", "a\n# wo|rd\nb")]
+    [InlineData("- wo|rd", "# wo|rd")]
+    [InlineData("#nohead|ing", "# #nohead|ing")]
+    public void MakeAHeadingSmallerAtEachPress(string before, string after) =>
+        AssertMakes(before, after, Formatting.Heading);
+
+    [Theory]
+    [InlineData("|", "- |")]
+    [InlineData("- |", "|")]
+    [InlineData("[one\ntwo]", "- [one\n- two]")]
+    [InlineData("[one\n\ntwo]", "- [one\n\n- two]")]
+    [InlineData("- [one\n- two]", "[one\ntwo]")]
+    [InlineData("[1. one\n2. two]", "- [one\n- two]")]
+    [InlineData("  on|e", "  - on|e")]
+    [InlineData("[one\n]two", "- [one\n]\ntwo")]
+    [InlineData("on|e\r\ntwo", "- on|e\r\n\r\ntwo")]
+    [InlineData("on|e\n- two", "- on|e\n- two")]
+    [InlineData("*on|e*", "- *on|e*")]
+    public void MakeABulletListAndBack(string before, string after) =>
+        AssertMakes(before, after, Formatting.BulletList);
+
+    [Theory]
+    [InlineData("[one\ntwo]", "1. [one\n2. two]")]
+    [InlineData("1. [one\n2. two]", "[one\ntwo]")]
+    [InlineData("[- one\n- two]", "1. [one\n2. two]")]
+    [InlineData("[one\n\ntwo]", "1. [one\n\n2. two]")]
+    public void NumberAListFromOne(string before, string after) =>
+        AssertMakes(before, after, Formatting.NumberedList);
+
+    [Theory]
+    [InlineData("|", "```\n|\n```")]
+    [InlineData("a\n[b\nc]\nd", "a\n```\n[b\nc]\n```\nd")]
+    [InlineData("a\r\n[b\r\nc]", "a\r\n```\r\n[b\r\nc]\r\n```")]
+    [InlineData("a\n```\n[b\nc]\n```\nd", "a\n[b\nc]\nd")]
+    [InlineData("```\nb|\n```", "b|")]
+    [InlineData("[```\nb\n```]", "````\n[```\nb\n```]\n````")]
+    public void FenceWholeLinesAsCodeAndBack(string before, string after) =>
+        AssertMakes(before, after, Formatting.Code);
+
+    private static void AssertMakes(
+        string before, string after, Func<SelectedText, SelectedText> format) =>
+        Assert.Equal(Read(after), format(Read(before)));
+
+    private static SelectedText Read(string marked)
+    {
+        var cursor = marked.IndexOf('|');
+        if (cursor >= 0)
+            return new(marked.Remove(cursor, 1), cursor, cursor);
+
+        var start = marked.IndexOf('[');
+        var end = marked.IndexOf(']') - 1;
+        return new(marked.Replace("[", "").Replace("]", ""), start, end);
+    }
+}

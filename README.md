@@ -96,8 +96,9 @@ come first, and I would rather have a study diary I can use than one I never hav
 
 What the app promises hasn't changed: no telemetry, no cloud, no login. I used to back the
 telemetry promise by saying I had read every line. Now it rests on something you can check for
-yourself: the source is public, and nothing in StudyDiary's own code connects to a network. The
-dependencies are few, and they are large, well-known open-source projects: .NET and Avalonia.
+yourself: the source is public, and nothing in StudyDiary's own code connects to a network. A
+link in an entry opens in your own browser, and only when you click it. The dependencies are few, and
+they are well-known open-source projects: .NET, Avalonia, and Markdig, which reads the Markdown.
 The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
 send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
 off.

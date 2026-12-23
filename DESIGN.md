@@ -920,6 +920,28 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
+The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
+It stands above the question and the answer, because it works on both: on the one written in last.
+
+### How an entry's markdown is read (DECIDED)
+
+- **The title is markdown too,** wherever it is drawn: a question can need code, a formula or
+  chemistry as much as its answer does. The diary's list shows its words without the marks. Its
+  running text keeps the title's size, and a heading in it does too.
+- **A single line break stays a line break.** Standard markdown makes it a space, which would run
+  together every entry written while the body was plain text.
+- **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
+  as it was typed.
+- **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
+  user's own browser, only when clicked, and says where it goes before that. Only web and mail
+  addresses are links: a click must not start a file on the computer.
+- **A link is read as people write one.** The `https://` may be missing, and a link with only one half
+  filled in is still one when that half is the address.
+- **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
+  and nothing else is added. The ready-made controls for Avalonia were tried and rejected: each brings
+  code that loads images from the web, and two of the three could not draw chemistry.
+
 ### Papers (DECIDED)
 
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
@@ -965,7 +987,8 @@ Settled on mockups before any of it was built. Which release brings which part i
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
-  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it. A new entry
+  the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
+  and the line between it and the answer can be dragged. The diary stays visible, dimmed, behind it. A new entry
   that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover

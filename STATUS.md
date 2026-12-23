@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released · **Tests:** 666 green · **Repo:** 299 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 764 green · **Repo:** 313 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after free practice and filtering (0.6.0) in ROADMAP.
+- Everything after markdown (0.7.0) in ROADMAP.
+- 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+  test picks up a new folder by itself.
 
 ## Known defects in committed code
 
@@ -29,7 +31,21 @@ start. The diary is right; the message says how to check.
 for 0.1.0). Everything it says stays true, since the file is unchanged, but its details are
 labelled for a bug report. Separate wording is deferred (DESIGN §11).
 
+**A selection stays within one part of an entry.** It reaches across paragraphs, but not from a
+paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select everything.
+
+**A link in an entry cannot be opened from the keyboard,** only with the mouse.
+
 ## Decided this session
+
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
+in ARCHITECTURE §6:
+
+- **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in
+  the same entry. RaTeX is the likely renderer for 0.8.0, with two points to settle first (ROADMAP).
+- **What is not drawn is shown as typed,** and nothing in an entry is fetched.
+- **The heading button goes from large to small to none,** and the code button makes a block of several
+  lines and marks words within one.
 
 **0.6.0** (2026-12-22) adds free practice and filtering. The rules are in DESIGN §4, §5 and §10:
 
@@ -101,7 +117,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.7.0, markdown** (ROADMAP).
+**Try 0.7.0 and release it.** Then 0.8.0 (ROADMAP).
 
 Open, not blocking:
 

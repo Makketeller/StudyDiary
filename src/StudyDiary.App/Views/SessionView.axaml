@@ -25,7 +25,7 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Text="{Binding Prompt}" Classes="question" />
+                    <views:EntryText Text="{Binding Prompt}" Look="question" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->
@@ -34,8 +34,8 @@
                             Content="The answer is under here" IsVisible="{Binding !IsRevealed}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <TextBlock Text="{Binding Answer}" Classes="reading"
-                                   IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <views:EntryText Text="{Binding Answer}"
+                                         IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
                                            IsVisible="{Binding !IsTagging}" />

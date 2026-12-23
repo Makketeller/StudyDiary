@@ -28,6 +28,8 @@
   it ever lands it arrives as a second `IEntryStore` implementation behind the existing interface,
   and the access approach (raw `Microsoft.Data.Sqlite` vs an ORM) gets weighed against the
   dependency-cost rule at that point, not now.
+- **Markdown: Markdig** — reads markdown into a tree and draws nothing. No dependencies of its own,
+  BSD-2-Clause, in use since 2016. One class names it (§6), so replacing it is a change to that class.
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects and namespace root. The *product* name
@@ -36,7 +38,7 @@
 
 Not locked forever: challenge every heavy dependency against the standard library and long-term
 maintenance cost — and against licence compatibility, since GPLv3-or-later (DESIGN §1) rules out
-proprietary and licence-key components outright. But the five items above are settled; don't
+proprietary and licence-key components outright. But the items above are settled; don't
 re-litigate without a reason.
 
 ---
@@ -928,6 +930,18 @@ cancelling mean. The diary holds whichever is open as `Writing`, over the list r
 place. Both work on copies, so no entry changes before it is saved. An edit that changed nothing
 writes nothing and leaves `ModifiedAt` alone. A cancelled new entry keeps its words for the next time
 the sheet opens, until the app closes.
+
+**Markdown is read by a view model class and drawn by a view.** `MarkdownReader` turns a title or a body into
+`TextBlockPart`s, plain records that say what each part is, and is the only class that names Markdig.
+What an entry comes to on the page is therefore tested without a window. `EntryText` makes one control
+for each part and gives it a class, and `Look.axaml` says how that class looks, so entries follow
+every theme. Paragraphs after each other are one part, because a selection cannot leave its control.
+`LinkedText` is Avalonia's selectable text with links in it, found by where their words are drawn.
+
+**What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
+selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
+function with its button and key, and types only the part that differs over the old, as one step of
+Undo.
 
 **The list shows rows, not entries.** `EntryRow` is an entry with what the list and the page show of
 it: a headline, a preview line, and the day's heading on the first entry of each day. The headings

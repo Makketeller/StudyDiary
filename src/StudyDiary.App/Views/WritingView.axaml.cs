@@ -7,20 +7,105 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
+/// <summary>
+/// The sheet an entry is written on. What a formatting button writes is
+/// decided by <see cref="Formatting"/>; this puts it into the text box.
+/// </summary>
 public partial class WritingView : UserControl
 {
+    // The one of the two boxes written in last: a button writes there.
+    private TextBox _box;
+
     public WritingView()
     {
         InitializeComponent();
+        _box = TitleBox;
+        TitleBox.GotFocus += (_, _) => _box = TitleBox;
+        BodyBox.GotFocus += (_, _) => _box = BodyBox;
+        // Before the divider itself, which looks at the rows when it is pressed.
+        Divider.AddHandler(PointerPressedEvent, (_, _) => ShareHeight(), RoutingStrategies.Tunnel);
+
+        // The button and its key are given together, so they cannot come to
+        // mean different things.
+        Offer(BoldButton, "Bold", Key.B, KeyModifiers.Control, Formatting.Bold);
+        Offer(ItalicButton, "Italic", Key.I, KeyModifiers.Control, Formatting.Italic);
+        Offer(HeadingButton, "Heading", Key.H, KeyModifiers.Control, Formatting.Heading);
+        Offer(BulletsButton, "Bulleted list", Key.L, KeyModifiers.Control, Formatting.BulletList);
+        Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
+        Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
+        Offer(CodeButton, "Code", Key.E, KeyModifiers.Control, Formatting.Code);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FocusOnce.Shown(TitleBox);
+    }
+
+    private void Offer(
+        Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format)
+    {
+        var gesture = new KeyGesture(key, modifiers);
+        ToolTip.SetTip(button, $"{name} ({gesture})");
+        AutomationProperties.SetName(button, name);
+
+        button.Click += (_, _) => Apply(_box, format);
+        TitleBox.KeyDown += OnKeyDown;
+        BodyBox.KeyDown += OnKeyDown;
+
+        void OnKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Handled || !gesture.Matches(e))
+                return;
+
+            Apply((TextBox)sender!, format);
+            e.Handled = true;
+        }
+    }
+
+    // From here on the question is as high as it is dragged, not as its text.
+    // Shares rather than heights, so that both still fit in a smaller window.
+    private void ShareHeight()
+    {
+        foreach (var row in new[] { Boxes.RowDefinitions[0], Boxes.RowDefinitions[2] })
+            row.Height = new GridLength(row.ActualHeight, GridUnitType.Star);
+        TitleBox.MaxHeight = double.PositiveInfinity;
+    }
+
+    // Only the part that differs is typed over, as one step, so Ctrl+Z takes
+    // back exactly what the button did.
+    private static void Apply(TextBox box, Func<SelectedText, SelectedText> format)
+    {
+        var old = box.Text ?? "";
+        // A selection made backwards has its start after its end.
+        var made = format(new(
+            old,
+            Math.Min(box.SelectionStart, box.SelectionEnd),
+            Math.Max(box.SelectionStart, box.SelectionEnd)));
+
+        var shorter = Math.Min(old.Length, made.Text.Length);
+        var before = 0;
+        while (before < shorter && old[before] == made.Text[before])
+            before++;
+        var after = 0;
+        while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
+            after++;
+
+        box.Focus();
+        box.SelectionStart = before;
+        box.SelectionEnd = old.Length - after;
+        box.SelectedText = made.Text[before..(made.Text.Length - after)];
+        // The cursor first, which empties the selection. Left behind, it would
+        // make the End key and then Shift+Home select from the wrong place.
+        box.CaretIndex = made.End;
+        box.SelectionStart = made.Start;
     }
 }
