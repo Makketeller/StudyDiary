@@ -123,6 +123,10 @@ internal sealed class PaperTexts(IPaperStore store, IPaperOpener opener)
                     return Of(pages);
                 }
 
+            // The password is asked for in the reader and kept nowhere (DESIGN §9).
+            case PdfOpening.Locked:
+                return new([], "its PDF is locked with a password");
+
             default:
                 return new([], "its PDF can't be read");
         }

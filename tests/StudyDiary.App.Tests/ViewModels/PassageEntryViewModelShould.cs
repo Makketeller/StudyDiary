@@ -36,7 +36,7 @@ public class PassageEntryViewModelShould : PaperTests
     private static void PickText(DiaryViewModel diary, string words = "The current * lasts.", int page = 3)
     {
         var writer = new PageWriter().Line(words, 50, 100);
-        diary.Reader!.PickParagraph(page, writer.Read(), 0);
+        diary.Reader!.PickText(page, writer.Read(), writer.Read().ParagraphAt(0));
     }
 
     [Fact]

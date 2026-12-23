@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 and 0.17.0 built · **Tests:** 1886 green · **Repo:** 423 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 and 0.17.0 built · **Tests:** 1977 green · **Repo:** 445 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -65,18 +65,19 @@ for posts.
 
 **A paper's title in a list shows its LaTeX,** as an entry's does.
 
-**A paragraph is picked one column or page at a time.** One that goes on in the next is picked whole by
-dragging over both columns, and in two entries over two pages.
+**A passage chosen by dragging stays on one page.** Only a click follows a paragraph to the next.
 
-**A preprint with numbered lines gives the numbers with the text,** and a click on an equation picks a
-piece of it. A box around either works.
+**What is an equation is a guess from the letters,** since a PDF does not say. One with many words in it is
+picked as text, and numbers in a table or a figure can be picked as an equation. A box works for all of them.
 
-**Links inside a PDF do nothing yet,** and neither does its table of contents.
-
-**A PDF locked with a password is not read in the app,** which says so and offers the system's program.
+**Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
+manuscript's line numbers.
 
 **The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
 review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
+
+**A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
+names it.
 
 **A formula is searched as it was typed,** in LaTeX. Inside papers formulas are scattered signs.
 
@@ -115,6 +116,9 @@ page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTUR
 - **A paper takes the whole window,** with the entry being written beside the page.
 - **A click on a source opens the PDF at its page,** from the diary too, which went to the paper's page.
 - **Looking up a source does not move where the paper was left.**
+- **Links, the table of contents and a typed page number work,** each with a way back to where it was.
+- **A click picks a whole paragraph over columns and pages,** and an equation as a picture.
+- **A locked PDF asks for its password each time,** since the app keeps none.
 - **A picture that says how large it is meant to be is shown at that size,** wherever it came from.
 - **`schemaVersion` is 14** with no key changed, since every minor raises it.
 - **Tried on 13 papers from arxiv.org and 60 PDFs made with journals' templates,** on Linux. On Windows only

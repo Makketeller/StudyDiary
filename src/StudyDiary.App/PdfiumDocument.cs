@@ -10,6 +10,7 @@ using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App;
@@ -19,7 +20,7 @@ namespace StudyDiary.App;
 /// (ARCHITECTURE). The whole file is held in memory, so nothing keeps the
 /// user's file from being moved or backed up while it is read.
 /// </summary>
-internal sealed class PdfiumDocument : IPdfDocument
+internal sealed partial class PdfiumDocument : IPdfDocument
 {
     // A page takes a while to take apart and is asked for again at each step
     // of a zoom, so the latest few stay.
@@ -53,12 +54,12 @@ internal sealed class PdfiumDocument : IPdfDocument
     /// A file that cannot be read throws, as every read of a file does. One
     /// that is read and is no PDF to show is refused.
     /// </summary>
-    public static async Task<PdfOpening> OpenAsync(string path)
+    public static async Task<PdfOpening> OpenAsync(string path, string? password = null)
     {
         await Turn.WaitAsync();
         try
         {
-            return await Task.Run(() => Open(path));
+            return await Task.Run(() => Open(path, password));
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
@@ -70,7 +71,7 @@ internal sealed class PdfiumDocument : IPdfDocument
         }
     }
 
-    private static unsafe PdfOpening Open(string path)
+    private static unsafe PdfOpening Open(string path, string? password)
     {
         if (!_isReady)
         {
@@ -91,11 +92,16 @@ internal sealed class PdfiumDocument : IPdfDocument
                 read += (nuint)rest.Length;
             }
 
-            document = Pdfium.FPDF_LoadMemDocument64(file, length, null);
+            // C's texts end with a zero, which GetBytes does not add.
+            fixed (byte* key = password is null ? null : Encoding.UTF8.GetBytes(password + '\0'))
+                document = Pdfium.FPDF_LoadMemDocument64(file, length, key);
             if (document == 0)
-                return new PdfOpening.Refused(Pdfium.FPDF_GetLastError().Value is Pdfium.PasswordError or Pdfium.SecurityError
-                    ? "It is locked with a password, which StudyDiary can't ask for."
-                    : "It is damaged, or no PDF.");
+                return Pdfium.FPDF_GetLastError().Value switch
+                {
+                    Pdfium.PasswordError => new PdfOpening.Locked(),
+                    Pdfium.SecurityError => new PdfOpening.Refused("It is locked in a way StudyDiary doesn't know."),
+                    _ => new PdfOpening.Refused("It is damaged, or no PDF."),
+                };
 
             var pages = ImmutableArray.CreateBuilder<PageSize>();
             var count = Pdfium.FPDF_GetPageCount(document);
@@ -218,26 +224,37 @@ internal sealed class PdfiumDocument : IPdfDocument
         }
     }
 
-    public Task<byte[]> CutOutAsync(int page, PageRect part, CancellationToken cancel = default) =>
-        InTurnAsync(() => CutOut(page, part), cancel);
+    public Task<byte[]> CutOutAsync(ImmutableArray<PagePart> parts, CancellationToken cancel = default) =>
+        InTurnAsync(() => CutOut(parts), cancel);
 
-    private unsafe byte[] CutOut(int page, PageRect part)
+    // The parts of one paragraph, under each other as in one column.
+    private unsafe byte[] CutOut(ImmutableArray<PagePart> parts)
     {
-        var scale = Math.Min(PngPicture.PixelsAPoint, Math.Sqrt(MostPixels / (part.Width * part.Height)));
-        var width = Math.Max(1, (int)Math.Round(part.Width * scale));
-        var height = Math.Max(1, (int)Math.Round(part.Height * scale));
+        var points = (Width: parts.Max(part => part.Area.Width), Height: parts.Sum(part => part.Area.Height));
+        var scale = Math.Min(PngPicture.PixelsAPoint, Math.Sqrt(MostPixels / (points.Width * points.Height)));
+        var heights = parts.Select(part => Pixels(part.Area.Height)).ToList();
+        var width = Pixels(points.Width);
         var stride = width * 4;
-        var pixels = NativeMemory.Alloc((nuint)height, (nuint)stride);
+        var pixels = (byte*)NativeMemory.Alloc((nuint)heights.Sum(), (nuint)stride);
         try
         {
-            var target = new Pixels((nint)pixels, width, height, stride);
-            Draw(page, part, target);
-            return PngPicture.Write(target);
+            // White beside the narrower ones too.
+            new Span<uint>(pixels, width * heights.Sum()).Fill(Pdfium.White);
+            var top = pixels;
+            foreach (var (part, height) in parts.Zip(heights))
+            {
+                Draw(part.Page, part.Area, new Pixels((nint)top, Pixels(part.Area.Width), height, stride));
+                top += (long)height * stride;
+            }
+
+            return PngPicture.Write(new Pixels((nint)pixels, width, heights.Sum(), stride));
         }
         finally
         {
             NativeMemory.Free(pixels);
         }
+
+        int Pixels(double length) => Math.Max(1, (int)Math.Round(length * scale));
     }
 
     // Text
@@ -262,6 +279,7 @@ internal sealed class PdfiumDocument : IPdfDocument
             var toShown = new Placing(page, Pages[number - 1]);
             var count = Pdfium.FPDFText_CountChars(text);
             var letters = ImmutableArray.CreateBuilder<PageLetter>(Math.Max(0, count));
+            var fonts = new FontNames(text);
             for (var i = 0; i < count; i++)
             {
                 var isHyphen = Pdfium.FPDFText_IsHyphen(text, i) == 1;
@@ -282,8 +300,13 @@ internal sealed class PdfiumDocument : IPdfDocument
                     : code <= char.MaxValue ? ((char)code).ToString()
                     : Rune.TryCreate(code, out var rune) ? rune.ToString()
                     : "\uFFFD";
+                var isMath = hasPlace && fonts.IsMathAt(i);
+                PageRect? ink = null;
+                double left, right, bottom, top;
+                if (isMath && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
+                    ink = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
                 foreach (var character in characters)
-                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen));
+                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen, isMath, ink));
             }
 
             // Half of such a pair is no text, and could not be saved.
@@ -301,6 +324,192 @@ internal sealed class PdfiumDocument : IPdfDocument
         {
             Pdfium.FPDFText_ClosePage(text);
         }
+    }
+
+    // The fonts of TeX, Word and the publishers for signs and variables. Text
+    // is never set in them, so they tell a formula from words.
+    [GeneratedRegex("Math|Symbol|CM(MI|SY|EX|BSY|MIB)|MS[AB]M|EUF[MB]|EUS[MB]|RSFS|MT(MI|SY|EX)|[TP]X(MI|SY|EX)|LM(MI|SY|EX)", RegexOptions.IgnoreCase)]
+    private static partial Regex MathFont();
+
+    // A name is asked for at each letter, and is mostly that of the one before.
+    private unsafe struct FontNames(nint text)
+    {
+        private const int Longest = 128;
+
+        private byte[] _last = [];
+        private bool _isMath;
+
+        public bool IsMathAt(int letter)
+        {
+            var name = stackalloc byte[Longest];
+            var length = (int)Pdfium.FPDFText_GetFontInfo(text, letter, name, new CULong(Longest), null).Value;
+            if (length is < 1 or > Longest)
+                return false;
+
+            var bytes = new ReadOnlySpan<byte>(name, length - 1);
+            if (!bytes.SequenceEqual(_last))
+                (_last, _isMath) = (bytes.ToArray(), MathFont().IsMatch(Encoding.UTF8.GetString(bytes)));
+            return _isMath;
+        }
+    }
+
+    // Links and the table of contents
+
+    // A PDF can be made to have any number, or to go round in circles.
+    private const int MostItems = 5000;
+    private const int GreatestDepth = 20;
+
+    public Task<ImmutableArray<PageLink>> ReadLinksAsync(int page, CancellationToken cancel = default) =>
+        InTurnAsync(() => ReadLinks(page), cancel);
+
+    private unsafe ImmutableArray<PageLink> ReadLinks(int number)
+    {
+        var page = Page(number);
+        if (page == 0)
+            return [];
+
+        var links = ImmutableArray.CreateBuilder<PageLink>();
+        var toShown = new Placing(page, Pages[number - 1]);
+        var position = 0;
+        nint link;
+        while (links.Count < MostItems && Pdfium.FPDFLink_Enumerate(page, &position, &link) != 0)
+        {
+            Pdfium.Rectangle box;
+            if (Pdfium.FPDFLink_GetAnnotRect(link, &box) == 0)
+                continue;
+
+            var area = PageRect.Between(toShown.Place(box.Left, box.Top), toShown.Place(box.Right, box.Bottom));
+            var action = Pdfium.FPDFLink_GetAction(link);
+            if (PlaceOf(Pdfium.FPDFLink_GetDest(_document, link), action) is { } to)
+                links.Add(new(area, to, Address: null));
+            else if (AddressOf(action) is { } address)
+                links.Add(new(area, To: null, address));
+        }
+
+        AddWrittenOut(page, toShown, links);
+        return links.ToImmutable();
+    }
+
+    // Addresses that stand on the page as words only, as in most lists of
+    // references.
+    private static unsafe void AddWrittenOut(
+        nint page, Placing toShown, ImmutableArray<PageLink>.Builder links)
+    {
+        var text = Pdfium.FPDFText_LoadPage(page);
+        var written = text == 0 ? 0 : Pdfium.FPDFLink_LoadWebLinks(text);
+        try
+        {
+            var count = written == 0 ? 0 : Pdfium.FPDFLink_CountWebLinks(written);
+            var made = links.ToImmutable();
+            for (var i = 0; i < count; i++)
+            {
+                var length = Pdfium.FPDFLink_GetURL(written, i, null, 0);
+                var letters = new char[Math.Max(1, length)];
+                fixed (char* start = letters)
+                    Pdfium.FPDFLink_GetURL(written, i, start, length);
+                if (WebAddress.Read(new string(letters).TrimEnd('\0')) is not { } address)
+                    continue;
+
+                for (var part = 0; part < Pdfium.FPDFLink_CountRects(written, i); part++)
+                {
+                    double left, top, right, bottom;
+                    if (Pdfium.FPDFLink_GetRect(written, i, part, &left, &top, &right, &bottom) == 0)
+                        continue;
+
+                    var area = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
+                    // The paper's own link knows better where it leads.
+                    if (!made.Any(link => link.Area.Overlaps(area)))
+                        links.Add(new(area, To: null, address));
+                }
+            }
+        }
+        finally
+        {
+            if (written != 0)
+                Pdfium.FPDFLink_CloseWebLinks(written);
+            if (text != 0)
+                Pdfium.FPDFText_ClosePage(text);
+        }
+    }
+
+    private unsafe Uri? AddressOf(nint action)
+    {
+        if (action == 0 || Pdfium.FPDFAction_GetType(action).Value != Pdfium.GoesToAddress)
+            return null;
+
+        var length = Pdfium.FPDFAction_GetURIPath(_document, action, null, default);
+        var bytes = new byte[(int)length.Value];
+        fixed (byte* start = bytes)
+            Pdfium.FPDFAction_GetURIPath(_document, action, start, length);
+        return WebAddress.Read(Encoding.UTF8.GetString(bytes).TrimEnd('\0'));
+    }
+
+    // A link has either a place or an action that names one.
+    private unsafe PdfPlace? PlaceOf(nint place, nint action)
+    {
+        if (place == 0 && action != 0 && Pdfium.FPDFAction_GetType(action).Value == Pdfium.GoesToPlace)
+            place = Pdfium.FPDFAction_GetDest(_document, action);
+        var index = place == 0 ? -1 : Pdfium.FPDFDest_GetDestPageIndex(_document, place);
+        if (index < 0 || index >= Pages.Length)
+            return null;
+
+        int hasX, hasY, hasZoom;
+        float x, y, zoom;
+        if (Pdfium.FPDFDest_GetLocationInPage(place, &hasX, &hasY, &hasZoom, &x, &y, &zoom) != 0)
+            return new(index + 1, hasX != 0 ? x : 0, hasY != 0 ? y : null);
+
+        CULong count;
+        var numbers = stackalloc float[4];
+        return Pdfium.FPDFDest_GetView(place, &count, numbers).Value switch
+        {
+            Pdfium.AtHeight or Pdfium.AtHeightOfText when count.Value >= 1 => new(index + 1, 0, numbers[0]),
+            Pdfium.AtRectangle when count.Value >= 4 => new(index + 1, numbers[0], numbers[3]),
+            _ => new(index + 1),
+        };
+    }
+
+    public Task<PagePoint?> LocateAsync(PdfPlace place, CancellationToken cancel = default) =>
+        InTurnAsync<PagePoint?>(
+            () => place.Y is { } y && Page(place.Page) is var page and not 0
+                ? new Placing(page, Pages[place.Page - 1]).Place(place.X, y)
+                : null,
+            cancel);
+
+    public Task<ImmutableArray<OutlineItem>> ReadOutlineAsync(CancellationToken cancel = default) =>
+        InTurnAsync(ReadOutline, cancel);
+
+    private ImmutableArray<OutlineItem> ReadOutline()
+    {
+        var items = ImmutableArray.CreateBuilder<OutlineItem>();
+        var met = new HashSet<nint>();
+        Add(parent: 0, depth: 0);
+        return items.ToImmutable();
+
+        void Add(nint parent, int depth)
+        {
+            for (var item = Pdfium.FPDFBookmark_GetFirstChild(_document, parent);
+                item != 0 && items.Count < MostItems && met.Add(item);
+                item = Pdfium.FPDFBookmark_GetNextSibling(_document, item))
+            {
+                items.Add(new(
+                    TitleOf(item), depth,
+                    PlaceOf(Pdfium.FPDFBookmark_GetDest(_document, item), Pdfium.FPDFBookmark_GetAction(item))));
+                if (depth < GreatestDepth)
+                    Add(item, depth + 1);
+            }
+        }
+    }
+
+    private static unsafe string TitleOf(nint item)
+    {
+        var length = Pdfium.FPDFBookmark_GetTitle(item, null, default);
+        var letters = new char[(int)length.Value / sizeof(char)];
+        fixed (char* start = letters)
+            Pdfium.FPDFBookmark_GetTitle(item, start, length);
+
+        // In one line, whatever the PDF has in it.
+        return string.Join(' ', new string(letters).Split(
+            ['\0', '\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
     }
 
     // From a PDF's own coordinates to points from the top left of the page as
