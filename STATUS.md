@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 762 green · **Repo:** 310 commits, public, GPLv3.
+**Last updated:** 2026-12-22 · **Version:** 0.6.0 released, 0.7.0 built · **Tests:** 764 green · **Repo:** 312 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -38,7 +38,7 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 
 ## Decided this session
 
-**0.7.0** (2026-12-22) makes an entry's body markdown. The rules are in DESIGN §9, and how it is built is
+**0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
 - **Markdig reads, the app draws.** Tried beside three ready-made controls, with maths and chemistry in

@@ -26,6 +26,8 @@ public class EntryRowShould
     [InlineData("Q", "## A **bold** start", "Q", "A bold start")]
     [InlineData("", "- one\n- two", "one", "two")]
     [InlineData("", "---", "---", "")]
+    [InlineData("What does `f(x)` *mean*?\nIn words.", "A", "What does f(x) mean?\nIn words.", "A")]
+    [InlineData("---", "A", "---", "A")]
     public async Task ShowTheTitleAndThenTheFirstWords(
         string title, string body, string headline, string preview)
     {
