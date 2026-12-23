@@ -13,4 +13,4 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>The way from an old day to the one written before or after it.</summary>
 /// <param name="Name">How far it is, such as "Two days later".</param>
 /// <param name="Preview">The first line written on it.</param>
-public sealed record LookBackStep(DateOnly Day, string Name, ImmutableArray<TextPiece> Preview);
+public sealed record DayStep(DateOnly Day, string Name, ImmutableArray<TextPiece> Preview);

@@ -12,22 +12,26 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// An entry on the "Look back" page, as a line that unfolds where it stands:
-/// reading it does not lead away from the day.
+/// An entry as a line that unfolds where it stands, on "Look back" and where
+/// the log is read: reading it does not lead away from the day.
 /// </summary>
-public sealed class LookBackEntryRow : ViewModelBase
+public sealed class UnfoldingEntryRow : ViewModelBase
 {
     private readonly EntryRow _row;
     private readonly Action _openInDiary;
     private bool _isOpen;
 
     /// <param name="note">What stands at the end of the line.</param>
-    internal LookBackEntryRow(Entry entry, string note, Action openInDiary)
+    internal UnfoldingEntryRow(Entry entry, string note, Action openInDiary)
     {
         _row = new EntryRow(entry, dayHeading: null);
         Note = note;
         _openInDiary = openInDiary;
     }
+
+    /// <summary>The line for an entry under the day it was written on.</summary>
+    internal static UnfoldingEntryRow OnItsDay(Entry entry, Action openInDiary) =>
+        new(entry, TagText.Show(entry.Tags), openInDiary);
 
     internal Entry Entry => _row.Entry;
 

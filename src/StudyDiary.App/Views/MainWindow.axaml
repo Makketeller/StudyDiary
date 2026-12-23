@@ -39,6 +39,13 @@
         <DataTemplate DataType="vm:SessionViewModel"><views:SessionView /></DataTemplate>
         <!-- Used on the page and in review. -->
         <DataTemplate DataType="vm:TaggingViewModel"><views:TaggingView /></DataTemplate>
+        <!-- Used on "Look back" and where the log is read. -->
+        <DataTemplate DataType="vm:DayStep">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" />
+                <views:ListLine Pieces="{Binding Preview}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate DataType="vm:ThemePickerViewModel"><views:ThemePickerView /></DataTemplate>
 
         <DataTemplate DataType="vm:OpeningViewModel">
