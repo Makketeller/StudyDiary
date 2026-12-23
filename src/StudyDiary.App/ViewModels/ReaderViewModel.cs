@@ -249,6 +249,16 @@ public sealed class ReaderViewModel : ViewModelBase
             Look();
     }
 
+    /// <summary>Looks for words from outside, from the page it opened at on.</summary>
+    internal void LookFor(string words)
+    {
+        if (Document is null)
+            return;
+
+        IsFinding = true;
+        Words = words;
+    }
+
     /// <summary>Nothing stays lit up, and the words stay for the next time.</summary>
     public void StopFinding()
     {

@@ -370,6 +370,11 @@
         <Setter Property="TextDecorations" Value="Underline" />
     </Style>
 
+    <Style Selector="Run.found">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+    </Style>
+
     <!-- Tags -->
 
     <Style Selector="Button.chip">

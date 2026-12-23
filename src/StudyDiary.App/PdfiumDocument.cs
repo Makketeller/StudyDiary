@@ -247,6 +247,9 @@ internal sealed class PdfiumDocument : IPdfDocument
             ? text
             : _texts[page] = await InTurnAsync(() => ReadText(page), cancel);
 
+    public Task<string> ReadWordsAsync(int page, CancellationToken cancel = default) =>
+        InTurnAsync(() => ReadText(page).Words, cancel);
+
     private unsafe PageText ReadText(int number)
     {
         var page = Page(number);

@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="40,24,40,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="720" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="12">
+                <TextBox x:Name="WordsBox" Text="{Binding Words}" PlaceholderText="Search everything"
+                         AutomationProperties.Name="Search everything" MinHeight="50" FontSize="18" VerticalContentAlignment="Center">
+                    <TextBox.InnerLeftContent>
+                        <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="14,0,-4,0" Stroke="{DynamicResource Muted}" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <ItemsControl ItemsSource="{Binding Kinds}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SearchKindChoice">
+                            <Button Content="{Binding Name}" Command="{Binding Choose}" Classes="chip" Classes.on="{Binding IsChosen}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding ProgressText}" Classes="muted" FontSize="13" TextWrapping="Wrap"
+                           IsVisible="{Binding ProgressText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+        <ScrollViewer x:Name="Results">
+            <Grid Margin="40,12,40,48">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="720" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="28">
+                    <TextBlock Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap"
+                               IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ItemsControl ItemsSource="{Binding Sections}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="28" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SearchSection">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Heading}" Classes="muted" FontSize="13" />
+                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SearchRow">
+                                                <StackPanel>
+                                                    <Button Command="{Binding Open}" Classes="line">
+                                                        <StackPanel Spacing="2">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Where}" Classes="muted" FontSize="13" Margin="20,0,0,0" />
+                                                                <views:SnippetText Pieces="{Binding Title}" FontWeight="SemiBold" FontFeatures="-calt"
+                                                                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                            </DockPanel>
+                                                            <views:SnippetText Pieces="{Binding Snippet}" Classes="muted" FontSize="14" LineHeight="21" FontFeatures="-calt"
+                                                                               TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"
+                                                                               IsVisible="{Binding HasSnippet}" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Content="{Binding MoreText}" Command="{Binding ShowMore}" Classes="quiet" Padding="12,0" Margin="-12,0,0,0"
+                                                            IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="{Binding MoreText}" Command="{Binding ShowMore}" Margin="0,12,0,0"
+                                            IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding UnreadText}" Classes="muted" FontSize="13" TextWrapping="Wrap"
+                               IsVisible="{Binding UnreadText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

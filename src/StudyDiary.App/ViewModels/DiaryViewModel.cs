@@ -99,6 +99,9 @@ public sealed class DiaryViewModel : ViewModelBase
         DailyLog = new DailyLogViewModel(
             store, store.Attachments, files, clock, _symbols, logPosts, Entries,
             write: sheet => Writing = sheet, openEntry: OpenEntry);
+        Search = new SearchViewModel(
+            Entries, DailyLog, Papers, new PaperTexts(store, opener),
+            new SearchActions(OpenEntry, OpenDay, OpenPaper, ReadWhatWasFoundAsync));
         // A tag clicked beside the log or a paper asks for entries.
         Filter = new FilterViewModel(clock, changed: () =>
         {
@@ -549,8 +552,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
         if (!source.HasPdf)
         {
-            OpenPapers();
-            Papers.Show(paper);
+            OpenPaper(paper);
         }
         else if (await Papers.OpenPdfAsync(paper, SelectedEntry!.Source!.Page) is { } problem)
         {
@@ -559,19 +561,22 @@ public sealed class DiaryViewModel : ViewModelBase
         }
     }
 
-    // What stands beside the navigation: the entries, the daily log or the
-    // papers
+    // What stands beside the navigation: the entries, the daily log, the
+    // papers or the search
 
     private enum Place
     {
         Entries,
         DailyLog,
         Papers,
+        Search,
     }
 
     public DailyLogViewModel DailyLog { get; }
 
     public PapersViewModel Papers { get; }
+
+    public SearchViewModel Search { get; }
 
     public bool ShowsEntries => _place == Place.Entries;
 
@@ -579,9 +584,17 @@ public sealed class DiaryViewModel : ViewModelBase
 
     public bool ShowsPapers => _place == Place.Papers;
 
+    public bool ShowsSearch => _place == Place.Search;
+
     public void OpenDailyLog() => LeaveTheEntriesFor(Place.DailyLog);
 
     public void OpenPapers() => LeaveTheEntriesFor(Place.Papers);
+
+    public void OpenSearch()
+    {
+        LeaveTheEntriesFor(Place.Search);
+        Search.Open();
+    }
 
     private void LeaveTheEntriesFor(Place place)
     {
@@ -598,6 +611,33 @@ public sealed class DiaryViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsEntries));
         OnPropertyChanged(nameof(ShowsDailyLog));
         OnPropertyChanged(nameof(ShowsPapers));
+        OnPropertyChanged(nameof(ShowsSearch));
+    }
+
+    // What a search found (DESIGN §4)
+
+    private void OpenDay(DateOnly day)
+    {
+        OpenDailyLog();
+        DailyLog.Show(day);
+    }
+
+    private void OpenPaper(Paper paper)
+    {
+        OpenPapers();
+        Papers.Show(paper);
+    }
+
+    private async Task ReadWhatWasFoundAsync(Paper paper, int page, string words)
+    {
+        if (await Papers.OpenPdfAsync(paper, page) is { } problem)
+        {
+            OpenPapers();
+            Papers.ShowProblem(paper, problem);
+            return;
+        }
+
+        Reader?.LookFor(words);
     }
 
     // Papers (DESIGN §9)
@@ -652,6 +692,7 @@ public sealed class DiaryViewModel : ViewModelBase
         Filter.OfferPapers(Papers.All);
         GoTo(place);
         AnnounceThePage();
+        Search.NoticeChangedPapers();
     }
 
     // Reading a paper (DESIGN §9)
@@ -688,7 +729,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var reader = new ReaderViewModel(
             paper, file, page, _opener, Entries, writing,
             new ReaderActions(
-                BackText: Session is not null ? "Back" : ShowsPapers ? "Papers" : "Diary",
+                BackText: Session is not null ? "Back" : ShowsPapers ? "Papers" : ShowsSearch ? "Search" : "Diary",
                 Closed: CloseReader,
                 OpenElsewhereAsync: Papers.OpenElsewhereAsync,
                 OpenEntry: LeaveTheReaderFor,
@@ -701,6 +742,8 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         Reader = null;
         Papers.NoticeChangedPlace();
+        if (ShowsSearch)
+            Search.NoticeChanges();
     }
 
     private void LeaveTheReaderFor(Entry entry)

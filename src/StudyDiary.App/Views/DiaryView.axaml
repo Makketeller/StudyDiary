@@ -51,6 +51,12 @@
                                 <TextBlock Text="Papers" />
                             </StackPanel>
                         </Button>
+                        <Button Classes.here="{Binding ShowsSearch}" Command="{Binding OpenSearch}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconSearch}" />
+                                <TextBlock Text="Search" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding StartNewEntry}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
@@ -139,6 +145,7 @@
                 <!-- In place of the entries, beside the same navigation. -->
                 <ContentControl Content="{Binding DailyLog}" IsVisible="{Binding ShowsDailyLog}" />
                 <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
+                <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
 
                 <Panel IsVisible="{Binding ShowsEntries}">
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted"

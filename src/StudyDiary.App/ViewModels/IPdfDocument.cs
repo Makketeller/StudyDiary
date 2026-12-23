@@ -28,6 +28,12 @@ public interface IPdfDocument : IDisposable
     Task<PageText> ReadTextAsync(int page, CancellationToken cancel = default);
 
     /// <summary>
+    /// The text of a page as it reads, for going through a whole document:
+    /// nothing of the page is kept for later.
+    /// </summary>
+    Task<string> ReadWordsAsync(int page, CancellationToken cancel = default);
+
+    /// <summary>
     /// Draws a part of a page so that it fills the pixels. They must stay where
     /// they are until this is done.
     /// </summary>

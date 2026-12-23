@@ -105,6 +105,15 @@ public static class MarkdownReader
     }
 
     /// <summary>
+    /// Everything there is to read in a text, without the marks: what a search
+    /// goes through. Images are there by name.
+    /// </summary>
+    public static string PlainWords(string body) => string.Join('\n', Read(body)
+        .SelectMany(WithPartsInside)
+        .Select(part => part is ImagePart image ? image.Label : PlainText(part))
+        .Where(text => text.Length > 0));
+
+    /// <summary>
     /// The first line of a text in plain words, for a list. A text that is
     /// only marks, such as "---", has none and is given as typed.
     /// </summary>

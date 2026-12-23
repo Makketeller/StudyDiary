@@ -67,6 +67,9 @@ public sealed class DailyLogViewModel : ViewModelBase
 
     public bool HasPosts => _posts.Count > 0;
 
+    /// <summary>Every post, in no promised order.</summary>
+    internal IReadOnlyList<DayLog> All => _posts;
+
     /// <summary>
     /// What was written on a day, in the order it was. Empty for most days.
     /// </summary>
@@ -100,6 +103,9 @@ public sealed class DailyLogViewModel : ViewModelBase
             AnnounceThePage();
         }
     }
+
+    /// <summary>Puts a day on the page.</summary>
+    internal void Show(DateOnly day) => SelectedDay = Days.FirstOrDefault(row => row.Day == day);
 
     private void ShowDays(DateOnly? select)
     {
