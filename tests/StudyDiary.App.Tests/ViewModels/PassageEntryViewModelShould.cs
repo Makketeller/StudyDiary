@@ -82,6 +82,50 @@ public class PassageEntryViewModelShould : PaperTests
         Assert.Single(Opener.Document.CutOuts);
     }
 
+    // The hidden parts are the question then.
+    [Fact]
+    public async Task SaveAFigureWithPartsHiddenWithoutAnyWords()
+    {
+        var diary = await AReadingDiary();
+        diary.Reader!.PickArea(2, Figure);
+        var writing = diary.Reader.Writing;
+        Assert.False(writing.CanSave);
+
+        writing.StartHidingInPicture();
+        writing.Hiding!.Press(10, 10, reachX: 1, reachY: 1);
+        writing.Hiding.DragTo(30, 20);
+        writing.Hiding.Release();
+        writing.Hiding.Done();
+        Assert.True(writing.CanSave);
+        writing.LeaveOut();
+        Assert.False(writing.CanSave);
+        writing.UsePicture();
+
+        await writing.SaveAsync();
+
+        Assert.Equal(
+            "![From Author 2024, p. 2](000000000001.png \"hidden: 10 10 20 10\")", Assert.Single(diary.Entries).Body);
+        Assert.Empty(writing.Hidden);
+    }
+
+    [Fact]
+    public async Task ForgetTheHiddenPartsWithTheirFigure()
+    {
+        var diary = await AReadingDiary();
+        diary.Reader!.PickArea(2, Figure);
+        var writing = diary.Reader.Writing;
+        writing.StartHidingInPicture();
+        writing.Hiding!.Press(10, 10, reachX: 1, reachY: 1);
+        writing.Hiding.DragTo(30, 20);
+        writing.Hiding.Release();
+        writing.Hiding.Done();
+
+        diary.Reader.PickArea(3, Figure);
+
+        Assert.Empty(writing.Hidden);
+        Assert.False(writing.CanSave);
+    }
+
     [Fact]
     public async Task KeepOnlyTheLinkWhenThePassageIsLeftOut()
     {

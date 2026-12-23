@@ -293,6 +293,25 @@ public class MarkdownReaderShould
     public void ListOnlyImagesByTheirLabels() =>
         Assert.Equal(["plot.png", "Image"], MarkdownReader.PlainLines($"![plot.png]({Image})\n![]({Image})"));
 
+    [Fact]
+    public void ReadWhichPartsOfAnImageAreHidden()
+    {
+        var image = Assert.IsType<ImagePart>(Assert.Single(MarkdownReader.Read($"![p]({Image} \"hidden: 1 2 3 4, 5 6 7 8\")")));
+
+        Assert.Equal([new HiddenPart(1, 2, 3, 4), new HiddenPart(5, 6, 7, 8)], image.Hidden);
+    }
+
+    [Fact]
+    public void TellImagesWithOtherPartsHiddenApart()
+    {
+        var (one, same, other) = (Hiding("1 2 3 4"), Hiding("1 2 3 4"), Hiding("1 2 3 5"));
+
+        Assert.True(one.IsSameAs(same));
+        Assert.False(one.IsSameAs(other));
+
+        TextBlockPart Hiding(string part) => MarkdownReader.Read($"![p]({Image} \"hidden: {part}\")")[0];
+    }
+
     private const string Image = "a3f2c9d1b07e.png";
 
     private static IEnumerable<TextPiece> Prose(string body) =>

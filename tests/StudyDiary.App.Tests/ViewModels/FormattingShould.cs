@@ -164,4 +164,23 @@ public class FormattingShould
         var end = marked.IndexOf(']') - 1;
         return new(marked.Replace("[", "").Replace("]", ""), start, end);
     }
+
+    // Hidden parts of a figure
+
+    private const string Image = "a3f2c9d1b07e.png";
+
+    [Theory]
+    [InlineData($"See ![a [b] c]({Image}) here", $"See ![a [b] c]({Image} \"hidden: 1 2 3 4\") here")]
+    [InlineData($"![p]({Image} \"hidden: 9 9 9 9\")", $"![p]({Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](  {Image}  )", $"![p](  {Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](<{Image}>)", $"![p](<{Image}> \"hidden: 1 2 3 4\")")]
+    [InlineData($"- ![p]({Image})\r\n- ![q]({Image})", $"- ![p]({Image} \"hidden: 1 2 3 4\")\r\n- ![q]({Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](000000000000.png) `![p]({Image})`", $"![p](000000000000.png) `![p]({Image})`")]
+    [InlineData($"![p][1]\n\n[1]: {Image}", $"![p][1]\n\n[1]: {Image}")]
+    public void HidePartsOfOneImageAndChangeNothingElse(string text, string expected) =>
+        Assert.Equal(expected, Formatting.HideParts(text, Image, [new HiddenPart(1, 2, 3, 4)]));
+
+    [Fact]
+    public void LeaveNoTraceOfPartsThatAreHiddenNoMore() =>
+        Assert.Equal($"![p]({Image})", Formatting.HideParts($"![p]({Image} \"hidden: 9 9 9 9\")", Image, []));
 }

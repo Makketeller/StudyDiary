@@ -101,17 +101,80 @@ public class WritingViewModelImagesShould
         Assert.Equal(["plot.png's pixels", "plot.png's pixels"], _store.Attachments.Kept.Values);
     }
 
+    // Hiding parts of a figure
+
+    [Theory]
+    [InlineData("![p](a3f2c9d1b07e.png)", "Words")]
+    [InlineData("Question", "Words\n\n![p](a3f2c9d1b07e.png)")]
+    public async Task WriteTheHiddenPartsIntoTheTextWithTheFigure(string title, string body)
+    {
+        var writing = await ANewEntry();
+        (writing.Title, writing.Body) = (title, body);
+
+        writing.StartHiding(new ImagePart("a3f2c9d1b07e.png", "p"));
+        HideAPart(writing);
+        writing.Hiding!.Done();
+
+        Assert.Null(writing.Hiding);
+        Assert.Equal(
+            (title + body).Replace(".png)", ".png \"hidden: 10 10 20 10\")"), writing.Title + writing.Body);
+    }
+
+    [Fact]
+    public async Task ChangeNoWordWhenHidingIsCancelledOrChangedNothing()
+    {
+        var writing = await ANewEntry();
+        const string Body = "![p](a3f2c9d1b07e.png \"A caption\")";
+        writing.Body = Body;
+
+        writing.StartHiding(new ImagePart("a3f2c9d1b07e.png", "p"));
+        HideAPart(writing);
+        writing.Hiding!.Cancel();
+        Assert.Null(writing.Hiding);
+        Assert.Equal(Body, writing.Body);
+
+        writing.StartHiding(new ImagePart("a3f2c9d1b07e.png", "p"));
+        writing.Hiding!.Done();
+        Assert.Equal(Body, writing.Body);
+    }
+
+    // A post is never reviewed.
+    [Fact]
+    public async Task OfferToHidePartsInAnEntryOnly()
+    {
+        var diary = await ADiary();
+        diary.StartNewEntry();
+        Assert.True(diary.Writing!.CanHideParts);
+        diary.Writing.Cancel();
+
+        diary.DailyLog.Write();
+
+        Assert.False(diary.Writing!.CanHideParts);
+    }
+
+    private static void HideAPart(WritingViewModel writing)
+    {
+        writing.Hiding!.Press(10, 10, reachX: 1, reachY: 1);
+        writing.Hiding.DragTo(30, 20);
+        writing.Hiding.Release();
+    }
+
     private static NewImage Image(string label, string? content = null) => new(
         label,
         () => Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes(content ?? $"{label}'s pixels"))));
 
     private async Task<WritingViewModel> ANewEntry()
     {
-        var clock = new ManualTimeProvider(new(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)));
-        var diary = await DiaryViewModel.LoadAsync(
-            _store, clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
-            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener());
+        var diary = await ADiary();
         diary.StartNewEntry();
         return diary.Writing!;
+    }
+
+    private Task<DiaryViewModel> ADiary()
+    {
+        var clock = new ManualTimeProvider(new(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)));
+        return DiaryViewModel.LoadAsync(
+            _store, clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
+            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener());
     }
 }

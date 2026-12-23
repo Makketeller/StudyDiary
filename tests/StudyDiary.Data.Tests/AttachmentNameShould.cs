@@ -36,4 +36,9 @@ public class AttachmentNameShould
             AttachmentName.Replace(
                 "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif)",
                 new Dictionary<string, string> { ["a3f2c9d1b07e.png"] = "111111111111.png" }));
+
+    [Fact]
+    public void LeaveOnlyTheLabelWhereWordsAreWanted() =>
+        Assert.Equal("a and b", AttachmentName.WithoutReferences(
+            "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif \"hidden: 1 2 3 4\")"));
 }
