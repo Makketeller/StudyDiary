@@ -460,6 +460,7 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
+        ├── captured/       thoughts from quick capture, until taken in (DESIGN §9)
         ├── attachments/    the images in entries (DESIGN §7)
         └── papers/         the PDFs of papers (DESIGN §7)
 ```
@@ -854,6 +855,14 @@ and like it deletes only what has a name of ours.
 `FileShare.None`, which asks the operating system to let nobody else open it. App takes it before
 anything reads the diary and holds it until it exits.
 
+**Quick capture hands its thoughts over as files.** Its window is a process of its own that takes no
+lock, never reads the diary, and writes one file per thought into `captured/`. The process that has
+the diary makes entries of them, saves once, and only then deletes the files. An entry gets the id in
+its file, so a crash in between cannot bring it twice. Files need no connection between the two
+processes, and wait as long as they have to for a diary that is closed, damaged or not yet made. The
+images are the exception: they go straight into `attachments/`, where every file has a new name and
+none is ever changed.
+
 **Settings are read leniently, unlike a diary.** A key from another version is carried through a save
 (`[JsonExtensionData]`), and a file that cannot be read counts as none, because nothing in it is
 worth stopping for (DESIGN §7).
@@ -1019,7 +1028,7 @@ screen, keeps nothing after it leaves, and looks for a missing file again when t
 to.
 
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
-and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
+and a text box does not wait. So `ImagePasting` always stops its paste, and asks for it again when there
 is only text.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
@@ -1152,6 +1161,11 @@ backup, an export and a look at a copy catch `IOException` and `UnauthorizedAcce
 what the system said, and carry on, because memory and file still agree. A failed save of the diary
 still goes to the last-resort handler (§5), whatever caused it, and so does any other exception. A
 restore that fails has already closed the store, so the diary is opened afresh.
+
+**`--capture` opens `CaptureWindow` in place of the main one.** `App` branches before it takes the lock, so
+no `DiaryKeeper` exists in that process. In the main one, `DiaryKeeper` takes in what is waiting when
+the diary opens, whenever the window becomes the active one, and before the last backup. It does not
+watch the folder: looking then is enough, and a watcher reports on another thread and can miss a file.
 
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A

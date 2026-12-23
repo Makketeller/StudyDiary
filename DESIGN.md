@@ -419,7 +419,8 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
   `lock` file that says the diary is open, an `attachments/` folder once an image is added, and a
-  `papers/` folder once papers do.
+  `papers/` folder once papers do. A `captured/` folder holds what quick capture wrote until the
+  diary takes it in (§9).
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
   data" action, a backup action — rather than making them hunt through app-data folders.
@@ -518,11 +519,12 @@ change to the share format would need its own answer; nothing planned is one.
 yourself or dropped on a stick whole. It is an ordinary zip holding the profile's folder as it
 is, so any computer can open it and read the JSON inside without this app.
 
-- **Everything in the profile's folder is in it,** whatever later releases add, with three
+- **Everything in the profile's folder is in it,** whatever later releases add, with four
   exceptions, and one more in automatic backups (papers, below). `recovery/` is left out: those
   copies protect against a mistake on this machine, and thirty old versions of the diary would make
   every backup many times its size. The `lock` file and half-written temporary files are left out
-  because they mean nothing anywhere else.
+  because they mean nothing anywhere else, and `captured/` because the diary takes what is in it in
+  before the backup is made.
   `damaged/` and `pre-upgrade/` are in it, because nothing else holds what they hold.
 - **It is checked before it counts.** A backup is read back with the same check a profile faces
   when it opens, and only then given its name, so a file with a backup's name is a whole backup.
@@ -654,6 +656,8 @@ the user chooses a setting again.
 would silently wipe out the other's changes. The lock is held by the operating system on a file
 in the profile's folder and is let go when the app ends, a crash included. A lock that is only a
 file existing would outlive a crash and lock the user out of their own diary.
+
+Quick capture (§9) is not a second copy in this sense: it never opens the diary.
 
 ### Attachments live beside the file, not inside it
 
@@ -1043,6 +1047,24 @@ in last.
 - **A photo is shown the way the camera was held.**
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
   answer, like the rest of the question.
+
+### Quick capture (DECIDED)
+
+Most notes are lost between having the thought and getting to where it is written down. A shortcut
+opens a small window over whatever is on screen, with one box in it, for a thought or a pasted
+screenshot. Ctrl+Enter saves it and the window is gone.
+
+- **The shortcut is the system's own.** Its keyboard settings start the app with `--capture`. An app that
+  listens for keys itself has to run all the time, and on Linux under Wayland it may not listen at
+  all. This works whether the diary is open or not, and nothing runs in between.
+- **It asks for nothing but the thought.** No question, tags or source: those are given later, with
+  *Edit*, and nothing marks an entry as lacking them (§5).
+- **What is saved is an ordinary entry,** of the day it was written, in box 1. There is no inbox to
+  empty, which would be one more pile (§5). Until it is given a question it is reviewed as a note.
+- **An open diary shows it when its window is next used,** and a closed one when it opens. What is on the
+  page then stays there.
+- **Closing the window keeps the words.** They are there the next time, since a slip must not cost them.
+- **It stays above other windows,** so that a value can be read off the one behind it.
 
 ### Papers (DECIDED)
 

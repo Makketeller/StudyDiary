@@ -70,6 +70,15 @@ owner's policy, and only they can allow it.
 get it in your app menu, download `studydiary.desktop` too, change its `Exec=` line to the full
 path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
+**Quick capture** (from 0.17.0) opens a small window from anywhere, for a thought or a screenshot. Your
+system's own keyboard settings start it, so it needs setting up once:
+
+- **Linux (GNOME):** *Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts*. Add one with
+  the command `/full/path/to/StudyDiary --capture` and the keys you like. Other desktops have the same in
+  their keyboard settings.
+- **Windows:** make a shortcut to `StudyDiary.exe` on the desktop. In its *Properties*, add ` --capture`
+  after the path in *Target*, and press the keys you like in *Shortcut key*.
+
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on
 Linux. Copy that whole folder and you have copied everything. The JSON files alone leave your images
 behind.

@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1886 green · **Repo:** 423 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 and 0.17.0 built · **Tests:** 1886 green · **Repo:** 423 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the search (0.15.0) in ROADMAP.
+- 0.17.0's golden profile. It needs nothing special: a captured thought is an ordinary entry.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
@@ -81,7 +82,20 @@ review from 2008 every "c" is missing, in other programs too. The page looks rig
 
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
+**A captured thought shows in an open diary once its window is used,** not while it only stands beside
+another one.
+
 ## Decided this session
+
+**0.17.0** (2026-12-23, built on 0.15.0 and released after 0.16.0) adds quick capture. The rules are in
+DESIGN §9, and how it is built is in ARCHITECTURE §5 and §6:
+
+- **The system's keyboard settings start the app with `--capture`.** The app listens for no keys.
+- **A thought is a file in `captured/`** until the diary makes an entry of it, so the window never needs the lock.
+- **No inbox and no mark:** what is saved is an ordinary entry without a title.
+- **`schemaVersion` is 17,** 16 being for the release before it.
+- **Tried under GNOME's window manager,** version 46, where the window gets the keyboard at once. On Windows
+  only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
