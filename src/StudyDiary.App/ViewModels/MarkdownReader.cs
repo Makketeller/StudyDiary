@@ -57,6 +57,12 @@ public static class MarkdownReader
             .SelectMany(text => text.Split(
                 '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 
+    /// <summary>
+    /// The first line of a text in plain words, for a list. A text that is
+    /// only marks, such as "---", has none and is given as typed.
+    /// </summary>
+    public static string FirstLine(string body) => PlainLines(body).FirstOrDefault() ?? body.Trim();
+
     private static IEnumerable<string> PlainTexts(TextBlockPart part) => part switch
     {
         ProsePart prose => [PlainText(prose.Pieces)],

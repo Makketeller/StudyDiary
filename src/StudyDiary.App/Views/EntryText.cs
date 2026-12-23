@@ -17,7 +17,7 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// An entry's body, drawn. <see cref="MarkdownReader"/> says what each part
+/// The body of an entry or a log post, drawn. <see cref="MarkdownReader"/> says what each part
 /// is; this makes a control for it and gives it a class, and Look.axaml says
 /// how that class looks.
 /// </summary>

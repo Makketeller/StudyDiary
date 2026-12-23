@@ -8,7 +8,11 @@
     <Border Classes="sheet" MaxWidth="820" Margin="24"
             KeyboardNavigation.TabNavigation="Cycle">
         <DockPanel>
+            <!-- A log post has its day here, and no title or tags. -->
+            <TextBlock DockPanel.Dock="Top" Text="{Binding LogDay}" Classes="heading" Margin="28,24,28,14"
+                       IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel DockPanel.Dock="Top" Margin="28,24,28,16" Spacing="12"
+                        IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}"
                         TabIndex="1" KeyboardNavigation.TabNavigation="Local">
                 <TextBox x:Name="TitleBox" Text="{Binding Title}" PlaceholderText="Question or title"
                          FontSize="22" FontWeight="SemiBold" LineHeight="29"
@@ -41,7 +45,7 @@
                 <Button x:Name="CodeButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconCode}" /></Button>
             </StackPanel>
             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
-                <TextBox x:Name="BodyBox" Text="{Binding Body}" PlaceholderText="What did you learn?" TabIndex="2"
+                <TextBox x:Name="BodyBox" Text="{Binding Body}" PlaceholderText="{Binding BodyHint}" TabIndex="2"
                          FontSize="17" LineHeight="28" Margin="28,18,12,18"
                          AcceptsReturn="True" TextWrapping="Wrap" />
             </Border>

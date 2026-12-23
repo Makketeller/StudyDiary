@@ -12,6 +12,7 @@
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
+        <DataTemplate DataType="vm:DailyLogViewModel"><views:DailyLogView /></DataTemplate>
         <DataTemplate DataType="vm:WritingViewModel"><views:WritingView /></DataTemplate>
         <DataTemplate DataType="vm:FilterViewModel"><views:FilterView /></DataTemplate>
         <!-- Used twice in a filter: for the day written and the day edited. -->
@@ -92,7 +93,7 @@
                             <Button Content="Reveal my data" Command="{Binding RevealFolder}" />
                             <Button Content="Back up now…" Command="{Binding BackUp}"
                                     IsEnabled="{Binding CanAct}" />
-                            <Button Content="Export as text files…" Command="{Binding Export}"
+                            <Button Content="Export your entries as text files…" Command="{Binding Export}"
                                     IsEnabled="{Binding CanAct}" />
                         </StackPanel>
                         <StackPanel Spacing="8" IsVisible="{Binding Filter, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -102,8 +103,10 @@
                             <Button Content="Export only these as text files…" Command="{Binding ExportShown}"
                                     IsEnabled="{Binding CanAct}" />
                         </StackPanel>
+                        <Button Content="Export your daily log as text files…" Command="{Binding ExportLog}"
+                                IsVisible="{Binding HasLog}" IsEnabled="{Binding CanAct}" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="A backup is one file holding everything. The text files are for reading: they can't be brought back into StudyDiary." />
+                                   Text="A backup is one file holding everything. The text files are for reading: they can't be brought back into StudyDiary. Your entries and your daily log are exported apart, so a folder of entries never holds your log." />
                         <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"
                                              IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>

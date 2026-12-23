@@ -39,10 +39,11 @@ public sealed class ReviewViewModel : SessionViewModel
         LeitnerLadder ladder,
         TimeProvider clock,
         Random random,
+        Func<DateOnly, IReadOnlyList<DayLog>> logOf,
         Action<Entry> tagged,
         Action practise,
         Action finished)
-        : base(store, clock, tagged, finished)
+        : base(store, clock, logOf, tagged, finished)
     {
         _entries = entries;
         _scheduler = scheduler;

@@ -15,7 +15,7 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// The sheet an entry is written on. What a formatting button writes is
+/// The sheet an entry or a log post is written on. What a formatting button writes is
 /// decided by <see cref="Formatting"/>; this puts it into the text box.
 /// </summary>
 public partial class WritingView : UserControl
@@ -38,7 +38,7 @@ public partial class WritingView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        FocusOnce.Shown(TitleBox);
+        FocusOnce.Shown(() => TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox);
     }
 
     private void Offer(

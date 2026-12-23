@@ -1,0 +1,108 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.DailyLogView"
+             x:DataType="vm:DailyLogViewModel">
+    <Panel>
+        <DockPanel>
+            <Border DockPanel.Dock="Left" Width="320"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+                <ListBox Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+                         Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogDayRow">
+                            <StackPanel>
+                                <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
+                                           IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <Border Classes="row">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{Binding Name}" FontSize="14" LineHeight="20" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Preview}" Classes="muted" FontSize="13" LineHeight="20"
+                                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
+                    <Button DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Path Classes="icon" Data="{StaticResource IconNew}" />
+                            <TextBlock Text="Write" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="{Binding Heading}" Classes="title" VerticalAlignment="Center" Margin="0,0,16,0" />
+                </DockPanel>
+                <Panel>
+                    <TextBlock Text="A few lines about a day, whenever you feel like it. They can be shown again when you review something you learned that day."
+                               Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding !HasPosts}" />
+                    <ScrollViewer IsVisible="{Binding HasPosts}">
+                        <!-- A column that fills the page up to a width, from the left. -->
+                        <Grid Margin="40,20,20,104">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MaxWidth="720" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="28">
+                                <ItemsControl ItemsSource="{Binding Posts}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Spacing="20" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LogPostRow">
+                                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
+                                                <views:EntryText Grid.Column="1" Text="{Binding Body}" />
+                                                <Button Grid.Column="2" Classes="format quiet" VerticalAlignment="Top" Margin="0,-4,0,0"
+                                                        AutomationProperties.Name="Edit or delete" ToolTip.Tip="Edit or delete">
+                                                    <Path Classes="icon solid" Data="{StaticResource IconMore}" />
+                                                    <Button.Flyout>
+                                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                            <MenuItem Header="Edit" Command="{Binding Edit}" />
+                                                            <MenuItem Header="Delete" Command="{Binding AskToDelete}" />
+                                                        </MenuFlyout>
+                                                    </Button.Flyout>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel IsVisible="{Binding HasEntries}">
+                                    <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" Margin="0,0,0,4" />
+                                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:LogEntryRow">
+                                                <Button Command="{Binding Open}" Classes="line">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Tags}" Classes="muted" FontSize="13"
+                                                                   Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+        </DockPanel>
+
+        <Border Classes="bar" IsVisible="{Binding IsConfirmingDelete}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Delete this from your log?" VerticalAlignment="Center" Margin="12,0" />
+                <Button Content="Delete" Command="{Binding Delete}" />
+                <Button Content="Keep it" Command="{Binding CancelDelete}" Classes="accent" IsCancel="True" />
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

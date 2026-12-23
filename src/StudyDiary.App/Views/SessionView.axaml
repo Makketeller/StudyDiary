@@ -41,6 +41,28 @@
                                            IsVisible="{Binding !IsTagging}" />
                             <ContentControl Content="{Binding Tagging}" />
                         </Panel>
+                        <!-- Below everything of the entry's own, and closed until asked for (DESIGN §8). -->
+                        <Border x:Name="DayLog" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
+                                IsVisible="{Binding HasLog}">
+                            <StackPanel Spacing="8">
+                                <Button Command="{Binding ToggleLog}" Classes="quiet" Padding="8,0" Margin="-8,0"
+                                        IsEnabled="{Binding CanToggleLog}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Path Classes="icon" Data="{StaticResource IconLog}" />
+                                        <TextBlock Text="Your log from that day" />
+                                        <Border Classes="key"><TextBlock Text="L" /></Border>
+                                    </StackPanel>
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding ShownLog}" IsVisible="{Binding IsLogOpen}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><views:EntryText Text="{Binding Body}" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
