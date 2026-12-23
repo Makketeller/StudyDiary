@@ -114,8 +114,38 @@ public class FormattingShould
     [InlineData("a\n```\n[b\nc]\n```\nd", "a\n[b\nc]\nd")]
     [InlineData("```\nb|\n```", "b|")]
     [InlineData("[```\nb\n```]", "````\n[```\nb\n```]\n````")]
+    [InlineData("```matlab\na\nb|\nc\n```\nd", "a\nb|\nc\nd")]
     public void FenceWholeLinesAsCodeAndBack(string before, string after) =>
         AssertMakes(before, after, Formatting.Code);
+
+    [Theory]
+    [InlineData("|", "```python\n|\n```")]
+    [InlineData("a\n[b\nc]", "a\n```python\n[b\nc]\n```")]
+    [InlineData("a |b", "```python\na |b\n```")]
+    // In a block, its language changes, wherever in the block the cursor is.
+    [InlineData("```\na\nb|\nc\n```", "```python\na\nb|\nc\n```")]
+    [InlineData("```matlab x\n[a]\n```", "```python\n[a]\n```")]
+    [InlineData("```|\na\n```", "```python|\na\n```")]
+    [InlineData("```c#\r\na|", "```python\r\na|")]
+    // The language it has already is taken back, and the block with it.
+    [InlineData("a\n```Python\nb|\nc\n```\nd", "a\nb|\nc\nd")]
+    [InlineData("```python\r\n|\r\n```", "|")]
+    [InlineData("```python\na|", "a|")]
+    [InlineData("```python|\n```", "|")]
+    // Next to a block is not in it.
+    [InlineData("```c#\na\n```\n|", "```c#\na\n```\n```python\n|\n```")]
+    public void MakeABlockInALanguage(string before, string after) =>
+        AssertMakes(before, after, text => Formatting.CodeBlock(text, "python"));
+
+    [Theory]
+    [InlineData("a|", null)]
+    [InlineData("```\na|\n```", "")]
+    [InlineData("````c# x\n```\na|\n```\n````", "c#")]
+    [InlineData("```a``` b\nc|", null)]
+    [InlineData("```c#\na\n```\nb|\n```r\nc\n```", null)]
+    [InlineData("[```c#\na\n```]", null)]
+    public void KnowTheLanguageOfTheBlock(string marked, string? language) =>
+        Assert.Equal(language, Formatting.BlockLanguage(Read(marked)));
 
     private static void AssertMakes(
         string before, string after, Func<SelectedText, SelectedText> format) =>
