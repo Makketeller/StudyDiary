@@ -41,6 +41,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Entry? _entryToDelete;
     private Place _place;
     private SessionViewModel? _session;
+    private readonly SymbolsViewModel _symbols = new();
     private WritingViewModel? _writing;
     private PracticeStartViewModel? _practiceStart;
     private PaperSheetViewModel? _paperSheet;
@@ -85,10 +86,10 @@ public sealed class DiaryViewModel : ViewModelBase
                 ShowEntriesFrom,
                 PapersChanged: NoticeChangedPapers));
         _newEntry = new NewEntryViewModel(
-            store, files, clock, new SourcePickerViewModel(Papers.All, source: null),
+            store, files, clock, new SourcePickerViewModel(Papers.All, source: null), _symbols,
             added: ShowNewEntry, closed: () => Writing = null);
         DailyLog = new DailyLogViewModel(
-            store, store.Attachments, files, clock, logPosts, Entries,
+            store, store.Attachments, files, clock, _symbols, logPosts, Entries,
             write: sheet => Writing = sheet, openEntry: OpenEntry);
         // A tag clicked beside the log or a paper asks for entries.
         Filter = new FilterViewModel(clock, changed: () =>
@@ -433,7 +434,7 @@ public sealed class DiaryViewModel : ViewModelBase
             ?? throw new InvalidOperationException("No entry is selected to edit.");
 
         Writing = new EditViewModel(
-            entry, _store, _files, _clock, new SourcePickerViewModel(Papers.All, entry.Source),
+            entry, _store, _files, _clock, new SourcePickerViewModel(Papers.All, entry.Source), _symbols,
             finished: () => FinishEdit(entry));
     }
 
@@ -597,7 +598,7 @@ public sealed class DiaryViewModel : ViewModelBase
         {
             sheet = new NewEntryViewModel(
                 _store, _files, _clock,
-                new SourcePickerViewModel(Papers.All, Source.From(paper.Id, page: null, isAnswer)),
+                new SourcePickerViewModel(Papers.All, Source.From(paper.Id, page: null, isAnswer)), _symbols,
                 added: entry => ShowNewEntryFrom(paper, entry),
                 closed: () => Writing = null,
                 title: isAnswer ? PapersViewModel.QuestionAbout(paper) : "");

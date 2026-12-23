@@ -26,8 +26,8 @@ public sealed class NewEntryViewModel : WritingViewModel
 
     internal NewEntryViewModel(
         IEntryStore store, IFilePicker files, TimeProvider clock, SourcePickerViewModel source,
-        Action<Entry> added, Action closed, string title = "")
-        : base(store.Attachments, files, title, body: "", tags: "", source)
+        SymbolsViewModel symbols, Action<Entry> added, Action closed, string title = "")
+        : base(store.Attachments, files, title, body: "", tags: "", source, symbols)
     {
         _store = store;
         _clock = clock;

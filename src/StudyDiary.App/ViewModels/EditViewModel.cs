@@ -24,8 +24,9 @@ public sealed class EditViewModel : WritingViewModel
 
     internal EditViewModel(
         Entry entry, IEntryStore store, IFilePicker files, TimeProvider clock,
-        SourcePickerViewModel source, Action finished)
-        : base(store.Attachments, files, entry.Title, entry.Body, TagText.Write(entry.Tags), source)
+        SourcePickerViewModel source, SymbolsViewModel symbols, Action finished)
+        : base(
+            store.Attachments, files, entry.Title, entry.Body, TagText.Write(entry.Tags), source, symbols)
     {
         _entry = entry;
         _store = store;

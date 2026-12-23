@@ -23,6 +23,11 @@ public static partial class FormulaReader
     [GeneratedRegex(@"^(parse error: )?(ParseError( at position \d+)?: )?")]
     private static partial Regex BeforeTheReason();
 
+    // RaTeX 1.0.0 leaves out the last row of a matrix, whatever is in it, when
+    // the row's last place is empty. An empty group there keeps the row.
+    [GeneratedRegex(@"(?<!\\)&(?=\s*\\end\{)")]
+    private static partial Regex EmptyLastPlace();
+
     /// <param name="isOnItsOwn">False for one within a line, which is set smaller.</param>
     /// <param name="measured">
     /// The size of letters the formula fonts lack, once a font for them is found.
@@ -35,6 +40,7 @@ public static partial class FormulaReader
         var options = new RatexOptions { Mode = isOnItsOwn ? RatexMode.Display : RatexMode.Inline };
         try
         {
+            latex = EmptyLastPlace().Replace(latex, "&{}");
             return Ratex.TryParseAndLayoutWithFallbackMetrics(latex, measured, options, out var layout, out var error)
                 ? new(layout, null)
                 : new(null, BeforeTheReason().Replace(error.NativeMessage ?? "", ""));

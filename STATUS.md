@@ -1,11 +1,11 @@
-**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0, 0.8.0 and 0.10.0 to 0.13.0 built · **Tests:** 1177 green · **Repo:** 350 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.6.0 released, 0.7.0 to 0.13.0 built · **Tests:** NTESTS green · **Repo:** NNN commits, public, GPLv3.
 
 ## Does not exist yet
 
-- 0.9.0 (the symbol panel) on this branch, and everything after papers (0.13.0) in ROADMAP.
+- Everything after papers (0.13.0) in ROADMAP.
 - 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 - 0.12.0's golden profile, holding log posts, and the golden test comparing them.
-- 0.7.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
+- The golden profiles of 0.7.0 to 0.11.0, saved in `tests/StudyDiary.Data.Tests/Golden/` when each is released. The
   test picks up a new folder by itself.
 
 ## Known defects in committed code
@@ -41,6 +41,9 @@ paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select every
 **A formula within a line is never folded.** One wider than the page is drawn smaller; a long one
 belongs on lines of its own, where it scrolls.
 
+**The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
+is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
+
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
@@ -61,9 +64,9 @@ for posts.
 
 ## Decided this session
 
-**0.13.0** (2026-12-23, built on 0.7.0, 0.8.0 and 0.10.0 to 0.12.0, brought together on its branch, and
-released after 0.9.0 and all of them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is
-built is in ARCHITECTURE §5 and §6:
+**0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
+after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
 
 - **BibTeX is read by the app,** with no package, and kept as it was pasted.
 - **A deleted paper leaves its name** on what was written from it.
@@ -79,6 +82,13 @@ rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
+
+**0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
+ARCHITECTURE §6:
+
+- **A panel at the side of the sheet,** as in the mockups, opened by a button or Ctrl+M.
+- **Tab goes from blank to blank** and then out of the formula.
+- **RaTeX drops the last row of a matrix whose last place is empty.** `FormulaReader` works around it.
 
 **0.8.0** (2026-12-22) draws formulas and chemistry. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §3 and §6:
@@ -185,7 +195,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 **Use it.**
 
 **Try 0.7.0 and release it,** then 0.8.0, on Windows too: its formula library has never run on a
-Windows without Visual C++ installed. Then 0.9.0 (ROADMAP).
+Windows without Visual C++ installed. Then 0.9.0.
 
 Open, not blocking:
 

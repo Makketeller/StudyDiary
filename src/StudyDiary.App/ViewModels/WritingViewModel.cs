@@ -30,15 +30,19 @@ public abstract class WritingViewModel : ViewModelBase
 
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags,
-        SourcePickerViewModel source)
+        SourcePickerViewModel source, SymbolsViewModel symbols)
     {
         _attachments = attachments;
         _files = files;
+        Symbols = symbols;
         _title = title;
         _body = body;
         _tags = tags;
         Source = source;
     }
+
+    /// <summary>The symbol panel at the side.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     /// <summary>
     /// The day a log post belongs to, over its text, or null for an entry.

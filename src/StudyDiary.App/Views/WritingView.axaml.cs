@@ -25,15 +25,27 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    private static readonly KeyGesture SymbolsKey = new(Key.M, KeyModifiers.Control);
+
     // An image on the clipboard has no name of its own.
     private const string PastedImageLabel = "Pasted image";
 
     private bool _isPreviewWaiting;
     private bool _isPastingText;
 
+    // The one of the two boxes written in last: the buttons write there.
+    // Searching for a symbol takes the focus from it, but not its cursor.
+    private TextBox _box;
+
+    // The text and cursor as the last symbol left them.
+    private SelectedText? _afterSymbol;
+
     public WritingView()
     {
         InitializeComponent();
+        _box = TitleBox;
+        // Before the divider itself, which looks at the rows when it is pressed.
+        Divider.AddHandler(PointerPressedEvent, (_, _) => ShareHeight(), RoutingStrategies.Tunnel);
 
         // The button and its key are given together, so they cannot come to
         // mean different things.
@@ -50,14 +62,100 @@ public partial class WritingView : UserControl
         TitleBox.PastingFromClipboard += PasteImages;
         BodyBox.PastingFromClipboard += PasteImages;
 
+        ToolTip.SetTip(SymbolsButton, $"Symbols ({SymbolsKey})");
+        AutomationProperties.SetName(SymbolsButton, "Symbols");
+        // Opened or closed by hand, the text goes on where it was.
+        SymbolsButton.Click += (_, _) => _box.Focus();
+        SymbolPanel.Picked += Write;
+        SymbolPanel.Left += () => _box.Focus();
+        KeyDown += OnSheetKeyDown;
+
+        foreach (var box in new[] { TitleBox, BodyBox })
+        {
+            box.GotFocus += (_, _) => WriteIn(box);
+            box.KeyDown += OnTabKey;
+            // Before the box itself writes the letter.
+            box.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+        }
+
         TitleBox.TextChanged += (_, _) => PreviewSoon();
         BodyBox.TextChanged += (_, _) => PreviewSoon();
+    }
+
+    // The row over the text keeps room for a question, tags and a source, where
+    // there is one to choose. A log post has only its day there.
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Boxes.RowDefinitions[0].MinHeight = DataContext switch
+        {
+            WritingViewModel { LogDay: not null } => 0,
+            WritingViewModel { Source.HasChoices: true } => 143,
+            _ => 93,
+        };
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FocusOnce.Shown(() => TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox);
+    }
+
+    // A selection outlives the search for a symbol to put around it, but there
+    // is never one in both boxes.
+    private void WriteIn(TextBox box)
+    {
+        if (_box != box)
+            _box.ClearSelection();
+        _box = box;
+    }
+
+    private void Write(Symbol symbol)
+    {
+        Apply(_box, text => FormulaWriting.Insert(text, symbol));
+        _afterSymbol = TextIn(_box);
+    }
+
+    // A letter typed right after "\alpha" would become part of its name. Only
+    // there: elsewhere someone may be typing a command by hand.
+    private void OnTextInput(object? sender, TextInputEventArgs e)
+    {
+        var box = (TextBox)sender!;
+        if (_afterSymbol is { } left && left == TextIn(box) && FormulaWriting.NeedsSpace(left, e.Text ?? ""))
+            box.SelectedText = " ";
+        _afterSymbol = null;
+    }
+
+    // From blank to blank and then out of the formula. Elsewhere, and with
+    // Shift, the key goes through the sheet as usual.
+    private static void OnTabKey(object? sender, KeyEventArgs e)
+    {
+        var box = (TextBox)sender!;
+        if (e.Handled || e.Key != Key.Tab || e.KeyModifiers != KeyModifiers.None
+            || FormulaWriting.ToNextBlank(TextIn(box)) is not { } next)
+            return;
+
+        box.ClearSelection();
+        box.CaretIndex = next.Start;
+        e.Handled = true;
+    }
+
+    // Opens the panel ready to search, and closes it from the search.
+    private void OnSheetKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols })
+            return;
+
+        e.Handled = true;
+        if (symbols.IsOpen && SymbolPanel.IsKeyboardFocusWithin)
+        {
+            _box.Focus();
+            symbols.IsOpen = false;
+            return;
+        }
+
+        symbols.IsOpen = true;
+        SymbolPanel.StartSearch();
     }
 
     // Typing goes before drawing: the preview waits until no key does, and is
@@ -82,13 +180,13 @@ public partial class WritingView : UserControl
     // how far into the text it is, so nothing moves while it is well in view.
     private void FollowInPreview()
     {
-        var length = BodyBox.Text?.Length ?? 0;
+        var length = _box.Text?.Length ?? 0;
         var page = Preview.Viewport.Height;
         if (length == 0 || Preview.Extent.Height <= page)
             return;
 
-        var body = PreviewText.Bounds;
-        var place = TitleBox.IsFocused ? 0 : body.Top + body.Height * BodyBox.CaretIndex / length;
+        var drawn = _box == TitleBox ? PreviewTitle.Bounds : PreviewText.Bounds;
+        var place = drawn.Top + drawn.Height * _box.CaretIndex / length;
         if (place < Preview.Offset.Y + page * 0.1 || place > Preview.Offset.Y + page * 0.9)
             Preview.Offset = new Vector(0, Math.Clamp(place - page / 2, 0, Preview.Extent.Height - page));
     }
@@ -178,8 +276,7 @@ public partial class WritingView : UserControl
         ToolTip.SetTip(button, $"{name} ({gesture})" + (hint is null ? "" : "\n" + hint));
         AutomationProperties.SetName(button, name);
 
-        // A button takes no focus, so the box being written in still has it.
-        button.Click += (_, _) => act(TitleBox.IsFocused ? TitleBox : BodyBox);
+        button.Click += (_, _) => act(_box);
         TitleBox.KeyDown += OnKeyDown;
         BodyBox.KeyDown += OnKeyDown;
 
@@ -193,16 +290,22 @@ public partial class WritingView : UserControl
         }
     }
 
+    // From here on the question is as high as it is dragged, not as its text.
+    // Shares rather than heights, so that both still fit in a smaller window.
+    private void ShareHeight()
+    {
+        foreach (var row in new[] { Boxes.RowDefinitions[0], Boxes.RowDefinitions[2] })
+            row.Height = new GridLength(row.ActualHeight, GridUnitType.Star);
+        TitleBox.MaxHeight = double.PositiveInfinity;
+    }
+
     // Only the part that differs is typed over, as one step, so Ctrl+Z takes
     // back exactly what the button did.
     private static void Apply(TextBox box, Func<SelectedText, SelectedText> format)
     {
-        var old = box.Text ?? "";
-        // A selection made backwards has its start after its end.
-        var made = format(new(
-            old,
-            Math.Min(box.SelectionStart, box.SelectionEnd),
-            Math.Max(box.SelectionStart, box.SelectionEnd)));
+        var from = TextIn(box);
+        var old = from.Text;
+        var made = format(from);
 
         var shorter = Math.Min(old.Length, made.Text.Length);
         var before = 0;
@@ -221,4 +324,10 @@ public partial class WritingView : UserControl
         box.CaretIndex = made.End;
         box.SelectionStart = made.Start;
     }
+
+    // A selection made backwards has its start after its end.
+    private static SelectedText TextIn(TextBox box) => new(
+        box.Text ?? "",
+        Math.Min(box.SelectionStart, box.SelectionEnd),
+        Math.Max(box.SelectionStart, box.SelectionEnd));
 }

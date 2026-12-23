@@ -23,6 +23,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     private readonly IDayLogStore _store;
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
+    private readonly SymbolsViewModel _symbols;
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly Action<WritingViewModel?> _write;
     private readonly Action<Entry> _openEntry;
@@ -41,6 +42,7 @@ public sealed class DailyLogViewModel : ViewModelBase
         IAttachments attachments,
         IFilePicker files,
         TimeProvider clock,
+        SymbolsViewModel symbols,
         IEnumerable<DayLog> posts,
         IReadOnlyCollection<Entry> entries,
         Action<WritingViewModel?> write,
@@ -50,12 +52,13 @@ public sealed class DailyLogViewModel : ViewModelBase
         Attachments = attachments;
         _files = files;
         _clock = clock;
+        _symbols = symbols;
         _posts = [.. posts];
         _entries = entries;
         _write = write;
         _openEntry = openEntry;
         _newPost = new NewDayLogViewModel(
-            store, attachments, files, clock, added: Add, closed: () => _write(null));
+            store, attachments, files, clock, symbols, added: Add, closed: () => _write(null));
         ShowDays(select: _posts.Count == 0 ? null : _posts.Max(post => post.CreatedOn));
     }
 
@@ -173,7 +176,7 @@ public sealed class DailyLogViewModel : ViewModelBase
     private void Edit(DayLog post)
     {
         PostToDelete = null;
-        _write(new EditDayLogViewModel(post, _store, Attachments, _files, _clock, finished: () =>
+        _write(new EditDayLogViewModel(post, _store, Attachments, _files, _clock, _symbols, finished: () =>
         {
             _write(null);
             ShowDays(_selected);

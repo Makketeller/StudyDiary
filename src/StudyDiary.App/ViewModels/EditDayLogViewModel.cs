@@ -21,8 +21,8 @@ public sealed class EditDayLogViewModel : WritingViewModel
 
     internal EditDayLogViewModel(
         DayLog post, IDayLogStore store, IAttachments attachments, IFilePicker files,
-        TimeProvider clock, Action finished)
-        : base(attachments, files, title: "", post.Body, tags: "", SourcePickerViewModel.Empty())
+        TimeProvider clock, SymbolsViewModel symbols, Action finished)
+        : base(attachments, files, title: "", post.Body, tags: "", SourcePickerViewModel.Empty(), symbols)
     {
         _post = post;
         _store = store;

@@ -51,6 +51,44 @@ public static class MarkdownReader
         return new Reading(body).Parts(document);
     }
 
+    /// <summary>Where the formulas are, from first to last.</summary>
+    public static IEnumerable<FormulaPlace> FormulasIn(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        MarkdownDocument document;
+        try
+        {
+            document = Markdown.Parse(text, Pipeline);
+        }
+        catch (ArgumentException)
+        {
+            return [];
+        }
+
+        return document.Descendants().Select(PlaceOf).OfType<FormulaPlace>();
+
+        FormulaPlace? PlaceOf(MarkdownObject part)
+        {
+            switch (part)
+            {
+                case FormulaMarkdown.Within formula:
+                    var open = formula.Span.Start;
+                    var close = open + formula.Typed.Length;
+                    var marks = formula.Typed.StartsWith("$$", StringComparison.Ordinal) ? 2 : 1;
+                    return new(open, open + marks, close - marks, close);
+
+                case FormulaMarkdown.OnItsOwn { IsWhole: true } formula:
+                    var first = text.IndexOf("$$", formula.Span.Start, StringComparison.Ordinal);
+                    var last = text.LastIndexOf("$$", formula.Span.End, StringComparison.Ordinal);
+                    return new(first, first + 2, last, last + 2);
+
+                default:
+                    return null;
+            }
+        }
+    }
+
     /// <summary>
     /// The lines that have words on them, without the marks: what the diary's
     /// list shows of an entry. Images are named only when there are no words.

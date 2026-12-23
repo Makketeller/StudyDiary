@@ -958,7 +958,9 @@ markdown syntax gives the Word gesture (select, click **B**) with none of that �
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
 The toolbar has eight buttons: bold, italic, heading, bulleted list, numbered list, link, code and image.
-Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except link and image.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except
+link and image. It stands above the question and the answer, because it works on both: on the one written
+in last.
 
 ### How an entry's markdown is read (DECIDED)
 
@@ -999,6 +1001,19 @@ Each has a key, named when the pointer rests on it, and pressing one again takes
 - **The preview is always there** while writing, title and body as the diary will show them, and typing
   never waits for it.
 - **The diary's list shows a formula as its LaTeX.** It is a list of short lines, not a page.
+
+### The symbol panel (DECIDED)
+
+- **It writes what a person would have typed,** dollar signs and `\ce{…}` included where they are missing.
+  So nobody has to know LaTeX, and whoever looks at the text learns some.
+- **It goes on from what is there.** In a formula it adds to that formula. A power goes on what stands
+  before it, and what is selected fills the first blank.
+- **Tab goes to the next blank,** and after the last one out of the formula. Anywhere else Tab does what
+  it always does.
+- **Symbols are found by ordinary words,** such as "divide" for a fraction, and by their LaTeX. The
+  keyboard is enough: Ctrl+M, a word, Enter.
+- **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
+- **It is closed until asked for,** then stays as it was left until the app closes.
 
 ### Images (DECIDED)
 
@@ -1064,7 +1079,8 @@ Settled on mockups before any of it was built. Which release brings which part i
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
-  the symbols (§9) in a panel at the side. The diary stays visible, dimmed, behind it. A new entry
+  the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
+  and the line between it and the answer can be dragged. The diary stays visible, dimmed, behind it. A new entry
   that is cancelled keeps its words until the app closes: a slip must not cost a page of writing.
 - **Review is the diary page with its answer covered.** The date and the question stand at the top
   as they do in the diary, and revealing uncovers the answer in place, so nothing jumps. The cover
