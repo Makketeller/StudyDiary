@@ -15,5 +15,6 @@ public partial class DailyLogView : UserControl
     public DailyLogView()
     {
         InitializeComponent();
+        DiaryView.KeepPageInSight(Panes);
     }
 }

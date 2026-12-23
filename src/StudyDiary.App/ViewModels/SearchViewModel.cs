@@ -228,7 +228,7 @@ public sealed class SearchViewModel : ViewModelBase
                 return null;
 
             var names = unread.Take(MostNamed).Select(
-                paper => $"{MarkdownReader.FirstLine(paper.ShortName)} ({_texts.ProblemWith(paper)})");
+                paper => $"{MarkdownReader.PlainFirstLine(paper.ShortName)} ({_texts.ProblemWith(paper)})");
             return $"Not searched inside: {string.Join(", ", names)}"
                 + (unread.Count > MostNamed ? $" and {unread.Count - MostNamed} more." : ".");
         }
@@ -272,7 +272,7 @@ public sealed class SearchViewModel : ViewModelBase
         return new(
             hasTitle
                 ? SearchSnippet.Whole(entry.Title.Text, match.Places[0])
-                : [new(new EntryRow(entry.Entry, dayHeading: null).Headline, IsFound: false)],
+                : [new(MarkdownReader.PlainFirstLine(entry.Entry.Body), IsFound: false)],
             TimeText.ShortDay(entry.Entry.CreatedOn),
             SearchSnippet.Around(entry.Body.Text, match.Places[1]),
             open: () =>

@@ -5,30 +5,32 @@
              x:Class="StudyDiary.App.Views.DailyLogView"
              x:DataType="vm:DailyLogViewModel">
     <Panel>
-        <DockPanel>
-            <Border DockPanel.Dock="Left" Width="320"
-                    BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
-                <ListBox Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
-                         Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LogDayRow">
-                            <StackPanel>
-                                <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
-                                           IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                <Border Classes="row">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="{Binding Name}" FontSize="14" LineHeight="20" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Preview}" Classes="muted" FontSize="13" LineHeight="20"
-                                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </Border>
+        <!-- As the diary's list and page. -->
+        <Grid x:Name="Panes">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="340" />
+            </Grid.ColumnDefinitions>
+            <ListBox Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+                     Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LogDayRow">
+                        <StackPanel>
+                            <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
+                                       IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <Border Classes="row">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="{Binding Name}" Classes="headline" />
+                                    <views:ListLine Pieces="{Binding Preview}" Classes="muted preview" TextWrapping="Wrap" MaxLines="2" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-            <DockPanel>
+            <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                     <Button DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -83,8 +85,8 @@
                                                     <DockPanel>
                                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Tags}" Classes="muted" FontSize="13"
                                                                    Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
-                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
+                                                                        TextTrimming="CharacterEllipsis" />
                                                     </DockPanel>
                                                 </Button>
                                             </DataTemplate>
@@ -96,7 +98,8 @@
                     </ScrollViewer>
                 </Panel>
             </DockPanel>
-        </DockPanel>
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
+        </Grid>
 
         <Border Classes="bar" IsVisible="{Binding IsConfirmingDelete}">
             <StackPanel Orientation="Horizontal" Spacing="8">

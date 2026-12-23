@@ -66,13 +66,7 @@ public sealed class LinkedText : SelectableTextBlock
                 continue;
             }
 
-            var run = new Run(piece.Text);
-            if (piece.Style.HasFlag(TextStyle.Bold))
-                run.Classes.Add("bold");
-            if (piece.Style.HasFlag(TextStyle.Italic))
-                run.Classes.Add("italic");
-            if (piece.Style.HasFlag(TextStyle.Code))
-                run.Classes.Add("code");
+            var run = Words(piece);
             if (piece.Address is not null)
                 run.Classes.Add("link");
             if (piece.Latex is not null)
@@ -85,6 +79,19 @@ public sealed class LinkedText : SelectableTextBlock
             AddNote(length, piece.Text.Length, piece.Address);
             length += piece.Text.Length;
         }
+    }
+
+    /// <summary>The words of a piece, in its style.</summary>
+    internal static Run Words(TextPiece piece)
+    {
+        var run = new Run(piece.Text);
+        if (piece.Style.HasFlag(TextStyle.Bold))
+            run.Classes.Add("bold");
+        if (piece.Style.HasFlag(TextStyle.Italic))
+            run.Classes.Add("italic");
+        if (piece.Style.HasFlag(TextStyle.Code))
+            run.Classes.Add("code");
+        return run;
     }
 
     private void AddNote(int start, int length, Uri? address)

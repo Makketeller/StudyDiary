@@ -406,11 +406,12 @@ entry.
 
 Searchable panel of common LaTeX and mhchem commands; clicking inserts at the cursor with the
 cursor parked in the first blank. Extends the 0.7.0 toolbar rather than introducing a second
-mechanism. How it behaves is in DESIGN §9.
+mechanism. How it behaves is in DESIGN §9. The diary's list draws formulas too, and can be made wider.
 
 *Done when:* write a fraction with a Greek letter in it, and a chemical reaction, using only the
 palette and without knowing the commands. Searching "fraction" finds `\frac`. After a click you can
-type straight into the first blank.
+type straight into the first blank. A title with a formula in it looks right in the list, and dragging
+the list's edge shows more of a long one.
 
 ### 0.10.0 — Syntax-highlighted code blocks.
 

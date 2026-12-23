@@ -24,8 +24,8 @@ public sealed record PaperChoice(Paper? Paper, string Name, string? Title = null
 
         return new(
             paper,
-            MarkdownReader.FirstLine(paper.ShortName),
-            paper.ShortName == paper.Title ? null : MarkdownReader.FirstLine(paper.Title));
+            MarkdownReader.PlainFirstLine(paper.ShortName),
+            paper.ShortName == paper.Title ? null : MarkdownReader.PlainFirstLine(paper.Title));
     }
 
     // What typing in an open list of choices goes by.

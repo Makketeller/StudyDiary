@@ -43,7 +43,7 @@
                         <TextBlock Text="Contents" />
                     </StackPanel>
                 </Button>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                <views:ListLine Pieces="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" Margin="8,0,0,0" />
             </DockPanel>
         </Border>
@@ -71,8 +71,8 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:PaperEntryRow">
                                         <Button Command="{Binding Open}" Classes="line">
-                                            <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
-                                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ink}" />
+                                            <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
+                                                            TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ink}" />
                                         </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
