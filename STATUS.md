@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1886 green · **Repo:** 423 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 to 0.15.0 built · **Tests:** 1949 green · **Repo:** 439 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -74,6 +74,9 @@ manuscript's line numbers.
 
 **The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
 review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
+
+**A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
+names it.
 
 **A formula is searched as it was typed,** in LaTeX. Inside papers formulas are scattered signs.
 

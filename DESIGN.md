@@ -1097,7 +1097,8 @@ Settled on mockups before any of it was built.
 - **The text of a paper is taken out once,** when it is added, and kept so that it can be searched (§4). It
   is not part of the diary: it lies outside the diary's folder, is in no backup, and is made again when it
   is gone or the PDF changed. The text of a deleted paper is deleted. A paper that cannot be searched
-  inside, such as a scan, is named under the results, or it would seem to hold nothing.
+  inside, such as a scan or one locked with a password, is named under the results, or it would seem to
+  hold nothing.
 - **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is
