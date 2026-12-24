@@ -30,7 +30,7 @@ public sealed partial class PageText
 
     public PageText(ImmutableArray<PageLetter> letters)
     {
-        letters = LineNumbers.TakeOut(letters);
+        letters = LineNumbers.TakeOut(TexLetters.PutIn(letters));
         _letters = letters;
         _lines = LinesOf(letters);
         // Without the ones at the end of a line, which are what is asked about.
