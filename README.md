@@ -3,7 +3,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.19.0 is out for Linux and Windows.
+Status: early development. Version 0.20.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -61,13 +61,13 @@ search goes through the entries, the daily log and the text inside the papers. A
 called Look back shows an old day again, from about a year ago or from the last months. A small window opens
 from any program, to write something down or keep part of the screen. Parts of a
 figure can be hidden, to recall what is under them. A symbol for a
-formula can be found by drawing it or asking in words. Next comes reading back through the daily log, day
-after day.
+formula can be found by drawing it or asking in words. The daily log can be read back
+as one text, day after day. Next come a new name, Fledge, and a small bird that lives in the app.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.19.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.20.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `StudyDiary.exe` and double-click it. The file isn't signed, so Windows
