@@ -1124,6 +1124,16 @@ file for each PDF with the PDF's size in it, which tells when another program ch
 through again. Such a file breaks neither rule of §5: it holds what the PDF beside the payload holds, and
 nothing of the payload.
 
+**`OldDays` decides which day "Look back" shows,** from three plain things: how much was written on each
+day, when each was last shown, and today. It knows no entry and no clock, so each rule of DESIGN §5 is a
+short test. Chance comes in as a `Random` it is handed. `LookBackViewModel` holds the day and the lines
+under it. It changes nothing in the diary, and tells `IShownDays` which days it showed, which keeps them
+in `settings.json`.
+
+**`StillKnown` is in Domain, beside the ladder it reads.** It asks how long the box before this one waits,
+so it holds for any ladder. `ReviewState` is enough for it: only a pass leads up from a box, so the box
+tells what the last answer was. The scheduler does not know it.
+
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it
 is saved or cancelled the other buttons are gone, so a pass or fail cannot throw away a half-typed

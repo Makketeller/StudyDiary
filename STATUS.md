@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-24 · **Version:** 0.15.0 released · **Tests:** 2097 green · **Repo:** 576 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.16.0 released · **Tests:** 2183 green · **Repo:** 607 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the search (0.15.0) in ROADMAP.
+- Everything after "Look back" (0.16.0) in ROADMAP.
 
 ## Known defects in committed code
 
@@ -85,6 +85,17 @@ Inside papers formulas are scattered signs.
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
 ## Decided this session
+
+**0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
+day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
+ARCHITECTURE §6:
+
+- **One page, settled on mockups,** always in the navigation and never with a badge.
+- **"Still known" is a pass after a month or longer.**
+- **It opens on a day not shown in the last half year,** so it needs no daily visit.
+- **Which days were shown is kept in `settings.json`,** on this computer only.
+- **`schemaVersion` is 16** with no key changed, since every minor raises it.
+- **Tried on Linux,** in every theme. On Windows only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
@@ -192,7 +203,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.16.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.17.0, 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:

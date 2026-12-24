@@ -37,6 +37,19 @@ public class JsonEntryStoreUndoShould : IDisposable
     }
 
     [Fact]
+    public async Task CountTheReviewsThatStandAndNoPractice()
+    {
+        var (store, entry, before) = await AFailedEntryAsync();
+        Assert.Equal(2, await store.CountReviewsAsync());
+
+        entry.ApplyReview(before);
+        await store.UndoReviewAsync(entry, Latest);
+        await store.AppendReviewAsync(entry.Id, Older with { BoxBefore = 3, IsPractice = true });
+
+        Assert.Equal(1, await store.CountReviewsAsync());
+    }
+
+    [Fact]
     public async Task RefuseToUndoAReviewThatIsNotTheLatest()
     {
         var (store, entry, before) = await AFailedEntryAsync();

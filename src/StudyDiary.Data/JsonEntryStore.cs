@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 15;
+    internal const int CurrentSchemaVersion = 16;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -292,6 +292,9 @@ public sealed class JsonEntryStore : IProfileStore
             await SaveAsync();
         });
     }
+
+    public Task<int> CountReviewsAsync() => Task.FromResult(
+        _payload.Entries.Sum(entry => entry.ReviewHistory.Count(review => !review.IsPractice)));
 
     public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
         Task.FromResult(DayLogMapping.ToDayLogs(_payload.DayLogs));
