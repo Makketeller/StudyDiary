@@ -28,7 +28,7 @@ internal static class AutomaticBackups
     /// </summary>
     public static IReadOnlyList<BackupFile> AllIn(string chosenFolder)
     {
-        var ours = Path.Combine(chosenFolder, DataLayout.BackupsFolderName);
+        var ours = OursIn(chosenFolder);
 
         return Directory.Exists(ours)
             ? Directory.GetDirectories(ours)
@@ -46,7 +46,8 @@ internal static class AutomaticBackups
     {
         for (var folder = new DirectoryInfo(chosenFolder); folder is not null; folder = folder.Parent)
         {
-            if (folder.Name == DataLayout.BackupsFolderName && folder.Parent is not null)
+            if (folder.Name is DataLayout.BackupsFolderName or DataLayout.FormerBackupsFolderName
+                && folder.Parent is not null)
                 return folder.Parent.FullName;
         }
 
@@ -123,10 +124,20 @@ internal static class AutomaticBackups
             DiskSteps.DeleteOutdated(backup.FilePath);
     }
 
+    // Backups begun before the app was called Fledge go on where they are: in
+    // two folders, the older ones would look lost.
+    private static string OursIn(string chosenFolder)
+    {
+        var former = Path.Combine(chosenFolder, DataLayout.FormerBackupsFolderName);
+
+        return Directory.Exists(former)
+            ? former
+            : Path.Combine(chosenFolder, DataLayout.BackupsFolderName);
+    }
+
     private static string FolderOfDiary(
         string chosenFolder, string profileFolder, Guid profileId) =>
         Path.Combine(
-            chosenFolder,
-            DataLayout.BackupsFolderName,
+            OursIn(chosenFolder),
             $"{Path.GetFileName(profileFolder)}-{profileId.ToString("N")[..IdLength]}");
 }

@@ -38,8 +38,9 @@ public class AppSettingsShould : IDisposable
 
     // Someone looking for old backups points at the folder they are in.
     [Theory]
+    [InlineData("Fledge backups")]
+    [InlineData("Fledge backups", "default-3f2a9c1e")]
     [InlineData("StudyDiary backups")]
-    [InlineData("StudyDiary backups", "default-3f2a9c1e")]
     public async Task TakeAFolderTheAppMadeForTheOneItIsIn(params string[] inside)
     {
         var chosen = Path.Combine([_profile.Chosen, .. inside]);

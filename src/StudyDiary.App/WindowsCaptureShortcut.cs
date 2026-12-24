@@ -18,7 +18,7 @@ namespace StudyDiary.App;
 /// for such keys there, and starts the program when they are pressed.
 /// </summary>
 /// <param name="startMenu">The folder of the user's own Start menu.</param>
-/// <param name="program">The full path of StudyDiary.</param>
+/// <param name="program">The full path of Fledge.</param>
 [SupportedOSPlatform("windows")]
 internal sealed partial class WindowsCaptureShortcut(string startMenu, string program)
     : ICaptureShortcut
@@ -38,7 +38,12 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
 
     private const int LongestPath = 1024;
 
-    private string LinkFile => Path.Combine(startMenu, "StudyDiary quick capture.lnk");
+    private string NewLinkFile => Path.Combine(startMenu, "Fledge quick capture.lnk");
+
+    // From before the app was called Fledge.
+    private string FormerLinkFile => Path.Combine(startMenu, "StudyDiary quick capture.lnk");
+
+    private string LinkFile => File.Exists(FormerLinkFile) ? FormerLinkFile : NewLinkFile;
 
     public string? CommandToSetByHand => null;
 
@@ -72,7 +77,8 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         var link = ReadLink();
         var target = new char[LongestPath];
         link.GetPath(target, target.Length, 0, 0);
-        if (!string.Equals(new string(target).TrimEnd('\0'), program, StringComparison.OrdinalIgnoreCase))
+        if (LinkFile == FormerLinkFile
+            || !string.Equals(new string(target).TrimEnd('\0'), program, StringComparison.OrdinalIgnoreCase))
             Write(link.GetHotkey());
         return true;
     });
@@ -82,10 +88,12 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         var link = NewLink();
         link.SetPath(program);
         link.SetArguments(Program.CaptureArgument);
-        link.SetDescription("Write down a thought in StudyDiary");
+        link.SetDescription("Write down a thought in Fledge");
         link.SetHotkey(code);
         Directory.CreateDirectory(startMenu);
-        ((IPersistFile)link).Save(LinkFile, fRemember: true);
+        // Before the new one: Windows gives the same keys to one link only.
+        File.Delete(FormerLinkFile);
+        ((IPersistFile)link).Save(NewLinkFile, fRemember: true);
     }
 
     private IShellLink ReadLink()

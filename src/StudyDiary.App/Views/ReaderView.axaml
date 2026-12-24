@@ -96,7 +96,7 @@
 
             <StackPanel Classes="column" IsVisible="{Binding IsLocked}">
                 <TextBlock Text="This PDF is locked" Classes="heading" />
-                <TextBlock Text="It opens with its password. StudyDiary doesn't keep it, and asks again the next time."
+                <TextBlock Text="It opens with its password. Fledge doesn't keep it, and asks again the next time."
                            TextWrapping="Wrap" Classes="muted" />
                 <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="•" RevealPassword="False"
                          PlaceholderText="Password" />

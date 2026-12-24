@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="StudyDiary"
+        Title="Fledge"
         Width="1200" Height="760" MinWidth="940" MinHeight="560"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
@@ -59,7 +59,7 @@
 
         <DataTemplate DataType="vm:AlreadyOpenViewModel">
             <TextBlock Margin="32" MaxWidth="720" TextWrapping="Wrap"
-                       Text="Your diary is already open in another StudyDiary window. Use that one, or close it and start StudyDiary again." />
+                       Text="Your diary is already open in another Fledge window. Use that one, or close it and start Fledge again." />
         </DataTemplate>
 
         <!-- Used on the damaged screen and on Your data. -->
@@ -121,7 +121,7 @@
                         <Button Content="Export your daily log as text files…" Command="{Binding ExportLog}"
                                 IsVisible="{Binding HasLog}" IsEnabled="{Binding CanAct}" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="A backup is one file holding everything, images and papers too. The text files are for reading, with your images beside them: they can't be brought back into StudyDiary. Your entries and your daily log are exported apart, so a folder of entries never holds your log." />
+                                   Text="A backup is one file holding everything, images and papers too. The text files are for reading, with your images beside them: they can't be brought back into Fledge. Your entries and your daily log are exported apart, so a folder of entries never holds your log." />
                         <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap"
                                              IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
@@ -168,7 +168,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="Kept until you delete it" Classes="heading" />
                         <TextBlock TextWrapping="Wrap"
-                                   Text="StudyDiary never deletes anything in these folders. If they grow large, you can, but take care with the images: an entry can't show one you have deleted. The same goes for the PDFs of your papers." />
+                                   Text="Fledge never deletes anything in these folders. If they grow large, you can, but take care with the images: an entry can't show one you have deleted. The same goes for the PDFs of your papers." />
                         <ItemsControl ItemsSource="{Binding KeptFolders}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -190,7 +190,7 @@
             <ScrollViewer>
                 <StackPanel Classes="column">
                     <TextBlock TextWrapping="Wrap"
-                               Text="Your diary was saved by a newer version of StudyDiary, so this version won't open it, and nothing has been changed. Update StudyDiary to open it." />
+                               Text="Your diary was saved by a newer version of Fledge, so this version won't open it, and nothing has been changed. Update Fledge to open it." />
                     <Expander Header="Details">
                         <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
                     </Expander>

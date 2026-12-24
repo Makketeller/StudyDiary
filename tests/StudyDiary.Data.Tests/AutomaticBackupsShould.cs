@@ -16,7 +16,7 @@ public class AutomaticBackupsShould : IDisposable
 
     public void Dispose() => _profile.Dispose();
 
-    private string OurFolder => Path.Combine(_profile.Chosen, "StudyDiary backups");
+    private string OurFolder => Path.Combine(_profile.Chosen, "Fledge backups");
 
     private string[] BackupNames() =>
         [.. AutomaticBackups.AllIn(_profile.Chosen).Select(backup => Path.GetFileName(backup.FilePath))];
@@ -38,6 +38,21 @@ public class AutomaticBackupsShould : IDisposable
 
         Assert.Equal([OurFolder], Directory.GetFileSystemEntries(_profile.Chosen));
         Assert.Equal(["2026-12-22_14-30-00+0100.zip"], BackupNames());
+    }
+
+    // The app was called StudyDiary until 0.21.0.
+    [Fact]
+    public async Task GoOnInTheFolderThatHasTheEarlierOnes()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        var former = Path.Combine(_profile.Chosen, "StudyDiary backups");
+        Directory.Move(OurFolder, former);
+
+        await ChangeAndBackUpAfterAsync(store, TimeSpan.FromDays(1));
+
+        Assert.Equal([former], Directory.GetFileSystemEntries(_profile.Chosen));
+        Assert.Equal(2, BackupNames().Length);
     }
 
     [Fact]

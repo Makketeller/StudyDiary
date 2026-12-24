@@ -138,7 +138,7 @@ public sealed class YourDataViewModel : ViewModelBase
     public async Task BackUpAsync()
     {
         var day = _clock.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        if (await _files.ChooseWhereToSaveBackupAsync($"StudyDiary {day}.zip") is not { } file)
+        if (await _files.ChooseWhereToSaveBackupAsync($"Fledge {day}.zip") is not { } file)
             return;
 
         await WhileBusyAsync(

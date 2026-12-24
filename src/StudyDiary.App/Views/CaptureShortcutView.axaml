@@ -37,7 +37,7 @@
 
             <StackPanel Spacing="12" IsVisible="{Binding IsSetByHand}">
                 <TextBlock TextWrapping="Wrap"
-                           Text="StudyDiary can't set them on this desktop. Open its keyboard settings, add a shortcut of your own, and give it this command:" />
+                           Text="Fledge can't set them on this desktop. Open its keyboard settings, add a shortcut of your own, and give it this command:" />
                 <Border Classes="keys"><SelectableTextBlock Text="{Binding CommandToSetByHand}" TextWrapping="Wrap" FontWeight="Normal" /></Border>
             </StackPanel>
 
