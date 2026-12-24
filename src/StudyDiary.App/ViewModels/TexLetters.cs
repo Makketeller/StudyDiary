@@ -1,0 +1,86 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using System.Collections.Immutable;
+using System.Text.RegularExpressions;
+
+namespace StudyDiary.App.ViewModels;
+
+/// <summary>
+/// The letters that TeX's own fonts have at numbers where other fonts have
+/// none: "ff" and "fi" set as one, and the Greek of formulas. When a PDF does
+/// not name them the engine gives only their number, and "defined" would lose
+/// two of its letters.
+/// </summary>
+internal static partial class TexLetters
+{
+    // Each at its number, from 0. A dot where there is an accent, which is
+    // left out: the letter under it is there by itself, an i or a j without
+    // its dot. They are read as "i" and "j".
+    private const string InText = "ΓΔΘΛΞΠΣΥΦΨΩ\uFB00\uFB01\uFB02\uFB03\uFB04ij.......ßæœøÆŒØ";
+    private const string InFormulas = "ΓΔΘΛΞΠΣΥΦΨΩαβγδϵζηθικλμνξπρστυϕχψωεϑϖϱςφ";
+
+    // Fonts with more letters, for more languages, have these five elsewhere.
+    private const char FirstJoined = '\u000B', FirstJoinedInNewer = '\u001B';
+    private const string Joined = "\uFB00\uFB01\uFB02\uFB03\uFB04";
+
+    [GeneratedRegex(@"(\A|\+)CM(R|BX|B|TI|SL|BXTI|BXSL|SS|SSBX|SSI)\d")]
+    private static partial Regex TextFont();
+
+    [GeneratedRegex(@"(\A|\+)CMMIB?\d")]
+    private static partial Regex FormulaFont();
+
+    /// <summary>All the letters of the font with this name, or null for one that is not known.</summary>
+    public static string? Of(string font) =>
+        TextFont().IsMatch(font) ? InText : FormulaFont().IsMatch(font) ? InFormulas : null;
+
+    /// <summary>What one of these fonts has at a number, or the number as it was.</summary>
+    public static char Read(string? letters, char number) =>
+        letters is not null && number < letters.Length && letters[number] != '.' ? letters[number] : number;
+
+    /// <summary>
+    /// The same letters with the joined ones of fonts without a name, as old
+    /// papers have. Only within a word: elsewhere the number can be any sign.
+    /// </summary>
+    public static ImmutableArray<PageLetter> PutIn(ImmutableArray<PageLetter> letters)
+    {
+        var inWords = Enumerable.Range(0, letters.Length).Where(at => IsInAWord(letters, at)).ToList();
+        if (inWords.Count == 0)
+            return letters;
+
+        var isNewer = !inWords.Exists(at => IsJoined(letters[at].Character, FirstJoined));
+        var read = letters.ToBuilder();
+        foreach (var at in inWords)
+        {
+            var number = letters[at].Character;
+            read[at] = letters[at] with
+            {
+                Character = isNewer && IsJoined(number, FirstJoinedInNewer)
+                    ? Joined[number - FirstJoinedInNewer]
+                    : Read(InText, number),
+            };
+        }
+
+        return read.ToImmutable();
+    }
+
+    private static bool IsJoined(char number, char first) => number >= first && number < first + Joined.Length;
+
+    // "fl" ends no word, and its number is also that of a line's end, which
+    // the labels of some figures have.
+    private static bool IsInAWord(ImmutableArray<PageLetter> letters, int at) =>
+        letters[at] is { Character: >= FirstJoined and < ' ', HasPlace: true, IsMath: false } letter
+        && ((at > 0 && letter.Character != '\r' && Touches(letters[at - 1], letter))
+            || (at + 1 < letters.Length && Touches(letter, letters[at + 1])));
+
+    private static bool Touches(PageLetter left, PageLetter right) =>
+        (char.IsAsciiLetterLower(left.Character) || char.IsAsciiLetterLower(right.Character))
+        && left.HasPlace && right.HasPlace
+        && Math.Abs(left.Baseline - right.Baseline) < 0.1 * right.Box.Height
+        && Math.Abs(right.Box.Left - left.Box.Right) < 0.15 * right.Box.Height;
+}

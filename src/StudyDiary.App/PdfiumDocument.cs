@@ -276,7 +276,7 @@ internal sealed partial class PdfiumDocument : IPdfDocument
             var toShown = new Placing(page, Pages[number - 1]);
             var count = Pdfium.FPDFText_CountChars(text);
             var letters = ImmutableArray.CreateBuilder<PageLetter>(Math.Max(0, count));
-            var fonts = new FontNames(text);
+            var fonts = new Fonts(text);
             for (var i = 0; i < count; i++)
             {
                 var isHyphen = Pdfium.FPDFText_IsHyphen(text, i) == 1;
@@ -290,20 +290,20 @@ internal sealed partial class PdfiumDocument : IPdfDocument
                     ? PageRect.Between(toShown.Place(box.Left, box.Top), toShown.Place(box.Right, box.Bottom))
                     : default;
                 var baseline = hasPlace ? toShown.Place(x, y).Y : 0;
+                var font = hasPlace ? fonts.At(i) : default;
 
                 // A sign past the first 65536 of Unicode is two characters in .NET,
                 // and usually comes from the engine as the same two.
                 var characters = isHyphen ? "-"
-                    : code <= char.MaxValue ? ((char)code).ToString()
+                    : code <= char.MaxValue ? TexLetters.Read(font.Letters, (char)code).ToString()
                     : Rune.TryCreate(code, out var rune) ? rune.ToString()
                     : "\uFFFD";
-                var isMath = hasPlace && fonts.IsMathAt(i);
                 PageRect? ink = null;
                 double left, right, bottom, top;
-                if (isMath && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
+                if (font.IsMath && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
                     ink = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
                 foreach (var character in characters)
-                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen, isMath, ink));
+                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen, font.IsMath, ink));
             }
 
             // Half of such a pair is no text, and could not be saved.
@@ -328,25 +328,32 @@ internal sealed partial class PdfiumDocument : IPdfDocument
     [GeneratedRegex("Math|Symbol|CM(MI|SY|EX|BSY|MIB)|MS[AB]M|EUF[MB]|EUS[MB]|RSFS|MT(MI|SY|EX)|[TP]X(MI|SY|EX)|LM(MI|SY|EX)", RegexOptions.IgnoreCase)]
     private static partial Regex MathFont();
 
+    /// <param name="Letters">See <see cref="TexLetters"/>. Null for most fonts.</param>
+    private readonly record struct Font(bool IsMath, string? Letters);
+
     // A name is asked for at each letter, and is mostly that of the one before.
-    private unsafe struct FontNames(nint text)
+    private unsafe struct Fonts(nint text)
     {
         private const int Longest = 128;
 
         private byte[] _last = [];
-        private bool _isMath;
+        private Font _font;
 
-        public bool IsMathAt(int letter)
+        public Font At(int letter)
         {
             var name = stackalloc byte[Longest];
             var length = (int)Pdfium.FPDFText_GetFontInfo(text, letter, name, new CULong(Longest), null).Value;
             if (length is < 1 or > Longest)
-                return false;
+                return default;
 
             var bytes = new ReadOnlySpan<byte>(name, length - 1);
             if (!bytes.SequenceEqual(_last))
-                (_last, _isMath) = (bytes.ToArray(), MathFont().IsMatch(Encoding.UTF8.GetString(bytes)));
-            return _isMath;
+            {
+                var words = Encoding.UTF8.GetString(bytes);
+                (_last, _font) = (bytes.ToArray(), new(MathFont().IsMatch(words), TexLetters.Of(words)));
+            }
+
+            return _font;
         }
     }
 

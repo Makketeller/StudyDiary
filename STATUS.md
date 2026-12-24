@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 built · **Tests:** 1945 green · **Repo:** 515 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 built · **Tests:** 1969 green · **Repo:** 516 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -69,6 +69,9 @@ picked as text, and numbers in a table or a figure can be picked as an equation.
 
 **Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
 manuscript's line numbers.
+
+**Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
+Greek letter. "ff" and "fi" within a word are put back.
 
 ## Decided this session
 
