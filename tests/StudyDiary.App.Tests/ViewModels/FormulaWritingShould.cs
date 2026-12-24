@@ -111,6 +111,8 @@ public class FormulaWritingShould
     [InlineData(@"a $\frac{1}{2¦}$ b", @"a $\frac{1}{2}$¦ b")]
     [InlineData(@"$\frac{\sqrt{x¦}}{}$", @"$\frac{\sqrt{x}}{¦}$")]
     [InlineData(@"$\ce{A¦ -> }$", @"$\ce{A -> ¦}$")]
+    [InlineData(@"$\ce{OH¦-}$", @"$\ce{OH-}$¦")]
+    [InlineData(@"$\ce{Fe¦ + O2}$", @"$\ce{Fe + O2}$¦")]
     [InlineData(@"$$x¦$$", "$$x$$¦")]
     public void StepFromBlankToBlankAndOut(string before, string after) =>
         Assert.Equal(Read(after), FormulaWriting.ToNextBlank(Read(before)));

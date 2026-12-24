@@ -94,6 +94,11 @@ public class SymbolsViewModelShould
     [Theory]
     [InlineData("precedes", @"\prec")]
     [InlineData(@"\iff", @"\Leftrightarrow")]
+    [InlineData("hydrogen bond", @"□\bond{...}□")]
+    [InlineData("How do I write the oxidation state?", "□^{□}")]
+    [InlineData("ksp", @"K_\mathrm{sp}")]
+    [InlineData("catalyst solvent", "□ ->[□][□] □")]
+    [InlineData("salt bridge", "□ | □ || □ | □")]
     [InlineData("feynman slash", @"\slashed{□}")]
     [InlineData("script capital L", @"\mathcal{L}")]
     [InlineData("fraktur small g", @"\mathfrak{g}")]
@@ -104,6 +109,16 @@ public class SymbolsViewModelShould
 
         Assert.False(_symbols.ShowsAll);
         Assert.Equal(latex, _symbols.BestMatch?.Latex);
+    }
+
+    [Fact]
+    public void FindEverydayChemistryFirstByItsHeading()
+    {
+        var everyday = SymbolGroup.Everyday.Single(group => group.Name == "Chemistry").Symbols;
+
+        _symbols.Words = "chemistry";
+
+        Assert.Equal(everyday, _symbols.Groups.Single().Symbols.Take(everyday.Count));
     }
 
     [Fact]

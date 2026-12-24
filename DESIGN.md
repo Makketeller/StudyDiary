@@ -1087,7 +1087,8 @@ same one again takes the block away. Its key does what fits the text without ask
   and not a chatbot: it can only answer with symbols that are in the panel, so never with code that is
   wrong.
 - **It has as many symbols as the app can draw,** and opens with the everyday ones. The search looks
-  through all of them, and a button under the everyday ones shows the rest.
+  through all of them, and a button under the everyday ones shows the rest. Chemistry is there by name
+  too: arrows, states, bonds, constants and units. Drawn structures are not (§11).
 - **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the eight
   that look most like the drawing, and a click writes one. Single symbols only, never a whole equation:
   that needs a large model, and a small one gives wrong code with confidence.
