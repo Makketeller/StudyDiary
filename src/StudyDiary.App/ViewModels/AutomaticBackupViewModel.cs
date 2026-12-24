@@ -40,7 +40,7 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
     /// Never how long ago: that number only grows (DESIGN §5).
     /// </summary>
     public string Status => _keeper.BackupFolder is not { } folder
-        ? "Off. Choose a folder, and Fledge keeps backups of your diary there by itself."
+        ? "Off. Choose a folder, and Inse keeps backups of your diary there by itself."
         : _newest is { } newest
             ? $"Backups are kept in {folder}. The newest is from {TimeText.When(newest, _clock)}."
             : $"Backups are kept in {folder}. There is none of this diary yet.";
@@ -63,7 +63,7 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
         if (!IsOn)
         {
             Problem = _keeper.SettingsAreUnreadable
-                ? "Fledge's settings can't be read, so automatic backups are off. "
+                ? "Inse's settings can't be read, so automatic backups are off. "
                   + "Choose the folder again to turn them on. Your diary is not affected."
                 : null;
             return;

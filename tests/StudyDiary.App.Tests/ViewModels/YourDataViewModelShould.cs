@@ -63,7 +63,7 @@ public class YourDataViewModelShould
 
         await yourData.BackUpAsync();
 
-        Assert.Equal("Fledge 2026-12-22.zip", _files.SuggestedName);
+        Assert.Equal("Inse 2026-12-22.zip", _files.SuggestedName);
         Assert.Equal(["back up to /chosen"], _keeper.Calls);
         Assert.Equal("Your diary is backed up in /chosen.", yourData.OutMessage);
     }

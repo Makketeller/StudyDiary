@@ -2,7 +2,7 @@
 
 ## Does not exist yet
 
-- Everything after Fledge (0.21.0) in ROADMAP.
+- Everything after Inse (0.21.0) in ROADMAP.
 - 0.21.0's golden profile. It needs nothing special: no key of the diary changed.
 
 ## Known defects in committed code
@@ -104,7 +104,7 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
 
-**0.21.0** (2026-12-24) is Fledge: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
+**0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
 
 - **The data folder and the code keep their names,** so no diary moves.

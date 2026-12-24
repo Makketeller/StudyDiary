@@ -47,7 +47,7 @@ public static partial class FormulaReader
         }
         catch (Exception e) when (e is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
         {
-            return new(null, "The part of Fledge that draws formulas did not start on this computer.");
+            return new(null, "The part of Inse that draws formulas did not start on this computer.");
         }
         catch (Exception e) when (e is ArgumentException or RatexProtocolException)
         {

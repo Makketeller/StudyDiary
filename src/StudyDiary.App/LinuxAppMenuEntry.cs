@@ -16,7 +16,7 @@ namespace StudyDiary.App;
 /// Linux desktop looks for apps
 /// (https://specifications.freedesktop.org/desktop-entry-spec/latest/).
 /// </summary>
-/// <param name="program">The full path of Fledge.</param>
+/// <param name="program">The full path of Inse.</param>
 /// <param name="logo">Opens the logo, a PNG of 256 by 256.</param>
 /// <param name="userData">The usual data folder, <c>~/.local/share</c>.</param>
 /// <param name="dataHome">
@@ -26,8 +26,8 @@ namespace StudyDiary.App;
 internal sealed class LinuxAppMenuEntry(string program, Func<Stream> logo, string userData, string? dataHome)
     : IAppMenuEntry
 {
-    // The name from before the app was called Fledge. It stays: people made the
-    // file by hand until 0.21.0, and a second one would be a second Fledge.
+    // The name from before the app was called Inse. It stays: people made the
+    // file by hand until 0.21.0, and a second one would be a second Inse.
     private const string FileName = "studydiary";
 
     public string MenuName => "app menu";
@@ -78,7 +78,7 @@ internal sealed class LinuxAppMenuEntry(string program, Func<Stream> logo, strin
     private string Text() => $"""
         [Desktop Entry]
         Type=Application
-        Name=Fledge
+        Name=Inse
         GenericName=Study diary
         Comment=Write down what you learn, and remember it
         {StartLine}
@@ -86,7 +86,7 @@ internal sealed class LinuxAppMenuEntry(string program, Func<Stream> logo, strin
         Icon={Escaped(LogoFile)}
         Terminal=false
         Categories=Education;
-        StartupWMClass=Fledge
+        StartupWMClass=Inse
         Actions=capture;
 
         [Desktop Action capture]

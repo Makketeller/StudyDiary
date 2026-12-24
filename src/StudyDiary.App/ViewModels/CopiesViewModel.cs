@@ -147,8 +147,8 @@ public sealed class CopiesViewModel : ViewModelBase
     internal static string? ProblemWith(CopyCheck check) => check switch
     {
         CopyCheck.Passed => null,
-        CopyCheck.Newer => "That copy was saved by a newer version of Fledge. "
-            + "Update Fledge to open it.",
+        CopyCheck.Newer => "That copy was saved by a newer version of Inse. "
+            + "Update Inse to open it.",
         CopyCheck.Refused refused =>
             $"That copy can't be opened, so nothing has been changed. {refused.Detail.Message}",
         _ => throw new ArgumentOutOfRangeException(nameof(check), check, "Unknown check."),

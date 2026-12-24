@@ -43,8 +43,8 @@
                 <DockPanel>
                     <!-- As high with Puff as without: nothing moves when it goes. -->
                     <Panel DockPanel.Dock="Top" Height="60" Margin="0,-8,0,0">
-                        <Path Classes="wordmark" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,10"
-                              AutomationProperties.Name="Fledge" />
+                        <Path Classes="wordmark" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,15"
+                              AutomationProperties.Name="Inse" />
                         <Panel IsVisible="{Binding MenuPuff, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <views:Puff Pose="{Binding MenuPuff}" Margin="0,0,10,0" />
                         </Panel>

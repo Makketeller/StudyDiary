@@ -9,7 +9,7 @@
 namespace StudyDiary.App;
 
 /// <summary>
-/// Fledge's entry in the menu of one kind of system. Every method can throw an
+/// Inse's entry in the menu of one kind of system. Every method can throw an
 /// <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/>.
 /// </summary>
 internal interface IAppMenuEntry
