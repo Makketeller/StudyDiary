@@ -81,7 +81,7 @@ public class MoleculeReaderShould
 
     [Theory]
     [InlineData("", "no code")]
-    [InlineData("c1ccc", "not closed")]
+    [InlineData("c1ccc", "A ring in it is not closed.")]
     [InlineData("CC(=O", "bracket")]
     [InlineData("CC(C)(C)(C)C", "An atom of C has 5 bonds")]
     [InlineData("c1cccc1", "double bonds")]

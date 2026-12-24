@@ -208,6 +208,8 @@ public static unsafe partial class MoleculeReader
     private static string Reason(string error) =>
         TooManyBonds().Match(error) is { Success: true } many
             ? $"An atom of {many.Groups["element"].Value} has {many.Groups["count"].Value} bonds here, which is more than it can have."
+        : error.Contains("cycle", StringComparison.Ordinal) && error.Contains("not closed", StringComparison.Ordinal)
+            ? "A ring in it is not closed."
         : error.Contains("query", StringComparison.Ordinal) ? "This is not a SMILES code."
         : error.Contains("pseudo-atom", StringComparison.Ordinal) || error.Contains("R-site", StringComparison.Ordinal)
             ? "The code leaves open what some of the atoms are."

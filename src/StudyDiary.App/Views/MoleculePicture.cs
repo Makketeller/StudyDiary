@@ -52,7 +52,11 @@ public sealed class MoleculePicture : Control
 
     public override void Render(DrawingContext context)
     {
+        // A page that is just opening can be drawn once before it has any room.
         var scale = Math.Min(BondLength, Bounds.Width / (_drawing.Right - _drawing.Left));
+        if (scale <= 0)
+            return;
+
         Draw(context, _drawing, TextElement.GetForeground(this), TextElement.GetFontFamily(this),
             new Point(-_drawing.Left * scale, -_drawing.Top * scale), scale);
     }
