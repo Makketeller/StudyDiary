@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.LostEntriesView"
+             x:DataType="vm:LostEntriesViewModel">
+    <StackPanel Spacing="16">
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="An entry you have deleted can come back from a copy, with its review history." />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Use another file…" Command="{Binding ChooseFile}" Margin="8,0,0,0" />
+            <TextBlock DockPanel.Dock="Left" Text="Look in" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Look in">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LostEntriesViewModel+CopyChoice">
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding !!Rows.Count}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LostEntryRow">
+                    <Border Classes="line">
+                        <DockPanel>
+                            <!-- As wide as the button, so nothing moves when it goes. -->
+                            <Panel DockPanel.Dock="Right" VerticalAlignment="Center" MinWidth="112">
+                                <Button Content="Bring back" Command="{Binding BringBack}" HorizontalAlignment="Right"
+                                        IsVisible="{Binding !IsBack}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            IsVisible="{Binding IsBack}">
+                                    <Path Classes="icon accent" Data="{StaticResource IconCheck}" />
+                                    <TextBlock Text="It's back" />
+                                </StackPanel>
+                            </Panel>
+                            <StackPanel Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                                <views:ListLine Pieces="{Binding Headline}" Classes="headline" TextWrapping="Wrap" MaxLines="3"
+                                                TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                <views:ListLine Pieces="{Binding Preview}" Classes="preview" TextWrapping="Wrap" MaxLines="2"
+                                                TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Origin}" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Text="A deleted log post or paper comes back only with a whole copy." Classes="muted" TextWrapping="Wrap" FontSize="13" />
+    </StackPanel>
+</UserControl>

@@ -42,7 +42,8 @@ public sealed class CopiesViewModel : ViewModelBase
     }
 
     /// <summary>A copy, and the line the list shows for it.</summary>
-    public sealed record CopyRow(DiaryCopy Copy, string When, string Kind);
+    /// <param name="When">For the middle of a sentence.</param>
+    public sealed record CopyRow(DiaryCopy Copy, string Name, string When, string Kind);
 
     /// <summary>Newest first, with a file the user chose on top.</summary>
     public ObservableCollection<CopyRow> Rows { get; } = [];
@@ -74,8 +75,10 @@ public sealed class CopiesViewModel : ViewModelBase
 
     public async Task LoadAsync()
     {
+        var copies = await _keeper.FindCopiesAsync();
+        Selected = null;
         Rows.Clear();
-        foreach (var copy in await _keeper.FindCopiesAsync())
+        foreach (var copy in copies)
             Rows.Add(RowFor(copy.Copy, copy.Kind));
     }
 
@@ -155,7 +158,7 @@ public sealed class CopiesViewModel : ViewModelBase
     };
 
     private CopyRow RowFor(DiaryCopy copy, string kind) =>
-        new(copy, TimeText.When(copy.TakenAt, _clock), kind);
+        new(copy, TimeText.WhenAlone(copy.TakenAt, _clock), TimeText.When(copy.TakenAt, _clock), kind);
 
     private async Task WhileBusyAsync(Func<Task> action)
     {

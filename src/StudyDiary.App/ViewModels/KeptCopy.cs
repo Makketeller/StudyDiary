@@ -13,4 +13,8 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>
 /// A copy of the diary with what kind it is, in words for the user.
 /// </summary>
-public sealed record KeptCopy(DiaryCopy Copy, string Kind);
+/// <param name="IsOfThisDiary">
+/// False for a backup of another diary in the same folder. Everything in it
+/// would look like a deleted entry here.
+/// </param>
+public sealed record KeptCopy(DiaryCopy Copy, string Kind, bool IsOfThisDiary = true);

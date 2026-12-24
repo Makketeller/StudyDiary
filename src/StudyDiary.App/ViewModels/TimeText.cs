@@ -30,6 +30,13 @@ internal static class TimeText
         return $"{day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} at {time}";
     }
 
+    /// <summary>The same where nothing stands before it: "Today at 14:30".</summary>
+    public static string WhenAlone(DateTime takenAt, TimeProvider clock)
+    {
+        var when = When(takenAt, clock);
+        return char.ToUpperInvariant(when[0]) + when[1..];
+    }
+
     /// <summary>Such as "Tuesday 22 December 2026".</summary>
     public static string Day(DateOnly day) =>
         day.ToString("dddd d MMMM yyyy", CultureInfo.InvariantCulture);

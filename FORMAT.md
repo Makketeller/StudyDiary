@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 21. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 22. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 

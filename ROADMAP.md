@@ -794,6 +794,16 @@ is still said at once, wherever the rest is kept. No rule in DESIGN §7 changes.
 **Mockups first,** as for 0.5.0. After everything that adds to the page, so that it is sorted
 only once.
 
+**Settled on mockups:** the page shows how the backups are doing and four lines, and each line opens alone
+with a way back. A list that stays beside the open part was tried too, and put more on the screen.
+
+**Settled while building:**
+
+- It stands beside the navigation like every other page.
+- Deleted entries from all copies are listed at once. Choosing a copy first asked people to know when they
+  had deleted something.
+- An entry that was brought back keeps its row and says so.
+
 *Done when:* open the page and see at a glance whether the diary is safely backed up. Make a backup, go
 back to an earlier copy, bring back a deleted entry and export the log, each without searching for it.
 

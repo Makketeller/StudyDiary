@@ -37,7 +37,17 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
 
     public CopyCheck Check { get; set; } = new CopyCheck.Passed();
 
+    /// <summary>What every copy holds and the diary does not.</summary>
     public List<LostEntryOffer> LostEntries { get; } = [];
+
+    /// <summary>The same for one copy, in place of what all of them hold.</summary>
+    public Dictionary<DiaryCopy, List<LostEntryOffer>> LostEntriesIn { get; } = [];
+
+    /// <summary>The copies that cannot be read, whatever the check says.</summary>
+    public HashSet<DiaryCopy> Unreadable { get; } = [];
+
+    /// <summary>When set, a look into a copy waits for it.</summary>
+    public Task? Look { get; set; }
 
     public Task SetBackupFolderAsync(string? folder)
     {
@@ -55,10 +65,14 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
 
     public Task<DateTime?> FindNewestBackupAsync() => Task.FromResult(NewestBackup);
 
-    public Task BackUpAsync(string file)
+    /// <summary>When set, a backup takes until it is done.</summary>
+    public Task? BackingUp { get; set; }
+
+    public async Task BackUpAsync(string file)
     {
+        if (BackingUp is { } backingUp)
+            await backingUp;
         Do($"back up to {file}");
-        return Task.CompletedTask;
     }
 
     /// <summary>The ids the last export was narrowed to, or null.</summary>
@@ -88,12 +102,20 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
-        Task.FromResult<IReadOnlyList<LostEntryOffer>>([.. LostEntries]);
+    public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy)
+    {
+        if (Look is { } look)
+            await look;
+
+        return Unreadable.Contains(copy)
+            ? throw new IOException("The stick is gone.")
+            : [.. LostEntriesIn.GetValueOrDefault(copy, LostEntries)];
+    }
+
+    public List<KeptFolder> KeptFolders { get; } = [new("/data/damaged", "Damaged files", 2000)];
 
     public Task<IReadOnlyList<KeptFolder>> MeasureKeptFoldersAsync() =>
-        Task.FromResult<IReadOnlyList<KeptFolder>>(
-            [new KeptFolder("/data/damaged", "Damaged files", 2000)]);
+        Task.FromResult<IReadOnlyList<KeptFolder>>([.. KeptFolders]);
 
     private void Do(string call)
     {

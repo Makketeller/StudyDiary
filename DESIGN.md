@@ -467,6 +467,10 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 - **Import COPIES, never moves, by default.** Moving would silently delete the user's only
   backup from where they put it. "Move" may exist later only as an explicit, clearly-labelled
   option. Restore must never be able to destroy the source it restored from.
+- **"Your data" answers one question first: is the diary backed up? (DECIDED)** The page says so in a few
+  words, with the button for a backup under them. Everything else is behind four lines named by what
+  someone wants to do, and one opens at a time. The page is mostly met tired or after a mistake, when a
+  wall of text is worst. New things for the data go behind one of the lines, not onto the page.
 - **MVP scope is import / restore, NOT sync.** Bringing a file in is simple. *Merging* two
   divergent histories (same entry, different box on two machines — which wins?) is a genuine
   tarpit and is deferred (§11).
@@ -592,7 +596,7 @@ service's doing and the user's choice.
 - **A failed backup is a sentence, not a number.** While the last try failed, the diary says that
   the backup did not work, why, and that the diary itself is saved. It never says how long ago
   the last good one was, because that figure only grows (§5). The date of the newest backup is
-  on the "Your data" screen for whoever looks for it.
+  on the "Your data" page for whoever looks for it, also while backups fail.
 
 ### Automatic backups keep each paper once
 
@@ -651,6 +655,10 @@ newest: the newest is right after a damaged file, and wrong after a mistake noti
 backup, with its box and its review history as that copy holds them. Everything written since
 stays.
 
+- **Every copy of the diary is looked through at once,** so nobody has to know which one an entry is in.
+  Each entry is offered once, from the newest copy that holds it. One copy, or a file from elsewhere,
+  can be chosen instead. Backups of another diary in the same folder are left out until then:
+  everything in them would look deleted.
 - **Only entries that are gone are offered.** Bringing back an older version of one that still
   exists would mean choosing between two histories of the same entry, which is merging (§11).
 - **Log posts are not offered (§8),** for now. One deleted by mistake comes back only by restoring

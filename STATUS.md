@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.21.0 released · **Tests:** 4529 green · **Repo:** 768 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.21.0 released, 0.22.0 built · **Tests:** 4545 green · **Repo:** 768 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after Inse (0.21.0) in ROADMAP.
+- Everything after the calmer data page (0.22.0) in ROADMAP.
+- 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
 
 ## Known defects in committed code
 
@@ -102,6 +103,16 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.22.0** (2026-12-24, built on 0.18.0 and released after 0.21.0) sorts "Your data". The rules are in DESIGN
+§7, and how it is built is in ARCHITECTURE §6:
+
+- **One thing at a time,** settled on mockups: how the backups are doing, and four lines that each open alone.
+- **Deleted entries are found in every copy at once,** each offered from the newest that holds it.
+- **Nothing it could do is gone.** Folders that hold nothing are no longer listed.
+- **`schemaVersion` is 22** with no key changed, since every minor raises it.
+- **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
+  have run. A diary from the published 0.21.0 opens in it, and is copied first.
 
 **0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
