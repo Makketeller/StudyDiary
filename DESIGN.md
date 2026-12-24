@@ -103,9 +103,17 @@ returns it to box 1. The app records when the words last changed and never reads
 scheduling; an entry without it has never been edited.
 
 Until review shapes are explicit, review reads the entry itself: a title is a Card's prompt,
-with the body hidden until revealed, and an entry with no title is a Note, whose prompt is the
-day it was written and whose gist is recalled before the body is revealed. A title with no body
-reveals nothing; the grade is whether the title's question could be answered.
+with the body hidden until revealed. A title with no body reveals nothing; the grade is whether the
+title's question could be answered.
+
+**An entry without a question is kept, not asked (DECIDED).** With no title there is nothing to ask,
+so neither review nor free practice serves it until it has one. It was first asked by its day, "What
+did you write on 9 October?", which in use was a test of the calendar and not of the subject. The
+entry is in the diary as before, the filter finds these (§4), and its page says in one line why it isn't
+asked. No count of them is shown anywhere (§5).
+
+- **This is serving, not scheduling (§4).** Such an entry has its box like any other, and the scheduler
+  never learns that it wasn't asked. Once it has a question it is ready by the same rule as the rest.
 
 Capture and browsing feel diary-like (dated entries you can flip back through). Review is
 active-recall by default, because the stated goal is to actually learn.
@@ -305,8 +313,8 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, the paper it came from (§9), and words in its title
-  or body. Of an image that is its label, never its file name. The date reads the entry's
+  entry was written, the day its words last changed, the paper it came from (§9), whether it lacks a
+  question (§2), and words in its title or body. Of an image that is its label, never its file name. The date reads the entry's
   created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
@@ -451,7 +459,8 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
   `lock` file that says the diary is open, an `attachments/` folder once an image is added, and a
-  `papers/` folder once papers do.
+  `papers/` folder once papers do. A `captured/` folder holds what quick capture wrote until the
+  diary takes it in (§9).
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
   data" action, a backup action — rather than making them hunt through app-data folders.
@@ -550,11 +559,12 @@ change to the share format would need its own answer; nothing planned is one.
 yourself or dropped on a stick whole. It is an ordinary zip holding the profile's folder as it
 is, so any computer can open it and read the JSON inside without this app.
 
-- **Everything in the profile's folder is in it,** whatever later releases add, with three
+- **Everything in the profile's folder is in it,** whatever later releases add, with four
   exceptions, and one more in automatic backups (papers, below). `recovery/` is left out: those
   copies protect against a mistake on this machine, and thirty old versions of the diary would make
   every backup many times its size. The `lock` file and half-written temporary files are left out
-  because they mean nothing anywhere else.
+  because they mean nothing anywhere else, and `captured/` because the diary takes what is in it in
+  before the backup is made.
   `damaged/` and `pre-upgrade/` are in it, because nothing else holds what they hold.
 - **It is checked before it counts.** A backup is read back with the same check a profile faces
   when it opens, and only then given its name, so a file with a backup's name is a whole backup.
@@ -687,6 +697,8 @@ the user chooses a setting again.
 would silently wipe out the other's changes. The lock is held by the operating system on a file
 in the profile's folder and is let go when the app ends, a crash included. A lock that is only a
 file existing would outlive a crash and lock the user out of their own diary.
+
+Quick capture (§9) is not a second copy in this sense: it never opens the diary.
 
 ### Attachments live beside the file, not inside it
 
@@ -1098,8 +1110,8 @@ a figure can be hidden, and review covers it until it has been recalled.
 - **A figure with parts hidden is part of the question,** so only a figure there offers to hide some.
   The upper box is then always what is asked and the lower one what is recalled, nobody has to work out
   where a figure "belongs", and it stays in its place on screen when the answer shows. One that is put
-  into the answer by hand is still asked, covered, below the question, and goes to the question when its
-  parts are changed.
+  into the answer by hand is shown covered below the question, and goes to the question when its parts
+  are changed. Without a question such an entry is not asked (§2).
 - **Covers come off one at a time or all together.** A click lifts a cover or puts it back, a key lifts
   the next, and revealing the answer lifts them all. Which were lifted is not recorded.
 - **There is one Pass or Fail for the entry,** however many parts are hidden (§2). A figure that keeps
@@ -1111,6 +1123,47 @@ a figure can be hidden, and review covers it until it has been recalled.
 - **The parts are written in the text, after the image's name,** in percent of its size, in the place
   markdown has for a caption. So they are copied, undone and exported with the image, hold at any size,
   and can be read without the app. Other markdown programs show the whole figure.
+
+### Quick capture (DECIDED)
+
+Most notes are lost between having the thought and getting to where it is written down. A shortcut
+opens a small window over whatever is on screen, for an entry or a post in the daily log. Ctrl+Enter
+saves it and the window is gone.
+
+- **It has two tabs, *Entry* and *Daily log*.** An entry has a question, tags and an answer, in the order
+  of the writing sheet, and the cursor starts in the question. A first version had one box and left the
+  rest for later. In use that gave entries that could not be asked, and a second round of work on each.
+- **Any of it may stay empty,** as long as there is a question, some text or a picture. Nothing marks an entry as
+  lacking something (§5). A source is added in the diary.
+- **What is in one tab stays when the other is saved,** for the next time the window opens. A post belongs to
+  the day the window was opened (§8).
+
+- **It works from the first start.** The app sets Ctrl + Alt + N by itself, once, and leaves it when
+  something else has those keys. It was first off until turned on, since an app shouldn't take keys
+  unasked, but nobody saw the point of turning on what they had just installed. Keys that are removed
+  stay away.
+- **It is in the menu too,** where a click opens the window and the keys stand below the name. So it is found
+  before the keys are known.
+- **The window says which keys open it,** and *Change* there takes the next keys pressed. Nobody has to
+  know what a command is to use the app.
+- **A screenshot is one button in the window.** The window goes out of the way, the user marks a part of
+  the screen, and it comes back with the picture. On Linux it is the desktop's own tool that opens, so
+  it works as people know it. A picture can be pasted as well.
+- **A picture shows as a picture,** below the words of either tab, with a button to remove it. The line of markdown that
+  stands for it appears only once it is an entry.
+- **The shortcut is the system's own,** which starts the app with `--capture`. An app that listens for keys
+  itself has to run all the time, and on Linux under Wayland it may not listen at all. This works
+  whether the diary is open or not, and nothing runs in between.
+- **Keys that something else has are not taken,** nor any with fewer than two of Ctrl, Alt and Shift held
+  down, which programs need for themselves.
+- **A desktop the app can't set it on** gets the command to copy into its keyboard settings. That is every
+  Linux desktop but GNOME and those built on it.
+- **What is saved is an ordinary entry,** of the day it was written, in box 1, or an ordinary post. There
+  is no inbox to empty, which would be one more pile (§5).
+- **An open diary shows it when its window is next used,** and a closed one when it opens. What is on the
+  page then stays there.
+- **Closing the window keeps the words.** They are there the next time, since a slip must not cost them.
+- **It stays above other windows,** so that a value can be read off the one behind it.
 
 ### Papers (DECIDED)
 
@@ -1196,6 +1249,10 @@ Settled on mockups before any of it was built. Which release brings which part i
   entries, where one long page or a wall of cards does not. The line between the list and the entry
   can be dragged, for longer titles or for more room to read. While there is nothing to list, the page
   has the room to itself and says how to begin.
+- **The navigation is in three groups (DECIDED).** On top is writing: *New entry*, the one coloured button, with
+  *Quick capture* below it. *Remember* has review and free practice. *Read* has the diary, the daily log,
+  papers, looking back and search. As one list, things to do and places to go stood mixed, and each release made
+  it harder to read. Writing has the colour because every entry starts there.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between

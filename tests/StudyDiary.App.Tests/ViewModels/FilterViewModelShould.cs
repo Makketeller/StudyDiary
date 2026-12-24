@@ -119,6 +119,21 @@ public class FilterViewModelShould
         Assert.Equal("Filter: no tags", filter.Description);
     }
 
+    [Fact]
+    public void AskForEntriesWithoutAQuestion()
+    {
+        var filter = AFilter();
+
+        filter.IsWithoutQuestion = true;
+
+        Assert.True(filter.Matches(Entry.Create("", "A thought", Today, Now)));
+        Assert.False(filter.Matches(Entry.Create("Q", "A", Today, Now)));
+        Assert.Equal("Filter: without a question", filter.Description);
+
+        filter.Clear();
+        Assert.False(filter.IsWithoutQuestion);
+    }
+
     // Together they would ask for what no entry can be.
     [Fact]
     public void LetGoOfWantedTagsForUntaggedAndTheOtherWayRound()

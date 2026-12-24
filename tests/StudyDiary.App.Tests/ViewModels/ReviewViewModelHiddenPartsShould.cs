@@ -45,7 +45,7 @@ public class ReviewViewModelHiddenPartsShould
     [Theory]
     [InlineData("Which phases?", Figure)]
     [InlineData($"Which phases? {Figure}", "")]
-    [InlineData("", Figure + "\n\n" + Figure)]
+    [InlineData(Figure, Figure)]
     public async Task CoverOnlyTheFigureWhenItIsAllThereIs(string title, string body)
     {
         var review = await AReview(title, body);
@@ -64,15 +64,6 @@ public class ReviewViewModelHiddenPartsShould
         Assert.True(review.HasCoveredAnswer);
     }
 
-    [Fact]
-    public async Task AskWhatIsHiddenWhenThereIsNoQuestion()
-    {
-        var review = await AReview("", Figure);
-
-        Assert.Equal("What is hidden here?", review.Prompt);
-        Assert.Equal("You wrote this on Thursday 8 October 2026", review.WrittenOn);
-    }
-
     [Theory]
     [InlineData("")]
     [InlineData("Ferrite and austenite.")]
@@ -85,15 +76,13 @@ public class ReviewViewModelHiddenPartsShould
         Assert.Equal(body != "", review.HasCoveredAnswer);
     }
 
+    // Its parts are asked for in the question, and it has none (DESIGN §2).
     [Fact]
-    public async Task StillAskForTheGistOfANoteWithAFigureInIt()
+    public async Task LeaveOutAnEntryWithTheFigureOnlyInTheAnswer()
     {
-        var review = await AReview("", $"Cooling slowly gives pearlite.\n\n{Figure}");
+        var review = await AReview("", Figure);
 
-        Assert.Equal("What did you write on Thursday 8 October 2026?", review.Prompt);
-        Assert.Null(review.WrittenOn);
-        Assert.Equal(Figure, review.HiddenFigures);
-        Assert.True(review.HasCoveredAnswer);
+        Assert.True(review.IsSessionOver);
     }
 
     [Theory]
@@ -112,7 +101,7 @@ public class ReviewViewModelHiddenPartsShould
     [Fact]
     public async Task MoveTheEntryAsAWhole()
     {
-        var review = await AReview("", "![phases](a3f2c9d1b07e.png \"hidden: 10 10 20 10, 50 50 5 5, 80 80 5 5\")");
+        var review = await AReview("![phases](a3f2c9d1b07e.png \"hidden: 10 10 20 10, 50 50 5 5, 80 80 5 5\")", "");
         var entry = review.CurrentEntry!;
 
         await review.AnswerAsync(ReviewOutcome.Pass);
@@ -128,7 +117,7 @@ public class ReviewViewModelHiddenPartsShould
         var entry = Entry.Create(title, body, DateOnly.FromDateTime(written.DateTime), written);
         var diary = await DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([entry]), new ManualTimeProvider(now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
         diary.StartReview();
         return Assert.IsType<ReviewViewModel>(diary.Session);
     }

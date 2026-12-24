@@ -10,10 +10,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 
@@ -27,11 +24,7 @@ public partial class WritingView : UserControl
 {
     private static readonly KeyGesture SymbolsKey = new(Key.M, KeyModifiers.Control);
 
-    // An image on the clipboard has no name of its own.
-    private const string PastedImageLabel = "Pasted image";
-
     private bool _isPreviewWaiting;
-    private bool _isPastingText;
 
     // The one of the two boxes written in last: the buttons write there.
     // Searching for a symbol takes the focus from it, but not its cursor.
@@ -56,12 +49,12 @@ public partial class WritingView : UserControl
         Offer(NumbersButton, "Numbered list", Key.L, KeyModifiers.Control | KeyModifiers.Shift, Formatting.NumberedList);
         Offer(LinkButton, "Link", Key.K, KeyModifiers.Control, Formatting.Link);
         // The key does what fits the text; the button lets the writer choose.
-        OnKey(Label(CodeButton, "Code", Key.E, KeyModifiers.Control), box => Apply(box, Formatting.Code));
+        OnKey(Label(CodeButton, "Code", Key.E, KeyModifiers.Control), box => TextEditing.Apply(box, Formatting.Code));
         CodeButton.Click += (_, _) => ShowCodeMenu();
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
 
-        TitleBox.PastingFromClipboard += PasteImages;
-        BodyBox.PastingFromClipboard += PasteImages;
+        ImagePasting.AddTo(TitleBox);
+        ImagePasting.AddTo(BodyBox);
 
         ToolTip.SetTip(SymbolsButton, $"Symbols ({SymbolsKey})");
         AutomationProperties.SetName(SymbolsButton, "Symbols");
@@ -125,8 +118,8 @@ public partial class WritingView : UserControl
 
     private void Write(Symbol symbol)
     {
-        Apply(_box, text => FormulaWriting.Insert(text, symbol));
-        _afterSymbol = TextIn(_box);
+        TextEditing.Apply(_box, text => FormulaWriting.Insert(text, symbol));
+        _afterSymbol = TextEditing.TextIn(_box);
     }
 
     // A letter typed right after "\alpha" would become part of its name. Only
@@ -134,7 +127,7 @@ public partial class WritingView : UserControl
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
         var box = (TextBox)sender!;
-        if (_afterSymbol is { } left && left == TextIn(box) && FormulaWriting.NeedsSpace(left, e.Text ?? ""))
+        if (_afterSymbol is { } left && left == TextEditing.TextIn(box) && FormulaWriting.NeedsSpace(left, e.Text ?? ""))
             box.SelectedText = " ";
         _afterSymbol = null;
     }
@@ -145,7 +138,7 @@ public partial class WritingView : UserControl
     {
         var box = (TextBox)sender!;
         if (e.Handled || e.Key != Key.Tab || e.KeyModifiers != KeyModifiers.None
-            || FormulaWriting.ToNextBlank(TextIn(box)) is not { } next)
+            || FormulaWriting.ToNextBlank(TextEditing.TextIn(box)) is not { } next)
             return;
 
         box.ClearSelection();
@@ -210,76 +203,14 @@ public partial class WritingView : UserControl
     private async void ChooseImages(TextBox box)
     {
         if (DataContext is WritingViewModel writing)
-            Insert(box, await writing.ChooseImagesAsync(), writing);
-    }
-
-    // Looking at the clipboard has to be awaited and the text box does not
-    // wait, so its own paste is always stopped, and asked for again when there
-    // is only text.
-    private async void PasteImages(object? sender, RoutedEventArgs e)
-    {
-        if (_isPastingText || DataContext is not WritingViewModel writing
-            || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
-            return;
-
-        var box = (TextBox)sender!;
-
-        e.Handled = true;
-
-        // Files first, since a file manager also offers their paths as text.
-        var files = (await clipboard.TryGetFilesAsync())?.OfType<IStorageFile>().ToList();
-        if (files is { Count: > 0 })
-        {
-            Insert(box, await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
-            return;
-        }
-
-        // Then text, since a word processor also offers a picture of it.
-        if (await clipboard.TryGetTextAsync() is { Length: > 0 } text)
-        {
-            var pasted = await writing.WithOwnImagesAsync(text);
-            if (pasted != text)
-                Insert(box, pasted, writing);
-            else
-                PasteText(box);
-            return;
-        }
-
-        using var bitmap = await clipboard.TryGetBitmapAsync();
-        if (bitmap is null)
-            return;
-
-        var image = new MemoryStream();
-        bitmap.Save(image, PngBitmapEncoderOptions.Default);
-        image.Position = 0;
-        Insert(box, await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
-    }
-
-    private void PasteText(TextBox box)
-    {
-        _isPastingText = true;
-        try
-        {
-            box.Paste();
-        }
-        finally
-        {
-            _isPastingText = false;
-        }
-    }
-
-    // Nothing when the sheet has gone over to another entry meanwhile.
-    private void Insert(TextBox box, string? words, WritingViewModel writing)
-    {
-        if (words is not null && DataContext == writing)
-            Apply(box, from => Formatting.Insert(from, words));
+            ImagePasting.Insert(box, await writing.ChooseImagesAsync(), writing);
     }
 
     // Buttons
 
     private void Offer(
         Button button, string name, Key key, KeyModifiers modifiers, Func<SelectedText, SelectedText> format) =>
-        Offer(button, name, key, modifiers, box => Apply(box, format));
+        Offer(button, name, key, modifiers, box => TextEditing.Apply(box, format));
 
     private void Offer(Button button, string name, Key key, KeyModifiers modifiers, Action<TextBox> act)
     {
@@ -315,7 +246,7 @@ public partial class WritingView : UserControl
     private void ShowCodeMenu()
     {
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
-        var current = Formatting.BlockLanguage(TextIn(_box));
+        var current = Formatting.BlockLanguage(TextEditing.TextIn(_box));
         var known = CodeLanguage.Named(current);
 
         Add("Words in a line", isTicked: false, Formatting.CodeWords).IsEnabled = current is null;
@@ -333,7 +264,7 @@ public partial class WritingView : UserControl
         MenuItem Add(string words, bool isTicked, Func<SelectedText, SelectedText> format)
         {
             var item = new MenuItem { Header = words, ToggleType = MenuItemToggleType.CheckBox, IsChecked = isTicked };
-            item.Click += (_, _) => Apply(_box, format);
+            item.Click += (_, _) => TextEditing.Apply(_box, format);
             menu.Items.Add(item);
             return item;
         }
@@ -347,42 +278,4 @@ public partial class WritingView : UserControl
             row.Height = new GridLength(row.ActualHeight, GridUnitType.Star);
         TitleBox.MaxHeight = double.PositiveInfinity;
     }
-
-    // Only the part that differs is typed over, as one step, so Ctrl+Z takes
-    // back exactly what the button did.
-    private static void Apply(TextBox box, Func<SelectedText, SelectedText> format)
-    {
-        var from = TextIn(box);
-        var old = from.Text;
-        var made = format(from);
-
-        var shorter = Math.Min(old.Length, made.Text.Length);
-        var before = 0;
-        while (before < shorter && old[before] == made.Text[before])
-            before++;
-        var after = 0;
-        while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
-            after++;
-
-        // Two images can begin or end alike, and a selection takes in the whole
-        // of one or nothing.
-        var images = MarkdownReader.ImagesIn(old).ToList();
-        before = ImagePlace.Outside(images, before, from: old.Length);
-        after = old.Length - ImagePlace.Outside(images, old.Length - after, from: 0);
-
-        box.Focus();
-        box.SelectionStart = before;
-        box.SelectionEnd = old.Length - after;
-        box.SelectedText = made.Text[before..(made.Text.Length - after)];
-        // The cursor at the start and the selection drawn from there, as when it
-        // is made by hand. Anywhere else, the End and Home keys go wrong after it.
-        box.CaretIndex = made.Start;
-        box.SelectionEnd = made.End;
-    }
-
-    // A selection made backwards has its start after its end.
-    private static SelectedText TextIn(TextBox box) => new(
-        box.Text ?? "",
-        Math.Min(box.SelectionStart, box.SelectionEnd),
-        Math.Max(box.SelectionStart, box.SelectionEnd));
 }

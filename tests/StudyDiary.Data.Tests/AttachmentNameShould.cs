@@ -41,4 +41,15 @@ public class AttachmentNameShould
     public void LeaveOnlyTheLabelWhereWordsAreWanted() =>
         Assert.Equal("a and b", AttachmentName.WithoutReferences(
             "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif \"hidden: 1 2 3 4\")"));
+
+    [Theory]
+    [InlineData("![Screenshot](a3f2c9d1b07e.png)", true)]
+    [InlineData("![A \\[odd\\] label](a3f2c9d1b07e.png)", true)]
+    [InlineData("![Hidden](a3f2c9d1b07e.png \"hidden: 1 2 3 4\")", true)]
+    [InlineData("See ![Screenshot](a3f2c9d1b07e.png)", false)]
+    [InlineData("![One](a3f2c9d1b07e.png)![Two](b3f2c9d1b07e.png)", false)]
+    [InlineData("a3f2c9d1b07e.png", false)]
+    [InlineData("", false)]
+    public void TellALineThatStandsForAnImage(string line, bool isReference) =>
+        Assert.Equal(isReference, AttachmentName.IsReference(line));
 }

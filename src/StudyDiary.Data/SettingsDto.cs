@@ -33,6 +33,9 @@ internal sealed class SettingsDto
     /// </summary>
     public Dictionary<DateOnly, DateOnly>? ShownDays { get; set; }
 
+    /// <summary>True once the app has given quick capture its keys.</summary>
+    public bool? HasSetCaptureKeys { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
 }

@@ -5,3 +5,8 @@ Comment=A local-first study diary with spaced-repetition review
 Exec=/path/to/StudyDiary
 Terminal=false
 Categories=Education;
+Actions=capture;
+
+[Desktop Action capture]
+Name=Quick capture
+Exec=/path/to/StudyDiary --capture

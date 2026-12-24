@@ -156,6 +156,18 @@ public sealed class AppSettings
         return SaveAsync();
     }
 
+    /// <summary>
+    /// Whether the app has given quick capture its keys. It does so once: keys
+    /// that were taken away stay away (DESIGN §9).
+    /// </summary>
+    public bool HasSetCaptureKeys => _settings.HasSetCaptureKeys == true;
+
+    public Task RememberCaptureKeysWereSetAsync()
+    {
+        _settings.HasSetCaptureKeys = true;
+        return SaveAsync();
+    }
+
     private async Task SaveAsync()
     {
         await _turn.WaitAsync();

@@ -1,0 +1,100 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+using Avalonia.Controls;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using StudyDiary.App.ViewModels;
+
+namespace StudyDiary.App.Views;
+
+/// <summary>
+/// Lets images be pasted into a text box that belongs to a
+/// <see cref="WritingViewModel"/>, which keeps them.
+/// </summary>
+internal sealed class ImagePasting
+{
+    // An image on the clipboard has no name of its own.
+    private const string PastedImageLabel = "Pasted image";
+
+    private readonly TextBox _box;
+    private bool _isPastingText;
+
+    private ImagePasting(TextBox box)
+    {
+        _box = box;
+        box.PastingFromClipboard += Paste;
+    }
+
+    public static void AddTo(TextBox box) => _ = new ImagePasting(box);
+
+    /// <summary>
+    /// Writes what stands for the images. Nothing when the sheet has gone over
+    /// to another entry meanwhile.
+    /// </summary>
+    public static void Insert(TextBox box, string? words, WritingViewModel writing)
+    {
+        if (words is not null && box.DataContext == writing)
+            TextEditing.Apply(box, from => Formatting.Insert(from, words));
+    }
+
+    // Looking at the clipboard has to be awaited and the text box does not
+    // wait, so its own paste is always stopped, and asked for again when there
+    // is only text.
+    private async void Paste(object? sender, RoutedEventArgs e)
+    {
+        if (_isPastingText || _box.DataContext is not WritingViewModel writing
+            || TopLevel.GetTopLevel(_box)?.Clipboard is not { } clipboard)
+            return;
+
+        e.Handled = true;
+
+        // Files first, since a file manager also offers their paths as text.
+        var files = (await clipboard.TryGetFilesAsync())?.OfType<IStorageFile>().ToList();
+        if (files is { Count: > 0 })
+        {
+            Insert(_box, await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
+            return;
+        }
+
+        // Then text, since a word processor also offers a picture of it.
+        if (await clipboard.TryGetTextAsync() is { Length: > 0 } text)
+        {
+            var pasted = await writing.WithOwnImagesAsync(text);
+            if (pasted != text)
+                Insert(_box, pasted, writing);
+            else
+                PasteText();
+            return;
+        }
+
+        using var bitmap = await clipboard.TryGetBitmapAsync();
+        if (bitmap is null)
+            return;
+
+        var image = new MemoryStream();
+        bitmap.Save(image, PngBitmapEncoderOptions.Default);
+        image.Position = 0;
+        Insert(_box, await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
+    }
+
+    private void PasteText()
+    {
+        _isPastingText = true;
+        try
+        {
+            _box.Paste();
+        }
+        finally
+        {
+            _isPastingText = false;
+        }
+    }
+}

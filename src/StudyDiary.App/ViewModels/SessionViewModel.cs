@@ -98,34 +98,18 @@ public abstract class SessionViewModel : ViewModelBase
 
     public bool IsSessionOver => CurrentEntry is null;
 
-    /// <summary>
-    /// The day over the question, as the diary's page has it. Null when the
-    /// day is the question.
-    /// </summary>
-    public string? WrittenOn => CurrentEntry is null || !(HasTitle(CurrentEntry) || AsksOnlyForHiddenParts)
+    /// <summary>The day over the question, as the diary's page has it.</summary>
+    public string? WrittenOn => CurrentEntry is null
         ? null
         : $"You wrote this on {TimeText.Day(CurrentEntry.CreatedOn)}";
 
     /// <summary>
-    /// The title, or for an entry without one the day it was written: it is
-    /// then a Note, recalled as a gist (DESIGN §2). A figure with parts hidden
-    /// and nothing else asks for those (DESIGN §9).
+    /// The title. Figures with parts hidden and no words beside them ask for
+    /// those (DESIGN §9).
     /// </summary>
-    public string Prompt
-    {
-        get
-        {
-            if (CurrentEntry is null)
-                return "";
-
-            return MarkdownReader.HasOnlyHiddenParts(CurrentEntry.Title) ? $"What is hidden here?\n\n{CurrentEntry.Title}"
-                : HasTitle(CurrentEntry) ? CurrentEntry.Title
-                : AsksOnlyForHiddenParts ? "What is hidden here?"
-                : $"What did you write on {TimeText.Day(CurrentEntry.CreatedOn)}?";
-        }
-    }
-
-    private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
+    public string Prompt => CurrentEntry is not { Title: var title } ? ""
+        : MarkdownReader.HasOnlyHiddenParts(title) ? $"What is hidden here?\n\n{title}"
+        : title;
 
     // Figures with parts hidden. Those in the answer are part of the question,
     // covered, and in their own place once the answer shows (DESIGN §9).
@@ -146,8 +130,6 @@ public abstract class SessionViewModel : ViewModelBase
     /// the covers on the figure.
     /// </summary>
     public bool HasCoveredAnswer => CanReveal && !(HasCoveredParts && !MarkdownReader.HasMoreThanHiddenParts(Answer));
-
-    private bool AsksOnlyForHiddenParts => HiddenFigures != "" && !MarkdownReader.HasMoreThanHiddenParts(Answer);
 
     public IAttachments Attachments => Store.Attachments;
 

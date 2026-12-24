@@ -29,6 +29,10 @@ public static partial class AttachmentName
     public static bool IsOne(string? text) =>
         text is not null && Pattern().Match(text) is { Success: true } match && match.Length == text.Length;
 
+    /// <summary>True for a line that stands for one image and says nothing else.</summary>
+    public static bool IsReference(string line) =>
+        Reference().Match(line) is { Success: true } match && match.Length == line.Length;
+
     /// <summary>Every name in a text, each once, in the order they come.</summary>
     public static IReadOnlyList<string> In(string text) =>
         [.. Pattern().Matches(text).Select(match => match.Value).Distinct()];

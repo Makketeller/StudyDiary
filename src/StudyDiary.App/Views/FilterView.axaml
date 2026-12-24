@@ -25,6 +25,8 @@
                 <TextBlock Text="Last edited" Classes="muted" FontSize="13" />
                 <ContentControl Content="{Binding Edited}" />
 
+                <CheckBox Content="Only entries without a question" IsChecked="{Binding IsWithoutQuestion}" />
+
                 <StackPanel Spacing="8" IsVisible="{Binding HasPapers}">
                     <TextBlock Text="Paper" Classes="muted" FontSize="13" />
                     <ComboBox ItemsSource="{Binding Papers}" SelectedItem="{Binding Paper}" AutomationProperties.Name="Paper">

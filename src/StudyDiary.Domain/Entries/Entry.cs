@@ -96,6 +96,12 @@ public sealed class Entry
             source: null);
 
     /// <summary>
+    /// Whether there is something to ask. An entry without a question is kept
+    /// and never served, until it is given one (DESIGN §4).
+    /// </summary>
+    public bool HasQuestion => !string.IsNullOrWhiteSpace(Title);
+
+    /// <summary>
     /// True when neither title nor body holds anything but whitespace: the
     /// one entry no review shape can use (DESIGN §2).
     /// </summary>
