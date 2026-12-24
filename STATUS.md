@@ -1,9 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.15.0 released, 0.18.0 built · **Tests:** 2158 green · **Repo:** 601 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.15.0 released, 0.16.0 and 0.18.0 built · **Tests:** 2239 green · **Repo:** 630 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the search (0.15.0) in ROADMAP.
+- Everything after "Look back" (0.16.0) in ROADMAP.
 - 0.18.0's golden profile, holding a figure with parts hidden.
+- 0.16.0's golden profile. It needs nothing special: looking back adds nothing to the diary's files.
 
 ## Known defects in committed code
 
@@ -92,7 +93,7 @@ Inside papers formulas are scattered signs.
 
 ## Decided this session
 
-**0.18.0** (2026-12-23, built on 0.15.0 and released after 0.16.0 and 0.17.0, which are not in it yet)
+**0.18.0** (2026-12-23, built on 0.16.0 and released after 0.17.0, which is not in it yet)
 hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
 - **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
@@ -101,6 +102,17 @@ hides parts of a figure in review. The rules are in DESIGN §9, and how it is bu
 - **A figure with parts hidden is a question by itself,** also from a paper.
 - **`schemaVersion` is 18,** the numbers between being for 0.16.0 and 0.17.0.
 - **Tried on screen on Linux.** On Windows only the tests have run.
+
+**0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
+day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
+ARCHITECTURE §6:
+
+- **One page, settled on mockups,** always in the navigation and never with a badge.
+- **"Still known" is a pass after a month or longer.**
+- **It opens on a day not shown in the last half year,** so it needs no daily visit.
+- **Which days were shown is kept in `settings.json`,** on this computer only.
+- **`schemaVersion` is 16** with no key changed, since every minor raises it.
+- **Tried on Linux,** in every theme. On Windows only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:

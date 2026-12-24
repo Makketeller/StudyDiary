@@ -42,6 +42,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private ObservableCollection<EntryRow> _rows = [];
     private DateOnly _today;
     private Entry? _selectedEntry;
+    private Entry? _entryFromLookBack;
     private Entry? _entryToDelete;
     private Place _place;
     private SessionViewModel? _session;
@@ -66,6 +67,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
+        IShownDays shownDays,
         string? notice,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -102,6 +104,8 @@ public sealed class DiaryViewModel : ViewModelBase
         Search = new SearchViewModel(
             Entries, DailyLog, Papers, new PaperTexts(store, opener),
             new SearchActions(OpenEntry, OpenDay, OpenPaper, ReadWhatWasFoundAsync));
+        LookBack = new LookBackViewModel(
+            store, clock, ladder, random, shownDays, Entries, DailyLog, OpenFromLookBack);
         // A tag clicked beside the log or a paper asks for entries.
         Filter = new FilterViewModel(clock, changed: () =>
         {
@@ -116,6 +120,7 @@ public sealed class DiaryViewModel : ViewModelBase
             Filter.OfferTagsOf(Entries);
             DailyLog.NoticeChangedEntries();
             Papers.NoticeChangedEntries();
+            LookBack.NoticeChangedEntries();
             // It looks again by itself each time it is opened.
             if (ShowsSearch)
                 Search.NoticeChangedEntries();
@@ -136,6 +141,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
+        IShownDays shownDays,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -147,10 +153,11 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(opener);
+        ArgumentNullException.ThrowIfNull(shownDays);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, themes, opener, notice,
+            store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays, notice,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -194,6 +201,7 @@ public sealed class DiaryViewModel : ViewModelBase
         // "This week" may let other entries through than it did yesterday.
         _today = Today();
         ShowWhatMatches();
+        LookBack.NoticeANewDay();
     }
 
     /// <summary>What the page says while no entry is on it.</summary>
@@ -345,6 +353,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void AnnounceThePage()
     {
         OnPropertyChanged(nameof(SelectedRow));
+        OnPropertyChanged(nameof(CanGoBackToLookBack));
         OnPropertyChanged(nameof(SelectedSource));
         OnPropertyChanged(nameof(CanAddSource));
     }
@@ -436,6 +445,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // What was just written, or asked for by name, must be in sight.
     private void OpenEntry(Entry entry)
     {
+        EntryFromLookBack = null;
         GoTo(Place.Entries);
         if (!Filter.Matches(entry))
             Filter.Clear();
@@ -566,7 +576,7 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     // What stands beside the navigation: the entries, the daily log, the
-    // papers or the search
+    // papers, the search or an old day
 
     private enum Place
     {
@@ -574,6 +584,7 @@ public sealed class DiaryViewModel : ViewModelBase
         DailyLog,
         Papers,
         Search,
+        LookBack,
     }
 
     public DailyLogViewModel DailyLog { get; }
@@ -582,6 +593,8 @@ public sealed class DiaryViewModel : ViewModelBase
 
     public SearchViewModel Search { get; }
 
+    public LookBackViewModel LookBack { get; }
+
     public bool ShowsEntries => _place == Place.Entries;
 
     public bool ShowsDailyLog => _place == Place.DailyLog;
@@ -589,6 +602,8 @@ public sealed class DiaryViewModel : ViewModelBase
     public bool ShowsPapers => _place == Place.Papers;
 
     public bool ShowsSearch => _place == Place.Search;
+
+    public bool ShowsLookBack => _place == Place.LookBack;
 
     public void OpenDailyLog() => LeaveTheEntriesFor(Place.DailyLog);
 
@@ -600,8 +615,54 @@ public sealed class DiaryViewModel : ViewModelBase
         Search.Open();
     }
 
+    /// <summary>
+    /// Shows an old day, another each time someone comes to the page. From an
+    /// entry opened there it goes back to the day being read, like the button
+    /// on the entry, and it does nothing on the page itself.
+    /// </summary>
+    public void OpenLookBack()
+    {
+        if (CanGoBackToLookBack)
+        {
+            GoBackToLookBack();
+            return;
+        }
+
+        var comesFromElsewhere = !ShowsLookBack;
+        LeaveTheEntriesFor(Place.LookBack);
+        if (comesFromElsewhere)
+            LookBack.Open();
+    }
+
+    /// <summary>True on an entry that was opened from "Look back".</summary>
+    public bool CanGoBackToLookBack =>
+        ShowsEntries && EntryFromLookBack is { } entry && entry == SelectedEntry;
+
+    public void GoBackToLookBack()
+    {
+        LeaveTheEntriesFor(Place.LookBack);
+        LookBack.Return();
+    }
+
+    private Entry? EntryFromLookBack
+    {
+        get => _entryFromLookBack;
+        set
+        {
+            if (SetField(ref _entryFromLookBack, value))
+                OnPropertyChanged(nameof(CanGoBackToLookBack));
+        }
+    }
+
+    private void OpenFromLookBack(Entry entry)
+    {
+        OpenEntry(entry);
+        EntryFromLookBack = entry;
+    }
+
     private void LeaveTheEntriesFor(Place place)
     {
+        EntryFromLookBack = null;
         PutAsideWhatIsOnThePage();
         ThemePicker = null;
         GoTo(place);
@@ -616,6 +677,7 @@ public sealed class DiaryViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsDailyLog));
         OnPropertyChanged(nameof(ShowsPapers));
         OnPropertyChanged(nameof(ShowsSearch));
+        OnPropertyChanged(nameof(ShowsLookBack));
     }
 
     // What a search found (DESIGN §4)
@@ -774,6 +836,10 @@ public sealed class DiaryViewModel : ViewModelBase
         {
             if (!SetField(ref _session, value))
                 return;
+
+            // The page behind it may show an entry that was just failed.
+            if (value is null)
+                LookBack.NoticeAnswers();
 
             OnPropertyChanged(nameof(IsBrowsing));
             OnPropertyChanged(nameof(ShowsDiary));

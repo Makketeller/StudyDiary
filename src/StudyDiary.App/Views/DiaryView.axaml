@@ -57,6 +57,12 @@
                                 <TextBlock Text="Search" />
                             </StackPanel>
                         </Button>
+                        <Button Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconLookBack}" />
+                                <TextBlock Text="Look back" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding StartNewEntry}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
@@ -107,6 +113,7 @@
                 <ContentControl Content="{Binding DailyLog}" IsVisible="{Binding ShowsDailyLog}" />
                 <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
                 <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
+                <ContentControl Content="{Binding LookBack}" IsVisible="{Binding ShowsLookBack}" />
                 <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !Entries.Count}" IsVisible="{Binding ShowsEntries}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="320" MinWidth="240" />
@@ -152,6 +159,14 @@
                                    IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}" />
 
                         <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Button DockPanel.Dock="Top" Command="{Binding GoBackToLookBack}" Classes="quiet"
+                                    HorizontalAlignment="Left" Padding="12,0" Margin="28,12,20,-12"
+                                    IsVisible="{Binding CanGoBackToLookBack}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Path Classes="icon" Data="{StaticResource IconBack}" />
+                                    <TextBlock Text="Back to Look back" />
+                                </StackPanel>
+                            </Button>
                             <!-- As tall as the buttons, so nothing moves when they go. -->
                             <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"

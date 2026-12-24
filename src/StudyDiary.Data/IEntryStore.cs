@@ -67,5 +67,10 @@ public interface IEntryStore
     /// <paramref name="record"/> is not the latest review. Nothing is changed.
     /// </exception>
     Task UndoReviewAsync(Entry entry, ReviewRecord record);
+
+    /// <summary>
+    /// How many reviews the held entries have had, free practice not counted.
+    /// </summary>
+    Task<int> CountReviewsAsync();
 }
 

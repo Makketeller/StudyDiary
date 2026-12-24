@@ -156,6 +156,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `theme` | The name of the theme picked, or `null` for none. |
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
+| `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |
 
 ### `window`
 

@@ -100,6 +100,9 @@ internal sealed class InMemoryEntryStore(
         return Task.CompletedTask;
     }
 
+    public Task<int> CountReviewsAsync() => Task.FromResult(
+        _history.Values.Sum(records => records.Count(record => !record.IsPractice)));
+
     public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
         Task.FromResult<IReadOnlyList<DayLog>>([.. _log]);
 
