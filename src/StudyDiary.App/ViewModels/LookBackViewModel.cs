@@ -35,7 +35,6 @@ public sealed class LookBackViewModel : ViewModelBase
 
     private DateOnly _today;
     private DateOnly? _day;
-    private DateOnly? _pickedOn;
     private int _reviews;
 
     /// <param name="entries">The diary's own collection, as it changes.</param>
@@ -72,21 +71,10 @@ public sealed class LookBackViewModel : ViewModelBase
     // Called when the page is shown, so it only awaits (ARCHITECTURE).
     internal async void Open() => await OpenAsync();
 
-    /// <summary>
-    /// Opens on a day that was not shown lately, or on the page as it was left
-    /// earlier today: someone may only have gone to look at an entry.
-    /// </summary>
+    /// <summary>Opens on a day that was not shown lately.</summary>
     internal async Task OpenAsync()
     {
         _today = Today();
-        if (_pickedOn == _today && StillHasItsDay())
-        {
-            ReadPostsAgain();
-            await NoticeAnswersAsync();
-            return;
-        }
-
-        _pickedOn = _today;
         var day = Days().ToOpenOn(_random);
         StillWithYou = PickStillKnown(except: day);
         var remembering = ShowAsync(day);
@@ -95,22 +83,25 @@ public sealed class LookBackViewModel : ViewModelBase
         await remembering;
     }
 
+    // Called when the page is shown, so it only awaits (ARCHITECTURE).
+    internal async void Return() => await ReturnAsync();
+
+    /// <summary>
+    /// Shows the page as it was left, for someone who went to look at an entry
+    /// on it. Only a day with nothing left on it gives way to another.
+    /// </summary>
+    private Task ReturnAsync()
+    {
+        if (!StillHasItsDay())
+            return OpenAsync();
+
+        _today = Today();
+        return NoticeAnswersAsync();
+    }
+
     // What was written on it may have been deleted meanwhile.
     private bool StillHasItsDay() =>
         _day is { } day && (_log.PostsOf(day).Count > 0 || EntriesOf(day).Any());
-
-    // A post may have been changed on the log's page. Announced only then, as
-    // in NoticeChangedEntries.
-    private void ReadPostsAgain()
-    {
-        var posts = PostsOfTheDay();
-        if (posts.Select(post => (post.Time, post.Body)).SequenceEqual(Posts.Select(post => (post.Time, post.Body))))
-            return;
-
-        Posts = posts;
-        OnPropertyChanged(nameof(Posts));
-        OnPropertyChanged(nameof(HasPosts));
-    }
 
     private async Task CountReviewsAsync()
     {
@@ -250,7 +241,7 @@ public sealed class LookBackViewModel : ViewModelBase
     private async Task ShowAsync(DateOnly? day)
     {
         _day = day;
-        Posts = PostsOfTheDay();
+        Posts = day is { } written ? [.. _log.PostsOf(written).Select(post => new LogPostText(post))] : [];
         EntriesOfTheDay = RowsOfTheDay();
         AnnounceTheDay();
         OnPropertyChanged(nameof(Posts));
@@ -281,10 +272,6 @@ public sealed class LookBackViewModel : ViewModelBase
     private IEnumerable<Entry> EntriesOf(DateOnly day) =>
         _entries.Where(entry => entry.CreatedOn == day).OrderBy(entry => entry.CreatedAt);
 
-    private ImmutableArray<LogPostText> PostsOfTheDay() => _day is not { } day
-        ? []
-        : [.. _log.PostsOf(day).Select(post => new LogPostText(post))];
-
     private ImmutableArray<LookBackEntryRow> RowsOfTheDay() => _day is not { } day
         ? []
         : [.. EntriesOf(day).Select(entry => new LookBackEntryRow(
@@ -308,7 +295,7 @@ public sealed class LookBackViewModel : ViewModelBase
 
     /// <summary>
     /// A few of the entries that are still known (<see cref="StillKnown"/>),
-    /// others each day. Never how many there are: that number can go down
+    /// others each time. Never how many there are: that number can go down
     /// (DESIGN §5).
     /// </summary>
     public ImmutableArray<LookBackEntryRow> StillWithYou

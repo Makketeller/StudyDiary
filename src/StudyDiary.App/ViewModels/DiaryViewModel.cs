@@ -42,6 +42,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private ObservableCollection<EntryRow> _rows = [];
     private DateOnly _today;
     private Entry? _selectedEntry;
+    private Entry? _entryFromLookBack;
     private Entry? _entryToDelete;
     private Place _place;
     private SessionViewModel? _session;
@@ -104,7 +105,7 @@ public sealed class DiaryViewModel : ViewModelBase
             Entries, DailyLog, Papers, new PaperTexts(store, opener),
             new SearchActions(OpenEntry, OpenDay, OpenPaper, ReadWhatWasFoundAsync));
         LookBack = new LookBackViewModel(
-            store, clock, ladder, random, shownDays, Entries, DailyLog, OpenEntry);
+            store, clock, ladder, random, shownDays, Entries, DailyLog, OpenFromLookBack);
         // A tag clicked beside the log or a paper asks for entries.
         Filter = new FilterViewModel(clock, changed: () =>
         {
@@ -352,6 +353,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void AnnounceThePage()
     {
         OnPropertyChanged(nameof(SelectedRow));
+        OnPropertyChanged(nameof(CanGoBackToLookBack));
         OnPropertyChanged(nameof(SelectedSource));
         OnPropertyChanged(nameof(CanAddSource));
     }
@@ -443,6 +445,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // What was just written, or asked for by name, must be in sight.
     private void OpenEntry(Entry entry)
     {
+        EntryFromLookBack = null;
         GoTo(Place.Entries);
         if (!Filter.Matches(entry))
             Filter.Clear();
@@ -613,19 +616,53 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Shows an old day, and the same one for the rest of today. The button
-    /// does nothing to a day that is being read.
+    /// Shows an old day, another each time someone comes to the page. From an
+    /// entry opened there it goes back to the day being read, like the button
+    /// on the entry, and it does nothing on the page itself.
     /// </summary>
     public void OpenLookBack()
     {
+        if (CanGoBackToLookBack)
+        {
+            GoBackToLookBack();
+            return;
+        }
+
         var comesFromElsewhere = !ShowsLookBack;
         LeaveTheEntriesFor(Place.LookBack);
         if (comesFromElsewhere)
             LookBack.Open();
     }
 
+    /// <summary>True on an entry that was opened from "Look back".</summary>
+    public bool CanGoBackToLookBack =>
+        ShowsEntries && EntryFromLookBack is { } entry && entry == SelectedEntry;
+
+    public void GoBackToLookBack()
+    {
+        LeaveTheEntriesFor(Place.LookBack);
+        LookBack.Return();
+    }
+
+    private Entry? EntryFromLookBack
+    {
+        get => _entryFromLookBack;
+        set
+        {
+            if (SetField(ref _entryFromLookBack, value))
+                OnPropertyChanged(nameof(CanGoBackToLookBack));
+        }
+    }
+
+    private void OpenFromLookBack(Entry entry)
+    {
+        OpenEntry(entry);
+        EntryFromLookBack = entry;
+    }
+
     private void LeaveTheEntriesFor(Place place)
     {
+        EntryFromLookBack = null;
         PutAsideWhatIsOnThePage();
         ThemePicker = null;
         GoTo(place);

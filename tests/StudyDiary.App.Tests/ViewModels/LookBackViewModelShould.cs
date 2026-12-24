@@ -82,17 +82,16 @@ public class LookBackViewModelShould : PaperTests
         Assert.Empty(ShownDays.All);
     }
 
-    // Something new each day
+    // Something new each time
 
-    private void ComeBackTomorrow(DiaryViewModel diary)
+    private static void ComeBackLater(DiaryViewModel diary)
     {
         diary.ShowWholeDiary();
-        Clock.Advance(TimeSpan.FromDays(1));
         diary.OpenLookBack();
     }
 
     [Fact]
-    public async Task ShowAnotherDayTheNextDaySomeoneComes()
+    public async Task ShowAnotherDayTheNextTimeSomeoneComes()
     {
         var diary = await LookBackAt(
             [AnEntry("Full", daysAgo: AYear), AnEntry("Full too", daysAgo: AYear), AnEntry("Later", daysAgo: AYear - 2)]);
@@ -101,7 +100,7 @@ public class LookBackViewModelShould : PaperTests
         diary.OpenLookBack();
         Assert.Equal("Monday 22 December 2025", diary.LookBack.Date);
 
-        ComeBackTomorrow(diary);
+        ComeBackLater(diary);
         Assert.Equal("Wednesday 24 December 2025", diary.LookBack.Date);
     }
 
@@ -251,17 +250,12 @@ public class LookBackViewModelShould : PaperTests
         Assert.DoesNotContain(nameof(page.Date), announced);
     }
 
-    // Coming back the same day
+    // Coming back from an entry
 
-    private static void OpenAnEntryAndComeBack(DiaryViewModel diary)
-    {
-        diary.LookBack.EntriesOfTheDay[0].OpenInDiary();
-        Assert.False(diary.ShowsLookBack);
-        diary.OpenLookBack();
-    }
-
-    [Fact]
-    public async Task StayAsItWasLeftWhenSomeoneComesBackFromAnEntry()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task StayAsItWasLeftWhenSomeoneComesBackFromAnEntry(bool withItsButton)
     {
         var diary = await LookBackAt(
             [
@@ -269,12 +263,15 @@ public class LookBackViewModelShould : PaperTests
                 .. Enumerable.Range(0, 20).Select(i => AKnownEntry($"#{i}", daysAgo: 100 + i)),
             ]);
         var page = diary.LookBack;
-        await page.ShowAnotherAsync();
         page.EntriesOfTheDay[0].Toggle();
         var before = (page.Date, page.EntriesOfTheDay, page.StillWithYou);
         var announced = Announced(page);
+        page.EntriesOfTheDay[0].OpenInDiary();
 
-        OpenAnEntryAndComeBack(diary);
+        if (withItsButton)
+            diary.GoBackToLookBack();
+        else
+            diary.OpenLookBack();
 
         Assert.True(diary.ShowsLookBack);
         Assert.Equal(before, (page.Date, page.EntriesOfTheDay, page.StillWithYou));
@@ -286,44 +283,69 @@ public class LookBackViewModelShould : PaperTests
     }
 
     [Fact]
-    public async Task ShowAPostChangedOnTheLogsPageMeanwhile()
+    public async Task OfferTheWayBackOnlyOnTheEntryOpenedFromIt()
     {
-        var diary = await LookBackAt([], APost("Before", AYear));
-        diary.OpenDailyLog();
-        diary.DailyLog.Posts[0].Edit();
-        diary.Writing!.Body = "After";
-        await diary.Writing.SaveAsync();
+        var other = AnEntry("Other", daysAgo: AYear - 2);
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), other]);
+        void OpenTheEntry() => diary.LookBack.EntriesOfTheDay[0].OpenInDiary();
+        Assert.False(diary.CanGoBackToLookBack);
+
+        OpenTheEntry();
+        Assert.True(diary.CanGoBackToLookBack);
+
+        diary.SelectedEntry = other;
+        Assert.False(diary.CanGoBackToLookBack);
 
         diary.OpenLookBack();
+        OpenTheEntry();
+        diary.OpenDailyLog();
+        diary.ShowWholeDiary();
+        Assert.False(diary.CanGoBackToLookBack);
+    }
 
-        Assert.Equal("After", Assert.Single(diary.LookBack.Posts).Body);
+    [Fact]
+    public async Task KeepTheWayBackWhenTheEntryIsEdited()
+    {
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AnEntry("Other day", daysAgo: AYear - 2)]);
+        diary.LookBack.EntriesOfTheDay[0].OpenInDiary();
+        diary.StartEdit();
+        diary.Writing!.Title = "Changed";
+        await diary.Writing.SaveAsync();
+        Assert.True(diary.CanGoBackToLookBack);
+
+        diary.GoBackToLookBack();
+
+        Assert.Equal(["Changed"], Headlines(diary.LookBack.EntriesOfTheDay));
     }
 
     [Fact]
     public async Task ShowAnotherDayOnceNothingIsLeftOfTheFirst()
     {
-        var diary = await LookBackAt([AnEntry("Old", daysAgo: 200)], APost("Day", AYear));
-        Assert.Equal("Monday 22 December 2025", diary.LookBack.Date);
-        diary.OpenDailyLog();
-        diary.DailyLog.Posts[0].AskToDelete();
-        await diary.DailyLog.DeleteAsync();
+        // The entry on the page is another day's, so there is a way back.
+        var known = AKnownEntry("Known", daysAgo: 200);
+        var day = AnEntry("Day", daysAgo: AYear);
+        var diary = await LookBackAt([known, day]);
+        diary.LookBack.StillWithYou[0].OpenInDiary();
+        diary.Entries.Remove(day);
 
-        diary.OpenLookBack();
+        diary.GoBackToLookBack();
 
-        Assert.Equal(["Old"], Headlines(diary.LookBack.EntriesOfTheDay));
+        Assert.Equal(["Known"], Headlines(diary.LookBack.EntriesOfTheDay));
     }
 
     [Fact]
-    public async Task FoldEverythingForTheNextDay()
+    public async Task FoldEverythingForTheNextVisit()
     {
         var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")]);
         diary.LookBack.EntriesOfTheDay[0].Toggle();
         diary.LookBack.StillWithYou[0].Toggle();
 
-        ComeBackTomorrow(diary);
-
-        Assert.DoesNotContain(
-            diary.LookBack.EntriesOfTheDay.Concat(diary.LookBack.StillWithYou), row => row.IsOpen);
+        for (var i = 0; i < 2; i++)
+        {
+            ComeBackLater(diary);
+            Assert.DoesNotContain(
+                diary.LookBack.EntriesOfTheDay.Concat(diary.LookBack.StillWithYou), row => row.IsOpen);
+        }
     }
 
     private static List<string?> Announced(LookBackViewModel page)
@@ -358,7 +380,7 @@ public class LookBackViewModelShould : PaperTests
         {
             Assert.Equal(3, diary.LookBack.StillWithYou.Length);
             lists.Add(string.Join(' ', Headlines(diary.LookBack.StillWithYou)));
-            ComeBackTomorrow(diary);
+            ComeBackLater(diary);
         }
 
         Assert.True(lists.Count > 1);
