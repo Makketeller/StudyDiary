@@ -7,7 +7,6 @@
 // option) any later version. See LICENSE for details.
 
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Runtime.Versioning;
 using StudyDiary.App.ViewModels;
 
@@ -36,8 +35,6 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
     private const uint HeldControl = 0x2;
     private const uint HeldShift = 0x4;
 
-    private const int LongestPath = 1024;
-
     private string NewLinkFile => Path.Combine(startMenu, "Fledge quick capture.lnk");
 
     // From before the app was called Fledge.
@@ -48,7 +45,7 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
     public string? CommandToSetByHand => null;
 
     public Task<ShortcutKeys?> FindAsync() => TryAsync(() =>
-        File.Exists(LinkFile) ? KeysIn(ReadLink().GetHotkey()) : null);
+        File.Exists(LinkFile) ? KeysIn(WindowsLink.Read(LinkFile).Keys) : null);
 
     // Windows keeps the keys with its own logo for itself.
     public Task<bool> IsTakenAsync(ShortcutKeys keys) =>
@@ -74,33 +71,20 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         if (!File.Exists(LinkFile))
             return false;
 
-        var link = ReadLink();
-        var target = new char[LongestPath];
-        link.GetPath(target, target.Length, 0, 0);
-        if (LinkFile == FormerLinkFile
-            || !string.Equals(new string(target).TrimEnd('\0'), program, StringComparison.OrdinalIgnoreCase))
-            Write(link.GetHotkey());
+        var link = WindowsLink.Read(LinkFile);
+        if (LinkFile == FormerLinkFile || !link.StartsProgram(program))
+            Write(link.Keys);
         return true;
     });
 
     private void Write(ushort code)
     {
-        var link = NewLink();
-        link.SetPath(program);
-        link.SetArguments(Program.CaptureArgument);
-        link.SetDescription("Write down a thought in Fledge");
-        link.SetHotkey(code);
-        Directory.CreateDirectory(startMenu);
+        var link = new WindowsLink(program) { Keys = code };
+        link.GiveArguments(Program.CaptureArgument);
+        link.Describe("Write down a thought in Fledge");
         // Before the new one: Windows gives the same keys to one link only.
         File.Delete(FormerLinkFile);
-        ((IPersistFile)link).Save(NewLinkFile, fRemember: true);
-    }
-
-    private IShellLink ReadLink()
-    {
-        var link = NewLink();
-        ((IPersistFile)link).Load(LinkFile, 0);
-        return link;
+        link.Save(NewLinkFile);
     }
 
     private static int KeyCode(ShortcutKeys keys) =>
@@ -192,37 +176,4 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         uint key, uint scanCode, [In] byte[] state,
         [Out] ushort[] typed, int room,
         uint flags, nint layout);
-
-    // Windows makes and reads links through COM, its way for programs to offer
-    // objects to each other. The class is found by its number, and the
-    // interface has to list every method in Windows' own order, used or not.
-
-    private static IShellLink NewLink() => (IShellLink)new ShellLink();
-
-    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
-    private class ShellLink;
-
-    [ComImport, Guid("000214F9-0000-0000-C000-000000000046")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IShellLink
-    {
-        void GetPath([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] char[] file, int room, nint found, uint flags);
-        nint GetIDList();
-        void SetIDList(nint list);
-        void GetDescription([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] char[] name, int room);
-        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
-        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] char[] folder, int room);
-        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string folder);
-        void GetArguments([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] char[] arguments, int room);
-        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string arguments);
-        ushort GetHotkey();
-        void SetHotkey(ushort code);
-        int GetShowCmd();
-        void SetShowCmd(int show);
-        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] char[] file, int room, out int icon);
-        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string file, int icon);
-        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
-        void Resolve(nint window, uint flags);
-        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
-    }
 }

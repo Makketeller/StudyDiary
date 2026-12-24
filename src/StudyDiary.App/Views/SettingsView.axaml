@@ -46,6 +46,10 @@
                 </ListBox.ItemTemplate>
             </ListBox>
             <CheckBox Content="Show Puff, the bird" IsChecked="{Binding ShowsPuff}" Margin="4,0" />
+            <CheckBox Content="{Binding AppMenu.SwitchText}" IsChecked="{Binding AppMenu.IsIn}" Margin="4,-6,4,0"
+                      IsVisible="{Binding AppMenu, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding AppMenu.Problem}" TextWrapping="Wrap" Margin="4,0"
+                       IsVisible="{Binding AppMenu.Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>

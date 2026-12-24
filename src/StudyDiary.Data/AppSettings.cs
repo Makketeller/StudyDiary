@@ -177,6 +177,18 @@ public sealed class AppSettings
         return SaveAsync();
     }
 
+    /// <summary>
+    /// Whether the user has said yes or no to having the app in the computer's
+    /// app menu. It is offered once (DESIGN §10).
+    /// </summary>
+    public bool HasAnsweredAppMenuOffer => _settings.HasAnsweredAppMenuOffer == true;
+
+    public Task RememberAppMenuOfferWasAnsweredAsync()
+    {
+        _settings.HasAnsweredAppMenuOffer = true;
+        return SaveAsync();
+    }
+
     private async Task SaveAsync()
     {
         await _turn.WaitAsync();

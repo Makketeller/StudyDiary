@@ -39,6 +39,9 @@ internal sealed class SettingsDto
     /// <summary>True once the app has given quick capture its keys.</summary>
     public bool? HasSetCaptureKeys { get; set; }
 
+    /// <summary>True once the user said yes or no to the app menu.</summary>
+    public bool? HasAnsweredAppMenuOffer { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
 }

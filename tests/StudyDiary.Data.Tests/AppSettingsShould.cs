@@ -137,6 +137,17 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task RememberThatTheAppMenuWasOffered()
+    {
+        var settings = await LoadAsync();
+        Assert.False(settings.HasAnsweredAppMenuOffer);
+
+        await settings.RememberAppMenuOfferWasAnsweredAsync();
+
+        Assert.True((await LoadAsync()).HasAnsweredAppMenuOffer);
+    }
+
+    [Fact]
     public async Task RememberWhereTheWindowWas()
     {
         var window = new WindowPlacement(-1200, 40, 1100.5, 700, IsMaximized: true);

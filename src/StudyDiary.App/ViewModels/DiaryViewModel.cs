@@ -74,6 +74,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IShownDays shownDays,
         IQuickCapture quickCapture,
         string? notice,
+        IAppMenu? appMenu,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
         IEnumerable<Paper> papers)
@@ -89,6 +90,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _opener = opener;
         _quickCapture = quickCapture;
         _notice = notice;
+        AppMenu = appMenu is null ? null : new AppMenuViewModel(appMenu);
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
@@ -141,6 +143,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <param name="notice">
     /// Something to say once about the diary just opened, or null.
     /// </param>
+    /// <param name="appMenu">Null where the app can't put itself in one.</param>
     public static async Task<DiaryViewModel> LoadAsync(
         IDiaryStore store,
         TimeProvider clock,
@@ -153,7 +156,8 @@ public sealed class DiaryViewModel : ViewModelBase
         IPaperOpener opener,
         IShownDays shownDays,
         IQuickCapture quickCapture,
-        string? notice = null)
+        string? notice = null,
+        IAppMenu? appMenu = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
@@ -170,7 +174,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, notice,
+            quickCapture, notice, appMenu,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -1060,10 +1064,13 @@ public sealed class DiaryViewModel : ViewModelBase
 
     // The button that opens them closes them too.
     public void ToggleSettings() => Settings = Settings is null
-        ? new SettingsViewModel(_themes, finished: CloseSettings)
+        ? new SettingsViewModel(_themes, AppMenu, finished: CloseSettings)
         : null;
 
     public void CloseSettings() => Settings = null;
+
+    /// <summary>Fledge in the computer's app menu, or null where it can't be.</summary>
+    public AppMenuViewModel? AppMenu { get; }
 
     // Quick capture (DESIGN §9)
 
