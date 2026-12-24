@@ -36,7 +36,7 @@ jobs:
           - { rid: linux-x64, os: ubuntu-latest, file: Fledge-linux.tar.gz }
           - { rid: win-x64, os: windows-latest, file: Fledge.exe }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 45 # Indigo is a large library to build
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -49,6 +49,12 @@ jobs:
           dotnet restore StudyDiary.slnx
           ./packaging/windows/build-ratex.ps1
           dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*FormulaReaderShould"
+      # The same for molecules.
+      - name: Build the molecule engine so that it needs nothing installed
+        if: matrix.rid == 'win-x64'
+        run: |
+          ./packaging/windows/build-indigo.ps1
+          dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*MoleculeReaderShould" -class "*KnownMoleculeShould"
       # Self-contained: .NET travels inside the file, so the user installs nothing.
       - run: >
           dotnet publish src/StudyDiary.App -c Release -r ${{ matrix.rid }} --self-contained
