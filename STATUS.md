@@ -1,11 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.18.0 and 0.22.0 built · **Tests:** 2430 green · **Repo:** 687 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.18.0 released, 0.22.0 built · **Tests:** 2435 green · **Repo:** 691 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after hiding parts of a figure (0.18.0) in ROADMAP, except the calmer data page (0.22.0).
   0.19.0 to 0.21.0 are released before it.
 - 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
-- 0.18.0's golden profile, holding a figure with parts hidden.
 
 ## Known defects in committed code
 
@@ -113,8 +112,7 @@ of the app that a user has.
 - **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
   have run.
 
-**0.18.0** (2026-12-23, built on 0.17.0)
-hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+**0.18.0** (2026-12-24, built on 0.17.0 and released after it) hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
 - **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
   written in the entry's text.
@@ -257,10 +255,10 @@ in ARCHITECTURE §6:
 - **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
-(ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
+(ROADMAP), then the features added that December, 0.16.0 to 0.23.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.20.0 is built and on a branch.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
