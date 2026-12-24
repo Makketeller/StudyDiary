@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-24 · **Version:** 0.18.0 released · **Tests:** 2419 green · **Repo:** 691 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.19.0 released · **Tests:** 4454 green · **Repo:** 711 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after hiding parts of a figure (0.18.0) in ROADMAP.
+- Everything after finding a symbol (0.19.0) in ROADMAP.
 
 ## Known defects in committed code
 
@@ -99,6 +99,17 @@ window gives the command.
 of the app that a user has.
 
 ## Decided this session
+
+**0.19.0** (2026-12-24, built on 0.18.0 and released after it) finds symbols by drawing or by asking in words.
+The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **No model and no new package.** A drawing is compared with example drawings, which are in a file of their
+  own under the ODbL.
+- **Six suggestions and not eight,** so that the line under them, which leads to the search, is seen. The right
+  symbol is among them for 96 of 100 drawings, against 97.
+- **The panel holds about all that RaTeX can draw,** chemistry included, and opens with the everyday symbols.
+- **`schemaVersion` is 19,** 18 being for the release before it.
+- **The published Linux file is tried on screen.** On Windows only the tests have run.
 
 **0.18.0** (2026-12-24, built on 0.17.0 and released after it) hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
