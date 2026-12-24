@@ -152,6 +152,10 @@ public sealed class WritingPresenter : TextPresenter
 
             AddWords(at, text.Length);
             AddHalf(text.Length);
+            // A drawn piece has no place for the cursor after it, so one at the
+            // very end is followed by the end itself.
+            if (spans[^1].Run is ImageTag)
+                spans.Add(new(TextRun.DefaultTextSourceLength, new TextEndOfParagraph()));
             return spans;
 
             void AddWords(int start, int end)
