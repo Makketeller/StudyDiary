@@ -198,7 +198,7 @@ public class PageTextShould
 
     [Fact]
     public void WriteLettersSetAsOneAsTheyAreSpelled() =>
-        Assert.Equal("efficient flow", ParagraphAt(new PageWriter().Line("e\uFB03cient \uFB02ow", 50, 100), "cient"));
+        Assert.Equal("efficient flow, a different, defined waffle", ParagraphAt(new PageWriter().Line("e\uFB03cient \uFB02ow, a di\uFB00erent, de\uFB01ned wa\uFB04e", 50, 100), "cient"));
 
     [Fact]
     public void PutAnEmptyLineBetweenParagraphs()
