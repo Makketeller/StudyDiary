@@ -112,7 +112,7 @@ diary, makes the menu open that one until the usual one is started again.
 - **Nothing it could do is gone.** Folders that hold nothing are no longer listed.
 - **`schemaVersion` is 22** with no key changed, since every minor raises it.
 - **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
-  have run.
+  have run. A diary from the published 0.21.0 opens in it, and is copied first.
 
 **0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
