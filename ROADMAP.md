@@ -271,7 +271,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.23.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.24.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -291,7 +291,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.23.0.
+  with 0.24.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -300,7 +300,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.23.0).
+someone who is not the author (all 0.24.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -577,10 +577,10 @@ a date are left out: `#tag` can be typed, and what a date asks of a paper is unc
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
-## After the PhD edition — 0.16.0 to 0.22.0
+## After the PhD edition — 0.16.0 to 0.23.0
 
 Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
-about an app that has stopped changing. Four of them were planned for after 1.0. Every one is still
+about an app that has stopped changing. Five of them were planned for after 1.0. Every one is still
 measured against the four questions under "Beyond 1.0".
 
 **The order is a working order,** and each can trade places with its neighbour. Two things are fixed:
@@ -781,15 +781,54 @@ overwhelming when you are tired, which is also when a mistake with a backup is e
 is and whether it is backed up come first, and the rest is opened when wanted. A backup that is failing
 is still said at once, wherever the rest is kept. No rule in DESIGN §7 changes.
 
-**Mockups first,** as for 0.5.0. Last before the tutorial, so that nothing is added to the page after it
-has been sorted.
+**Mockups first,** as for 0.5.0. After everything that adds to the page, so that it is sorted
+only once.
 
 *Done when:* open the page and see at a glance whether the diary is safely backed up. Make a backup, go
 back to an earlier copy, bring back a deleted entry and export the log, each without searching for it.
 
+### 0.23.0 — Chemical structures.
+
+Benzene rings, sugars, amino acids: molecules drawn as lines, in a question or in an answer. `\ce{…}` from
+0.8.0 writes formulas and reactions, and this is the part it cannot do. Until then, an image does the job.
+
+- **By name:** search for "benzene" or "caffeine" and click it, as in 0.9.0's symbol panel. Offline.
+- **By building it:** start from a ring or a bond and click on atoms and more bonds. For what the list
+  does not have.
+- **By its SMILES code,** the one line of text that Wikipedia and PubChem give for a molecule. For whoever
+  has one, and never the only way.
+
+The app draws the molecule itself, so it follows the theme and stays sharp at any size. The entry keeps the
+code, so it can be searched, copied and exported. While writing, that is a small tag and not a line of
+code, as for images (0.18.0). In review the molecule's name is never shown beside it, since the name may be
+what is asked.
+
+**The drawing passed a trial in December 2026.** Indigo, a chemistry library from EPAM (Apache 2.0, still
+maintained), read the codes of thirteen molecules and placed their atoms in a few milliseconds each, with no
+network. Twelve came out clear and in the usual way, cholesterol and ATP among them. Ferrocene did not: metal
+complexes stay images. A code that is wrong is refused with a reason.
+
+- **Only its main library is needed,** to read and to place. It makes the app about 15 MB larger on Linux and
+  9 MB on Windows. Its own renderer is another 8 to 10 MB, and is left out because the app draws.
+- **Weighed against it:** RDKit is as capable, but its .NET packages are several times larger.
+  NCDK is all C#, and has had no release since 2021. Writing it ourselves means placing rings that share
+  sides, which is the hard part.
+- **Its "generic" aromaticity setting has to be on.** Without it, caffeine's usual code cannot be drawn.
+
+**Open before building this:** how a molecule is built by clicking, on mockups first. If that turns out too
+large, this release is the names and the code, and building comes later. Also where the names come from: a
+free list with a licence that fits, and how many molecules are worth having. And Windows, where the trial
+was not run.
+
+**After the data page,** because it adds nothing to it, **and before the tutorial** like the rest.
+
+*Done when:* with the network off, search for caffeine and click it into a question. Build toluene from a
+ring without typing any code. Paste the code for aspirin from Wikipedia and see it drawn. All three show in
+the diary and in review, in a light theme and a dark one, and review does not give the name away.
+
 ## Finishing
 
-### 0.23.0 — Tutorial, last settings and polish.
+### 0.24.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
@@ -1061,7 +1100,7 @@ Together these force schema changes old versions cannot read. That is what a maj
 palette closes the gap with writing a derivation by hand. Tablet-dependent, heavy, and possibly the
 thing that makes the app irreplaceable for a physicist.
 
-**Visual WYSIWYG maths editor** and **chemical structure diagrams** from SMILES.
+**Visual WYSIWYG maths editor.**
 
 **Plugin or extension API.** Tempting and probably wrong: a plugin surface is a permanent
 compatibility contract maintained by one person. Revisit only if there is a real contributor
