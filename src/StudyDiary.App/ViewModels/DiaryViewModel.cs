@@ -613,8 +613,8 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Shows an old day, another each time someone comes to the page. The
-    /// button does nothing to a day that is being read.
+    /// Shows an old day, and the same one for the rest of today. The button
+    /// does nothing to a day that is being read.
     /// </summary>
     public void OpenLookBack()
     {
