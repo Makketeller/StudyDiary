@@ -31,7 +31,9 @@
                     </StackPanel>
                     <StackPanel Spacing="6">
                         <TextBlock Text="BibTeX, if you have it" Classes="muted" />
-                        <TextBox Classes="framed" Text="{Binding BibTeX}" PlaceholderText="Paste it here" FontFamily="{StaticResource CodeFont}" FontSize="13"
+                        <!-- &#10; is a line break. -->
+                        <TextBox Classes="framed" Text="{Binding BibTeX}" FontFamily="{StaticResource CodeFont}" FontSize="13"
+                                 PlaceholderText="Paste it here. It fills in the title, authors, journal and year.&#10;&#10;To find it, open the paper on the web:&#10;• arXiv: click “export BibTeX citation”&#10;• A journal: click “Cite” or “Export citation”, then BibTeX&#10;• Google Scholar: click “Cite”, then BibTeX"
                                  FontFeatures="-calt" AcceptsReturn="True" TextWrapping="Wrap" Height="180" AutomationProperties.Name="BibTeX" />
                         <TextBlock Text="No paper could be read from this. It is kept as it is, and you can write the title yourself."
                                    TextWrapping="Wrap" IsVisible="{Binding IsBibTeXUnreadable}" />

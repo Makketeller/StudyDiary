@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 to 0.16.0 built · **Tests:** 2148 green · **Repo:** 562 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 to 0.16.0 built · **Tests:** 2149 green · **Repo:** 572 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -74,9 +74,6 @@ manuscript's line numbers.
 
 **Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
 Greek letter. "ff" and "fi" within a word are put back.
-
-**The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
-review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
 
 **A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
 names it.

@@ -30,6 +30,12 @@ public class TexLettersShould
     [InlineData("na\u007F\u0010ve and e\u000Ecient", "naive and efficient")]
     public void PutTheJoinedLettersBackIntoAWord(string line, string text) => Assert.Equal(text, Read(line));
 
+    // A review of graphene on arXiv has its "c" where others have "fl".
+    [Fact]
+    public void TellACFromAnFlByHowOftenItComes() => Assert.Equal(
+        "electronic coefficients can be defined: Dirac cones, a classic case",
+        Read("ele\rtroni\r \roe\u001E\rients \ran be de\u001Cned: Dira\r \rones, a \rlassi\r \rase"));
+
     // The labels of a figure number their signs as they like, and may have a
     // tab or a line's end in them.
     [Theory]
