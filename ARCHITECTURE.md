@@ -1157,6 +1157,16 @@ short test. Chance comes in as a `Random` it is handed. `LookBackViewModel` hold
 under it. It changes nothing in the diary, and tells `IShownDays` which days it showed, which keeps them
 in `settings.json`.
 
+**"Your data" is a place beside the navigation too,** made afresh each time it is opened. `YourDataViewModel`
+holds which of its parts is open as a single private value, and each part looks up on disk what it shows
+when it opens. One that is still at work when someone leaves, such as on a long backup, is kept and shown
+again, so that a failure is not lost. Since the menu stays in reach there, `DiaryKeeper` calls `PutOutOfUse`
+before a restore: what was written while a copy takes the diary's place would go to a closed store.
+
+**`LostEntriesViewModel` looks through the copies one by one, newest first,** and shows what it finds as it
+goes. Each look has a number, and one that is overtaken by another choice adds nothing more. A row stays
+when its entry is back, because a row that went would put the next one's button under a double click.
+
 **`StillKnown` is in Domain, beside the ladder it reads.** It asks how long the box before this one waits,
 so it holds for any ladder. `ReviewState` is enough for it: only a pass leads up from a box, so the box
 tells what the last answer was. The scheduler does not know it.

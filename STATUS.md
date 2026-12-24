@@ -1,8 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.18.0 built · **Tests:** 2414 green · **Repo:** 687 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.18.0 and 0.22.0 built · **Tests:** 2430 green · **Repo:** 687 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after hiding parts of a figure (0.18.0) in ROADMAP.
+- Everything after hiding parts of a figure (0.18.0) in ROADMAP, except the calmer data page (0.22.0).
+  0.19.0 to 0.21.0 are released before it.
+- 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
 - 0.18.0's golden profile, holding a figure with parts hidden.
 
 ## Known defects in committed code
@@ -100,6 +102,16 @@ window gives the command.
 of the app that a user has.
 
 ## Decided this session
+
+**0.22.0** (2026-12-24, built on 0.18.0 and released after 0.21.0) sorts "Your data". The rules are in DESIGN
+§7, and how it is built is in ARCHITECTURE §6:
+
+- **One thing at a time,** settled on mockups: how the backups are doing, and four lines that each open alone.
+- **Deleted entries are found in every copy at once,** each offered from the newest that holds it.
+- **Nothing it could do is gone.** Folders that hold nothing are no longer listed.
+- **`schemaVersion` is 22** with no key changed, since every minor raises it.
+- **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
+  have run.
 
 **0.18.0** (2026-12-23, built on 0.17.0)
 hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
