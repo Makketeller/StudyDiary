@@ -110,8 +110,14 @@ public sealed class MoleculeViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(choice);
 
-        if (MoleculeReader.Read(choice.Code).Molecule is not { } molecule)
+        var reading = MoleculeReader.Read(choice.Code);
+        if (reading.Molecule is not { } molecule)
+        {
+            // Every one in the list can be drawn, so it is the app that is broken.
+            Words = "";
+            Problem = reading.Problem;
             return;
+        }
 
         Show(new(molecule, choice.Code, choice.Name == OfItsCode ? "" : choice.Name));
         Words = "";

@@ -126,7 +126,7 @@ public static unsafe partial class MoleculeReader
             }
             catch (Exception e) when (e is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
             {
-                return new(null, "The part of Fledge that draws molecules did not start on this computer.");
+                return new(null, "The part that draws molecules did not start on this computer.");
             }
         }
     }

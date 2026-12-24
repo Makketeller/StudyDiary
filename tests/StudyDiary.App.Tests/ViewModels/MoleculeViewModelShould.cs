@@ -110,6 +110,19 @@ public class MoleculeViewModelShould
     }
 
     [Fact]
+    public void SayWhyWhatWasClickedCannotBeDrawn()
+    {
+        var sheet = ASheet();
+        sheet.Words = "caffeine";
+
+        sheet.Take(sheet.Found[0] with { Code = "C1CC" });
+
+        Assert.Equal("A ring in it is not closed.", sheet.Problem);
+        Assert.False(sheet.IsSearching);
+        Assert.True(sheet.IsEmpty);
+    }
+
+    [Fact]
     public void TakeNothingWhenNothingIsFound()
     {
         var sheet = ASheetWith("no such thing");
