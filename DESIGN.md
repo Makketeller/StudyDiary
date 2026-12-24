@@ -1031,6 +1031,8 @@ it. Plain text is valid markdown, so nothing written before markdown lands needs
 | Visual (WYSIWYG) maths editor | **Deferred** | A project in itself. The insertion palette is the stepping stone. |
 | Papers (PDF) | **Decided** | Read inside the app, with entries made straight from the page. See below. |
 | Drawn molecules | **Decided** | Benzene rings and similar: by name, by clicking, or from a SMILES code. See below. |
+| Graphs | **Decided** | Curves drawn from their formulas, up to three in one graph. See below. |
+| Physical constants | **Decided** | A panel to look one up and write it with its unit. See below. |
 
 ### Formatting is markdown + a toolbar, not WYSIWYG (DECIDED)
 
@@ -1040,10 +1042,15 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
-The toolbar has eight buttons: bold, italic, heading, bulleted list, numbered list, link, code and image.
-Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except
-link and image. It stands above the question and the answer, because it works on both: on the one written
-in last.
+The toolbar has everything one click away, in groups: bold, italic and heading, then the two lists, then
+link, code and image, and then the science: symbols, graph, constants and molecule, from what every science
+uses to what one does. Those four say their names, since nobody guesses them from an icon. Where there is no
+room for the names, in a narrow window or beside an open panel, the names go and the order stays. An
+"Insert" menu was tried in drawings: a shorter bar, and one more click each time.
+
+Each button has a key, named when the pointer rests on it, and pressing bold, italic, heading, a list or
+code again takes back what it did. The toolbar stands above the question and the answer, because it works on
+both: on the one written in last.
 
 **Nobody has to know markdown to use what it can do.** So the code button opens a list with every
 language the app colours, and inside a block it ticks the block's own: another one changes it, and the
@@ -1149,6 +1156,34 @@ same one again takes the block away. Its key does what fits the text without ask
   what is asked. The diary's list names it only when an entry has no words at all. The search finds it by name.
 - **Metal complexes stay images,** since they come out in loose pieces. Molecules whose rings bridge each other,
   such as morphine, can be crowded.
+
+### Graphs (DECIDED)
+
+- **A formula is written as people write one:** `2x`, `sin 2x`, `x²`, `√x` and `|x|` all work, and so does a
+  comma in a number. A button writes each function for whoever does not know how it is typed, and an empty
+  sheet offers ready-made curves to begin with.
+- **It is drawn at every key,** and a formula that is not right yet says why in plain words while the others stay.
+- **What x to show is chosen, and how high follows by itself.** A curve that goes to infinity shows its middle
+  part, and its two sides are not joined.
+- **Three curves at most,** each with a colour and a kind of line of its own, so nobody has to tell them apart
+  by colour alone.
+- **The entry keeps the formula and not a picture,** so the graph is sharp, follows the theme and can be changed.
+- **While writing, it is a small tag,** as an image is. The preview has a button to change it.
+- **One curve does not say its formula,** not in review and not for a screen reader, since the formula may be
+  what is asked. With more curves a line under the graph says which is which, or they could not be told apart.
+- **Only y as a function of x,** and no measured points. A figure from another program is an image.
+
+### Physical constants (DECIDED)
+
+- **Looked up by name, symbol or a question,** such as "mass of the electron", in a panel at the side like the
+  symbols. One panel is open at a time.
+- **The values are CODATA's of 2022,** which come with the app. Four digits, or all that are known with how
+  uncertain the last ones are.
+- **A click writes the symbol, the value and the unit** as an ordinary formula, so any program that shows LaTeX
+  shows it. In a formula being written it is the value and the unit alone.
+- **What is written stays.** A later list of values changes no entry.
+- **While writing, it is a small tag with its name,** as an image is. One with other digits, typed by hand, is a
+  formula like any other.
 
 ### Hidden parts of a figure (DECIDED)
 

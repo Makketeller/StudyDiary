@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.20.0 released, 0.21.0 merged, 0.22.0 and 0.23.0 built · **Tests:** 4719 green · **Repo:** 783 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.20.0 released, 0.21.0 and 0.22.0 merged, 0.23.0 and 0.24.0 built · **Tests:** 4928 green · **Repo:** 783 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after chemical structures (0.23.0) in ROADMAP.
-- The golden profiles of 0.21.0, 0.22.0 and 0.23.0. They need nothing special: no key of the diary changed.
+- Everything after graphs and constants (0.24.0) in ROADMAP.
+- The golden profiles of 0.22.0, 0.23.0 and 0.24.0. They need nothing special: no key of the diary changed.
 
 ## Known defects in committed code
 
@@ -103,6 +103,16 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
+the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **The toolbar has everything one click away,** settled on mockups, with graphs and constants before molecules.
+- **No new dependency.** The app reads the formulas and draws the curves itself. The constants are CODATA's of 2022.
+- **`schemaVersion` is 24.** A graph stands in an entry's text, and an older version shows it as typed. A constant
+  is an ordinary formula, which older versions show too.
+- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
+  have run.
 
 **0.23.0** (2026-12-24, built on 0.22.0 and released after it) draws molecules. The rules are in DESIGN §9, and
 how it is built is in ARCHITECTURE §6:

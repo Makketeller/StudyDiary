@@ -871,6 +871,13 @@ While writing, a graph and a constant are small tags, as images and molecules ar
 **Settled on mockups:** every tool is one click away. The other way tried put image, graph, constants and molecule
 in an Insert menu, which made the bar shorter and each of them a click further.
 
+**Settled while building:**
+
+- One curve in review does not say its formula, since that may be what is asked. Two or more do, under the graph,
+  or they could not be told apart.
+- A constant is written as an ordinary formula, so other programs show it too.
+- Inside a formula, a constant is its value and unit alone.
+
 **Not in it:** a periodic table, and physics diagrams such as circuits. Nobody has missed them yet.
 
 **After the molecules,** whose button the toolbar has to hold, **and before the tutorial** like the rest.
