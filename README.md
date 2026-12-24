@@ -3,7 +3,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.15.0 is out for Linux and Windows.
+Status: early development. Version 0.16.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -57,13 +57,14 @@ its language, and images can be pasted into questions and answers. An optional d
 rest of a day, and shows it again beside what you learned that day. Papers are kept with their PDF
 and BibTeX, and an entry can say which one it came from. Papers, books and slides open inside the
 app, where a click on a paragraph or an equation, or a box around a figure, begins an entry. One
-search goes through the entries, the daily log and the text inside the papers. Next comes a page that
-looks back at what you have written.
+search goes through the entries, the daily log and the text inside the papers. A page
+called Look back shows an old day again, from about a year ago or from the last months. Next comes a
+quick way to write something down while another program is open.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.15.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.16.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `StudyDiary.exe` and double-click it. The file isn't signed, so Windows
