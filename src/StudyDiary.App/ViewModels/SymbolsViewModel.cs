@@ -31,9 +31,17 @@ public sealed class SymbolsViewModel : ViewModelBase
     // next letter, and nobody looks through that many.
     private const int MostFound = 40;
 
+    // Enough for the right one to be there nearly always, and few enough to see at once.
+    private const int MostAlike = 8;
+
+    // Smaller than this part of the place to draw in, a drawing is a dot.
+    private const double SmallMark = 0.05;
+
     private bool _isOpen;
     private string _words = "";
     private bool _showsAll;
+    private bool _isDrawing;
+    private IReadOnlyList<IReadOnlyList<InkPoint>> _strokes = [];
     private IReadOnlyList<SymbolGroup> _groups = SymbolGroup.Everyday;
 
     public bool IsOpen
@@ -55,9 +63,12 @@ public sealed class SymbolsViewModel : ViewModelBase
             if (!SetField(ref _words, value ?? ""))
                 return;
 
+            if (IsSearching)
+                IsDrawing = false;
             Look();
             OnPropertyChanged(nameof(FindsNothing));
             OnPropertyChanged(nameof(IsSearching));
+            OnPropertyChanged(nameof(ShowsMoreButton));
         }
     }
 
@@ -84,6 +95,49 @@ public sealed class SymbolsViewModel : ViewModelBase
         ? "Show only the everyday symbols"
         : $"Show {SymbolGroup.Wider.Sum(group => group.Symbols.Count)} more symbols";
 
+    /// <summary>
+    /// Whether there is a place to draw a symbol in. It takes the place of the
+    /// words: looking for one thing in two ways at once would only confuse.
+    /// </summary>
+    public bool IsDrawing
+    {
+        get => _isDrawing;
+        set
+        {
+            if (!SetField(ref _isDrawing, value))
+                return;
+
+            if (value)
+            {
+                Words = "";
+                // Read while the first stroke is drawn, so that nobody waits.
+                _ = Task.Run(() => SymbolDrawings.All);
+            }
+
+            ClearDrawing();
+        }
+    }
+
+    /// <summary>What has been drawn, stroke by stroke.</summary>
+    public IReadOnlyList<IReadOnlyList<InkPoint>> Strokes
+    {
+        get => _strokes;
+        private set
+        {
+            if (!SetField(ref _strokes, value))
+                return;
+
+            Look();
+            OnPropertyChanged(nameof(HasStrokes));
+            OnPropertyChanged(nameof(ShowsMoreButton));
+        }
+    }
+
+    public bool HasStrokes => Strokes.Count > 0;
+
+    /// <summary>Nothing to offer more of while something is looked for.</summary>
+    public bool ShowsMoreButton => !IsSearching && !HasStrokes;
+
     /// <summary>The symbols under their headings, or one group of what was found.</summary>
     public IReadOnlyList<SymbolGroup> Groups
     {
@@ -96,11 +150,37 @@ public sealed class SymbolsViewModel : ViewModelBase
     /// <summary>What the Enter key takes: the best match, once something is looked for.</summary>
     public Symbol? BestMatch => !IsSearching ? null : Groups.FirstOrDefault()?.Symbols[0];
 
+    /// <param name="stroke">Its points, where the place to draw in is 1 wide.</param>
+    public void AddStroke(IReadOnlyList<InkPoint> stroke) => Strokes = [.. Strokes, stroke];
+
+    public void UndoStroke() => Strokes = [.. Strokes.SkipLast(1)];
+
+    public void ClearDrawing()
+    {
+        if (HasStrokes)
+            Strokes = [];
+    }
+
     private void Look()
     {
+        if (HasStrokes)
+        {
+            Groups = [new("Closest to your drawing", ShowsNames: true,
+                SymbolDrawings.All.ClosestTo(Strokes, MostAlike, IsSmallMark(Strokes)))];
+            return;
+        }
+
         var words = Words.Split([' ', '?', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         Groups = words.Length > 0 ? Find(words) : ShowsAll ? SymbolGroup.All : SymbolGroup.Everyday;
+    }
+
+    private static bool IsSmallMark(IReadOnlyList<IReadOnlyList<InkPoint>> strokes)
+    {
+        var points = strokes.SelectMany(stroke => stroke).ToList();
+
+        return points.Max(point => point.X) - points.Min(point => point.X) < SmallMark
+            && points.Max(point => point.Y) - points.Min(point => point.Y) < SmallMark;
     }
 
     private static IReadOnlyList<SymbolGroup> Find(string[] words)

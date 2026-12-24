@@ -117,6 +117,52 @@ public class SymbolsViewModelShould
     }
 
     [Fact]
+    public void ShowTheClosestToADrawing()
+    {
+        _symbols.IsDrawing = true;
+        Assert.Equal(SymbolGroup.Everyday, _symbols.Groups);
+
+        // A plus with a line under it.
+        _symbols.AddStroke([new(0.5, 0.2), new(0.5, 0.6)]);
+        _symbols.AddStroke([new(0.3, 0.4), new(0.7, 0.4)]);
+        _symbols.AddStroke([new(0.3, 0.8), new(0.7, 0.8)]);
+
+        var found = _symbols.Groups.Single().Symbols;
+        Assert.Equal(8, found.Count);
+        Assert.Equal(@"\pm", found[0].Latex);
+        Assert.False(_symbols.ShowsMoreButton);
+    }
+
+    [Fact]
+    public void LookAgainWhenAStrokeIsUndone()
+    {
+        _symbols.IsDrawing = true;
+        _symbols.AddStroke([new(0.5, 0.2), new(0.5, 0.6)]);
+        var before = _symbols.Groups.Single().Symbols;
+
+        _symbols.AddStroke([new(0.3, 0.4), new(0.7, 0.4)]);
+        _symbols.UndoStroke();
+        Assert.Equal(before, _symbols.Groups.Single().Symbols);
+
+        _symbols.UndoStroke();
+        Assert.Equal(SymbolGroup.Everyday, _symbols.Groups);
+    }
+
+    [Fact]
+    public void LookEitherForWordsOrForADrawing()
+    {
+        _symbols.Words = "alpha";
+        _symbols.IsDrawing = true;
+        Assert.Equal("", _symbols.Words);
+
+        _symbols.AddStroke([new(0.5, 0.2), new(0.5, 0.6)]);
+        _symbols.Words = "alpha";
+        Assert.False(_symbols.IsDrawing);
+        Assert.False(_symbols.HasStrokes);
+        Assert.Equal(@"\alpha", _symbols.BestMatch?.Latex);
+    }
+
+    [Fact]
     public void SayWhenNothingIsFound()
     {
         _symbols.Words = "zebra";

@@ -14,6 +14,26 @@
                 </TextBox.InnerLeftContent>
             </TextBox>
         </Border>
+        <ToggleButton DockPanel.Dock="Top" Content="Draw a symbol" IsChecked="{Binding IsDrawing}" Focusable="False"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="16,0,16,12" />
+        <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsDrawing}" Spacing="6" Margin="16,0,16,12">
+            <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                    CornerRadius="10" Height="190" ClipToBounds="True">
+                <Panel>
+                    <TextBlock Text="Draw one symbol here, large" Classes="muted" IsHitTestVisible="False"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding !HasStrokes}" />
+                    <views:DrawingPad x:Name="Pad" Strokes="{Binding Strokes}" Ink="{DynamicResource Ink}"
+                                      Cursor="Cross" AutomationProperties.Name="A place to draw a symbol" />
+                </Panel>
+            </Border>
+            <UniformGrid Columns="2" ColumnSpacing="6">
+                <Button Content="Undo" Click="OnUndoStrokeClick" Focusable="False" IsEnabled="{Binding HasStrokes}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                <Button Content="Clear" Click="OnClearClick" Focusable="False" IsEnabled="{Binding HasStrokes}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            </UniformGrid>
+        </StackPanel>
         <Panel>
             <TextBlock Text="No symbol by that name." Classes="muted" TextWrapping="Wrap" Margin="16,4"
                        IsVisible="{Binding FindsNothing}" />
@@ -63,7 +83,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Button Content="{Binding ShowsAllText}" Click="OnShowsAllClick" Focusable="False"
-                            IsVisible="{Binding !IsSearching}" HorizontalAlignment="Stretch" Margin="16,0,16,16" />
+                            IsVisible="{Binding ShowsMoreButton}" HorizontalAlignment="Stretch" Margin="16,0,16,16" />
                 </StackPanel>
             </ScrollViewer>
         </Panel>
