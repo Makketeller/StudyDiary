@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 14. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 15. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -169,6 +169,18 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `page` | The page being read, from 1. |
 | `down` | Where on it the window began, as a part of the page's height. Less than 0 when it began above the page. |
 | `zoom` | 1 for the size on paper, or `null` to fill the width. |
+
+## The text of papers
+
+`studydiary/paper-text/default/` holds the words inside the PDFs, for the search. It is not part of the
+diary and in no backup: the app makes it again when it is gone, so it can be deleted. Each PDF has one
+file, named after it: `a3f2c9d1b07e.pdf.json`.
+
+| Key | Value |
+|---|---|
+| `version` | Which way of reading a page made it. |
+| `pdfBytes` | The size of the PDF then. Another size now means that the PDF changed. |
+| `pages` | The text of each page, from the first. |
 
 ## Reading a diary with Python
 

@@ -26,6 +26,8 @@ public interface IPaperStore
 
     IPaperFiles PaperFiles { get; }
 
+    IPaperTexts PaperTexts { get; }
+
     /// <summary>Keeps a new paper.</summary>
     /// <exception cref="InvalidOperationException">
     /// A paper with this id is already held. Nothing is changed.

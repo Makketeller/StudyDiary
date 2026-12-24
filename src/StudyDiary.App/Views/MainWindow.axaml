@@ -14,6 +14,7 @@
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
         <DataTemplate DataType="vm:DailyLogViewModel"><views:DailyLogView /></DataTemplate>
         <DataTemplate DataType="vm:PapersViewModel"><views:PapersView /></DataTemplate>
+        <DataTemplate DataType="vm:SearchViewModel"><views:SearchView /></DataTemplate>
         <DataTemplate DataType="vm:PaperSheetViewModel"><views:PaperSheetView /></DataTemplate>
         <DataTemplate DataType="vm:ReaderViewModel"><views:ReaderView /></DataTemplate>
         <DataTemplate DataType="vm:SourcingViewModel"><views:SourcingView /></DataTemplate>

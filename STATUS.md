@@ -1,15 +1,17 @@
-**Last updated:** 2026-12-24 · **Version:** 0.14.0 released · **Tests:** 1975 green · **Repo:** 525 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.14.0 released, 0.15.0 built · **Tests:** 2092 green · **Repo:** 568 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the reader (0.14.0) in ROADMAP.
+- Everything after the search (0.15.0) in ROADMAP.
+- 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 
 ## Known defects in committed code
 
 **"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer only, with arXiv
 1002.3895, where "defined" is picked as "dened". The same paper reads well in tests and on another Linux
 system. Neither reading such letters from a font's numbers nor doing without the system's ICU library
-helped there. A picture of the passage is not affected.
+helped there. A picture of the passage is not affected. The search reads the same text, so it misses
+these words in that paper too.
 
 ## Known limits
 
@@ -75,7 +77,28 @@ manuscript's line numbers.
 **Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
 Greek letter. "ff" and "fi" within a word are put back.
 
+**A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
+names it.
+
+**A formula is searched as it was typed,** in LaTeX. The search draws it, unless the word was found in it.
+Inside papers formulas are scattered signs.
+
+**The address of a link is not searched,** only its words. The filter over the list finds it.
+
 ## Decided this session
+
+**0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
+are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
+
+- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers, or half a
+  second when nothing is found.
+- **The text of papers is kept in `paper-text/`,** outside the diary and its backups.
+- **A slip in spelling is forgiven from five letters on,** also in a word not finished yet, and comes after
+  the word itself.
+- **An accent set apart from its letter is joined to it** when a page is read ("K¨onig"), which also mends
+  passages taken into entries.
+- **`schemaVersion` is 15** with no key changed, since every minor raises it.
+- **Tried on four papers from arxiv.org,** on Linux. On Windows only the tests have run.
 
 **0.14.0** (2026-12-23, built on 0.13.0 and released after it) adds the reader and entries made from a
 page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTURE §1 and §6:

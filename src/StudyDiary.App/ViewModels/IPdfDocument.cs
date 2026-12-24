@@ -28,6 +28,12 @@ public interface IPdfDocument : IDisposable
     Task<PageText> ReadTextAsync(int page, CancellationToken cancel = default);
 
     /// <summary>
+    /// The text of a page as it reads, for going through a whole document:
+    /// nothing of the page is kept for later.
+    /// </summary>
+    Task<string> ReadWordsAsync(int page, CancellationToken cancel = default);
+
+    /// <summary>
     /// The links on a page. Only those that lead somewhere: one that would
     /// start a program or open a file is left out.
     /// </summary>

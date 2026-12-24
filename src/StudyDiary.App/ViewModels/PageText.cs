@@ -42,6 +42,12 @@ public sealed partial class PageText
 
     public static PageText Empty { get; } = new([]);
 
+    /// <summary>
+    /// The whole page as it reads, in one line. <see cref="Find"/> finds any
+    /// part of it.
+    /// </summary>
+    public string Words => _running;
+
     /// <summary>False for a scanned page, which is one picture.</summary>
     public bool HasText => !_lines.IsEmpty;
 
@@ -705,6 +711,13 @@ public sealed partial class PageText
                     return;
             }
 
+            if (text.Length > 0 && letterOf[^1] == letter - 1 && WithAccent(text[^1], added) is { } whole)
+            {
+                text[^1] = whole;
+                letterOf[^1] = letter;
+                return;
+            }
+
             text.Append(added);
             letterOf.AddRange(Enumerable.Repeat(letter, added.Length));
         }
@@ -733,6 +746,26 @@ public sealed partial class PageText
         _ when char.IsControl(letter) => "",
         _ => letter.ToString(),
     };
+
+    // Older LaTeX sets "ö" as two signs, the dots and then the letter. A hat or
+    // a tilde set like that is mostly an operator's, and stays by itself.
+    private static char? WithAccent(char accent, string letter)
+    {
+        char? mark = accent switch
+        {
+            '\u00A8' => '\u0308', // two dots
+            '\u00B4' => '\u0301', // acute
+            '\u02DA' => '\u030A', // ring
+            '\u02C7' => '\u030C', // caron
+            _ => null,
+        };
+        if (mark is null || letter is not [var plain] || !char.IsLetter(plain))
+            return null;
+
+        // An "i" loses its own dot under an accent.
+        var whole = $"{(plain == 'ı' ? 'i' : plain)}{mark}".Normalize(NormalizationForm.FormC);
+        return whole is [var one] ? one : null;
+    }
 
     [GeneratedRegex(@"\w+-\w+")]
     private static partial Regex WordWithHyphen();

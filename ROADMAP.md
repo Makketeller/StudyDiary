@@ -570,8 +570,9 @@ Placed after the log and the papers because it is worth most with all three to l
 thrown away and made again. It is not part of the diary, so it is kept outside the profile's folder
 and stays out of backups.
 
-**Open before building this:** whether a plain scan is fast enough over a few hundred papers. Try that
-first, since an index is a second copy of the diary that can disagree with it.
+**Settled while building:** a plain scan is fast enough, under 0.2 seconds for 300 papers and 5000 entries, so
+there is no index. The rules for what counts as found are in DESIGN §4. The mockup's buttons for a tag and
+a date are left out: `#tag` can be typed, and what a date asks of a paper is unclear.
 
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.

@@ -32,6 +32,9 @@ internal sealed class FakePdfDocument : IPdfDocument
         return Task.FromResult(Texts.GetValueOrDefault(page, PageText.Empty));
     }
 
+    public async Task<string> ReadWordsAsync(int page, CancellationToken cancel = default) =>
+        (await ReadTextAsync(page, cancel)).Words;
+
     public ImmutableArray<OutlineItem> Outline { get; set; } = [];
 
     public Task<ImmutableArray<PageLink>> ReadLinksAsync(int page, CancellationToken cancel = default) =>

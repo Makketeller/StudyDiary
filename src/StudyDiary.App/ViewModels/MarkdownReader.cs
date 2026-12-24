@@ -105,6 +105,27 @@ public static class MarkdownReader
     }
 
     /// <summary>
+    /// Everything there is to read in a text, without the marks: what a search
+    /// goes through. Images are there by name, and formulas as typed.
+    /// </summary>
+    public static ImmutableArray<TextPiece> AllWords(string body)
+    {
+        var words = ImmutableArray.CreateBuilder<TextPiece>();
+        foreach (var part in Read(body).SelectMany(WithPartsInside))
+        {
+            var pieces = part is ImagePart image ? [new TextPiece(image.Label)] : PiecesOf(part);
+            if (pieces.All(piece => piece.Text.Length == 0))
+                continue;
+
+            if (words.Count > 0)
+                words.Add(new TextPiece("\n"));
+            words.AddRange(pieces);
+        }
+
+        return words.ToImmutable();
+    }
+
+    /// <summary>
     /// The first line of a text, for a list. A text that is only marks, such
     /// as "---", has none and is given as typed.
     /// </summary>

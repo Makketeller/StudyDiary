@@ -28,6 +28,9 @@ public abstract class PaperTests
 
     protected static readonly DateTimeOffset Now = new(2026, 12, 22, 12, 0, 0, TimeSpan.FromHours(1));
 
+    // xunit keeps what is set here for the test.
+    protected PaperTests() => SynchronizationContext.SetSynchronizationContext(new OneAtATime());
+
     private protected FakeFilePicker Files { get; } = new();
 
     private protected FakePaperOpener Opener { get; } = new();
@@ -51,10 +54,14 @@ public abstract class PaperTests
     private protected Task<DiaryViewModel> ADiary(IEnumerable<Entry> entries, params Paper[] papers) =>
         ADiary(new InMemoryEntryStore(entries, papers: papers));
 
-    private protected Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
-        DiaryViewModel.LoadAsync(
+    private protected async Task<DiaryViewModel> ADiary(InMemoryEntryStore store)
+    {
+        // From here on the test itself takes turns with what it started.
+        await Task.Yield();
+        return await DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener);
+    }
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>
         new(label, () => Task.FromResult<Stream>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content))));

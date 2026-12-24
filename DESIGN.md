@@ -313,9 +313,33 @@ entries match.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
   tagged stays in the list until the filter changes. A new entry that does not match turns the
   filter off, because what was just written must be in sight.
+- **A tag is listed while an entry has it.** One that is asked for stays after its last entry lost it, until
+  the filter lets go of it.
 - **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
   number (§5).
 - **It is serving logic in the UI layer.** The domain never learns that filtering exists.
+
+### Searching everything
+
+**One search over the entries, the daily log and the text inside papers (DECIDED),** in a place of its own
+beside them. The filter narrows a list to work on, and this finds something again.
+
+- **Every word must be there,** and words in quotation marks belong together. For an entry they may be
+  spread over its title and body. For a paper they must be on one page, except those that are in its title,
+  authors, journal or year: "berg edge" finds the pages about edges in Berg's paper. A `#` in front asks for
+  a tag, as in the filter.
+- **Capitals, accents and kinds of dash make no difference,** so "schrodinger" finds "Schrödinger".
+- **Small slips are forgiven:** one letter wrong, missing, too many or swapped in a word of five to eight
+  letters, two in a longer one. Not in shorter words, where "band" and "bond" are both meant, and not in
+  numbers. When nothing at all is found, a word with a slip may also be the beginning of a longer one, so
+  "topolgic" finds "topological" while it is being typed.
+- **The word itself comes before one like it.** First the words that are it or begin with it, then those
+  that hold it, as "knowledge" holds "edge", then those spelled almost the same. Within each the newest is
+  first. A paper with the word itself on some pages shows only those pages.
+- **What is found is shown in its sentence,** and a click opens it: the entry, the day of the log, or the
+  paper at that page with the word lit up. Coming back, the search is as it was.
+- **Formulas in what is found are drawn.** One is shown as typed only when the word was found in its LaTeX.
+- **The page says what can be typed,** with an example of each, before a search and when nothing was found.
 
 ---
 
@@ -1086,6 +1110,11 @@ Settled on mockups before any of it was built.
   entry with the question already written: *What did "…" show, and do I believe it?* It names the
   paper, because in review the source is out of sight until the answer. The page only has the button
   and does not ask the question itself: shown there, it read as a task to be done.
+- **The text of a paper is taken out once,** when it is added, and kept so that it can be searched (§4). It
+  is not part of the diary: it lies outside the diary's folder, is in no backup, and is made again when it
+  is gone or the PDF changed. The text of a deleted paper is deleted. A paper that cannot be searched
+  inside, such as a scan or one locked with a password, is named under the results, or it would seem to
+  hold nothing.
 - **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is
@@ -1130,6 +1159,8 @@ Settled on mockups before any of it was built. Which release brings which part i
   the review.
 - **Papers have their own list and page,** in place of the entries, as the daily log has. What was written
   from a paper is listed there in the order of its pages.
+- **The search over everything is a place too,** with what it found grouped by where it is: entries, papers,
+  daily log.
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 

@@ -275,6 +275,28 @@ public class PageTextShould
         Assert.True(TwoColumns().Read().HasText);
     }
 
+    [Theory]
+    [InlineData("Schr¨odinger, K¨onig", "Schrödinger, König")]
+    [InlineData("Poincar´e, na¨ıve", "Poincaré, naïve")]
+    [InlineData("˚Angstr¨om", "Ångström")]
+    [InlineData("the spin σˆz and k˜x", "the spin σˆz and k˜x")]
+    [InlineData("in ¨ context ´", "in ¨ context ´")]
+    public void JoinAnAccentToItsLetter(string placed, string read)
+    {
+        var text = new PageWriter().Line(placed, 50, 50).Read();
+
+        Assert.Equal(read, text.Words);
+        Assert.Single(text.Find(read.Split(' ')[^1]));
+    }
+
+    [Fact]
+    public void FindAWordWithAnAccentWhereItIs()
+    {
+        var writer = new PageWriter().Line("by K¨onig in", 50, 50);
+
+        Assert.Equal([new TextRange(3, 9)], writer.Read().Find("könig"));
+    }
+
     // Formulas
 
     // G = 2e/h (1), as the engine gives it, between two lines of text.
