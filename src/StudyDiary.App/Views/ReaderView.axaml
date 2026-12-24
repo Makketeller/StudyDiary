@@ -58,7 +58,10 @@
                                 IsVisible="{Binding Saved, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Text="{Binding Saved}" TextWrapping="Wrap" FontWeight="Medium" />
                         </Border>
-                        <TextBlock Text="Make an entry" Classes="heading" />
+                        <Panel>
+                            <TextBlock Text="Make an entry" Classes="heading" VerticalAlignment="Bottom" />
+                            <views:Puff Pose="Reading" />
+                        </Panel>
                         <TextBlock TextWrapping="Wrap" Classes="muted"
                                    Text="Click a paragraph or an equation, or drag around a figure." />
                         <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13"

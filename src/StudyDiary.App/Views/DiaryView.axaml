@@ -24,8 +24,9 @@
                 </DockPanel>
             </Border>
 
+            <!-- The fallback is for a system without such a menu, where AppMenu is null. -->
             <Border DockPanel.Dock="Top" Classes="notice"
-                    IsVisible="{Binding AppMenu.Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    IsVisible="{Binding AppMenu.Message, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8"
                                 IsVisible="{Binding AppMenu.IsOffered}">

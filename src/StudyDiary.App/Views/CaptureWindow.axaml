@@ -10,12 +10,16 @@
     <!-- Above other windows, so that a value can be read off the one it is about. -->
     <Panel Margin="20,14,20,12">
         <DockPanel IsVisible="{Binding !ShowsShortcut}">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,14">
-                <Button Content="Entry" Command="{Binding ShowEntry}" Classes="tab" Classes.here="{Binding !IsLogPost}"
-                        ToolTip.Tip="Ctrl+Tab" />
-                <Button Content="Daily log" Command="{Binding ShowLogPost}" Classes="tab" Classes.here="{Binding IsLogPost}"
-                        ToolTip.Tip="Ctrl+Tab" />
-            </StackPanel>
+            <Panel DockPanel.Dock="Top">
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,14">
+                    <Button Content="Entry" Command="{Binding ShowEntry}" Classes="tab" Classes.here="{Binding !IsLogPost}"
+                            ToolTip.Tip="Ctrl+Tab" />
+                    <Button Content="Daily log" Command="{Binding ShowLogPost}" Classes="tab" Classes.here="{Binding IsLogPost}"
+                            ToolTip.Tip="Ctrl+Tab" />
+                </StackPanel>
+                <!-- On the edge of the box below. -->
+                <views:Puff Pose="Writing" Margin="0,-10,12,0" />
+            </Panel>
             <!-- What opens this window, said where it is wondered about. -->
             <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" MinHeight="32">
                 <Button DockPanel.Dock="Right" Content="Change" Command="{Binding ShowShortcut}" Classes="quiet"
