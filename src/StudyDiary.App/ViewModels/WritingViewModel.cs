@@ -20,6 +20,7 @@ namespace StudyDiary.App.ViewModels;
 public abstract class WritingViewModel : ViewModelBase
 {
     private readonly IFilePicker _files;
+    private readonly WritingPanels _panels;
 
     private string _title;
     private string _body;
@@ -28,14 +29,15 @@ public abstract class WritingViewModel : ViewModelBase
     private bool _isAddingImages;
     private HidingViewModel? _hiding;
     private MoleculeViewModel? _molecule;
+    private GraphViewModel? _graph;
 
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags,
-        SourcePickerViewModel source, SymbolsViewModel symbols)
+        SourcePickerViewModel source, WritingPanels panels)
     {
         Attachments = attachments;
         _files = files;
-        Symbols = symbols;
+        _panels = panels;
         _title = title;
         _body = body;
         _tags = tags;
@@ -43,7 +45,10 @@ public abstract class WritingViewModel : ViewModelBase
     }
 
     /// <summary>The symbol panel at the side.</summary>
-    public SymbolsViewModel Symbols { get; }
+    public SymbolsViewModel Symbols => _panels.Symbols;
+
+    /// <summary>The panel of constants, which takes its place.</summary>
+    public ConstantsViewModel Constants => _panels.Constants;
 
     /// <summary>
     /// The day a log post belongs to, over its text, or null for an entry.
@@ -242,7 +247,7 @@ public abstract class WritingViewModel : ViewModelBase
     }
 
     /// <summary>Whether another sheet lies over this one, which then gets the keys.</summary>
-    public bool IsCoveredBySheet => Hiding is not null || Molecule is not null;
+    public bool IsCoveredBySheet => Hiding is not null || Molecule is not null || Graph is not null;
 
     /// <param name="write">Puts what stands for the molecule where the cursor is, which the view knows.</param>
     public void StartMolecule(Action<string> write)
@@ -273,6 +278,50 @@ public abstract class WritingViewModel : ViewModelBase
                 Body = Formatting.ChangeMolecule(Body, part.Code, reference);
             },
             cancelled: () => Molecule = null);
+    }
+
+    // Graphs (DESIGN §9)
+
+    /// <summary>The graph being made, over the sheet, or null.</summary>
+    public GraphViewModel? Graph
+    {
+        get => _graph;
+        private set
+        {
+            if (SetField(ref _graph, value))
+                OnPropertyChanged(nameof(IsCoveredBySheet));
+        }
+    }
+
+    /// <param name="write">Puts what stands for the graph where the cursor is, which the view knows.</param>
+    public void StartGraph(Action<string> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+
+        Graph = new GraphViewModel(
+            done: graph =>
+            {
+                Graph = null;
+                write(Formatting.GraphReference(graph));
+            },
+            cancelled: () => Graph = null);
+    }
+
+    /// <summary>The same for one that is there already. The new one takes its place.</summary>
+    public void ChangeGraph(GraphPart part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+
+        Graph = new GraphViewModel(
+            GraphText.Read(part.Code),
+            done: graph =>
+            {
+                Graph = null;
+                var reference = Formatting.GraphReference(graph);
+                Title = Formatting.ChangeGraph(Title, part.Code, reference);
+                Body = Formatting.ChangeGraph(Body, part.Code, reference);
+            },
+            cancelled: () => Graph = null);
     }
 
     // On another thread: a photo from a slow stick must not freeze the window.

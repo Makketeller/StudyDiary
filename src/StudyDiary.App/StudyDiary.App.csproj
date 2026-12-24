@@ -8,7 +8,7 @@
     <!-- The product's name, which the downloaded file has. The code keeps its own (ARCHITECTURE). -->
     <AssemblyName>Inse</AssemblyName>
     <ApplicationIcon>logo.ico</ApplicationIcon>
-    <Version>0.23.0</Version>
+    <Version>0.24.0</Version>
     <!-- For Pdfium.cs, Indigo.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -49,6 +49,7 @@
 
   <!-- Data from others. Where it is from and under which licence stands at its top. -->
   <ItemGroup>
+    <EmbeddedResource Include="constants.txt" LogicalName="constants.txt" />
     <EmbeddedResource Include="molecules.txt" LogicalName="molecules.txt" />
     <EmbeddedResource Include="symbol-drawings.txt" LogicalName="symbol-drawings.txt" />
   </ItemGroup>

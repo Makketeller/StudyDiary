@@ -92,7 +92,7 @@ public class MoleculeTextShould
     {
         var places = MarkdownReader.ImagesIn("![a](0a1b2c3d4e5f.png) ![b](smiles:CCO)").ToList();
 
-        Assert.Equal([false, true], places.Select(place => place.IsMolecule));
+        Assert.Equal([false, true], places.Select(place => place.Kind == ImageKind.Molecule));
     }
 
     [Fact]

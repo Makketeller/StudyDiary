@@ -151,11 +151,22 @@ public static partial class Formatting
     /// <summary>What stands in a body for a drawn molecule.</summary>
     public static string MoleculeReference(string label, string code) => ImageReference(label, MoleculeText.AddressOf(code));
 
+    /// <summary>What stands in a body for a graph.</summary>
+    public static string GraphReference(Graph graph) =>
+        ImageReference(GraphText.LabelOf(graph), GraphText.AddressOf(GraphText.CodeOf(graph)));
+
     /// <summary>The text with another molecule wherever this one was.</summary>
-    public static string ChangeMolecule(string text, string code, string reference)
+    public static string ChangeMolecule(string text, string code, string reference) =>
+        Replace(text, ImageKind.Molecule, code, reference);
+
+    /// <summary>The same for a graph.</summary>
+    public static string ChangeGraph(string text, string code, string reference) =>
+        Replace(text, ImageKind.Graph, code, reference);
+
+    private static string Replace(string text, ImageKind kind, string code, string reference)
     {
         // From the last to the first, so the places of the others hold.
-        foreach (var place in MarkdownReader.ImagesIn(text).Where(place => place.IsMolecule && place.Name == code).Reverse())
+        foreach (var place in MarkdownReader.ImagesIn(text).Where(place => place.Kind == kind && place.Name == code).Reverse())
             text = text[..place.Open] + reference + text[place.End..];
 
         return text;

@@ -31,6 +31,10 @@ public static partial class AttachmentName
     [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\(smiles:(?:[^()\s]|(?<open>\()|(?<-open>\)))+(?(open)(?!))\)")]
     private static partial Regex Molecule();
 
+    // A graph, with what to draw in the pointed brackets.
+    [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\(<graph:[^<>\n]*>\)")]
+    private static partial Regex Graph();
+
     public static bool IsOne(string? text) =>
         text is not null && Pattern().Match(text) is { Success: true } match && match.Length == text.Length;
 
@@ -49,7 +53,7 @@ public static partial class AttachmentName
     public static string Replace(string text, IReadOnlyDictionary<string, string> newNames) =>
         Pattern().Replace(text, match => newNames.GetValueOrDefault(match.Value, match.Value));
 
-    /// <summary>The text with only the label left of every image and every drawn molecule.</summary>
+    /// <summary>The text with only the label left of every image, drawn molecule and graph.</summary>
     public static string WithoutReferences(string text) =>
-        Molecule().Replace(Reference().Replace(text, "${label}"), "${label}");
+        Graph().Replace(Molecule().Replace(Reference().Replace(text, "${label}"), "${label}"), "${label}");
 }

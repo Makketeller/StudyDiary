@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 23. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 24. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -65,6 +65,25 @@ and with any other words there, the quotes held a caption the app does not show.
 needs it. In the square brackets is its name, or its formula when the app knows none, which review
 never shows. SMILES is an open standard (opensmiles.org), so any chemistry program can draw the code
 again. From `schemaVersion` 23 on; before that, it appeared as typed.
+
+### A graph in `title` or `body`
+
+`![Graph of sin(x)/x](<graph:y=sin(x)/x;from=-15;to=15;across=x (rad)>)` is a graph, drawn from its
+formula. The pointed brackets are markdown's own, for an address with spaces in it. After `graph:` come
+parts with a semicolon between them:
+
+| Part | Value |
+|---|---|
+| `y` | A formula of x. Up to three, each a curve. |
+| `from`, `to` | The part of x that is shown. Numbers, which may be written as `2π`. −10 and 10 when left out. |
+| `across`, `up` | The names on the axes. Left out when there is none. |
+
+In a part, `%` and what would end it or mean something in markdown, such as `;`, `<` and `\`, is written as
+in a web address: `%3B` is a semicolon. In the square brackets is what it is a graph of, which review never
+shows. From `schemaVersion` 24 on; before that, it appeared as typed.
+
+A physical constant has no form of its own. It is a formula, such as
+`$c = 2.998\times 10^{8}\,\mathrm{m\,s^{-1}}$`.
 
 ### `source`
 

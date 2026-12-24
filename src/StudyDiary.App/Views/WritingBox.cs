@@ -17,8 +17,8 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// A text box that shows an image or a molecule as a small tag with its name, where the text
-/// has a line of markdown (DESIGN §9). The text itself is the same, so copying,
+/// A text box that shows an image, a molecule, a graph or a constant as a small
+/// tag with its name, where the text has a line of code (DESIGN §9). The text itself is the same, so copying,
 /// undo and the preview know nothing of it.
 /// </summary>
 public sealed class WritingBox : TextBox
@@ -64,6 +64,12 @@ public sealed class WritingPresenter : TextPresenter
     public static readonly StyledProperty<Geometry?> MoleculeIconProperty =
         AvaloniaProperty.Register<WritingPresenter, Geometry?>(nameof(MoleculeIcon));
 
+    public static readonly StyledProperty<Geometry?> GraphIconProperty =
+        AvaloniaProperty.Register<WritingPresenter, Geometry?>(nameof(GraphIcon));
+
+    public static readonly StyledProperty<Geometry?> ConstantIconProperty =
+        AvaloniaProperty.Register<WritingPresenter, Geometry?>(nameof(ConstantIcon));
+
     private ImagesInText _images = ImagesInText.None;
     private double _width = double.PositiveInfinity;
 
@@ -97,6 +103,18 @@ public sealed class WritingPresenter : TextPresenter
         set => SetValue(MoleculeIconProperty, value);
     }
 
+    public Geometry? GraphIcon
+    {
+        get => GetValue(GraphIconProperty);
+        set => SetValue(GraphIconProperty, value);
+    }
+
+    public Geometry? ConstantIcon
+    {
+        get => GetValue(ConstantIconProperty);
+        set => SetValue(ConstantIconProperty, value);
+    }
+
     // The base class keeps the width it lays out for to itself, so it is
     // followed here in the same two steps.
     protected override Size MeasureOverride(Size availableSize)
@@ -118,7 +136,8 @@ public sealed class WritingPresenter : TextPresenter
         base.OnPropertyChanged(change);
         if (change.Property == TagBackgroundProperty || change.Property == TagBorderProperty
             || change.Property == TagForegroundProperty || change.Property == TagIconProperty
-            || change.Property == MoleculeIconProperty)
+            || change.Property == MoleculeIconProperty || change.Property == GraphIconProperty
+            || change.Property == ConstantIconProperty)
             InvalidateTextLayout();
     }
 
@@ -227,7 +246,7 @@ public sealed class WritingPresenter : TextPresenter
         }
     }
 
-    /// <summary>An image or a molecule within a line: a sign for it, its name and how much of it is hidden.</summary>
+    /// <summary>An image, or what else has a tag, within a line: a sign for it, its name and how much of it is hidden.</summary>
     private sealed class ImageTag : DrawableTextRun
     {
         private const double Height = 24, Icon = 16, Edge = 8, Gap = 6, LetterSize = 14, WidestName = 260;
@@ -242,7 +261,13 @@ public sealed class WritingPresenter : TextPresenter
         {
             _box = box;
             _isSelected = isSelected;
-            _icon = image.IsMolecule ? box.MoleculeIcon : box.TagIcon;
+            _icon = image.Kind switch
+            {
+                ImageKind.Molecule => box.MoleculeIcon,
+                ImageKind.Graph => box.GraphIcon,
+                ImageKind.Constant => box.ConstantIcon,
+                _ => box.TagIcon,
+            };
             Length = image.Length;
             Properties = around;
 
@@ -312,7 +337,7 @@ internal sealed record ImagesInText(string Text, IReadOnlyList<ImagePlace> Place
 
         // An image within another's label is part of that one.
         var places = new List<ImagePlace>();
-        foreach (var image in text.Contains("![", StringComparison.Ordinal) ? MarkdownReader.ImagesIn(text) : [])
+        foreach (var image in text.Contains("![", StringComparison.Ordinal) || text.Contains('$') ? MarkdownReader.TagsIn(text) : [])
         {
             if (places.Count == 0 || image.Open >= places[^1].End)
                 places.Add(image);

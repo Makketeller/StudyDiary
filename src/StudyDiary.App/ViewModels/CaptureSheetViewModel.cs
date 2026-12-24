@@ -28,7 +28,7 @@ public sealed class CaptureSheetViewModel : WritingViewModel
     internal CaptureSheetViewModel(
         IAttachments attachments, IFilePicker files, string title, string tags, string body, DateOnly? logDay,
         Action changed, Func<Task> save, Action cancel)
-        : base(attachments, files, title, WordsIn(body), tags, SourcePickerViewModel.Empty(), new SymbolsViewModel())
+        : base(attachments, files, title, WordsIn(body), tags, SourcePickerViewModel.Empty(), new WritingPanels())
     {
         LogDay = logDay is { } day ? TimeText.Day(day) : null;
         _changed = changed;

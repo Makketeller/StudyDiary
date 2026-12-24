@@ -82,6 +82,9 @@ public sealed class EntryText : Decorator
     /// <summary>What the button on each molecule does, or null for none.</summary>
     internal Action<MoleculePart>? ChangeMolecule { get; set; }
 
+    /// <summary>What the button under each graph does, or null for none.</summary>
+    internal Action<GraphPart>? ChangeGraph { get; set; }
+
     /// <summary>Lifts the first cover still on. False when none is.</summary>
     internal bool LiftNext() => Images.Any(image => image.LiftNext());
 
@@ -147,6 +150,7 @@ public sealed class EntryText : Decorator
         // Drawn again as soon as it is known where the images are.
         ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
         MoleculePart molecule => Molecule(molecule),
+        GraphPart graph => Graph(graph),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -248,6 +252,31 @@ public sealed class EntryText : Decorator
         // Beside it, since a molecule has no empty corner to lie on.
         DockPanel.SetDock(button, Dock.Right);
         return new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { button, picture } };
+    }
+
+    private Control Graph(GraphPart part)
+    {
+        var graph = GraphText.Read(part.Code);
+        if (GraphPlot.Of(graph, out var problem) is not { } plot)
+            return new StackPanel
+            {
+                Classes = { "problem" },
+                Children =
+                {
+                    Code(new CodePart(part.Code)),
+                    new TextBlock { Classes = { "muted", "problem" }, Text = $"This graph can't be drawn. {problem}" },
+                },
+            };
+
+        var picture = new GraphPicture { Classes = { "graph" }, Plot = plot, Across = graph.Across, Up = graph.Up };
+        if (ChangeGraph is not { } change)
+            return picture;
+
+        var button = new Button { Classes = { "onPicture", "under" }, Content = "Change" };
+        button.Click += (_, _) => change(part);
+        ToolTip.SetTip(button, "Change this graph");
+        // Under it, so that the graph has all the width.
+        return new StackPanel { Children = { picture, button } };
     }
 
     // Code and formulas keep their lines: a long one is scrolled to, never

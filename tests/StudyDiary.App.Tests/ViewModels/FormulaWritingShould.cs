@@ -167,6 +167,29 @@ public class FormulaWritingShould
                 }
     }
 
+    [Theory]
+    [InlineData("With ¦", "With $V¦$")]
+    [InlineData("With¦ it", "With $V$¦ it")]
+    [InlineData("¦it", "$V$ ¦it")]
+    [InlineData("$x$¦", "$x$ $V$¦")]
+    [InlineData("¦$x$", "$V$ ¦$x$")]
+    [InlineData("a «b» c", "a b $V$¦ c")]
+    [InlineData("$E = ¦$", "$E = v¦$")]
+    [InlineData("$$E = ¦ f$$", "$$E = v¦ f$$")]
+    [InlineData("$¦$", "$v¦$")]
+    public void WriteAConstantWholeOrOnlyItsValueInAFormula(string before, string after)
+    {
+        var gas = ConstantShould.Named("Gas constant");
+        foreach (var isRounded in new[] { true, false })
+        {
+            var expected = after
+                .Replace("V¦$", "V$¦").Replace("V", isRounded ? gas.Rounded : gas.Full)
+                .Replace("v", isRounded ? gas.RoundedValue : gas.FullValue);
+
+            Assert.Equal(Read(expected), FormulaWriting.Insert(Read(before), gas, isRounded));
+        }
+    }
+
     private static Symbol Named(string name) =>
         SymbolGroup.All.SelectMany(group => group.Symbols).Single(symbol => symbol.Name == name);
 

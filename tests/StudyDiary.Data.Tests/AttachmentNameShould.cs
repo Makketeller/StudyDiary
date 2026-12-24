@@ -52,6 +52,13 @@ public class AttachmentNameShould
         Assert.Equal(expected, AttachmentName.WithoutReferences(text));
 
     [Theory]
+    [InlineData("Is ![Graph of sin(x)/x](<graph:y=sin(x)/x;from=-15;to=15>) even?", "Is Graph of sin(x)/x even?")]
+    [InlineData("![Graph of |x|](<graph:y=|x|;across=x (m)>)", "Graph of |x|")]
+    [InlineData("![Odd](<graph:y=x)", "![Odd](<graph:y=x)")]
+    public void LeaveOnlyTheLabelOfAGraphToo(string text, string expected) =>
+        Assert.Equal(expected, AttachmentName.WithoutReferences(text));
+
+    [Theory]
     [InlineData("![Screenshot](a3f2c9d1b07e.png)", true)]
     [InlineData("![A \\[odd\\] label](a3f2c9d1b07e.png)", true)]
     [InlineData("![Hidden](a3f2c9d1b07e.png \"hidden: 1 2 3 4\")", true)]
