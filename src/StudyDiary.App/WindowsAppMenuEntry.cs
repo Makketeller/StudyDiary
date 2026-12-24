@@ -33,7 +33,11 @@ internal sealed class WindowsAppMenuEntry(string startMenu, string program) : IA
         return true;
     });
 
-    public void Remove() => File.Delete(LinkFile);
+    public void Remove()
+    {
+        if (Exists)
+            File.Delete(LinkFile);
+    }
 
     private static T Try<T>(Func<T> action)
     {
