@@ -1,8 +1,8 @@
-**Last updated:** 2026-12-24 · **Version:** 0.18.0 released, 0.19.0 and 0.22.0 built · **Tests:** 4465 green · **Repo:** 691 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.19.0 released, 0.22.0 built · **Tests:** 4470 green · **Repo:** 711 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after finding symbols (0.19.0) in ROADMAP, except the calmer data page (0.22.0).
+- Everything after finding a symbol (0.19.0) in ROADMAP, except the calmer data page (0.22.0).
   0.20.0 and 0.21.0 are released before it.
 - 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
 
@@ -111,6 +111,17 @@ of the app that a user has.
 - **`schemaVersion` is 22** with no key changed, since every minor raises it.
 - **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
   have run.
+
+**0.19.0** (2026-12-24, built on 0.18.0 and released after it) finds symbols by drawing or by asking in words.
+The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **No model and no new package.** A drawing is compared with example drawings, which are in a file of their
+  own under the ODbL.
+- **Six suggestions and not eight,** so that the line under them, which leads to the search, is seen. The right
+  symbol is among them for 96 of 100 drawings, against 97.
+- **The panel holds about all that RaTeX can draw,** chemistry included, and opens with the everyday symbols.
+- **`schemaVersion` is 19,** 18 being for the release before it.
+- **The published Linux file is tried on screen.** On Windows only the tests have run.
 
 **0.18.0** (2026-12-24, built on 0.17.0 and released after it) hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
