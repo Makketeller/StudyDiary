@@ -1,0 +1,111 @@
+{
+  "entries": [
+    {
+      "id": "f97dba05-ee7a-4249-8528-0994096a1e51",
+      "title": "What decides how fast heat flows in a rod?",
+      "body": "The temperatures, the length and the material.\n\n> Heat flows from the hot end of a rod to the cold end. How fast it flows depends on the difference in temperature, on the length of the rod and on what it is made of, which is what the thermal conductivity measures.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:05:34.1343315+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 1,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "12954e1a-8731-49de-b823-09b04702de65",
+      "title": "Which end of the rod is the hot one?",
+      "body": "![From Heat in a rod, p. 2](81a0ce489024.png)",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:05:48.6926094+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 2,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "bd944fa2-07e9-4f8f-b00e-11095885c6c5",
+      "title": "What does the steady state look like?",
+      "body": "A straight line from hot to cold.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:06:03.853975+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "heat"
+      ],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 2,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    }
+  ],
+  "dayLogs": [
+    {
+      "id": "46b706d8-2599-449d-9cae-a0223956e424",
+      "body": "Read about heat in a rod, and looked for the word temperature in it.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T08:38:45.1608421+00:00",
+      "modifiedAt": null
+    }
+  ],
+  "papers": [
+    {
+      "id": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+      "title": "Heat in a rod",
+      "bibtex": null,
+      "pdf": {
+        "file": "9bafe20faaca.pdf",
+        "label": "heat-in-a-rod.pdf"
+      },
+      "addedAt": "2026-12-23T08:05:21.1102636+00:00"
+    }
+  ]
+}
