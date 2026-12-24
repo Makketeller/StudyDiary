@@ -23,7 +23,7 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
     [Fact]
     public void WriteAnEntryWithTheLogoForTheProgram()
     {
-        var entry = AnEntry("/home/mb/Downloads/Fledge");
+        var entry = AnEntry("/home/mb/Downloads/Inse");
         Assert.False(entry.Exists);
 
         entry.Write();
@@ -31,9 +31,9 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
         Assert.True(entry.Exists);
         Assert.True(entry.IsRight);
         var lines = File.ReadAllLines(EntryFile);
-        Assert.Contains("Name=Fledge", lines);
-        Assert.Contains("Exec=\"/home/mb/Downloads/Fledge\"", lines);
-        Assert.Contains("Exec=\"/home/mb/Downloads/Fledge\" \"--capture\"", lines);
+        Assert.Contains("Name=Inse", lines);
+        Assert.Contains("Exec=\"/home/mb/Downloads/Inse\"", lines);
+        Assert.Contains("Exec=\"/home/mb/Downloads/Inse\" \"--capture\"", lines);
         var logo = Assert.Single(lines, line => line.StartsWith("Icon=", StringComparison.Ordinal))["Icon=".Length..];
         // An entry has two backslashes for one.
         Assert.Equal("logo", File.ReadAllText(logo.Replace(@"\\", @"\")));
@@ -71,19 +71,19 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
     [Fact]
     public void KnowThatTheProgramHasMovedOrTheLogoIsGone()
     {
-        AnEntry("/old/Fledge").Write();
-        Assert.False(AnEntry("/new/Fledge").IsRight);
+        AnEntry("/old/Inse").Write();
+        Assert.False(AnEntry("/new/Inse").IsRight);
 
         foreach (var logo in Directory.GetFiles(UserData, "*.png", SearchOption.AllDirectories))
             File.Delete(logo);
-        Assert.False(AnEntry("/old/Fledge").IsRight);
+        Assert.False(AnEntry("/old/Inse").IsRight);
     }
 
     [Theory]
-    [InlineData("/my apps/Fledge", "\"/my apps/Fledge\"")]
-    [InlineData("/100%/Fledge", "\"/100%%/Fledge\"")]
-    [InlineData(@"/$a`b""c/Fledge", @"""/\\$a\\`b\\""c/Fledge""")]
-    [InlineData(@"/a\b/Fledge", @"""/a\\\\b/Fledge""")]
+    [InlineData("/my apps/Inse", "\"/my apps/Inse\"")]
+    [InlineData("/100%/Inse", "\"/100%%/Inse\"")]
+    [InlineData(@"/$a`b""c/Inse", @"""/\\$a\\`b\\""c/Inse""")]
+    [InlineData(@"/a\b/Inse", @"""/a\\\\b/Inse""")]
     public void WriteAnyPathSoThatTheDesktopReadsItBack(string program, string expected)
     {
         AnEntry(program).Write();
@@ -95,7 +95,7 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
     public void GiveADiaryWithADataFolderOfItsOwnAnEntryOfItsOwn()
     {
         AnEntry().Write();
-        var other = AnEntry(dataHome: "/tmp/try fledge");
+        var other = AnEntry(dataHome: "/tmp/try inse");
         Assert.False(other.Exists);
 
         other.Write();
@@ -103,7 +103,7 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
         Assert.Equal(2, Directory.GetFiles(Applications).Length);
         var file = Assert.Single(Directory.GetFiles(Applications), file => file != EntryFile);
         Assert.Contains(
-            "Exec=\"env\" \"XDG_DATA_HOME=/tmp/try fledge\" \"/apps/Fledge\"", File.ReadAllLines(file));
+            "Exec=\"env\" \"XDG_DATA_HOME=/tmp/try inse\" \"/apps/Inse\"", File.ReadAllLines(file));
 
         other.Remove();
         Assert.True(AnEntry().IsRight);
@@ -121,6 +121,6 @@ public sealed class LinuxAppMenuEntryShould : IDisposable
         Assert.False(Directory.Exists(UserData));
     }
 
-    private LinuxAppMenuEntry AnEntry(string program = "/apps/Fledge", string? dataHome = null) =>
+    private LinuxAppMenuEntry AnEntry(string program = "/apps/Inse", string? dataHome = null) =>
         new(program, () => new MemoryStream("logo"u8.ToArray()), UserData, dataHome);
 }

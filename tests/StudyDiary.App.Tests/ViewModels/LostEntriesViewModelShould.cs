@@ -27,7 +27,7 @@ public class LostEntriesViewModelShould
     public LostEntriesViewModelShould()
     {
         _keeper.Copies.Add(new KeptCopy(Yesterday, "Automatic backup"));
-        _keeper.Copies.Add(new KeptCopy(October, "Fledge's own copy"));
+        _keeper.Copies.Add(new KeptCopy(October, "Inse's own copy"));
     }
 
     private async Task<LostEntriesViewModel> LostEntriesAsync()
@@ -100,7 +100,7 @@ public class LostEntriesViewModelShould
             [
                 "All copies of this diary",
                 "Yesterday at 09:05, automatic backup",
-                "2026-10-01 at 09:05, Fledge's own copy",
+                "2026-10-01 at 09:05, Inse's own copy",
             ],
             (await LostEntriesAsync()).Choices.Select(choice => choice.Name));
 

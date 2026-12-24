@@ -5,6 +5,6 @@
          the look is in Look.axaml. -->
     <Application.Styles>
         <FluentTheme />
-        <StyleInclude Source="avares://Fledge/Look.axaml" />
+        <StyleInclude Source="avares://Inse/Look.axaml" />
     </Application.Styles>
 </Application>

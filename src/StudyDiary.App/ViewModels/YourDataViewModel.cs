@@ -180,7 +180,7 @@ public sealed class YourDataViewModel : ViewModelBase
         async () =>
         {
             var day = _clock.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            if (await _files.ChooseWhereToSaveBackupAsync($"Fledge {day}.zip") is not { } file)
+            if (await _files.ChooseWhereToSaveBackupAsync($"Inse {day}.zip") is not { } file)
                 return;
 
             await _keeper.BackUpAsync(file);

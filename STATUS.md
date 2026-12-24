@@ -123,7 +123,7 @@ how it is built is in ARCHITECTURE §6:
 - **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
   have run.
 
-**0.21.0** (2026-12-24) is Fledge: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
+**0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
 
 - **The data folder and the code keep their names,** so no diary moves.

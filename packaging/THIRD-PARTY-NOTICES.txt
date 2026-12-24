@@ -1,4 +1,4 @@
-Fledge is licensed under GPL-3.0-or-later. The files people download also contain the work of
+Inse is licensed under GPL-3.0-or-later. The files people download also contain the work of
 others, listed here with their licences. The texts are copied from each project as they are.
 
 - .NET runtime (MIT)

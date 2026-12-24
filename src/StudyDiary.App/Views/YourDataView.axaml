@@ -67,7 +67,7 @@
 
             <StackPanel IsVisible="{Binding ShowsTextFiles}" Spacing="12">
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="For reading in any program, with your images beside the text. They can't be brought back into Fledge, so they don't replace a backup." />
+                           Text="For reading in any program, with your images beside the text. They can't be brought back into Inse, so they don't replace a backup." />
                 <StackPanel>
                     <Border Classes="line">
                         <DockPanel>
@@ -107,7 +107,7 @@
                     </DockPanel>
                 </Border>
                 <StackPanel IsVisible="{Binding !!KeptFolders.Count}" Spacing="4">
-                    <TextBlock Text="Fledge never deletes these" Classes="heading" />
+                    <TextBlock Text="Inse never deletes these" Classes="heading" />
                     <ItemsControl ItemsSource="{Binding KeptFolders}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:KeptFolder">
@@ -130,7 +130,7 @@
 
             <StackPanel IsVisible="{Binding ShowsBackupSettings}" Spacing="12">
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="When your diary has changed, Fledge makes a backup as you close it. It keeps the newest ten, and one for each of the last twelve months." />
+                           Text="When your diary has changed, Inse makes a backup as you close it. It keeps the newest ten, and one for each of the last twelve months." />
                 <StackPanel>
                     <Border Classes="line">
                         <DockPanel>
@@ -188,7 +188,7 @@
                         <Path Classes="icon muted" Data="{StaticResource IconPaper}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Save as text files" FontWeight="SemiBold" />
-                            <TextBlock Text="To read or print outside Fledge" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            <TextBlock Text="To read or print outside Inse" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
                         </StackPanel>
                         <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
                     </Grid>

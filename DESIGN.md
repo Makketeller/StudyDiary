@@ -1,6 +1,6 @@
 # Study Diary — Design
 
-> **Fledge.** Open-source, local-first study diary with spaced-repetition review.
+> **Inse.** Open-source, local-first study diary with spaced-repetition review.
 > Code name **StudyDiary**. Repo: https://github.com/Makketeller/StudyDiary
 >
 > **What this file is:** product decisions and the reasoning behind them, so a future reader
@@ -585,9 +585,9 @@ service's doing and the user's choice.
   the newest backup rather than remembering whether it made one, so a crash, a stick that was
   not plugged in and a deleted backup are all made good the same way. A diary with no entries and
   no daily log is not backed up, since there is nothing to lose.
-- **The app writes only inside a folder it makes itself,** `Fledge backups`, in the folder the
+- **The app writes only inside a folder it makes itself,** `Inse backups`, in the folder the
   user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. One
-  from before the app was called Fledge keeps its name and stays in use. A new diary on a new computer therefore never
+  from before the app was called Inse keeps its name and stays in use. A new diary on a new computer therefore never
   crowds out the backups of the old one.
 - **The newest ten are kept, and the first of each of the last twelve months that has one.** Older
   ones are deleted. This is the second exception to nothing being deleted automatically (below).
@@ -896,7 +896,7 @@ the app keeps its own copies and offers one back.
 - **When a profile will not load, the app offers the newest copy that does,** in plain words,
   saying when it was taken so the user knows what may be missing:
 
-  > Your diary couldn't be opened, so nothing has been changed. Fledge keeps its own
+  > Your diary couldn't be opened, so nothing has been changed. Inse keeps its own
   > copies, and the most recent one is from today at 14:30. Open that copy instead?
   >
   > The damaged files have been kept at `…`. You can look at them yourself if you want to.
@@ -1343,9 +1343,9 @@ a pair of themes rather than one, and would change the look of the diary at time
 
 ### The name, the logo and the bird (DECIDED)
 
-The app is called **Fledge**, after what a young bird does when it learns to fly. The code name stays, and
-so does the data folder `studydiary`, so that no diary is ever moved for a name. The logo is the bird as a
-notebook.
+The app is called **Inse**, Swedish for realizing something: the moment it makes sense. It is said "in-seh".
+The code name stays, and so does the data folder `studydiary`, so that no diary is ever moved for a name.
+The logo is the bird as a notebook.
 
 **The bird is Puff.** It is made up rather than a real kind, and drawn with round, simple shapes. It keeps
 its colours in every theme, as a logo does.

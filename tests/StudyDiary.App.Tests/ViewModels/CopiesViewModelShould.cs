@@ -109,13 +109,13 @@ public class CopiesViewModelShould
     public async Task ExplainADamagedCopyInsteadOfAsking()
     {
         _keeper.Check = new CopyCheck.Refused(
-            new DamageDetail("letter.zip", null, null, "letter.zip is not a Fledge backup."));
+            new DamageDetail("letter.zip", null, null, "letter.zip is not an Inse backup."));
         var copies = await CopiesWithTheFirstSelectedAsync();
 
         await copies.AskToRestoreAsync();
 
         Assert.Null(copies.Question);
-        Assert.Contains("letter.zip is not a Fledge backup.", copies.Problem);
+        Assert.Contains("letter.zip is not an Inse backup.", copies.Problem);
     }
 
     [Fact]

@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Fledge" Icon="avares://Fledge/fledge.ico"
+        Title="Inse" Icon="avares://Inse/logo.ico"
         Width="1200" Height="800" MinWidth="940" MinHeight="650"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
@@ -62,7 +62,7 @@
 
         <DataTemplate DataType="vm:AlreadyOpenViewModel">
             <TextBlock Margin="32" MaxWidth="720" TextWrapping="Wrap"
-                       Text="Your diary is already open in another Fledge window. Use that one, or close it and start Fledge again." />
+                       Text="Your diary is already open in another Inse window. Use that one, or close it and start Inse again." />
         </DataTemplate>
 
         <!-- Used on the damaged screen and on Your data. -->
@@ -108,7 +108,7 @@
             <ScrollViewer>
                 <StackPanel Classes="column">
                     <TextBlock TextWrapping="Wrap"
-                               Text="Your diary was saved by a newer version of Fledge, so this version won't open it, and nothing has been changed. Update Fledge to open it." />
+                               Text="Your diary was saved by a newer version of Inse, so this version won't open it, and nothing has been changed. Update Inse to open it." />
                     <Expander Header="Details">
                         <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" />
                     </Expander>
