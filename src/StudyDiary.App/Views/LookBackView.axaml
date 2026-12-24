@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.LookBackView"
+             x:DataType="vm:LookBackViewModel">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:LookBackEntryRow">
+            <StackPanel>
+                <Button Command="{Binding Toggle}" Classes="line">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Classes="muted" FontSize="13"
+                                   Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Button>
+                <StackPanel IsVisible="{Binding IsOpen}" Margin="0,14,0,8" Spacing="12">
+                    <views:EntryText Text="{Binding Title}" IsVisible="{Binding RepeatsTitle}"
+                                     Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                    <views:EntryText Text="{Binding Body}" IsVisible="{Binding HasBody}"
+                                     Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                    <Button Content="Open in the diary" Command="{Binding OpenInDiary}" Classes="quiet"
+                            Padding="12,0" Margin="-12,0,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:LookBackStep">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" />
+                <views:ListLine Pieces="{Binding Preview}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <Panel>
+        <StackPanel IsVisible="{Binding !HasDay}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="32" Spacing="12">
+            <TextBlock Text="Your first days will come back here" Classes="title" TextAlignment="Center" />
+            <TextBlock Text="What you write this week can be read here a week from now, then after a month, and after a year."
+                       Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+
+        <ScrollViewer x:Name="Page" IsVisible="{Binding HasDay}">
+            <StackPanel MaxWidth="660" Margin="40,32,40,48" Spacing="24">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding ShowAnother}" VerticalAlignment="Top" Margin="20,2,0,0"
+                            IsVisible="{Binding CanShowAnother}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Path Classes="icon" Data="{StaticResource IconPractice}" />
+                            <TextBlock Text="Another day" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Heading}" Classes="question" />
+                        <TextBlock Text="{Binding Date}" Classes="muted" FontSize="15" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding Posts}" IsVisible="{Binding HasPosts}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogPostText">
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
+                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
+                                                 Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel IsVisible="{Binding HasEntries}">
+                    <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" />
+                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button Command="{Binding ShowEarlier}" Content="{Binding Earlier}" Classes="step"
+                            IsVisible="{Binding Earlier, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Button Grid.Column="1" Command="{Binding ShowLater}" Content="{Binding Later}" Classes="step later"
+                            IsVisible="{Binding Later, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </Grid>
+
+                <StackPanel IsVisible="{Binding HasStillWithYou}" Margin="0,8,0,0">
+                    <TextBlock Text="Still with you" Classes="heading" />
+                    <TextBlock Text="The last time these came back, after a month or longer, you knew them."
+                               Classes="muted" TextWrapping="Wrap" Margin="0,4,0,4" />
+                    <ItemsControl ItemsSource="{Binding StillWithYou}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding SinceText}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>
