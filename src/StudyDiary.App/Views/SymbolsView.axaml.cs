@@ -71,6 +71,13 @@ public partial class SymbolsView : UserControl
 
     private void OnClearClick(object? sender, RoutedEventArgs e) => (DataContext as SymbolsViewModel)?.ClearDrawing();
 
+    private void OnSearchByNameClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SymbolsViewModel symbols)
+            symbols.IsDrawing = false;
+        StartSearch();
+    }
+
     private void OnShowsAllClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is SymbolsViewModel symbols)

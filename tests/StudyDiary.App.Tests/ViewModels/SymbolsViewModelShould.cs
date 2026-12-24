@@ -149,6 +149,19 @@ public class SymbolsViewModelShould
     }
 
     [Fact]
+    public void SayHowMuchDrawingKnowsOnceSomethingIsDrawn()
+    {
+        _symbols.IsDrawing = true;
+        Assert.Equal("", _symbols.KnownByDrawing);
+
+        _symbols.AddStroke([new(0.5, 0.2), new(0.5, 0.6)]);
+
+        var all = SymbolGroup.All.Sum(group => group.Symbols.Count);
+        Assert.Equal($"Drawing knows {SymbolDrawings.All.Symbols.Count()} of the {all} symbols.", _symbols.KnownByDrawing);
+        Assert.True(SymbolDrawings.All.Symbols.Count() < all);
+    }
+
+    [Fact]
     public void LookAgainWhenAStrokeIsUndone()
     {
         _symbols.IsDrawing = true;

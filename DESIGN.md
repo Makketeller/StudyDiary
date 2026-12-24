@@ -1091,7 +1091,8 @@ same one again takes the block away. Its key does what fits the text without ask
   too: arrows, states, bonds, constants and units. Drawn structures are not (§11).
 - **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the eight
   that look most like the drawing, and a click writes one. Single symbols only, never a whole equation:
-  that needs a large model, and a small one gives wrong code with confidence.
+  that needs a large model, and a small one gives wrong code with confidence. Under the eight stands how
+  many of the symbols drawing knows, with a way back to the search, which knows them all.
 - **A drawing is compared with example drawings,** and nothing learns from it, keeps it or sends it. The
   examples come from Detexify and Hand TeX under the Open Database License, so they are a file of their
   own with that licence, and not part of what the GPL covers.

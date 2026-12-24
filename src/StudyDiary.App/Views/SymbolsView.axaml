@@ -82,6 +82,13 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <!-- All of it can be clicked: the words alone are a small target. -->
+                    <Button Classes="quiet" Click="OnSearchByNameClick" Focusable="False" IsVisible="{Binding HasStrokes}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4" Margin="12,-16,12,8">
+                        <TextBlock Classes="muted" FontSize="13" FontWeight="Normal" TextWrapping="Wrap"><Run Text="Not here? " /><Run
+                            Text="{Binding KnownByDrawing, Mode=OneWay}" /><Run Text=" " /><Run Classes="link" Text="Search by name" /><Run
+                            Text=" for the rest." /></TextBlock>
+                    </Button>
                     <Button Content="{Binding ShowsAllText}" Click="OnShowsAllClick" Focusable="False"
                             IsVisible="{Binding ShowsMoreButton}" HorizontalAlignment="Stretch" Margin="16,0,16,16" />
                 </StackPanel>

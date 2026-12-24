@@ -129,11 +129,19 @@ public sealed class SymbolsViewModel : ViewModelBase
 
             Look();
             OnPropertyChanged(nameof(HasStrokes));
+            OnPropertyChanged(nameof(KnownByDrawing));
             OnPropertyChanged(nameof(ShowsMoreButton));
         }
     }
 
     public bool HasStrokes => Strokes.Count > 0;
+
+    /// <summary>
+    /// How much of the panel can be drawn, for when the right symbol is not
+    /// among the closest. Empty until then: counting has to read the examples.
+    /// </summary>
+    public string KnownByDrawing => !HasStrokes ? ""
+        : $"Drawing knows {SymbolDrawings.All.Symbols.Count()} of the {EverySymbol.Count} symbols.";
 
     /// <summary>Nothing to offer more of while something is looked for.</summary>
     public bool ShowsMoreButton => !IsSearching && !HasStrokes;
