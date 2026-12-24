@@ -27,12 +27,19 @@
   </ItemGroup>
 
   <!-- What draws molecules, for the system the app is built for, or else for this one. The package has
-       three more libraries, for pictures, InChI and databases, which the app has no use for. -->
+       three more libraries, for pictures, InChI and databases, which the app has no use for.
+       The file is named in full, because then the build fails when it is not there. With a * it goes on
+       without it, which is what happens when the same command has just downloaded the package. -->
+  <PropertyGroup>
+    <IndigoSystem>$(RuntimeIdentifier)</IndigoSystem>
+    <IndigoSystem Condition="'$(IndigoSystem)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</IndigoSystem>
+    <IndigoFile>libindigo.so</IndigoFile>
+    <IndigoFile Condition="$(IndigoSystem.StartsWith('win'))">indigo.dll</IndigoFile>
+    <IndigoFile Condition="$(IndigoSystem.StartsWith('osx'))">libindigo.dylib</IndigoFile>
+  </PropertyGroup>
   <ItemGroup>
-    <None Include="$(PkgIndigo_Net)/runtimes/$(RuntimeIdentifier)/native/*indigo.*" Condition="'$(RuntimeIdentifier)' != ''"
-          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="$(PkgIndigo_Net)/runtimes/$(NETCoreSdkPortableRuntimeIdentifier)/native/*indigo.*" Condition="'$(RuntimeIdentifier)' == ''"
-          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgIndigo_Net)/runtimes/$(IndigoSystem)/native/$(IndigoFile)"
+          Link="$(IndigoFile)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The logo, made from packaging/fledge.svg. -->
