@@ -1033,6 +1033,12 @@ of it is tested without a window. `HidingCanvas` turns pixels into percent and d
 reader both hold one as `Hiding`, from the writing base. `CoveredPicture` puts the covers on in review.
 Which are lifted is the view's alone, since nothing is decided by it.
 
+**The text box shows an image as a tag, and its text never changes.** `WritingBox` is Avalonia's text box
+with a presenter of its own, which hands the layout one drawn piece as long as the image's markdown. So
+copying, undo and the preview work as if it were not there. `ImagePlace.Outside` keeps the cursor and the
+selection from ending inside one, and is tested without a window. A text without images is laid out by
+Avalonia alone. The box's template is a copy of the theme's, to be compared with it when Avalonia is updated.
+
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
 and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
 is only text.

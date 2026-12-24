@@ -1077,6 +1077,9 @@ same one again takes the block away. Its key does what fits the text without ask
 ### Images (DECIDED)
 
 - **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **While writing, an image is a small tag with its name,** and how many of its parts are hidden, never the
+  line of markdown it is saved as. In the text it is one thing: the cursor steps over it, and deleting
+  takes all of it.
 - **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
   both sides of it end up above and below.
 - **A photo is shown the way the camera was held.**
