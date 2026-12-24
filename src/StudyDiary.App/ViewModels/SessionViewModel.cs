@@ -209,7 +209,6 @@ public abstract class SessionViewModel : ViewModelBase
         {
             SetField(ref _canKeepGoing, value);
             OnPropertyChanged(nameof(EndHeading));
-            OnPropertyChanged(nameof(EndPose));
             OnPropertyChanged(nameof(EndText));
             OnPropertyChanged(nameof(OffersPractice));
         }
@@ -332,6 +331,7 @@ public abstract class SessionViewModel : ViewModelBase
         {
             SetField(ref _latestAnswer, value);
             OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(EndPose));
         }
     }
 

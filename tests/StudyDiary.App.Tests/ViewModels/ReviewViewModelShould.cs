@@ -46,13 +46,17 @@ public class ReviewViewModelShould
     public async Task EndWithTheSameBirdWhateverTheAnswersWere(ReviewOutcome outcome)
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(3)));
-        var announced = new List<string?>();
-        review.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        // What the page has been told, which can be older than what is so.
+        var onThePage = review.EndPose;
+        review.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ReviewViewModel.EndPose))
+                onThePage = review.EndPose;
+        };
 
         await AnswerTheWholeSession(review, outcome);
 
-        Assert.Equal(PuffPose.TakingOff, review.EndPose);
-        Assert.Contains(nameof(ReviewViewModel.EndPose), announced);
+        Assert.Equal(PuffPose.TakingOff, onThePage);
     }
 
     [Fact]
