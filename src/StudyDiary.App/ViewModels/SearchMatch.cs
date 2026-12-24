@@ -21,6 +21,9 @@ public enum Nearness
 
     /// <summary>A word spelled almost like it.</summary>
     CloseSpelling,
+
+    /// <summary>A word that begins almost like it: "topological" for "topolgic".</summary>
+    CloseBeginning,
 }
 
 /// <summary>One place where a word was found.</summary>

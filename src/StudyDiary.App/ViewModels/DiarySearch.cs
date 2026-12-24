@@ -53,6 +53,15 @@ internal sealed record DiarySearch(
         SearchWords words, IEnumerable<SearchedEntry> entries, IEnumerable<SearchedPaper> papers,
         IEnumerable<SearchedPost> posts, CancellationToken cancel = default)
     {
+        var (allEntries, allPapers, allPosts) = (entries.ToList(), papers.ToList(), posts.ToList());
+        var found = FindOnce(words, allEntries, allPapers, allPosts, cancel);
+        return found.HasFound ? found : FindOnce(words.AsUnfinished(), allEntries, allPapers, allPosts, cancel);
+    }
+
+    private static DiarySearch FindOnce(
+        SearchWords words, IEnumerable<SearchedEntry> entries, IEnumerable<SearchedPaper> papers,
+        IEnumerable<SearchedPost> posts, CancellationToken cancel)
+    {
         return new(
             [.. Found(entries, entry => words.Find([entry.Title, entry.Body], entry.Tags) is { } match
                     ? new FoundEntry(entry, match) : null)
@@ -89,7 +98,7 @@ internal sealed record DiarySearch(
             return null;
 
         // Beside pages with the word itself, those with one like it are noise.
-        var nearest = pages.Select(page => page.Match.Nearness).Append(itself?.Nearness ?? Nearness.CloseSpelling).Min();
+        var nearest = pages.Select(page => page.Match.Nearness).Append(itself?.Nearness ?? pages[0].Match.Nearness).Min();
         return new(
             paper,
             itself?.Nearness == nearest ? itself : null,
