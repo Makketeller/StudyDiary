@@ -114,7 +114,7 @@ public sealed class DailyLogViewModel : ViewModelBase
 
     /// <summary>
     /// Puts posts that came from elsewhere in the list. The day on the page
-    /// stays there.
+    /// stays there, and so does the text being read.
     /// </summary>
     internal void Show(IReadOnlyList<DayLog> posts)
     {
@@ -122,10 +122,18 @@ public sealed class DailyLogViewModel : ViewModelBase
             return;
 
         _posts.AddRange(posts);
-        ShowDays(select: _selected ?? posts[^1].CreatedOn);
+        ListDays(select: _selected ?? posts[^1].CreatedOn);
+        Reading?.NoticeNewPosts();
     }
 
     private void ShowDays(DateOnly? select)
+    {
+        ListDays(select);
+        // It holds the posts as they were.
+        Reading = null;
+    }
+
+    private void ListDays(DateOnly? select)
     {
         var rows = ImmutableArray.CreateBuilder<LogDayRow>();
         foreach (var posts in _posts.GroupBy(post => post.CreatedOn).OrderByDescending(day => day.Key))
@@ -143,8 +151,6 @@ public sealed class DailyLogViewModel : ViewModelBase
         // is set after them.
         Days = rows.ToImmutable();
         _selected = select;
-        // It holds the posts as they were.
-        Reading = null;
         AnnounceThePage();
     }
 

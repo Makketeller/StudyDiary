@@ -223,6 +223,32 @@ public class LogReadingViewModelShould
 
     // An image drawn again loses the reader's place.
     [Fact]
+    public async Task ShowACapturedPostAndStayOpen()
+    {
+        var log = await ALogReadFrom(daysAgo: 3, APost("Older", 3), APost("Morning", 0, hour: 8));
+        var reading = log.Reading;
+
+        log.Show([APost("Captured", 0, hour: 11)]);
+
+        Assert.Same(reading, log.Reading);
+        Assert.Equal(["Older", "Morning", "Captured"], BodiesIn(log));
+        Assert.True(log.Reading!.IsAtTheEnd);
+    }
+
+    [Fact]
+    public async Task ReadOnToADayThatACapturedPostBegan()
+    {
+        var log = await ALogReadFrom(daysAgo: 3, APost("Older", 3));
+
+        log.Show([APost("Captured", 0)]);
+        Assert.False(log.Reading!.IsAtTheEnd);
+        log.Reading.ReadOn();
+
+        Assert.Equal(["Older", "Captured"], BodiesIn(log));
+        Assert.True(log.Reading.IsAtTheEnd);
+    }
+
+    [Fact]
     public async Task KeepTheRowsOfEntriesThatDidNotChange()
     {
         var diary = await ADiaryOnItsLog(new InMemoryEntryStore(

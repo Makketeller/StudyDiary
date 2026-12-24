@@ -108,7 +108,7 @@ public sealed class LogReadingViewModel : ViewModelBase
         {
             var day = new LogReadingDay(
                 row.Day,
-                [.. _log.PostsOf(row.Day).Select(post => new LogPostText(post))],
+                PostsOf(row.Day),
                 open: () => _openDay(row.Day));
             FillEntries(day);
             Days.Add(day);
@@ -116,6 +116,9 @@ public sealed class LogReadingViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(IsAtTheEnd));
     }
+
+    private ImmutableArray<LogPostText> PostsOf(DateOnly day) =>
+        [.. _log.PostsOf(day).Select(post => new LogPostText(post))];
 
     private void FillEntries(LogReadingDay day) => day.Entries =
         [.. _entries
@@ -130,5 +133,18 @@ public sealed class LogReadingViewModel : ViewModelBase
     {
         foreach (var day in Days)
             FillEntries(day);
+    }
+
+    /// <summary>
+    /// Brings the text up to date once posts have come from elsewhere. A day
+    /// newer than those here is read on to, like any other.
+    /// </summary>
+    internal void NoticeNewPosts()
+    {
+        // The others keep what is drawn, so the place on the page stays.
+        foreach (var day in Days.Where(day => day.Posts.Length != _log.PostsOf(day.Day).Count))
+            day.Posts = PostsOf(day.Day);
+
+        OnPropertyChanged(nameof(IsAtTheEnd));
     }
 }

@@ -1077,8 +1077,9 @@ what tells the sheet to show a day in place of a title and tags.
 **Reading back is a view model over the log's list and page,** `LogReadingViewModel`, held as `Reading`. It is
 handed no store, so it cannot save. It adds a week's worth of written days at a time, and the view asks
 for more before the end is in sight. Days are only ever added at the end, since text put in above
-would move what is being read; beginning earlier starts the text anew. It is gone when a post comes,
-changes or goes, because its days hold the posts as they were.
+would move what is being read; beginning earlier starts the text anew. It is gone when a post is
+written, changed or deleted in the diary, because its days hold the posts as they were. A post from quick
+capture is put in instead: the text is still on screen then, and someone is reading it.
 
 **Papers are a third place beside the navigation,** and `DiaryViewModel` holds which one shows as a single
 private value, so no two can. `PapersViewModel` is built like the daily log's. It reaches the diary

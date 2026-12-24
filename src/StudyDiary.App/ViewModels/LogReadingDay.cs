@@ -17,12 +17,13 @@ namespace StudyDiary.App.ViewModels;
 public sealed class LogReadingDay : ViewModelBase
 {
     private readonly Action _open;
+    private ImmutableArray<LogPostText> _posts;
     private ImmutableArray<UnfoldingEntryRow> _entries = [];
 
     internal LogReadingDay(DateOnly day, ImmutableArray<LogPostText> posts, Action open)
     {
         Day = day;
-        Posts = posts;
+        _posts = posts;
         _open = open;
     }
 
@@ -31,7 +32,15 @@ public sealed class LogReadingDay : ViewModelBase
     /// <summary>Such as "Tuesday 22 December 2026".</summary>
     public string Heading => TimeText.Day(Day);
 
-    public ImmutableArray<LogPostText> Posts { get; }
+    public ImmutableArray<LogPostText> Posts
+    {
+        get => _posts;
+        internal set
+        {
+            _posts = value;
+            OnPropertyChanged(nameof(Posts));
+        }
+    }
 
     /// <summary>
     /// What was written in the diary that day. A line that is unfolded stays so
