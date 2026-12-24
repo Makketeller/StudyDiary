@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="unseen-drawings.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\StudyDiary.App\Look.axaml" Link="Look.axaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
