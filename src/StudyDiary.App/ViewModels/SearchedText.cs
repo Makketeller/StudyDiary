@@ -75,11 +75,14 @@ public sealed class SearchedText
 
     // "é" comes apart into "e" and its accent, and the micro sign into the
     // Greek letter it looks like. What comes apart into several letters stays.
+    // On Linux a library of the system's does this; a letter it gives nothing for
+    // stays too.
     private static char WithoutAccent(char letter)
     {
         var parts = letter.ToString().Normalize(NormalizationForm.FormKD);
-        return parts.Skip(1).All(part => CharUnicodeInfo.GetUnicodeCategory(part) == UnicodeCategory.NonSpacingMark)
-            ? parts[0]
+        return parts is [var plain, .. var marks]
+            && marks.All(mark => CharUnicodeInfo.GetUnicodeCategory(mark) == UnicodeCategory.NonSpacingMark)
+            ? plain
             : letter;
     }
 }
