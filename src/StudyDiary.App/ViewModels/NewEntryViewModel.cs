@@ -22,29 +22,37 @@ public sealed class NewEntryViewModel : WritingViewModel
     private readonly TimeProvider _clock;
     private readonly Action<Entry> _added;
     private readonly Action _closed;
+    private readonly string _startingTitle;
 
     internal NewEntryViewModel(
-        IEntryStore store, IFilePicker files, TimeProvider clock, SymbolsViewModel symbols,
-        Action<Entry> added, Action closed)
-        : base(store.Attachments, files, title: "", body: "", tags: "", symbols)
+        IEntryStore store, IFilePicker files, TimeProvider clock, SourcePickerViewModel source,
+        SymbolsViewModel symbols, Action<Entry> added, Action closed, string title = "")
+        : base(store.Attachments, files, title, body: "", tags: "", source, symbols)
     {
         _store = store;
         _clock = clock;
         _added = added;
         _closed = closed;
+        _startingTitle = title;
     }
+
+    /// <summary>True when something was typed that is not saved.</summary>
+    internal bool HasWords =>
+        !Entry.IsBlank(Title == _startingTitle ? "" : Title, Body) || !string.IsNullOrWhiteSpace(Tags);
 
     public override async Task SaveAsync()
     {
         var now = _clock.GetLocalNow();
         var entry = Entry.Create(Title, Body, DateOnly.FromDateTime(now.DateTime), now);
         entry.SetTags(TagText.Read(Tags));
+        entry.SetSource(Source.Read());
 
         // Emptied and closed before the save, so the button disables at once
         // and a double click cannot add the same entry twice.
         Title = "";
         Body = "";
         Tags = "";
+        Source.Clear();
         Close();
 
         await _store.AddAsync(entry);

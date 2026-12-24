@@ -175,15 +175,6 @@ public sealed class EntryText : Decorator
         return new Border { Classes = { "code" }, Child = Sideways(text) };
     }
 
-    private static string? ClassFor(CodeKind kind) => kind switch
-    {
-        CodeKind.Keyword => "codeKeyword",
-        CodeKind.Text => "codeText",
-        CodeKind.Number => "codeNumber",
-        CodeKind.Comment => "codeComment",
-        _ => null,
-    };
-
     // One that is wrong is shown as it was typed, and why.
     private static Control FormulaOnItsOwn(FormulaPart part)
     {
@@ -208,5 +199,14 @@ public sealed class EntryText : Decorator
         HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
         VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
         Content = content,
+    };
+
+    private static string? ClassFor(CodeKind kind) => kind switch
+    {
+        CodeKind.Keyword => "codeKeyword",
+        CodeKind.Text => "codeText",
+        CodeKind.Number => "codeNumber",
+        CodeKind.Comment => "codeComment",
+        _ => null,
     };
 }

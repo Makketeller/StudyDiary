@@ -8,6 +8,7 @@
 
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.App.Tests;
 
@@ -16,10 +17,12 @@ namespace StudyDiary.App.Tests;
 /// (ARCHITECTURE). Logs each saving call, so a test can check the order.
 /// </summary>
 internal sealed class InMemoryEntryStore(
-    IEnumerable<Entry> entries, IEnumerable<DayLog>? log = null) : IDiaryStore
+    IEnumerable<Entry> entries, IEnumerable<DayLog>? log = null, IEnumerable<Paper>? papers = null)
+    : IDiaryStore
 {
     private readonly List<Entry> _entries = [.. entries];
     private readonly List<DayLog> _log = [.. log ?? []];
+    private readonly List<Paper> _papers = [.. papers ?? []];
     private readonly Dictionary<Guid, List<ReviewRecord>> _history = new();
 
     /// <summary>The saving calls made so far, in order.</summary>
@@ -127,6 +130,45 @@ internal sealed class InMemoryEntryStore(
             throw new KeyNotFoundException($"Log post {id} is not held.");
 
         Calls.Add(nameof(DeleteDayLogAsync));
+        return Task.CompletedTask;
+    }
+
+    public FakePaperFiles PaperFiles { get; } = new();
+
+    IPaperFiles IPaperStore.PaperFiles => PaperFiles;
+
+    public Task<IReadOnlyList<Paper>> GetPapersAsync() =>
+        Task.FromResult<IReadOnlyList<Paper>>([.. _papers]);
+
+    public Task AddPaperAsync(Paper paper)
+    {
+        if (_papers.Exists(held => held.Id == paper.Id))
+            throw new InvalidOperationException($"Paper {paper.Id} is already held.");
+
+        _papers.Add(paper);
+        Calls.Add(nameof(AddPaperAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task UpdatePaperAsync(Paper paper)
+    {
+        var index = _papers.FindIndex(held => held.Id == paper.Id);
+        if (index < 0)
+            throw new KeyNotFoundException($"Paper {paper.Id} is not held.");
+
+        _papers[index] = paper;
+        Calls.Add(nameof(UpdatePaperAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task DeletePaperAsync(Guid id, IReadOnlyList<Entry> writtenFromIt)
+    {
+        if (_papers.RemoveAll(held => held.Id == id) == 0)
+            throw new KeyNotFoundException($"Paper {id} is not held.");
+
+        foreach (var entry in writtenFromIt)
+            _entries[_entries.FindIndex(held => held.Id == entry.Id)] = entry;
+        Calls.Add(nameof(DeletePaperAsync));
         return Task.CompletedTask;
     }
 }

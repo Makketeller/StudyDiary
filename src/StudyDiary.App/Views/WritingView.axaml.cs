@@ -25,13 +25,13 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    private static readonly KeyGesture SymbolsKey = new(Key.M, KeyModifiers.Control);
+
     // An image on the clipboard has no name of its own.
     private const string PastedImageLabel = "Pasted image";
 
-    private static readonly KeyGesture SymbolsKey = new(Key.M, KeyModifiers.Control);
-
-    private bool _isPastingText;
     private bool _isPreviewWaiting;
+    private bool _isPastingText;
 
     // The one of the two boxes written in last: the buttons write there.
     // Searching for a symbol takes the focus from it, but not its cursor.
@@ -89,13 +89,17 @@ public partial class WritingView : UserControl
         };
     }
 
-    // The row over the text keeps room for a question and tags. A log post has
-    // only its day there.
+    // The row over the text keeps room for a question, tags and a source, where
+    // there is one to choose. A log post has only its day there.
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is WritingViewModel { LogDay: not null })
-            Boxes.RowDefinitions[0].MinHeight = 0;
+        Boxes.RowDefinitions[0].MinHeight = DataContext switch
+        {
+            WritingViewModel { LogDay: not null } => 0,
+            WritingViewModel { Source.HasChoices: true } => 150,
+            _ => 100,
+        };
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -160,8 +164,6 @@ public partial class WritingView : UserControl
         symbols.IsOpen = true;
         SymbolPanel.StartSearch();
     }
-
-    // The preview
 
     // Typing goes before drawing: the preview waits until no key does, and is
     // then drawn once for all of them.

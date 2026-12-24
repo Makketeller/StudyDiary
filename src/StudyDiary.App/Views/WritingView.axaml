@@ -67,11 +67,13 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" MinHeight="84" />
                     </Grid.RowDefinitions>
-                    <!-- A log post has its day here, and no question or tags. -->
+                    <!-- A log post has its day here, and no question, tags or source. -->
                     <TextBlock Text="{Binding LogDay}" Classes="heading" Margin="28,20,28,4"
                                IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <DockPanel Margin="28,20,28,8" IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}"
                                TabIndex="1" KeyboardNavigation.TabNavigation="Local">
+                        <views:SourcePickerView DockPanel.Dock="Bottom" DataContext="{Binding Source}" IsVisible="{Binding HasChoices}"
+                                                Margin="0,12,0,0" TabIndex="3" KeyboardNavigation.TabNavigation="Local" />
                         <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
                                  MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
                         <!-- So that nobody takes the tags for the question. -->
@@ -92,9 +94,9 @@
                     <ScrollViewer x:Name="Preview">
                         <!-- As on the diary's page. -->
                         <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                            <views:EntryText x:Name="PreviewTitle" Attachments="{Binding Attachments}" Look="title"
+                            <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewTitle" Look="title"
                                              IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            <views:EntryText x:Name="PreviewText" Attachments="{Binding Attachments}" />
+                            <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewText" />
                         </StackPanel>
                     </ScrollViewer>
                 </Panel>

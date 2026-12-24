@@ -12,7 +12,7 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Editing one entry's words and tags (DESIGN §2, §10). Made by the diary,
+/// Editing one entry's words, tags and source (DESIGN §2, §10). Made by the diary,
 /// which learns through <c>finished</c> that the edit is over, saved or not.
 /// </summary>
 public sealed class EditViewModel : WritingViewModel
@@ -23,9 +23,10 @@ public sealed class EditViewModel : WritingViewModel
     private readonly Action _finished;
 
     internal EditViewModel(
-        Entry entry, IEntryStore store, IFilePicker files, TimeProvider clock, SymbolsViewModel symbols,
-        Action finished)
-        : base(store.Attachments, files, entry.Title, entry.Body, TagText.Write(entry.Tags), symbols)
+        Entry entry, IEntryStore store, IFilePicker files, TimeProvider clock,
+        SourcePickerViewModel source, SymbolsViewModel symbols, Action finished)
+        : base(
+            store.Attachments, files, entry.Title, entry.Body, TagText.Write(entry.Tags), source, symbols)
     {
         _entry = entry;
         _store = store;
@@ -40,9 +41,11 @@ public sealed class EditViewModel : WritingViewModel
         // Compared as text, since tags compare without capitals and a
         // change of capitals is still a change.
         var tagsChanged = TagText.Write(tags) != TagText.Write(_entry.Tags);
+        var source = Source.Read();
+        var sourceChanged = source != _entry.Source;
 
         // Nothing changed, so nothing is written.
-        if (!wordsChanged && !tagsChanged)
+        if (!wordsChanged && !tagsChanged && !sourceChanged)
         {
             _finished();
             return;
@@ -54,6 +57,9 @@ public sealed class EditViewModel : WritingViewModel
 
         if (tagsChanged)
             _entry.SetTags(tags);
+
+        if (sourceChanged)
+            _entry.SetSource(source);
 
         // Closed before the save, like adding and deleting: a double click
         // finds nothing left to save.

@@ -145,7 +145,8 @@ public class DayLogStoreShould : IDisposable
         Assert.Equal(
             new OutsideChange(
                 Entries: new(Gone: 0, Added: 0, Changed: 0),
-                DayLogs: new(Gone: 1, Added: 0, Changed: 1)),
+                DayLogs: new(Gone: 1, Added: 0, Changed: 1),
+                Papers: new(Gone: 0, Added: 0, Changed: 0)),
             (await _profile.OpenAsync()).Change);
     }
 

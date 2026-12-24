@@ -105,7 +105,8 @@ public class JsonEntryStoreRecoveryShould : IDisposable
         Assert.Equal(
             new OutsideChange(
                 Entries: new(Gone: 2, Added: 1, Changed: 1),
-                DayLogs: new(Gone: 0, Added: 0, Changed: 0)),
+                DayLogs: new(Gone: 0, Added: 0, Changed: 0),
+                Papers: new(Gone: 0, Added: 0, Changed: 0)),
             (await _profile.OpenAsync()).Change);
     }
 

@@ -241,6 +241,12 @@ public class MarkdownReaderShould
         Assert.Equal("x\n+ y", Assert.Single(lines[1]).Latex);
     }
 
+    [Theory]
+    [InlineData("# On $E$\nmore", "On $E$")]
+    [InlineData("---", "---")]
+    public void GiveTheFirstLineInPlainWords(string text, string line) =>
+        Assert.Equal(line, MarkdownReader.PlainFirstLine(text));
+
     private static string TextOf(ImmutableArray<TextPiece> line) => string.Concat(line.Select(piece => piece.Text));
 
     // What the preview keeps while something else is being typed.
@@ -254,8 +260,6 @@ public class MarkdownReaderShould
     [InlineData("$$x$$", "$$y$$")]
     [InlineData("```\na\n```", "```\nb\n```")]
     [InlineData("```\na\n```", "```python\na\n```")]
-    [InlineData("![p](a3f2c9d1b07e.png)", "![q](a3f2c9d1b07e.png)")]
-    [InlineData("![p](a3f2c9d1b07e.png)", "![p](b4f2c9d1b07e.png)")]
     public void KnowWhichPartsSayTheSame(string body, string other)
     {
         var part = Assert.Single(MarkdownReader.Read(body));

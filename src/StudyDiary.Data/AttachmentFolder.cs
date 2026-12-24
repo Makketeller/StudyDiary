@@ -18,41 +18,11 @@ internal sealed class AttachmentFolder(string profileFolder) : IAttachments
 
     private readonly string _folder = Path.Combine(profileFolder, DataLayout.AttachmentsFolderName);
 
-    public async Task<string?> AddAsync(Stream image)
+    public Task<string?> AddAsync(Stream image)
     {
         ArgumentNullException.ThrowIfNull(image);
 
-        var start = new byte[SignatureLength];
-        var length = await image.ReadAtLeastAsync(start, SignatureLength, throwOnEndOfStream: false);
-        if (ExtensionFor(start.AsSpan(0, length)) is not { } extension)
-            return null;
-
-        DiskSteps.CreateFolder(_folder);
-
-        string name;
-        do
-            name = AttachmentName.New(extension);
-        while (File.Exists(Path.Combine(_folder, name)));
-
-        // Under its own name only once it is whole, like everything else.
-        var target = Path.Combine(_folder, name);
-        var temp = target + DataLayout.TempFileSuffix;
-        try
-        {
-            await DiskSteps.WriteAsync(temp, async file =>
-            {
-                await file.WriteAsync(start.AsMemory(0, length));
-                await image.CopyToAsync(file);
-            });
-            await DiskSteps.ReplaceAsync(temp, target);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            DiskSteps.DeleteOutdated(temp);
-            throw;
-        }
-
-        return name;
+        return NewFile.KeepAsync(_folder, image, SignatureLength, start => ExtensionFor(start.Span));
     }
 
     public Stream? Open(string name)

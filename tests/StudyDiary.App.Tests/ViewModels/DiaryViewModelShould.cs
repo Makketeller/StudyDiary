@@ -28,7 +28,7 @@ public class DiaryWindowViewModelShould
         var newest = AnEntry("Newest", new DateTimeOffset(2026, 10, 3, 9, 0, 0, TimeSpan.Zero));
         var keeper = new FakeDiaryKeeper();
         keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
-        keeper.LostEntries.Add(new LostEntryOffer(middle, () => Task.CompletedTask));
+        keeper.LostEntries.Add(new LostEntryOffer(middle, Paper: null, () => Task.CompletedTask));
         var diary = await ADiary(new InMemoryEntryStore([newest, oldest]), keeper);
         await diary.OpenYourDataAsync();
         var yourData = diary.YourData!;

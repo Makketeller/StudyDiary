@@ -12,9 +12,9 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// The writing sheet (DESIGN §10): the words and tags of one entry while they
-/// are being written, a new entry's or an old one's, or the words of one log
-/// post, which has neither title nor tags. It holds its own copies, so nothing
+/// The writing sheet (DESIGN §10): the words, tags and source of one entry
+/// while they are being written, a new entry's or an old one's, or the words of
+/// one log post, which has none of the rest. It holds its own copies, so nothing
 /// is touched until they are saved.
 /// </summary>
 public abstract class WritingViewModel : ViewModelBase
@@ -29,7 +29,7 @@ public abstract class WritingViewModel : ViewModelBase
 
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags,
-        SymbolsViewModel symbols)
+        SourcePickerViewModel source, SymbolsViewModel symbols)
     {
         Attachments = attachments;
         _files = files;
@@ -37,7 +37,11 @@ public abstract class WritingViewModel : ViewModelBase
         _title = title;
         _body = body;
         _tags = tags;
+        Source = source;
     }
+
+    /// <summary>The symbol panel at the side.</summary>
+    public SymbolsViewModel Symbols { get; }
 
     /// <summary>
     /// The day a log post belongs to, over its text, or null for an entry.
@@ -46,9 +50,6 @@ public abstract class WritingViewModel : ViewModelBase
 
     /// <summary>What the empty text box says.</summary>
     public string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
-
-    /// <summary>The symbol panel at the side.</summary>
-    public SymbolsViewModel Symbols { get; }
 
     public string Title
     {
@@ -77,6 +78,9 @@ public abstract class WritingViewModel : ViewModelBase
         set => SetField(ref _tags, value);
     }
 
+    /// <summary>The paper it came from, if any.</summary>
+    public SourcePickerViewModel Source { get; }
+
     /// <summary>
     /// False while images are being added, too: what stands for them in the
     /// body would come after the entry is saved.
@@ -86,7 +90,7 @@ public abstract class WritingViewModel : ViewModelBase
     // Images. Each is kept as a file at once, and the body gets a line that
     // names it. The view knows where the cursor is, so it is given the line.
 
-    /// <summary>Where the preview finds the images.</summary>
+    /// <summary>Where they are, for the preview.</summary>
     public IAttachments Attachments { get; }
 
     /// <summary>Why an image could not be added, or null.</summary>

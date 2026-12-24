@@ -28,7 +28,7 @@ nothing is lost in a pile, and nothing is thrown in your face either.
 ## Your data, for years
 
 Your diary is a folder on your computer: a pair of plain JSON files, readable in any text editor,
-with your images beside them as ordinary image files. There is no account, nothing to sign into, and nothing in the app's own code connects to a
+with your images and papers beside them as ordinary image files and PDFs. There is no account, nothing to sign into, and nothing in the app's own code connects to a
 network.
 
 Every save is written to the side, read back and checked, and only then swapped in, so a crash

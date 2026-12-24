@@ -59,7 +59,11 @@ public sealed record BackupFile : DiaryCopy
     /// Writes the profile's folder to a new backup, checks it as a profile is
     /// checked when it opens, and only then gives it its name.
     /// </summary>
-    internal static async Task WriteAsync(string file, string profileFolder, TimeProvider clock)
+    /// <param name="withPapers">
+    /// False for one that has the papers beside it (DESIGN §7).
+    /// </param>
+    internal static async Task WriteAsync(
+        string file, string profileFolder, TimeProvider clock, bool withPapers = true)
     {
         // Each backup there would hold every one before it, and all of them
         // would be lost together with the diary.
@@ -84,12 +88,13 @@ public sealed record BackupFile : DiaryCopy
                 "The diary's files were changed outside StudyDiary and can't be read.", e);
         }
 
-        await WriteUncheckedAsync(file, profileFolder, clock, checkAgainst: files);
+        await WriteUncheckedAsync(file, profileFolder, clock, checkAgainst: files, withPapers);
     }
 
     /// <summary>
     /// Keeps what a restore is about to replace. Not checked, because it may
-    /// be a damaged diary, and it is kept all the same.
+    /// be a damaged diary, and it is kept all the same. Without the papers: a
+    /// restore deletes none (DESIGN §7).
     /// </summary>
     internal static async Task KeepBeforeRestoreAsync(string profileFolder, TimeProvider clock)
     {
@@ -98,14 +103,14 @@ public sealed record BackupFile : DiaryCopy
 
         var name = DataLayout.NextName(folder, DataLayout.BackupFileSuffix, clock);
         await WriteUncheckedAsync(
-            Path.Combine(folder, name), profileFolder, clock, checkAgainst: null);
+            Path.Combine(folder, name), profileFolder, clock, checkAgainst: null, withPapers: false);
     }
 
     internal override Task<ProfileFiles> ReadFilesAsync() => ReadFilesAsync(FilePath);
 
     /// <summary>
     /// Adds the backup's other files to the profile: <c>attachments/</c>,
-    /// <c>damaged/</c> and <c>pre-upgrade/</c> today. One already there is left
+    /// <c>papers/</c>, <c>damaged/</c> and <c>pre-upgrade/</c> today. One already there is left
     /// as it is: these folders only ever grow (DESIGN §7).
     /// </summary>
     /// <param name="isWanted">
@@ -173,19 +178,19 @@ public sealed record BackupFile : DiaryCopy
             : null;
 
     private static async Task WriteUncheckedAsync(
-        string file, string profileFolder, TimeProvider clock, ProfileFiles? checkAgainst)
+        string file, string profileFolder, TimeProvider clock, ProfileFiles? checkAgainst, bool withPapers)
     {
         // In the same folder, so the rename stays on one disk (ARCHITECTURE).
         var temp = Path.Combine(Path.GetDirectoryName(file)!, UnfinishedFileName);
 
         try
         {
-            await DiskSteps.WriteAsync(temp, stream => FillAsync(stream, profileFolder, clock));
+            await DiskSteps.WriteAsync(temp, stream => FillAsync(stream, profileFolder, clock, withPapers));
 
             if (checkAgainst is not null)
             {
                 await RequireSameFilesAsync(temp, checkAgainst);
-                await RequireSameAttachmentsAsync(temp, profileFolder);
+                await RequireSameOtherFilesAsync(temp, profileFolder);
             }
 
             await DiskSteps.ReplaceAsync(temp, file);
@@ -198,7 +203,8 @@ public sealed record BackupFile : DiaryCopy
         }
     }
 
-    private static async Task FillAsync(Stream stream, string profileFolder, TimeProvider clock)
+    private static async Task FillAsync(
+        Stream stream, string profileFolder, TimeProvider clock, bool withPapers)
     {
         await using var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true);
         var prefix = $"{DataLayout.ProfilesFolderName}/{Path.GetFileName(profileFolder)}/";
@@ -209,11 +215,11 @@ public sealed record BackupFile : DiaryCopy
         {
             var relative = Path.GetRelativePath(profileFolder, path)
                 .Replace(Path.DirectorySeparatorChar, Separator);
-            if (!BelongsInABackup(relative))
+            if (!BelongsInABackup(relative) || (!withPapers && IsIn(DataLayout.PapersFolderName, relative)))
                 continue;
 
-            // Images are compressed already, and trying again takes long.
-            var entry = zip.CreateEntry(prefix + relative, IsAttachment(relative)
+            // Images and papers are compressed already, and trying again takes long.
+            var entry = zip.CreateEntry(prefix + relative, IsImageOrPaper(relative)
                 ? CompressionLevel.NoCompression
                 : CompressionLevel.Optimal);
             entry.LastWriteTime = clock.GetLocalNow();
@@ -242,8 +248,8 @@ public sealed record BackupFile : DiaryCopy
         throw new IOException("The backup is not the same as the diary after writing it.");
     }
 
-    // Compared piece by piece: all the images together can be large.
-    private static async Task RequireSameAttachmentsAsync(string file, string profileFolder)
+    // Compared piece by piece: all the images and papers together can be large.
+    private static async Task RequireSameOtherFilesAsync(string file, string profileFolder)
     {
         try
         {
@@ -253,7 +259,7 @@ public sealed record BackupFile : DiaryCopy
             foreach (var entry in zip.Entries)
             {
                 var relative = entry.FullName[prefix.Length..];
-                if (!IsAttachment(relative))
+                if (!IsImageOrPaper(relative))
                     continue;
 
                 await using var written = await entry.OpenAsync();
@@ -268,7 +274,7 @@ public sealed record BackupFile : DiaryCopy
         }
     }
 
-    private static async Task<bool> AreSameAsync(Stream one, Stream other)
+    internal static async Task<bool> AreSameAsync(Stream one, Stream other)
     {
         var (first, second) = (new byte[PieceLength], new byte[PieceLength]);
 
@@ -332,13 +338,16 @@ public sealed record BackupFile : DiaryCopy
             $"{Path.GetFileName(file)} is not a StudyDiary backup.",
             path: null, lineNumber: null, bytePositionInLine: null, inner));
 
-    private static bool IsAttachment(string relative) =>
-        relative.StartsWith(DataLayout.AttachmentsFolderName + Separator, StringComparison.Ordinal);
+    private static bool IsImageOrPaper(string relative) =>
+        IsIn(DataLayout.AttachmentsFolderName, relative) || IsIn(DataLayout.PapersFolderName, relative);
+
+    private static bool IsIn(string folder, string relative) =>
+        relative.StartsWith(folder + Separator, StringComparison.Ordinal);
 
     // Everything in the profile's folder, whatever a later version adds,
     // except what DESIGN §7 names.
     private static bool BelongsInABackup(string relative) =>
         relative != DataLayout.LockFileName
-        && !relative.StartsWith(DataLayout.RecoveryFolderName + Separator, StringComparison.Ordinal)
+        && !IsIn(DataLayout.RecoveryFolderName, relative)
         && !relative.EndsWith(DataLayout.TempFileSuffix, StringComparison.Ordinal);
 }

@@ -32,9 +32,10 @@ public sealed class PracticeViewModel : SessionViewModel
         TimeProvider clock,
         Random random,
         Func<DateOnly, IReadOnlyList<DayLog>> logOf,
+        ISources sources,
         Action<Entry> tagged,
         Action finished)
-        : base(store, clock, logOf, tagged, finished)
+        : base(store, clock, logOf, sources, tagged, finished)
     {
         _entries = entries;
         _order = order;

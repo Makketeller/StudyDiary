@@ -22,10 +22,18 @@ public interface IFilePicker
     /// <summary>The images chosen, or none when cancelled.</summary>
     Task<IReadOnlyList<NewImage>> ChooseImagesAsync();
 
+    Task<PickedPdf?> ChoosePdfAsync();
+
     Task<string?> ChooseWhereToSaveBackupAsync(string suggestedName);
 
     /// <summary>
     /// Opens a folder in the system's file manager. False when it would not.
     /// </summary>
     Task<bool> OpenFolderAsync(string folder);
+
+    /// <summary>
+    /// Opens a file in the system's own program for it. False when it would
+    /// not.
+    /// </summary>
+    Task<bool> OpenFileAsync(string file);
 }

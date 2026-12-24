@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.SourceLine"
+             x:DataType="views:SourceLine"
+             x:Name="Root">
+    <Panel HorizontalAlignment="Left">
+        <!-- Only words where there is nothing to open. -->
+        <DockPanel IsVisible="{Binding !#Root.CanOpen}">
+            <Path DockPanel.Dock="Left" Classes="icon" Data="{StaticResource IconPaper}" Stroke="{DynamicResource Muted}"
+                  VerticalAlignment="Top" Margin="-3,-1,7,-3" />
+            <TextBlock Text="{Binding #Root.Source.Text}" Classes="muted" TextWrapping="Wrap" />
+        </DockPanel>
+        <Button Command="{Binding #Root.Command}" Classes="quiet" Padding="8,4" Margin="-8,0" MinHeight="30"
+                IsVisible="{Binding #Root.CanOpen}">
+            <DockPanel>
+                <Path DockPanel.Dock="Left" Classes="icon" Data="{StaticResource IconPaper}" VerticalAlignment="Top" Margin="-3,-1,7,-3" />
+                <TextBlock Text="{Binding #Root.Source.Text}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Button>
+    </Panel>
+</UserControl>

@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-23 · **Version:** 0.12.0 released · **Tests:** 1572 green · **Repo:** 414 commits, public, GPLv3.
+**Last updated:** 2026-12-23 · **Version:** 0.12.0 released, 0.13.0 built · **Tests:** 1740 green · **Repo:** 473 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the daily log (0.12.0) in ROADMAP.
+- Everything after papers (0.13.0) in ROADMAP.
+- 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 
 ## Known defects in committed code
 
@@ -45,45 +46,42 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
 **A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
 the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
-**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
-as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
-its line as a string.
-
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
+**A deleted paper comes back only with a whole copy,** or with a deleted entry that came from it.
+
+**A paper's title shows its LaTeX where a source is named or chosen,** which takes plain words only.
+
 ## Decided this session
 
-**0.12.0** (2026-12-23) adds the daily log. The rules are in DESIGN §7 and §8, and how it is built is
-in ARCHITECTURE §6:
+**0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
+after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **BibTeX is read by the app,** with no package, and kept as it was pasted.
+- **A deleted paper leaves its name** on what was written from it.
+- **A paper's summary entry names the paper** in its question, since review hides the source.
+- **A PDF changed by another program is copied again** beside the automatic backups.
+- **A click on a source** goes to the paper's page from the diary, and opens the PDF from a review.
+- **Images work in log posts too,** which bringing 0.11.0 and 0.12.0 together made possible.
+
+**0.12.0** (2026-12-23, built ahead of 0.8.0 to 0.11.0 and released after them) adds the daily log. The
+rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
 
 - **A post has no title,** and belongs to the day its sheet was opened.
 - **Only days with something written are listed.**
 - **In review the log is offered with the answer,** when that day has one. L opens it.
 - **The readable export keeps the log apart,** behind its own button.
-
-**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
-ARCHITECTURE §5 and §6:
-
-- **`schemaVersion` goes from 10 to 11,** though no key is new: an older version would back up without the images.
-- **The export copies images beside the text files,** which ROADMAP left open.
-- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
-- **No image is opened larger by clicking it.** Wait for a figure that needs it.
-
-**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
-§10, and how it is built is in ARCHITECTURE §6:
-
-- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
-  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
-- **An unnamed language is never guessed,** and one the app does not know is plain.
-- **The code button opens a list of the languages,** because Markus could not tell that one is written
-  after the ```.
-- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
 
 **0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
 ARCHITECTURE §6:
@@ -103,6 +101,24 @@ in ARCHITECTURE §3 and §6:
   between them can be dragged.
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
 - **In the diary's list a formula is its LaTeX** (until 0.9.0).
+
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **The code button opens a list of the languages,** because Markus could not tell that one is written
+  after the ```.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 7 to 11,** the numbers between being for 0.8.0 to 0.10.0.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
 
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
@@ -184,7 +200,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**0.11.0, images** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on a Windows
+**Try 0.11.0 and release it.** Still to be tried when there is a chance: 0.8.0's formulas on a Windows
 without Visual C++ installed.
 
 Open, not blocking:

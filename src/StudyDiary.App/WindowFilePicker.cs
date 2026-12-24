@@ -32,6 +32,13 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
         AppleUniformTypeIdentifiers = ["public.image"],
     };
 
+    private static readonly FilePickerFileType PdfType = new("PDF")
+    {
+        Patterns = ["*.pdf"],
+        MimeTypes = ["application/pdf"],
+        AppleUniformTypeIdentifiers = ["com.adobe.pdf"],
+    };
+
     /// <summary>A file from a window of the system's, or from its clipboard.</summary>
     public static NewImage ToNewImage(IStorageFile file) => new(file.Name, file.OpenReadAsync);
 
@@ -46,6 +53,19 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
             });
 
         return [.. files.Select(ToNewImage)];
+    }
+
+    public async Task<PickedPdf?> ChoosePdfAsync()
+    {
+        var files = await window.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Choose a PDF",
+                AllowMultiple = false,
+                FileTypeFilter = [PdfType],
+            });
+
+        return files.Count == 0 ? null : new PickedPdf(files[0].Name, files[0].OpenReadAsync);
     }
 
     public async Task<string?> ChooseFolderAsync(string title)
@@ -86,4 +106,7 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
 
     public Task<bool> OpenFolderAsync(string folder) =>
         window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+
+    public Task<bool> OpenFileAsync(string file) =>
+        window.Launcher.LaunchFileInfoAsync(new FileInfo(file));
 }

@@ -501,9 +501,8 @@ A paper becomes something the diary knows about, and an entry can say which one 
   typed by hand is enough.
 - **A source on an entry:** a paper and, if wanted, a page. Set while writing or added later, like a
   tag, and like a tag it is not an edit. In review it appears with the answer.
-- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and the optional
-  question *What did this paper show, and do I believe it?*, which becomes an ordinary entry once it
-  is answered.
+- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and a button for an
+  optional summary entry, which starts with *What did this paper show, and do I believe it?*
 - **Open the PDF** in the system's viewer. The app's own reader is the next release.
 - **Filter by paper,** wherever 0.6.0's filters are.
 
@@ -511,10 +510,9 @@ A paper becomes something the diary knows about, and an entry can say which one 
 with the button holds everything. This is the one part that reopens 0.4.0's machinery, so prove it
 the same way: restore from an automatic backup on a machine that has never had the papers.
 
-**Settle before a byte is written:** the JSON shape of a paper and of a source, in `FORMAT.md` too;
-whether the readable export names an entry's source (it probably should); and what deleting a paper
-does to the entries written from it. The likely answer is that they keep their words and the name of
-the paper, and lose only the link.
+**Settled while building:** the shape of a paper and of a source is in `FORMAT.md`; the readable export
+names an entry's source and copies no PDF; and deleting a paper leaves the entries their words and the
+paper's name, and takes only the link (DESIGN §7 and §9).
 
 *Done when:* add a paper from its PDF and pasted BibTeX, and the title, authors and year are right.
 Write an entry from it with a page number, and it is on the paper's page and has the source in the

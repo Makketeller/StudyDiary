@@ -17,7 +17,7 @@ public class YourDataViewModelShould
 {
     private readonly FakeDiaryKeeper _keeper = new();
     private readonly FakeFilePicker _files = new() { Choice = "/chosen" };
-    private readonly List<Entry> _broughtBack = [];
+    private readonly List<LostEntryOffer> _broughtBack = [];
     private readonly ManualTimeProvider _clock =
         new(new DateTimeOffset(2026, 12, 22, 14, 0, 0, TimeSpan.FromHours(1)));
 
@@ -40,7 +40,7 @@ public class YourDataViewModelShould
     {
         var entry = Entry.Create(
             "Phonons", "", new DateOnly(2026, 12, 1), _clock.GetLocalNow());
-        return new LostEntryOffer(entry, () =>
+        return new LostEntryOffer(entry, Paper: null, () =>
         {
             _keeper.Calls.Add("bring back");
             return Task.CompletedTask;
@@ -167,7 +167,7 @@ public class YourDataViewModelShould
         await yourData.BringBackAsync();
 
         Assert.Equal(["bring back"], _keeper.Calls);
-        Assert.Equal([lost.Entry], _broughtBack);
+        Assert.Equal([lost], _broughtBack);
         Assert.Empty(yourData.LostEntries);
         await Assert.ThrowsAsync<InvalidOperationException>(yourData.BringBackAsync);
     }

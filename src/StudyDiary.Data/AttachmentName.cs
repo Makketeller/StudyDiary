@@ -6,7 +6,6 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using StudyDiary.Domain.Entries;
 
@@ -20,8 +19,6 @@ namespace StudyDiary.Data;
 /// </summary>
 public static partial class AttachmentName
 {
-    private const int RandomBytes = 6;
-
     [GeneratedRegex(@"(?<![0-9A-Za-z])[0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?![0-9A-Za-z])")]
     private static partial Regex Pattern();
 
@@ -45,7 +42,4 @@ public static partial class AttachmentName
 
     /// <summary>The text with only the label left of every image.</summary>
     public static string WithoutReferences(string text) => Reference().Replace(text, "${label}");
-
-    internal static string New(string extension) =>
-        Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(RandomBytes)) + extension;
 }

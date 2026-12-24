@@ -34,7 +34,8 @@ public interface IProfileStore : IDiaryStore
 
     /// <summary>
     /// Holds a lost entry again, with its box and its review history as the
-    /// copy held them, and any of its images that this diary lacks.
+    /// copy held them, and any of its images that this diary lacks, and the
+    /// paper it came from likewise.
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// An entry with this id is already held. Nothing is changed.
@@ -73,8 +74,9 @@ public interface IProfileStore : IDiaryStore
     Task<string> ExportAsync(string chosenFolder, IReadOnlySet<Guid>? only = null);
 
     /// <summary>
-    /// Writes the daily log as a markdown file for each day, into a new folder
-    /// inside <paramref name="chosenFolder"/>. Returns the new folder.
+    /// Writes the daily log as a markdown file for each day, with its images
+    /// beside it, into a new folder inside <paramref name="chosenFolder"/>.
+    /// Returns the new folder.
     /// </summary>
     Task<string> ExportLogAsync(string chosenFolder);
 

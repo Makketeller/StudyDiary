@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.SourcePickerView"
+             x:DataType="vm:SourcePickerViewModel">
+    <DockPanel>
+        <!-- Digits only, and empty for the paper as a whole. -->
+        <NumericUpDown DockPanel.Dock="Right" Value="{Binding Page}" Minimum="1" Maximum="99999" FormatString="0"
+                       ParsingNumberStyle="None" ShowButtonSpinner="False" PlaceholderText="Page" Width="92" Margin="8,0,0,0"
+                       AutomationProperties.Name="Page" IsVisible="{Binding HasSource}" />
+        <ComboBox x:Name="PaperBox" x:FieldModifier="internal" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"
+                  AutomationProperties.Name="Source">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaperChoice">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Name}" MaxWidth="380" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Title}" Classes="muted" MaxWidth="380" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+    </DockPanel>
+</UserControl>

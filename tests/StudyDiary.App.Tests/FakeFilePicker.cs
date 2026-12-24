@@ -29,6 +29,21 @@ internal sealed class FakeFilePicker : IFilePicker
     public Task<IReadOnlyList<NewImage>> ChooseImagesAsync() =>
         Task.FromResult<IReadOnlyList<NewImage>>([.. Images]);
 
+    /// <summary>The PDF the user picks, or null for none.</summary>
+    public PickedPdf? Pdf { get; set; }
+
+    public bool CanOpenFiles { get; set; } = true;
+
+    public string? OpenedFile { get; private set; }
+
+    public Task<PickedPdf?> ChoosePdfAsync() => Task.FromResult(Pdf);
+
+    public Task<bool> OpenFileAsync(string file)
+    {
+        OpenedFile = file;
+        return Task.FromResult(CanOpenFiles);
+    }
+
     public Task<string?> ChooseBackupAsync() => Task.FromResult(Choice);
 
     public Task<string?> ChooseWhereToSaveBackupAsync(string suggestedName)

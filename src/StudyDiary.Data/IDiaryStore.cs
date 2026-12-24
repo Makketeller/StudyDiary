@@ -9,8 +9,8 @@
 namespace StudyDiary.Data;
 
 /// <summary>
-/// Everything written in a diary: its entries and its daily log. The diary's
-/// screen takes this, and hands each part of itself only the half it needs
+/// Everything in a diary: its entries, its daily log and its papers. The
+/// diary's screen takes this, and hands each part of itself only what it needs
 /// (ARCHITECTURE).
 /// </summary>
-public interface IDiaryStore : IEntryStore, IDayLogStore;
+public interface IDiaryStore : IEntryStore, IDayLogStore, IPaperStore;

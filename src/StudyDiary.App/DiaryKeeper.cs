@@ -134,8 +134,9 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
         try
         {
+            var store = await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock);
             await ShowDiaryAsync(
-                await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock), notice: null);
+                store, MissingPdfs.Notice(await store.GetPapersAsync(), store.PaperFiles));
         }
         catch (Exception e) when (OutsideFailure.Is(e) && _store is not null)
         {
@@ -172,7 +173,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
         [.. (await Store.FindLostEntriesAsync(copy))
-            .Select(lost => new LostEntryOffer(lost.Entry, () => Store.BringBackAsync(lost)))];
+            .Select(lost => new LostEntryOffer(lost.Entry, lost.Paper, () => Store.BringBackAsync(lost)))];
 
     public async Task<IReadOnlyList<KeptFolder>> MeasureKeptFoldersAsync() =>
         await Task.Run(() => DiaryCopies.KeptForever(DiaryFolder)
@@ -182,6 +183,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private static string Holds(Archive archive) => archive switch
     {
         Archive.Attachments => "Images, also those of deleted entries",
+        Archive.Papers => "PDFs, also those of deleted papers",
         Archive.Damaged => "Damaged files, as they were found",
         Archive.PreRestore => "Diaries that a restore replaced",
         Archive.PreUpgrade => "The diary as older versions left it",
@@ -247,6 +249,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         [
             .. Differences(change.Entries, "entry", "entries"),
             .. Differences(change.DayLogs, "log post", "log posts"),
+            .. Differences(change.Papers, "paper", "papers"),
         ];
 
         return "Your diary file is not as StudyDiary last saved it: "

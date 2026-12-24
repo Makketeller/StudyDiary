@@ -104,19 +104,25 @@ public static class MarkdownReader
             : parts.OfType<ImagePart>().Select(image => ImmutableArray.Create(new TextPiece(image.Label)));
     }
 
-    private static IEnumerable<TextBlockPart> WithPartsInside(TextBlockPart part) => part switch
-    {
-        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(WithPartsInside),
-        QuotePart quote => quote.Parts.SelectMany(WithPartsInside),
-        _ => [part],
-    };
-
     /// <summary>
     /// The first line of a text, for a list. A text that is only marks, such
     /// as "---", has none and is given as typed.
     /// </summary>
     public static ImmutableArray<TextPiece> FirstLine(string body) =>
         Lines(body).FirstOrDefault([new TextPiece(body.Trim())]);
+
+    /// <summary>
+    /// The same where only plain words fit. A formula is as typed.
+    /// </summary>
+    public static string PlainFirstLine(string body) =>
+        string.Concat(FirstLine(body).Select(piece => piece.Text));
+
+    private static IEnumerable<TextBlockPart> WithPartsInside(TextBlockPart part) => part switch
+    {
+        ListPart list => list.Items.SelectMany(item => item.Parts).SelectMany(WithPartsInside),
+        QuotePart quote => quote.Parts.SelectMany(WithPartsInside),
+        _ => [part],
+    };
 
     // A formula on lines of its own becomes one within a line.
     private static ImmutableArray<TextPiece> PiecesOf(TextBlockPart part) => part switch
@@ -202,13 +208,10 @@ public static class MarkdownReader
             ParagraphBlock paragraph => Parts(paragraph.Inline, words => new ProsePart(words)),
             ListBlock list => [new ListPart([.. list.OfType<ListItemBlock>().Select(item => Item(list, item))])],
             QuoteBlock quote => [new QuotePart(Parts(quote))],
-            CodeBlock code =>
-            [
-                new CodePart(
-                    code.Lines.ToString().ReplaceLineEndings("\n"),
-                    code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null),
-            ],
             FormulaMarkdown.OnItsOwn { IsWhole: true } formula => [new FormulaPart(formula.Latex.ToString().Trim(), AsTyped(formula))],
+            CodeBlock code => [new CodePart(
+                code.Lines.ToString().ReplaceLineEndings("\n"),
+                code is FencedCodeBlock { Info: { Length: > 0 } language } ? language : null)],
             ThematicBreakBlock => [new RulePart()],
             _ => [new ProsePart([new TextPiece(AsTyped(block))])],
         };
