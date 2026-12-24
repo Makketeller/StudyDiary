@@ -34,6 +34,7 @@ public class DiaryViewModelSearchShould : PaperTests
             ["Films | p. 2 | Transport along the [edge].", "Films | p. 4 | The [edge] again."], Rows(diary, 1));
         Assert.Equal("Monday 21 December 2026 | 12:00 | The [edge] picture holds.", Rows(diary, 2).Single());
         Assert.Null(diary.Search.EmptyText);
+        Assert.False(diary.Search.ShowsHints);
     }
 
     [Fact]
@@ -49,6 +50,7 @@ public class DiaryViewModelSearchShould : PaperTests
         await SearchFor(diary, "zero");
         Assert.Empty(diary.Search.Sections);
         Assert.Contains("under Everything", diary.Search.EmptyText);
+        Assert.False(diary.Search.ShowsHints);
 
         Kind(diary, SearchKind.Everything).Choose();
         Assert.Equal("Entries", Assert.Single(diary.Search.Sections).Heading);
@@ -61,8 +63,11 @@ public class DiaryViewModelSearchShould : PaperTests
         diary.OpenSearch();
         Assert.Contains("Finds words", diary.Search.EmptyText);
 
+        Assert.True(diary.Search.ShowsHints);
+
         await SearchFor(diary, "zebra");
         Assert.Equal("Nothing found.", diary.Search.EmptyText);
+        Assert.True(diary.Search.ShowsHints);
 
         await SearchFor(diary, "");
         Assert.Contains("Finds words", diary.Search.EmptyText);
@@ -80,6 +85,29 @@ public class DiaryViewModelSearchShould : PaperTests
         await SearchFor(diary, "transport");
 
         Assert.Equal(["New", "Old", "Within", "Slip"], Rows(diary, 0).Select(row => row.Split(" | ")[0]));
+    }
+
+    [Fact]
+    public async Task FindAWordWithASlipBeforeItIsFinished()
+    {
+        var diary = await ADiary([AnEntry("Long", body: "A topological insulator"), AnEntry("Short", body: "The topology")]);
+
+        await SearchFor(diary, "topolgic");
+        Assert.StartsWith("Long", Rows(diary, 0).Single());
+
+        // "topology" is almost "topolgy", so what only begins like it is left out.
+        await SearchFor(diary, "topolgy");
+        Assert.StartsWith("Short", Rows(diary, 0).Single());
+    }
+
+    [Fact]
+    public async Task FindAPaperByAWordBegunWithASlip()
+    {
+        var (diary, _) = await ADiaryWithEverything();
+
+        await SearchFor(diary, "trasnpo");
+
+        Assert.Contains(Rows(diary, 0), row => row.StartsWith("Films | p. 2", StringComparison.Ordinal));
     }
 
     [Fact]

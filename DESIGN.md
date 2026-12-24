@@ -329,13 +329,15 @@ beside them. The filter narrows a list to work on, and this finds something agai
 - **Capitals, accents and kinds of dash make no difference,** so "schrodinger" finds "Schrödinger".
 - **Small slips are forgiven:** one letter wrong, missing, too many or swapped in a word of five to eight
   letters, two in a longer one. Not in shorter words, where "band" and "bond" are both meant, and not in
-  numbers.
+  numbers. When nothing at all is found, a word with a slip may also be the beginning of a longer one, so
+  "topolgic" finds "topological" while it is being typed.
 - **The word itself comes before one like it.** First the words that are it or begin with it, then those
   that hold it, as "knowledge" holds "edge", then those spelled almost the same. Within each the newest is
   first. A paper with the word itself on some pages shows only those pages.
 - **What is found is shown in its sentence,** and a click opens it: the entry, the day of the log, or the
   paper at that page with the word lit up. Coming back, the search is as it was.
 - **Formulas in what is found are drawn.** One is shown as typed only when the word was found in its LaTeX.
+- **The page says what can be typed,** with an example of each, before a search and when nothing was found.
 
 ---
 

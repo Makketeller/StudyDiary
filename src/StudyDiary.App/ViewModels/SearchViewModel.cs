@@ -202,6 +202,7 @@ public sealed class SearchViewModel : ViewModelBase
             _sections = value;
             OnPropertyChanged(nameof(Sections));
             OnPropertyChanged(nameof(EmptyText));
+            OnPropertyChanged(nameof(ShowsHints));
         }
     }
 
@@ -209,10 +210,15 @@ public sealed class SearchViewModel : ViewModelBase
     public string? EmptyText =>
         !Sections.IsEmpty ? null
         : _found is null
-            ? "Finds words in your entries, in your daily log and inside your papers. "
-                + "Put “quotation marks” around words that belong together."
+            ? "Finds words in your entries, in your daily log and inside your papers."
         : _kind != SearchKind.Everything && _found.HasFound ? "Nothing here. There is something under Everything."
         : "Nothing found.";
+
+    /// <summary>
+    /// Whether the page says what can be typed: before a search, and when one
+    /// found nothing, since that is when it helps.
+    /// </summary>
+    public bool ShowsHints => _found is not { HasFound: true };
 
     /// <summary>Said while papers are gone through for the first time, or null.</summary>
     public string? ProgressText => _texts.Progress is { } progress
