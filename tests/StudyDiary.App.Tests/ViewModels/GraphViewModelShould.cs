@@ -63,6 +63,25 @@ public class GraphViewModelShould
         Assert.Null(_done);
     }
 
+    // At every other key it would be gone and back.
+    [Fact]
+    public void KeepTheGraphWhileItsFormulaIsUnfinished()
+    {
+        var sheet = New();
+        sheet.Rows[0].Text = "x";
+        var drawn = sheet.Plot;
+
+        sheet.Rows[0].Text = "x+";
+        Assert.Same(drawn, sheet.Plot);
+        Assert.False(sheet.CanFinish);
+
+        sheet.Rows[0].Text = "x+1";
+        Assert.NotSame(drawn, sheet.Plot);
+
+        sheet.Rows[0].Text = "";
+        Assert.Null(sheet.Plot);
+    }
+
     [Fact]
     public void LeaveOutALineWithNothingOnIt()
     {
@@ -116,7 +135,6 @@ public class GraphViewModelShould
         sheet.Rows[0].Text = "x";
         sheet.From = "ten";
 
-        Assert.Null(sheet.Plot);
         Assert.Equal("Where x begins and ends has to be a number.", sheet.Problem);
         Assert.False(sheet.CanFinish);
 

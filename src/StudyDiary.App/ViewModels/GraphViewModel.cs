@@ -85,7 +85,7 @@ public sealed class GraphViewModel : ViewModelBase
 
     // What it looks like
 
-    /// <summary>What to draw of the formulas that can be, or null for nothing yet.</summary>
+    /// <summary>What to draw of the formulas that can be, or the last that could, or null for nothing yet.</summary>
     public GraphPlot? Plot
     {
         get => _plot;
@@ -104,7 +104,7 @@ public sealed class GraphViewModel : ViewModelBase
     public bool CanAdd => Rows.Count < Graph.MostCurves && !Rows[^1].IsBlank;
 
     /// <summary>One that would lose a formula on the way to the entry is not done yet.</summary>
-    public bool CanFinish => Plot is not null && Rows.All(row => row.Problem is null);
+    public bool CanFinish => !IsEmpty && Problem is null && Rows.All(row => row.Problem is null);
 
     // Each formula is drawn or says why not, whatever the others do.
     internal void Draw()
@@ -118,8 +118,12 @@ public sealed class GraphViewModel : ViewModelBase
         }
 
         string? problem = null;
-        Plot = number == 0 ? null : GraphPlot.Of(Drawn(), out problem);
+        var plot = number == 0 ? null : GraphPlot.Of(Drawn(), out problem);
         Problem = problem;
+        // A formula is unfinished at every other key. The graph stays meanwhile,
+        // or it would blink.
+        if (plot is not null || IsEmpty)
+            Plot = plot;
         foreach (var name in new[] { nameof(IsEmpty), nameof(CanAdd), nameof(CanFinish) })
             OnPropertyChanged(name);
     }
