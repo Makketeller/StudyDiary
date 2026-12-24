@@ -20,10 +20,15 @@ internal sealed class FakeCaptures : ICaptures
 
     public List<Entry> Kept { get; } = [];
 
-    public string Unfinished { get; private set; } = "";
+    public List<DayLog> KeptPosts { get; } = [];
+
+    public UnfinishedCapture Unfinished { get; private set; } = UnfinishedCapture.None;
 
     /// <summary>Thrown when anything is kept, when set.</summary>
     public Exception? Failure { get; set; }
+
+    /// <summary>Thrown when unfinished words alone are kept, when set.</summary>
+    public Exception? UnfinishedFailure { get; set; }
 
     /// <summary>What keeping waits for: nothing, unless a test sets it.</summary>
     public Task Wait { get; set; } = Task.CompletedTask;
@@ -37,14 +42,23 @@ internal sealed class FakeCaptures : ICaptures
         Kept.Add(entry);
     }
 
-    public async Task KeepUnfinishedAsync(string words)
+    public async Task KeepAsync(DayLog post)
     {
         await Wait;
         if (Failure is not null)
             throw Failure;
 
+        KeptPosts.Add(post);
+    }
+
+    public async Task KeepUnfinishedAsync(UnfinishedCapture words)
+    {
+        await Wait;
+        if ((Failure ?? UnfinishedFailure) is { } failure)
+            throw failure;
+
         Unfinished = words;
     }
 
-    public Task<string> TakeUnfinishedAsync() => Task.FromResult(Unfinished);
+    public Task<UnfinishedCapture> TakeUnfinishedAsync() => Task.FromResult(Unfinished);
 }

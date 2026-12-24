@@ -32,6 +32,8 @@ public class CapturedFolderShould : IDisposable
     private static Entry AThought(string body = "The gap closes at 12 K?", DateTimeOffset? at = null) =>
         Entry.Create("", body, DateOnly.FromDateTime((at ?? AtNight).DateTime), at ?? AtNight);
 
+    private static readonly UnfinishedCapture Unfinished = new("Why ψ?", "physics", "ψ is not", "A long d");
+
     [Fact]
     public async Task BecomeAnEntryOfTheDayItWasWritten()
     {
@@ -52,6 +54,52 @@ public class CapturedFolderShould : IDisposable
             Assert.Equal(AtNight, entry.CreatedAt);
             Assert.Equal(new ReviewState(1, new DateOnly(2026, 12, 20)), entry.ReviewState);
         }
+    }
+
+    [Fact]
+    public async Task BringItsQuestionAndTagsAlong()
+    {
+        var store = await _profile.CreateAsync();
+        var thought = Entry.Create("Why ψ?", "", new DateOnly(2026, 12, 20), AtNight);
+        thought.SetTags([new Tag("physics"), new Tag("lab")]);
+        await Captures.KeepAsync(thought);
+
+        var entry = Assert.Single((await store.TakeInCapturedAsync()).Entries);
+
+        Assert.Equal("Why ψ?", entry.Title);
+        Assert.Equal(["physics", "lab"], entry.Tags.Select(tag => tag.Name));
+    }
+
+    [Fact]
+    public async Task BecomeAPostInTheDailyLogWhenItIsOne()
+    {
+        var store = await _profile.CreateAsync();
+        var post = DayLog.Create("A long day", new DateOnly(2026, 12, 19), AtNight);
+        await Captures.KeepAsync(post);
+
+        var taken = await store.TakeInCapturedAsync();
+
+        Assert.Empty(taken.Entries);
+        var shown = Assert.Single(taken.Posts);
+        var saved = Assert.Single(await (await _profile.OpenAsync()).Store.GetDayLogsAsync());
+        foreach (var one in new[] { shown, saved })
+        {
+            Assert.Equal(post.Id, one.Id);
+            Assert.Equal("A long day", one.Body);
+            Assert.Equal(new DateOnly(2026, 12, 19), one.CreatedOn);
+            Assert.Equal(AtNight, one.CreatedAt);
+        }
+        Assert.Empty((await store.TakeInCapturedAsync()).Posts);
+    }
+
+    [Fact]
+    public async Task OpenWithoutWordsWhenTheUnfinishedOnesCannotBeRead()
+    {
+        await Captures.KeepUnfinishedAsync(Unfinished);
+        await File.WriteAllTextAsync(
+            Path.Combine(FolderPath, "unfinished.json"), "half a fi", TestContext.Current.CancellationToken);
+
+        Assert.Equal(UnfinishedCapture.None, await Captures.TakeUnfinishedAsync());
     }
 
     [Fact]
@@ -108,8 +156,9 @@ public class CapturedFolderShould : IDisposable
     [Theory]
     [InlineData("half a fi")]
     [InlineData("null")]
-    [InlineData("""{ "id": "6f1c1f0e-0000-0000-0000-000000000001", "body": " ", "createdOn": "2026-12-20", "createdAt": "2026-12-20T00:30:00+01:00" }""")]
-    [InlineData("""{ "id": "6f1c1f0e-0000-0000-0000-000000000001", "createdOn": "2026-12-20", "createdAt": "2026-12-20T00:30:00+01:00" }""")]
+    [InlineData("""{ "id": "6f1c1f0e-0000-0000-0000-000000000001", "isLogPost": false, "title": "", "tags": [], "body": " ", "createdOn": "2026-12-20", "createdAt": "2026-12-20T00:30:00+01:00" }""")]
+    [InlineData("""{ "id": "6f1c1f0e-0000-0000-0000-000000000001", "isLogPost": true, "title": "", "tags": [], "body": " ", "createdOn": "2026-12-20", "createdAt": "2026-12-20T00:30:00+01:00" }""")]
+    [InlineData("""{ "id": "6f1c1f0e-0000-0000-0000-000000000001", "isLogPost": false, "title": "", "tags": [], "createdOn": "2026-12-20", "createdAt": "2026-12-20T00:30:00+01:00" }""")]
     public async Task LeaveAFileThatHoldsNoThoughtAndNameIt(string content)
     {
         var store = await _profile.CreateAsync();
@@ -140,32 +189,32 @@ public class CapturedFolderShould : IDisposable
     [Fact]
     public async Task HandOverUnfinishedWordsOnce()
     {
-        await Captures.KeepUnfinishedAsync("ψ is not");
+        await Captures.KeepUnfinishedAsync(Unfinished);
 
-        Assert.Equal("ψ is not", await Captures.TakeUnfinishedAsync());
-        Assert.Equal("", await Captures.TakeUnfinishedAsync());
+        Assert.Equal(Unfinished, await Captures.TakeUnfinishedAsync());
+        Assert.Equal(UnfinishedCapture.None, await Captures.TakeUnfinishedAsync());
     }
 
     [Fact]
     public async Task KeepTheUnfinishedWordsOfTwoWindows()
     {
-        await Captures.KeepUnfinishedAsync("one");
-        await Captures.KeepUnfinishedAsync("two");
+        await Captures.KeepUnfinishedAsync(new("Q", "a", "one", ""));
+        await Captures.KeepUnfinishedAsync(new("", "b", "two", "A long day"));
 
-        Assert.Equal("one\n\ntwo", await Captures.TakeUnfinishedAsync());
+        Assert.Equal(new("Q", "a b", "one\n\ntwo", "A long day"), await Captures.TakeUnfinishedAsync());
     }
 
     [Fact]
     public async Task NotMakeAnEntryOfUnfinishedWords()
     {
         var store = await _profile.CreateAsync();
-        await Captures.KeepUnfinishedAsync("ψ is not");
+        await Captures.KeepUnfinishedAsync(Unfinished);
 
         var taken = await store.TakeInCapturedAsync();
 
         Assert.Empty(taken.Entries);
         Assert.Empty(taken.Unreadable);
-        Assert.Equal("ψ is not", await Captures.TakeUnfinishedAsync());
+        Assert.Equal(Unfinished, await Captures.TakeUnfinishedAsync());
     }
 
     [Fact]

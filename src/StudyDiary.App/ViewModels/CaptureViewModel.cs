@@ -6,51 +6,88 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using System.Collections.ObjectModel;
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Quick capture (DESIGN §9): one thought, written in a window of its own while
-/// the diary may be closed, or open elsewhere. It is left for the diary to take
-/// in, and has no question, tags or source until it is edited there.
+/// Quick capture (DESIGN §9): an entry or a post in the daily log, written in a
+/// window of its own while the diary may be closed, or open elsewhere. It is
+/// left for the diary to take in.
 /// </summary>
-public sealed class CaptureViewModel : WritingViewModel
+public sealed class CaptureViewModel : ViewModelBase
 {
     private readonly ICaptures _captures;
     private readonly IScreenshots _screenshots;
     private readonly TimeProvider _clock;
     private readonly Action _closed;
+    private readonly DateOnly _openedOn;
 
+    private bool _isLogPost;
     private string? _problem;
     private bool _isBusy;
     private bool _mayLoseWords;
     private bool _isTakingScreenshot;
     private bool _showsShortcut;
 
-    /// <param name="unfinished">What the last window was closed on, or empty.</param>
+    /// <param name="unfinished">What the last window was closed on.</param>
     /// <param name="closed">Closes the window.</param>
     internal CaptureViewModel(
         ICaptures captures, IFilePicker files, IScreenshots screenshots, ICaptureShortcut shortcut,
-        TimeProvider clock, string unfinished, Action closed)
-        : base(captures.Attachments, files, title: "", body: WordsIn(unfinished), tags: "",
-            SourcePickerViewModel.Empty(), new SymbolsViewModel())
+        TimeProvider clock, UnfinishedCapture unfinished, Action closed)
     {
         _captures = captures;
         _screenshots = screenshots;
         _clock = clock;
         _closed = closed;
-        Pictures = [.. LinesOf(unfinished).Where(AttachmentName.IsReference).Select(APicture)];
-        Pictures.CollectionChanged += (_, _) => OnPicturesChanged();
+        // As in the diary: what is begun before midnight is about that day.
+        _openedOn = DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
+
+        Entry = ASheet(unfinished.Title, unfinished.Tags, unfinished.Body, logDay: null);
+        LogPost = ASheet("", "", unfinished.LogBody, _openedOn);
+        _isLogPost = LogPost.HasWords && !Entry.HasWords;
         Shortcut = new CaptureShortcutViewModel(shortcut, finished: () => ShowsShortcut = false);
+
+        CaptureSheetViewModel ASheet(string title, string tags, string body, DateOnly? logDay) => new(
+            captures.Attachments, files, title, tags, body, logDay,
+            changed: () => _mayLoseWords = false, save: SaveAsync, cancel: Cancel);
     }
 
-    /// <summary>The keys that open this window from any program.</summary>
+    // The two sheets. Each keeps its own words, so that a look at the other
+    // one moves nothing.
+
+    public CaptureSheetViewModel Entry { get; }
+
+    public CaptureSheetViewModel LogPost { get; }
+
+    public bool IsLogPost
+    {
+        get => _isLogPost;
+        private set
+        {
+            if (!SetField(ref _isLogPost, value))
+                return;
+
+            Problem = null;
+            OnPropertyChanged(nameof(Sheet));
+        }
+    }
+
+    /// <summary>The one on screen, which is the one that is saved.</summary>
+    public CaptureSheetViewModel Sheet => IsLogPost ? LogPost : Entry;
+
+    public void ShowEntry() => IsLogPost = false;
+
+    public void ShowLogPost() => IsLogPost = true;
+
+    public void ShowOther() => IsLogPost = !IsLogPost;
+
+    // The keys that open this window from any program
+
     public CaptureShortcutViewModel Shortcut { get; }
 
-    /// <summary>True while the keys are being changed, in place of the thought.</summary>
+    /// <summary>True while the keys are being changed, in place of the sheet.</summary>
     public bool ShowsShortcut
     {
         get => _showsShortcut;
@@ -58,14 +95,6 @@ public sealed class CaptureViewModel : WritingViewModel
     }
 
     public void ShowShortcut() => ShowsShortcut = true;
-
-    // Pictures. A line that names a file means nothing to someone who only
-    // wants to keep a thought, so here they are beside the words, and become
-    // lines of the entry when it is saved.
-
-    public ObservableCollection<CapturedPicture> Pictures { get; }
-
-    public bool HasPictures => Pictures.Count > 0;
 
     /// <summary>Has the user take a picture of the screen, and keeps it.</summary>
     public async Task AddScreenshotAsync()
@@ -79,7 +108,7 @@ public sealed class CaptureViewModel : WritingViewModel
         try
         {
             if (await _screenshots.TakeAsync() is { } screenshot)
-                await AddImagesAsync([screenshot]);
+                await Sheet.AddImagesAsync([screenshot]);
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
@@ -92,36 +121,7 @@ public sealed class CaptureViewModel : WritingViewModel
         }
     }
 
-    /// <summary>Keeps the images beside the words: there is never anything to write.</summary>
-    public override async Task<string?> AddImagesAsync(IReadOnlyList<NewImage> images)
-    {
-        if (await base.AddImagesAsync(images) is { } references)
-        {
-            foreach (var reference in LinesOf(references))
-                Pictures.Add(APicture(reference));
-        }
-
-        return null;
-    }
-
-    private protected override string WholeBody =>
-        string.Join("\n\n", new[] { Body, string.Join('\n', Pictures.Select(picture => picture.Reference)) }
-            .Where(part => !string.IsNullOrWhiteSpace(part)));
-
-    private static string[] LinesOf(string text) => text.Split('\n');
-
-    private static string WordsIn(string unfinished) =>
-        string.Join('\n', LinesOf(unfinished).Where(line => !AttachmentName.IsReference(line))).Trim();
-
-    private CapturedPicture APicture(string reference) =>
-        new(reference, removed: picture => Pictures.Remove(picture));
-
-    private void OnPicturesChanged()
-    {
-        _mayLoseWords = false;
-        OnPropertyChanged(nameof(HasPictures));
-        OnPropertyChanged(nameof(CanSave));
-    }
+    // Saving and closing
 
     /// <summary>Why the words could not be kept or no screenshot be taken, or null.</summary>
     public string? Problem
@@ -134,22 +134,37 @@ public sealed class CaptureViewModel : WritingViewModel
     /// False while closing the window would lose words. <see cref="CancelAsync"/>
     /// keeps them, and closes it.
     /// </summary>
-    public bool CanClose => !_isBusy && (_mayLoseWords || Entry.IsBlank(Title, WholeBody));
+    public bool CanClose => !_isBusy && (_mayLoseWords || !HasWords);
 
-    public override Task SaveAsync()
+    private bool HasWords => Entry.HasWords || LogPost.HasWords;
+
+    // Bound to the Save button: it only awaits (ARCHITECTURE).
+    public async void Save() => await SaveAsync();
+
+    /// <summary>
+    /// Keeps what is on the sheet for the diary, and closes the window. Words
+    /// on the other sheet are there the next time.
+    /// </summary>
+    public Task SaveAsync()
     {
-        if (!CanSave)
+        if (!Sheet.CanSave)
             return Task.CompletedTask;
 
-        var now = _clock.GetLocalNow();
-        var entry = Entry.Create(Title, WholeBody, DateOnly.FromDateTime(now.DateTime), now);
+        var keep = IsLogPost ? KeepPost() : KeepEntry();
         return KeepAndCloseAsync(
-            () => _captures.KeepAsync(entry),
+            async () =>
+            {
+                await keep();
+                // At once, so that it is not kept twice if what follows fails.
+                Sheet.Clear();
+                if (HasWords)
+                    await KeepUnfinishedAsync();
+            },
             problem: "This couldn't be saved.");
     }
 
     // Bound to the Cancel button and the Escape key: it only awaits (ARCHITECTURE).
-    public override async void Cancel() => await CancelAsync();
+    public async void Cancel() => await CancelAsync();
 
     /// <summary>
     /// Closes the window. The words are there the next time, as a cancelled
@@ -166,12 +181,28 @@ public sealed class CaptureViewModel : WritingViewModel
         // The second time it closes all the same: a full disk must not leave a
         // window that can't be got rid of.
         await KeepAndCloseAsync(
-            () => _captures.KeepUnfinishedAsync(WholeBody),
+            KeepUnfinishedAsync,
             problem: "These words couldn't be kept for later. Closing again lets them go.");
         _mayLoseWords = Problem is not null;
     }
 
-    private protected override void OnBodyChanged() => _mayLoseWords = false;
+    private Func<Task> KeepEntry()
+    {
+        var now = _clock.GetLocalNow();
+        var entry = Domain.Entries.Entry.Create(
+            Entry.Title, Entry.WholeBody, DateOnly.FromDateTime(now.DateTime), now);
+        entry.SetTags(TagText.Read(Entry.Tags));
+        return () => _captures.KeepAsync(entry);
+    }
+
+    private Func<Task> KeepPost()
+    {
+        var post = DayLog.Create(LogPost.WholeBody, _openedOn, _clock.GetLocalNow());
+        return () => _captures.KeepAsync(post);
+    }
+
+    private Task KeepUnfinishedAsync() => _captures.KeepUnfinishedAsync(
+        new UnfinishedCapture(Entry.Title, Entry.Tags, Entry.WholeBody, LogPost.WholeBody));
 
     // Once at a time: a double click must not keep the same thought twice.
     private async Task KeepAndCloseAsync(Func<Task> keep, string problem)
@@ -184,8 +215,8 @@ public sealed class CaptureViewModel : WritingViewModel
         {
             await keep();
             Problem = null;
-            Body = "";
-            Pictures.Clear();
+            Entry.Clear();
+            LogPost.Clear();
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {

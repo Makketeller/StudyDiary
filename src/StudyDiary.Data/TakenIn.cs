@@ -10,7 +10,9 @@ using StudyDiary.Domain.Entries;
 
 namespace StudyDiary.Data;
 
-/// <summary>What the diary found waiting from quick capture.</summary>
+/// <summary>What the diary found waiting from quick capture, oldest first.</summary>
 /// <param name="Entries">The new entries.</param>
+/// <param name="Posts">The new posts in the daily log.</param>
 /// <param name="Unreadable">Files that hold no thought. They are left where they are.</param>
-public sealed record TakenIn(IReadOnlyList<Entry> Entries, IReadOnlyList<string> Unreadable);
+public sealed record TakenIn(
+    IReadOnlyList<Entry> Entries, IReadOnlyList<DayLog> Posts, IReadOnlyList<string> Unreadable);

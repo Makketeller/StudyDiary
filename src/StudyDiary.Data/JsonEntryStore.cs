@@ -451,7 +451,8 @@ public sealed class JsonEntryStore : IProfileStore
 
     public async Task<TakenIn> TakeInCapturedAsync()
     {
-        var taken = new List<Entry>();
+        var entries = new List<Entry>();
+        var posts = new List<DayLog>();
         IReadOnlyList<string> unreadable = [];
 
         await InTurnAsync(async () =>
@@ -460,24 +461,29 @@ public sealed class JsonEntryStore : IProfileStore
 
             // One that is held was saved just before a crash, or its file
             // could not be deleted the last time.
-            foreach (var (entry, _) in captured)
+            foreach (var one in captured)
             {
-                if (_payload.Entries.Exists(dto => dto.Id == entry.Id))
-                    continue;
-
-                _payload.Entries.Add(EntryMapping.ToDto(entry, []));
-                taken.Add(entry);
+                if (one.Entry is { } entry && !_payload.Entries.Exists(dto => dto.Id == entry.Id))
+                {
+                    _payload.Entries.Add(EntryMapping.ToDto(entry, []));
+                    entries.Add(entry);
+                }
+                else if (one.Post is { } post && !_payload.DayLogs.Exists(dto => dto.Id == post.Id))
+                {
+                    _payload.DayLogs.Add(DayLogMapping.ToDto(post));
+                    posts.Add(post);
+                }
             }
 
-            if (taken.Count > 0)
+            if (entries.Count + posts.Count > 0)
                 await SaveAsync();
 
             // Only now that the diary holds them.
-            foreach (var (_, file) in captured)
-                DiskSteps.DeleteOutdated(file);
+            foreach (var one in captured)
+                DiskSteps.DeleteOutdated(one.File);
         });
 
-        return new TakenIn(taken, unreadable);
+        return new TakenIn(entries, posts, unreadable);
     }
 
     public Task BackUpAsync(string file)

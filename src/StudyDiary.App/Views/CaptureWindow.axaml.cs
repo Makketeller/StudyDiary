@@ -22,7 +22,6 @@ public partial class CaptureWindow : Window
     public CaptureWindow()
     {
         InitializeComponent();
-        ImagePasting.AddTo(ThoughtBox);
         PicturesRow.PropertyChanged += (_, change) =>
         {
             if (change.Property == IsVisibleProperty)
@@ -35,9 +34,22 @@ public partial class CaptureWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        ThoughtBox.CaretIndex = ThoughtBox.Text?.Length ?? 0;
-        FocusOnce.Shown(ThoughtBox);
+        StartWriting();
     }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is CaptureViewModel capture)
+            capture.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName is nameof(CaptureViewModel.IsLogPost))
+                    StartWriting();
+            };
+    }
+
+    private void StartWriting() =>
+        (DataContext is CaptureViewModel { IsLogPost: true } ? LogSheet : EntrySheet).Start();
 
     // Below the text, which keeps the room it had.
     private void MakeRoomForPictures()
@@ -71,6 +83,11 @@ public partial class CaptureWindow : Window
                 e.Handled = true;
                 break;
 
+            case { Key: Key.Tab, KeyModifiers: KeyModifiers.Control }:
+                capture.ShowOther();
+                e.Handled = true;
+                break;
+
             case { Key: Key.Escape, KeyModifiers: KeyModifiers.None }:
                 capture.Cancel();
                 e.Handled = true;
@@ -85,6 +102,6 @@ public partial class CaptureWindow : Window
             return;
 
         await capture.AddScreenshotAsync();
-        FocusOnce.Shown(ThoughtBox);
+        StartWriting();
     }
 }

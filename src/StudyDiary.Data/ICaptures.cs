@@ -27,16 +27,19 @@ public interface ICaptures
     /// <summary>Keeps the text of a new entry until the diary takes it in.</summary>
     Task KeepAsync(Entry entry);
 
+    /// <summary>The same for a new post in the daily log.</summary>
+    Task KeepAsync(DayLog post);
+
     /// <summary>
     /// Keeps words that were not saved for the next time, after any that
     /// another window has left.
     /// </summary>
-    Task KeepUnfinishedAsync(string words);
+    Task KeepUnfinishedAsync(UnfinishedCapture words);
 
     /// <summary>
-    /// Hands over the words kept by <see cref="KeepUnfinishedAsync"/>, or an
-    /// empty text. They are the caller's from then on, so that two windows
+    /// Hands over the words kept by <see cref="KeepUnfinishedAsync"/>, or
+    /// none. They are the caller's from then on, so that two windows
     /// never both have them.
     /// </summary>
-    Task<string> TakeUnfinishedAsync();
+    Task<UnfinishedCapture> TakeUnfinishedAsync();
 }

@@ -107,6 +107,19 @@ public sealed class DailyLogViewModel : ViewModelBase
     /// <summary>Puts a day on the page.</summary>
     internal void Show(DateOnly day) => SelectedDay = Days.FirstOrDefault(row => row.Day == day);
 
+    /// <summary>
+    /// Puts posts that came from elsewhere in the list. The day on the page
+    /// stays there.
+    /// </summary>
+    internal void Show(IReadOnlyList<DayLog> posts)
+    {
+        if (posts.Count == 0)
+            return;
+
+        _posts.AddRange(posts);
+        ShowDays(select: _selected ?? posts[^1].CreatedOn);
+    }
+
     private void ShowDays(DateOnly? select)
     {
         var rows = ImmutableArray.CreateBuilder<LogDayRow>();

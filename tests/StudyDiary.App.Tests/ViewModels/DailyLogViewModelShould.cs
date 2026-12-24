@@ -50,6 +50,27 @@ public class DailyLogViewModelShould
         return diary;
     }
 
+    [Fact]
+    public async Task ShowPostsFromElsewhereAndStayOnItsDay()
+    {
+        var diary = await ADiaryOnItsLog(DayLog.Create("Yesterday", Today.AddDays(-1), Now.AddDays(-1)));
+
+        diary.DailyLog.Show([DayLog.Create("Today", Today, Now)]);
+
+        Assert.Equal([Today, Today.AddDays(-1)], diary.DailyLog.Days.Select(row => row.Day));
+        Assert.Equal(Today.AddDays(-1), diary.DailyLog.SelectedDay?.Day);
+    }
+
+    [Fact]
+    public async Task ShowTheFirstPostFromElsewhere()
+    {
+        var diary = await ADiaryOnItsLog();
+
+        diary.DailyLog.Show([DayLog.Create("Today", Today, Now)]);
+
+        Assert.Equal(Today, diary.DailyLog.SelectedDay?.Day);
+    }
+
     private static async Task Write(DiaryViewModel diary, string body)
     {
         diary.DailyLog.Write();

@@ -16,9 +16,19 @@ namespace StudyDiary.Data;
 /// </summary>
 internal sealed class CapturedDto
 {
-    /// <summary>The id its entry gets, so it can never be taken in twice.</summary>
+    /// <summary>The id its entry or its log post gets, so it can never be taken in twice.</summary>
     [JsonRequired]
     public Guid Id { get; set; }
+
+    /// <summary>True for a post in the daily log, which has no title and no tags.</summary>
+    [JsonRequired]
+    public bool IsLogPost { get; set; }
+
+    [JsonRequired]
+    public string Title { get; set; } = "";
+
+    [JsonRequired]
+    public List<string> Tags { get; set; } = [];
 
     [JsonRequired]
     public string Body { get; set; } = "";

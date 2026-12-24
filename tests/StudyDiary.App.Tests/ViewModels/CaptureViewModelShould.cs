@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 using StudyDiary.Data.Tests;
 
 namespace StudyDiary.App.Tests.ViewModels;
@@ -18,16 +19,18 @@ public class CaptureViewModelShould
 
     private readonly FakeCaptures _captures = new();
     private readonly FakeScreenshots _screenshots = new();
+    private readonly ManualTimeProvider _clock = new(Now);
     private int _timesClosed;
 
-    private CaptureViewModel ACapture(string unfinished = "") => new(
-        _captures, new FakeFilePicker(), _screenshots, new FakeCaptureShortcut(), new ManualTimeProvider(Now), unfinished, closed: () => _timesClosed++);
+    private CaptureViewModel ACapture(UnfinishedCapture? unfinished = null) => new(
+        _captures, new FakeFilePicker(), _screenshots, new FakeCaptureShortcut(), _clock, unfinished ?? UnfinishedCapture.None,
+        closed: () => _timesClosed++);
 
     [Fact]
     public async Task KeepTheThoughtAndCloseTheWindow()
     {
         var capture = ACapture();
-        capture.Body = "The gap closes at 12 K?";
+        capture.Entry.Body = "The gap closes at 12 K?";
 
         await capture.SaveAsync();
 
@@ -54,7 +57,7 @@ public class CaptureViewModelShould
         var disk = new TaskCompletionSource();
         _captures.Wait = disk.Task;
         var capture = ACapture();
-        capture.Body = "A thought";
+        capture.Entry.Body = "A thought";
 
         var first = capture.SaveAsync();
         var second = capture.SaveAsync();
@@ -71,11 +74,11 @@ public class CaptureViewModelShould
     {
         _captures.Failure = new IOException("The disk is full.");
         var capture = ACapture();
-        capture.Body = "A thought";
+        capture.Entry.Body = "A thought";
 
         await capture.SaveAsync();
 
-        Assert.Equal("A thought", capture.Body);
+        Assert.Equal("A thought", capture.Entry.Body);
         Assert.Equal("This couldn't be saved. The disk is full.", capture.Problem);
         Assert.Equal(0, _timesClosed);
     }
@@ -85,7 +88,7 @@ public class CaptureViewModelShould
     {
         _captures.Failure = new IOException("The disk is full.");
         var capture = ACapture();
-        capture.Body = "A thought";
+        capture.Entry.Body = "A thought";
         await capture.SaveAsync();
 
         _captures.Failure = null;
@@ -104,19 +107,19 @@ public class CaptureViewModelShould
         await capture.CancelAsync();
 
         Assert.Equal(1, _timesClosed);
-        Assert.Equal("", _captures.Unfinished);
+        Assert.Equal(UnfinishedCapture.None, _captures.Unfinished);
     }
 
     [Fact]
     public async Task KeepCancelledWordsForTheNextTime()
     {
         var capture = ACapture();
-        capture.Body = "Half a thou";
+        capture.Entry.Body = "Half a thou";
 
         Assert.False(capture.CanClose);
         await capture.CancelAsync();
 
-        Assert.Equal("Half a thou", _captures.Unfinished);
+        Assert.Equal(UnfinishedCapture.None with { Body = "Half a thou" }, _captures.Unfinished);
         Assert.Empty(_captures.Kept);
         Assert.Equal(1, _timesClosed);
         Assert.True(capture.CanClose);
@@ -125,10 +128,10 @@ public class CaptureViewModelShould
     [Fact]
     public void BeginWithTheWordsOfTheLastTime()
     {
-        var capture = ACapture(unfinished: "Half a thou");
+        var capture = ACapture(UnfinishedCapture.None with { Body = "Half a thou" });
 
-        Assert.Equal("Half a thou", capture.Body);
-        Assert.True(capture.CanSave);
+        Assert.Equal("Half a thou", capture.Entry.Body);
+        Assert.True(capture.Entry.CanSave);
     }
 
     [Fact]
@@ -136,7 +139,7 @@ public class CaptureViewModelShould
     {
         _captures.Failure = new IOException("The disk is full.");
         var capture = ACapture();
-        capture.Body = "Half a thou";
+        capture.Entry.Body = "Half a thou";
 
         await capture.CancelAsync();
         Assert.Equal(0, _timesClosed);
@@ -151,10 +154,10 @@ public class CaptureViewModelShould
     {
         _captures.Failure = new IOException("The disk is full.");
         var capture = ACapture();
-        capture.Body = "Half a thou";
+        capture.Entry.Body = "Half a thou";
         await capture.CancelAsync();
 
-        capture.Body = "Half a thought";
+        capture.Entry.Body = "Half a thought";
 
         Assert.False(capture.CanClose);
     }
@@ -164,13 +167,13 @@ public class CaptureViewModelShould
     {
         _screenshots.Next = AScreenshot();
         var capture = ACapture();
-        capture.Body = "The gap closes here";
+        capture.Entry.Body = "The gap closes here";
 
         await capture.AddScreenshotAsync();
 
-        Assert.Equal("The gap closes here", capture.Body);
-        Assert.True(capture.HasPictures);
-        var reference = Assert.Single(capture.Pictures).Reference;
+        Assert.Equal("The gap closes here", capture.Entry.Body);
+        Assert.True(capture.Entry.HasPictures);
+        var reference = Assert.Single(capture.Entry.Pictures).Reference;
         Assert.StartsWith("![Screenshot](", reference);
 
         await capture.SaveAsync();
@@ -181,13 +184,13 @@ public class CaptureViewModelShould
     public async Task SaveAPictureWithoutWords()
     {
         var capture = ACapture();
-        Assert.False(capture.CanSave);
+        Assert.False(capture.Entry.CanSave);
 
         // As it is pasted, too: the text box is given nothing to write.
-        Assert.Null(await capture.AddImagesAsync([AScreenshot()]));
-        Assert.True(capture.CanSave);
+        Assert.Null(await capture.Entry.AddImagesAsync([AScreenshot()]));
+        Assert.True(capture.Entry.CanSave);
         Assert.False(capture.CanClose);
-        var reference = capture.Pictures[0].Reference;
+        var reference = capture.Entry.Pictures[0].Reference;
         await capture.SaveAsync();
 
         Assert.Equal(reference, Assert.Single(_captures.Kept).Body);
@@ -197,31 +200,31 @@ public class CaptureViewModelShould
     public async Task LetAPictureBeRemoved()
     {
         var capture = ACapture();
-        await capture.AddImagesAsync([AScreenshot()]);
-        await capture.AddImagesAsync([AScreenshot()]);
-        var second = capture.Pictures[1];
+        await capture.Entry.AddImagesAsync([AScreenshot()]);
+        await capture.Entry.AddImagesAsync([AScreenshot()]);
+        var second = capture.Entry.Pictures[1];
 
-        capture.Pictures[0].Remove();
-        Assert.Equal([second], capture.Pictures);
+        capture.Entry.Pictures[0].Remove();
+        Assert.Equal([second], capture.Entry.Pictures);
 
         second.Remove();
-        Assert.False(capture.HasPictures);
-        Assert.False(capture.CanSave);
+        Assert.False(capture.Entry.HasPictures);
+        Assert.False(capture.Entry.CanSave);
     }
 
     [Fact]
     public async Task HaveItsPicturesTheNextTimeToo()
     {
         var first = ACapture();
-        first.Body = "Half a thou";
-        await first.AddImagesAsync([AScreenshot()]);
-        var reference = first.Pictures[0].Reference;
+        first.Entry.Body = "Half a thou";
+        await first.Entry.AddImagesAsync([AScreenshot()]);
+        var reference = first.Entry.Pictures[0].Reference;
         await first.CancelAsync();
 
         var next = ACapture(_captures.Unfinished);
 
-        Assert.Equal("Half a thou", next.Body);
-        Assert.Equal(reference, Assert.Single(next.Pictures).Reference);
+        Assert.Equal("Half a thou", next.Entry.Body);
+        Assert.Equal(reference, Assert.Single(next.Entry.Pictures).Reference);
     }
 
     [Fact]
@@ -231,7 +234,7 @@ public class CaptureViewModelShould
 
         await capture.AddScreenshotAsync();
 
-        Assert.False(capture.HasPictures);
+        Assert.False(capture.Entry.HasPictures);
         Assert.Null(capture.Problem);
     }
 
@@ -262,7 +265,7 @@ public class CaptureViewModelShould
         user.SetResult();
         await first;
 
-        Assert.Single(capture.Pictures);
+        Assert.Single(capture.Entry.Pictures);
         Assert.Equal(1, _screenshots.TimesTaken);
     }
 
@@ -270,14 +273,127 @@ public class CaptureViewModelShould
     public void ShowItsKeysAndGoBackToTheThought()
     {
         var capture = ACapture();
-        capture.Body = "Half a thou";
+        capture.Entry.Body = "Half a thou";
 
         capture.ShowShortcut();
         Assert.True(capture.ShowsShortcut);
 
         capture.Shortcut.Close();
         Assert.False(capture.ShowsShortcut);
-        Assert.Equal("Half a thou", capture.Body);
+        Assert.Equal("Half a thou", capture.Entry.Body);
+    }
+
+    [Fact]
+    public async Task KeepAQuestionWithItsTagsAndAnswer()
+    {
+        var capture = ACapture();
+        capture.Entry.Title = "Why does the gap close?";
+        capture.Entry.Tags = "#physics, lab";
+        capture.Entry.Body = "Pairs break.";
+
+        await capture.SaveAsync();
+
+        var kept = Assert.Single(_captures.Kept);
+        Assert.Equal("Why does the gap close?", kept.Title);
+        Assert.Equal(["physics", "lab"], kept.Tags.Select(tag => tag.Name));
+        Assert.Equal("Pairs break.", kept.Body);
+    }
+
+    [Fact]
+    public async Task KeepAPostForTheDailyLog()
+    {
+        var capture = ACapture();
+        capture.ShowLogPost();
+        Assert.Equal("Friday 9 October 2026", capture.Sheet.LogDay);
+        capture.Sheet.Body = "A long day in the lab";
+
+        await capture.SaveAsync();
+
+        Assert.Empty(_captures.Kept);
+        var post = Assert.Single(_captures.KeptPosts);
+        Assert.Equal("A long day in the lab", post.Body);
+        Assert.Equal(new DateOnly(2026, 10, 9), post.CreatedOn);
+        Assert.Equal(1, _timesClosed);
+    }
+
+    [Fact]
+    public async Task LeaveAPostOnTheDayItWasBegun()
+    {
+        var capture = ACapture();
+        capture.ShowLogPost();
+        capture.Sheet.Body = "A long day in the lab";
+        _clock.Advance(TimeSpan.FromDays(1));
+
+        await capture.SaveAsync();
+
+        Assert.Equal(new DateOnly(2026, 10, 9), Assert.Single(_captures.KeptPosts).CreatedOn);
+    }
+
+    [Fact]
+    public async Task PutAScreenshotOnTheSheetOnScreen()
+    {
+        _screenshots.Next = AScreenshot();
+        var capture = ACapture();
+        capture.ShowOther();
+
+        await capture.AddScreenshotAsync();
+
+        Assert.True(capture.LogPost.HasPictures);
+        Assert.False(capture.Entry.HasPictures);
+    }
+
+    [Fact]
+    public async Task KeepTheOtherSheetsWordsForTheNextTime()
+    {
+        var capture = ACapture();
+        capture.Entry.Title = "Why does the gap close?";
+        capture.Entry.Tags = "physics";
+        capture.ShowLogPost();
+        capture.LogPost.Body = "A long day in the lab";
+
+        await capture.SaveAsync();
+
+        Assert.Single(_captures.KeptPosts);
+        Assert.Equal(
+            UnfinishedCapture.None with { Title = "Why does the gap close?", Tags = "physics" },
+            _captures.Unfinished);
+        Assert.Equal(1, _timesClosed);
+    }
+
+    [Fact]
+    public async Task KeepAThoughtOnceWhenTheOtherSheetsWordsCannotBeKept()
+    {
+        _captures.UnfinishedFailure = new IOException("The disk is full.");
+        var capture = ACapture();
+        capture.LogPost.Body = "A long day in the lab";
+        capture.Entry.Body = "A thought";
+
+        await capture.SaveAsync();
+        await capture.SaveAsync();
+
+        Assert.Single(_captures.Kept);
+        Assert.Equal(0, _timesClosed);
+        Assert.Equal("A long day in the lab", capture.LogPost.Body);
+    }
+
+    [Fact]
+    public void OpenOnTheSheetThatHasUnfinishedWords()
+    {
+        Assert.False(ACapture().IsLogPost);
+        Assert.True(ACapture(UnfinishedCapture.None with { LogBody = "A long d" }).IsLogPost);
+        Assert.False(ACapture(UnfinishedCapture.None with { Title = "Why", LogBody = "A long d" }).IsLogPost);
+    }
+
+    [Fact]
+    public async Task KeepTagsThatHaveNoEntryYet()
+    {
+        var capture = ACapture();
+        capture.Entry.Tags = "physics";
+        Assert.False(capture.Entry.CanSave);
+
+        await capture.CancelAsync();
+
+        Assert.Equal(UnfinishedCapture.None with { Tags = "physics" }, _captures.Unfinished);
     }
 
     private static NewImage AScreenshot() => new(

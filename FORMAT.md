@@ -131,16 +131,28 @@ replaced.
 
 ### A thought in `captured/`
 
-Each is a file named for its `id`, ending in `.json`. The app makes an entry of it, in box 1 and without
-a title, and deletes the file. `unfinished.txt` beside them is plain text: the words a capture window
-was closed on without saving, for the next one to begin with. New in `schemaVersion` 17.
+Each is a file named for its `id`, ending in `.json`. The app makes an entry of it, in box 1, or a post in
+the daily log, and deletes the file. New in `schemaVersion` 17.
 
 | Key | Value |
 |---|---|
-| `id` | The id its entry gets. |
-| `body` | Its text, in the same markdown as an entry's. Never empty. |
+| `id` | The id its entry or its post gets. |
+| `isLogPost` | `true` for a post in the daily log, which has no title and no tags. |
+| `title` | The question or title. Empty for none. |
+| `tags` | The tags, as an entry has them. |
+| `body` | Its text, in the same markdown as an entry's. An entry has a title or a body, and a post a body. |
 | `createdOn` | The day it was written. |
 | `createdAt` | The moment it was written. |
+
+`unfinished.json` beside them holds the words a capture window was closed on without saving, for the next
+one to begin with.
+
+| Key | Value |
+|---|---|
+| `title` | The question or title. |
+| `tagsTyped` | The tags as they were typed, on one line. |
+| `body` | The text of the entry. |
+| `logBody` | The text of the post in the daily log. |
 
 ## A backup
 

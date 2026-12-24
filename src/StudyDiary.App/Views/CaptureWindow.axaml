@@ -5,11 +5,17 @@
         x:Class="StudyDiary.App.Views.CaptureWindow"
         x:DataType="vm:CaptureViewModel"
         Title="Quick capture - StudyDiary"
-        Width="560" Height="300" MinWidth="460" MinHeight="280"
+        Width="560" Height="440" MinWidth="480" MinHeight="400"
         WindowStartupLocation="CenterScreen" Topmost="True">
     <!-- Above other windows, so that a value can be read off the one it is about. -->
-    <Panel Margin="20,20,20,12">
+    <Panel Margin="20,14,20,12">
         <DockPanel IsVisible="{Binding !ShowsShortcut}">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,14">
+                <Button Content="Entry" Command="{Binding ShowEntry}" Classes="tab" Classes.here="{Binding !IsLogPost}"
+                        ToolTip.Tip="Ctrl+Tab" />
+                <Button Content="Daily log" Command="{Binding ShowLogPost}" Classes="tab" Classes.here="{Binding IsLogPost}"
+                        ToolTip.Tip="Ctrl+Tab" />
+            </StackPanel>
             <!-- What opens this window, said where it is wondered about. -->
             <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" MinHeight="32">
                 <Button DockPanel.Dock="Right" Content="Change" Command="{Binding ShowShortcut}" Classes="quiet"
@@ -30,21 +36,21 @@
                 </Button>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                     <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Keeps the words for the next time (Esc)" />
-                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" ToolTip.Tip="Ctrl+Enter" />
+                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding Sheet.CanSave}" ToolTip.Tip="Ctrl+Enter" />
                 </StackPanel>
                 <TextBlock Text="Ctrl+Enter saves" Classes="muted" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
             </DockPanel>
             <StackPanel DockPanel.Dock="Bottom">
-                <SelectableTextBlock Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                     IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <SelectableTextBlock Text="{Binding Sheet.ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                     IsVisible="{Binding Sheet.ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
                                      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <!-- Whole, however large the screen it is of. -->
             <ScrollViewer x:Name="PicturesRow" DockPanel.Dock="Bottom" Height="180" Margin="0,14,0,0"
                           HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                          IsVisible="{Binding HasPictures}">
-                <ItemsControl ItemsSource="{Binding Pictures}">
+                          IsVisible="{Binding Sheet.HasPictures}">
+                <ItemsControl ItemsSource="{Binding Sheet.Pictures}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
@@ -55,7 +61,7 @@
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Top">
                                     <Viewbox StretchDirection="DownOnly" MaxWidth="480">
                                         <views:EntryText Text="{Binding Reference}"
-                                                         Attachments="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).Attachments}" />
+                                                         Attachments="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).Sheet.Attachments}" />
                                     </Viewbox>
                                 </Border>
                                 <Button Command="{Binding Remove}" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -69,9 +75,13 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-            <TextBox x:Name="ThoughtBox" Text="{Binding Body}" PlaceholderText="Write down a thought. It goes into your diary."
-                     FontFeatures="-calt" FontSize="17" LineHeight="28"
-                     AcceptsReturn="True" TextWrapping="Wrap" />
+            <Panel>
+                <!-- Two, and not one that changes over: each has its own undo. -->
+                <views:CaptureSheetView x:Name="EntrySheet" DataContext="{Binding Entry}"
+                                        IsVisible="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).IsLogPost, Converter={x:Static BoolConverters.Not}}" />
+                <views:CaptureSheetView x:Name="LogSheet" DataContext="{Binding LogPost}"
+                                        IsVisible="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).IsLogPost}" />
+            </Panel>
         </DockPanel>
         <views:CaptureShortcutView DataContext="{Binding Shortcut}" Margin="0,0,0,8"
                                    IsVisible="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).ShowsShortcut}" />

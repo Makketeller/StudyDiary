@@ -108,7 +108,9 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         if (!_isInUse || _diary is not { } diary)
             return;
 
-        diary.Show((await Store.TakeInCapturedAsync()).Entries);
+        var taken = await Store.TakeInCapturedAsync();
+        diary.Show(taken.Entries);
+        diary.DailyLog.Show(taken.Posts);
     }
 
     /// <summary>

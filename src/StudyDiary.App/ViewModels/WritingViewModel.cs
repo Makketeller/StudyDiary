@@ -49,7 +49,7 @@ public abstract class WritingViewModel : ViewModelBase
     public virtual string? LogDay => null;
 
     /// <summary>What the empty text box says.</summary>
-    public string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
+    public virtual string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
 
     public string Title
     {
@@ -82,7 +82,7 @@ public abstract class WritingViewModel : ViewModelBase
     /// The body as it is saved. A sheet that keeps images apart from the text
     /// puts them together here.
     /// </summary>
-    private protected virtual string WholeBody => Body;
+    internal virtual string WholeBody => Body;
 
     /// <summary>The tags as typed, on one line.</summary>
     public string Tags
