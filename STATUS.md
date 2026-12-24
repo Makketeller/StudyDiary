@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 to 0.16.0 and 0.20.0 built · **Tests:** 2170 green · **Repo:** 578 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.14.0 released, 0.15.0, 0.16.0 and 0.20.0 built · **Tests:** 2187 green · **Repo:** 587 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -7,11 +7,14 @@
 - 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
 - 0.16.0's golden profile. It needs nothing special: looking back adds nothing to the diary's files.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
-- 0.14.0's golden profile, holding an entry made from a page.
 
 ## Known defects in committed code
 
-None known.
+**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer only, with arXiv
+1002.3895, where "defined" is picked as "dened". The same paper reads well in tests and on another Linux
+system. Neither reading such letters from a font's numbers nor doing without the system's ICU library
+helped there. A picture of the passage is not affected. The search reads the same text, so it misses
+these words in that paper too.
 
 ## Known limits
 
@@ -109,9 +112,11 @@ ARCHITECTURE §6:
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
 
-- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers.
+- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers, or half a
+  second when nothing is found.
 - **The text of papers is kept in `paper-text/`,** outside the diary and its backups.
-- **A slip in spelling is forgiven from five letters on,** and comes after the word itself.
+- **A slip in spelling is forgiven from five letters on,** also in a word not finished yet, and comes after
+  the word itself.
 - **An accent set apart from its letter is joined to it** when a page is read ("K¨onig"), which also mends
   passages taken into entries.
 - **`schemaVersion` is 15** with no key changed, since every minor raises it.
@@ -210,7 +215,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.14.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.15.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
