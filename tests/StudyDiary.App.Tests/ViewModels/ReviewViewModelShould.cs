@@ -262,12 +262,26 @@ public class ReviewViewModelShould
     }
 
     [Fact]
-    public async Task PromptAnUntitledEntryWithTheDayItWasWritten()
+    public async Task AskOnlyEntriesThatHaveAQuestion()
     {
         var review = await AReview(new InMemoryEntryStore(
-            [AnEntry("", daysAgo: 1, body: "A")]));
+            [AnEntry("", daysAgo: 1, body: "A"), AnEntry("Q", daysAgo: 1), AnEntry(" ", daysAgo: 1, body: "B")]));
 
-        Assert.Equal("What did you write on Thursday 8 October 2026?", review.Prompt);
+        Assert.Equal("Q", review.Prompt);
+        await review.AnswerAsync(ReviewOutcome.Pass);
+
+        Assert.True(review.IsSessionOver);
+        Assert.False(review.CanKeepGoing);
+        Assert.True(review.OffersPractice);
+    }
+
+    [Fact]
+    public async Task OfferNoPracticeWhenNothingHasAQuestion()
+    {
+        var review = await AReview(new InMemoryEntryStore([AnEntry("", daysAgo: 1, body: "A")]));
+
+        Assert.True(review.IsSessionOver);
+        Assert.False(review.OffersPractice);
     }
 
     [Fact]
@@ -277,15 +291,6 @@ public class ReviewViewModelShould
 
         Assert.Equal("Q", review.Prompt);
         Assert.Equal("You wrote this on Thursday 8 October 2026", review.WrittenOn);
-    }
-
-    // There the day is the question, and once is enough.
-    [Fact]
-    public async Task NotSayTwiceWhenAnUntitledEntryWasWritten()
-    {
-        var review = await AReview(new InMemoryEntryStore([AnEntry(" ", daysAgo: 1)]));
-
-        Assert.Null(review.WrittenOn);
     }
 
     [Fact]
@@ -437,7 +442,7 @@ public class ReviewViewModelShould
     private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
 
     private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store)
     {

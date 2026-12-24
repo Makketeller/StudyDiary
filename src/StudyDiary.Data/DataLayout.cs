@@ -31,6 +31,7 @@ public static class DataLayout
     internal const string AttachmentsFolderName = "attachments";
     internal const string PapersFolderName = "papers";
     internal const string PaperTextFolderName = "paper-text";
+    internal const string CapturedFolderName = "captured";
     internal const string LockFileName = "lock";
     internal const string SettingsFileName = "settings.json";
     internal const string BackupsFolderName = "StudyDiary backups";

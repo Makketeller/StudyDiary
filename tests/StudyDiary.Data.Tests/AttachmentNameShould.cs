@@ -36,4 +36,14 @@ public class AttachmentNameShould
             AttachmentName.Replace(
                 "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif)",
                 new Dictionary<string, string> { ["a3f2c9d1b07e.png"] = "111111111111.png" }));
+
+    [Theory]
+    [InlineData("![Screenshot](a3f2c9d1b07e.png)", true)]
+    [InlineData("![A \\[odd\\] label](a3f2c9d1b07e.png)", true)]
+    [InlineData("See ![Screenshot](a3f2c9d1b07e.png)", false)]
+    [InlineData("![One](a3f2c9d1b07e.png)![Two](b3f2c9d1b07e.png)", false)]
+    [InlineData("a3f2c9d1b07e.png", false)]
+    [InlineData("", false)]
+    public void TellALineThatStandsForAnImage(string line, bool isReference) =>
+        Assert.Equal(isReference, AttachmentName.IsReference(line));
 }

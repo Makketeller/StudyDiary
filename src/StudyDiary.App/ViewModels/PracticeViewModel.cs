@@ -37,7 +37,7 @@ public sealed class PracticeViewModel : SessionViewModel
         Action finished)
         : base(store, clock, logOf, sources, tagged, finished)
     {
-        _entries = entries;
+        _entries = [.. entries.Where(entry => entry.HasQuestion)];
         _order = order;
         _random = random;
         About = filter is null ? "Free practice" : $"Free practice. {filter}";

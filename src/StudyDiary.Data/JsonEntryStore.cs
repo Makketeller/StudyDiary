@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 16;
+    internal const int CurrentSchemaVersion = 17;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -36,6 +36,7 @@ public sealed class JsonEntryStore : IProfileStore
     private readonly AttachmentFolder _attachments;
     private readonly PaperFolder _papers;
     private readonly PaperTextFolder _paperTexts;
+    private readonly CapturedFolder _captured;
 
     // One save, backup or export at a time, in the order they were asked
     // for: a second save would otherwise write over the first one's
@@ -58,6 +59,7 @@ public sealed class JsonEntryStore : IProfileStore
         _attachments = new AttachmentFolder(profileFolder);
         _papers = new PaperFolder(profileFolder);
         _paperTexts = new PaperTextFolder(profileFolder);
+        _captured = new CapturedFolder(profileFolder);
         _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
@@ -445,6 +447,43 @@ public sealed class JsonEntryStore : IProfileStore
             e is IOException or UnauthorizedAccessException or InvalidDataException or RefusedFileException)
         {
         }
+    }
+
+    public async Task<TakenIn> TakeInCapturedAsync()
+    {
+        var entries = new List<Entry>();
+        var posts = new List<DayLog>();
+        IReadOnlyList<string> unreadable = [];
+
+        await InTurnAsync(async () =>
+        {
+            (var captured, unreadable) = await _captured.ReadAsync();
+
+            // One that is held was saved just before a crash, or its file
+            // could not be deleted the last time.
+            foreach (var one in captured)
+            {
+                if (one.Entry is { } entry && !_payload.Entries.Exists(dto => dto.Id == entry.Id))
+                {
+                    _payload.Entries.Add(EntryMapping.ToDto(entry, []));
+                    entries.Add(entry);
+                }
+                else if (one.Post is { } post && !_payload.DayLogs.Exists(dto => dto.Id == post.Id))
+                {
+                    _payload.DayLogs.Add(DayLogMapping.ToDto(post));
+                    posts.Add(post);
+                }
+            }
+
+            if (entries.Count + posts.Count > 0)
+                await SaveAsync();
+
+            // Only now that the diary holds them.
+            foreach (var one in captured)
+                DiskSteps.DeleteOutdated(one.File);
+        });
+
+        return new TakenIn(entries, posts, unreadable);
     }
 
     public Task BackUpAsync(string file)

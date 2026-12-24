@@ -349,5 +349,6 @@ public sealed record BackupFile : DiaryCopy
     private static bool BelongsInABackup(string relative) =>
         relative != DataLayout.LockFileName
         && !IsIn(DataLayout.RecoveryFolderName, relative)
+        && !IsIn(DataLayout.CapturedFolderName, relative)
         && !relative.EndsWith(DataLayout.TempFileSuffix, StringComparison.Ordinal);
 }

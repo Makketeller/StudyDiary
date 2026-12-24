@@ -177,13 +177,33 @@ public class PracticeViewModelShould
         filtered.Filter.Words = "phonon";
         filtered.AskHowToPractise();
         Assert.False(filtered.PracticeStart!.CanStart);
-        Assert.Equal("Filter: “phonon”. No entry matches it.", filtered.PracticeStart.What);
+        Assert.Equal("Filter: “phonon”. No entry with a question matches it.", filtered.PracticeStart.What);
     }
 
     private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+
+    [Fact]
+    public async Task AskOnlyEntriesThatHaveAQuestion()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("", daysAgo: 1), AnEntry("Q", daysAgo: 2)]));
+
+        var served = await AnswerAll(Practise(diary, PracticeOrder.Shuffled));
+
+        Assert.Equal(["Q"], TitlesOf(served));
+    }
+
+    [Fact]
+    public async Task NotStartWhenNothingHasAQuestion()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("", daysAgo: 1)]));
+
+        diary.AskHowToPractise();
+
+        Assert.False(diary.PracticeStart!.CanStart);
+    }
 
     private static PracticeViewModel Practise(DiaryViewModel diary, PracticeOrder order)
     {

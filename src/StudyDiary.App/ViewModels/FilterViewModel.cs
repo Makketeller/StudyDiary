@@ -31,6 +31,7 @@ public sealed class FilterViewModel : ViewModelBase
     private PaperChoice _paper = AnyPaper;
     private bool _anyTagWillDo;
     private bool _isUntagged;
+    private bool _isWithoutQuestion;
     private bool _isUnfolded;
     private bool _isChangingSeveral;
 
@@ -178,6 +179,22 @@ public sealed class FilterViewModel : ViewModelBase
         IsUntagged = false;
     }
 
+    // Questions
+
+    /// <summary>
+    /// True for entries that are never asked, since they have no question
+    /// (DESIGN §4).
+    /// </summary>
+    public bool IsWithoutQuestion
+    {
+        get => _isWithoutQuestion;
+        set
+        {
+            if (SetField(ref _isWithoutQuestion, value))
+                Announce();
+        }
+    }
+
     // Papers
 
     /// <summary>Every paper in the diary, after the choice of any.</summary>
@@ -246,6 +263,7 @@ public sealed class FilterViewModel : ViewModelBase
         Words = "";
         IgnoreEveryTag();
         AnyTagWillDo = false;
+        IsWithoutQuestion = false;
         Paper = AnyPaper;
         Written.Clear();
         Edited.Clear();
@@ -259,6 +277,7 @@ public sealed class FilterViewModel : ViewModelBase
         var editedOn = entry.ModifiedAt is { } at ? DateOnly.FromDateTime(at.DateTime) : (DateOnly?)null;
 
         return MatchesTags(entry.Tags)
+            && !(IsWithoutQuestion && entry.HasQuestion)
             && (_paper.Paper is not { } paper || entry.Source?.PaperId == paper.Id)
             && Written.Matches(entry.CreatedOn, today)
             && Edited.Matches(editedOn, today)
@@ -303,6 +322,9 @@ public sealed class FilterViewModel : ViewModelBase
 
         foreach (var choice in Tags.Where(choice => choice.IsUnwanted))
             yield return choice.Label;
+
+        if (IsWithoutQuestion)
+            yield return "without a question";
 
         if (_paper != AnyPaper)
             yield return $"from {_paper.Name}";
