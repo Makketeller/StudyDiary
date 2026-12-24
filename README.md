@@ -69,7 +69,8 @@ shows "Windows protected your PC" the first time: choose *More info*, then *Run 
 computer managed by an employer or school may not offer *Run anyway* at all; that is its
 owner's policy, and only they can allow it.
 
-**Linux:** download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
+**Linux:** any distribution from about 2022 on (Ubuntu 22.04, Debian 12 or Fedora 35), on a 64-bit Intel or
+AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
 get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
 the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
