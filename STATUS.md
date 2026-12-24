@@ -1,11 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.15.0 released, 0.16.0 and 0.20.0 built · **Tests:** 2199 green · **Repo:** 603 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.16.0 released, 0.20.0 built · **Tests:** 2204 green · **Repo:** 607 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after "Look back" (0.16.0) in ROADMAP, except reading back through the log (0.20.0). 0.17.0
   to 0.19.0 are on branches of their own and are released before it.
 - 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
-- 0.16.0's golden profile. It needs nothing special: looking back adds nothing to the diary's files.
 
 ## Known defects in committed code
 
@@ -214,7 +213,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.16.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.17.0, 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
