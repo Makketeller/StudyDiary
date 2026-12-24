@@ -41,10 +41,18 @@ public class DiaryViewModelFilterShould
         DiaryViewModel.LoadAsync(
             new InMemoryEntryStore(_entries), _clock, new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), keeper ?? new FakeDiaryKeeper(),
-            new FakeFilePicker { Choice = "/chosen" }, new FakeThemeKeeper());
+            new FakeFilePicker { Choice = "/chosen" }, new FakeThemeKeeper(), new FakePaperOpener());
 
     private static IEnumerable<string> TitlesOf(DiaryViewModel diary) =>
         diary.Rows.Select(row => row.Title);
+
+    private Task ChangeTheOnlyLabTag(DiaryViewModel diary)
+    {
+        diary.SelectedEntry = _entries[3];
+        diary.StartTagging();
+        diary.Tagging!.Tags = "exam";
+        return diary.Tagging.SaveAsync();
+    }
 
     [Fact]
     public async Task StartWithEveryEntry()
@@ -198,6 +206,29 @@ public class DiaryViewModelFilterShould
     }
 
     [Fact]
+    public async Task ForgetATagWithItsLastEntry()
+    {
+        var diary = await ADiary();
+        await ChangeTheOnlyLabTag(diary);
+
+        Assert.Equal(["#exam", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+    }
+
+    [Fact]
+    public async Task ForgetATagWithoutEntriesOnceNobodyAsksForIt()
+    {
+        var diary = await ADiary();
+        diary.ShowTag(new Tag("lab"));
+        await ChangeTheOnlyLabTag(diary);
+        Assert.Equal(["#exam", "#lab", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+
+        diary.Filter.Tags.Single(tag => tag.Name == "#lab").ToggleAlone();
+
+        Assert.Equal(["#exam", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+        Assert.Equal(["A", "B", "C", "D"], TitlesOf(diary));
+    }
+
+    [Fact]
     public async Task AskAgainWhatTodayIsOnANewDay()
     {
         var diary = await ADiary();
@@ -236,7 +267,7 @@ public class DiaryViewModelFilterShould
         var back = AnEntry("Back", Now.AddHours(-5), "physics");
         var keeper = new FakeDiaryKeeper();
         keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
-        keeper.LostEntries.Add(new LostEntryOffer(back, () => Task.CompletedTask));
+        keeper.LostEntries.Add(new LostEntryOffer(back, Paper: null, () => Task.CompletedTask));
         var diary = await ADiary(keeper);
         diary.ShowTag(new Tag("physics"));
         await diary.OpenYourDataAsync();

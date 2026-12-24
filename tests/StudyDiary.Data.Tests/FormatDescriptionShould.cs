@@ -28,10 +28,15 @@ public class FormatDescriptionShould
             StudyDiaryJson.Context.ProfileDto,
             StudyDiaryJson.Context.PayloadDto,
             StudyDiaryJson.Context.EntryDto,
+            StudyDiaryJson.Context.DayLogDto,
+            StudyDiaryJson.Context.PaperDto,
+            StudyDiaryJson.Context.PdfFileDto,
+            StudyDiaryJson.Context.SourceDto,
             StudyDiaryJson.Context.ReviewStateDto,
             StudyDiaryJson.Context.ReviewRecordDto,
             StudyDiaryJson.Context.SettingsDto,
             StudyDiaryJson.Context.WindowPlacementDto,
+            StudyDiaryJson.Context.PaperTextDto,
         ];
 
         return new(types

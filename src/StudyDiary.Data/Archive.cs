@@ -16,4 +16,6 @@ public enum Archive
     Damaged,
     PreUpgrade,
     PreRestore,
+    Attachments,
+    Papers,
 }

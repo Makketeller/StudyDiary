@@ -69,12 +69,16 @@ internal static class AutomaticBackups
             throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
 
         var folder = FolderOfDiary(chosenFolder, profileFolder, profileId);
+
+        // Papers first, so a backup never waits for the papers it names.
+        await PaperCopies.KeepAsync(profileFolder, folder);
         if (await IsUpToDateAsync(BackupFile.In(folder).LastOrDefault(), profileFolder))
             return;
 
         DiskSteps.CreateFolder(folder);
         var name = DataLayout.NextName(folder, DataLayout.BackupFileSuffix, clock);
-        await BackupFile.WriteAsync(Path.Combine(folder, name), profileFolder, clock);
+        await BackupFile.WriteAsync(
+            Path.Combine(folder, name), profileFolder, clock, withPapers: false);
 
         Prune(folder);
     }
@@ -92,7 +96,8 @@ internal static class AutomaticBackups
             var now = await ProfileFiles.ReadAsync(profileFolder);
 
             return backedUp.Header.AsSpan().SequenceEqual(now.Header)
-                && backedUp.Payload.AsSpan().SequenceEqual(now.Payload);
+                && backedUp.Payload.AsSpan().SequenceEqual(now.Payload)
+                && newest.HoldsAttachmentsOf(profileFolder);
         }
         catch (RefusedFileException)
         {

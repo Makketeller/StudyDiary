@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.Data;
 
@@ -16,13 +17,27 @@ namespace StudyDiary.Data;
 /// </summary>
 public sealed class LostEntry
 {
-    internal LostEntry(Entry entry, EntryDto dto)
+    internal LostEntry(Entry entry, EntryDto dto, PaperDto? paper, DiaryCopy copy)
     {
         Entry = entry;
         Dto = dto;
+        PaperDto = paper;
+        Paper = paper is null ? null : PaperMapping.ToPapers([paper])[0];
+        Copy = copy;
     }
 
     public Entry Entry { get; }
 
+    /// <summary>
+    /// The paper it came from, as the copy holds it, or null for none. It comes
+    /// back with the entry when the diary no longer has it.
+    /// </summary>
+    public Paper? Paper { get; }
+
     internal EntryDto Dto { get; }
+
+    internal PaperDto? PaperDto { get; }
+
+    // Where it was found, which may hold its images too.
+    internal DiaryCopy Copy { get; }
 }

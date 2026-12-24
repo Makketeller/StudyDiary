@@ -38,6 +38,7 @@ internal static class EntryMapping
             CreatedAt = entry.CreatedAt,
             ModifiedAt = entry.ModifiedAt,
             Tags = [.. entry.Tags.Select(tag => tag.Name)],
+            Source = PaperMapping.ToDto(entry.Source),
             ReviewState = new()
             {
                 Box = entry.ReviewState.Box,
@@ -106,7 +107,8 @@ internal static class EntryMapping
                 dto.CreatedAt,
                 new ReviewState(dto.ReviewState.Box, dto.ReviewState.EnteredOn),
                 dto.ModifiedAt,
-                dto.Tags.Select(name => new Tag(name)));
+                dto.Tags.Select(name => new Tag(name)),
+                PaperMapping.ToSource(dto.Source));
         }
         catch (ArgumentException e)
         {

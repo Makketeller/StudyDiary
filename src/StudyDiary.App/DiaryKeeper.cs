@@ -28,6 +28,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private readonly TimeProvider _clock;
     private readonly AppSettings _settings;
     private readonly IThemeKeeper _themes;
+    private readonly IPaperOpener _opener;
 
     private IProfileStore? _store;
     private DiaryViewModel? _diary;
@@ -41,6 +42,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _clock = clock;
         _settings = settings;
         _themes = themes;
+        _opener = new PaperOpener(settings);
         DiaryFolder = diaryFolder;
     }
 
@@ -105,6 +107,8 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         if (_diary is null)
             return;
 
+        if (_diary.Reader is { } reader)
+            await reader.RememberPlaceAsync();
         await _diary.AutomaticBackup.RunAsync();
         await Store.CloseAsync();
     }
@@ -134,8 +138,9 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
         try
         {
+            var store = await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock);
             await ShowDiaryAsync(
-                await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock), notice: null);
+                store, MissingPdfs.Notice(await store.GetPapersAsync(), store.PaperFiles));
         }
         catch (Exception e) when (OutsideFailure.Is(e) && _store is not null)
         {
@@ -167,9 +172,12 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     public Task<string> ExportAsync(string folder, IReadOnlySet<Guid>? only = null) =>
         Task.Run(() => Store.ExportAsync(folder, only));
 
+    public Task<string> ExportLogAsync(string folder) =>
+        Task.Run(() => Store.ExportLogAsync(folder));
+
     public async Task<IReadOnlyList<LostEntryOffer>> FindLostEntriesAsync(DiaryCopy copy) =>
         [.. (await Store.FindLostEntriesAsync(copy))
-            .Select(lost => new LostEntryOffer(lost.Entry, () => Store.BringBackAsync(lost)))];
+            .Select(lost => new LostEntryOffer(lost.Entry, lost.Paper, () => Store.BringBackAsync(lost)))];
 
     public async Task<IReadOnlyList<KeptFolder>> MeasureKeptFoldersAsync() =>
         await Task.Run(() => DiaryCopies.KeptForever(DiaryFolder)
@@ -178,6 +186,8 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     private static string Holds(Archive archive) => archive switch
     {
+        Archive.Attachments => "Images, also those of deleted entries",
+        Archive.Papers => "PDFs, also those of deleted papers",
         Archive.Damaged => "Damaged files, as they were found",
         Archive.PreRestore => "Diaries that a restore replaced",
         Archive.PreUpgrade => "The diary as older versions left it",
@@ -214,7 +224,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _store = store;
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, _themes, notice);
+            keeper: this, _files, _themes, _opener, notice);
         _window.ShowDiary(_diary);
 
         // After the diary shows: what closing did not manage is made good
@@ -239,13 +249,12 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         if (change is null)
             return null;
 
-        var parts = new List<string>();
-        if (change.Gone > 0)
-            parts.Add($"{Entries(change.Gone)} gone");
-        if (change.Added > 0)
-            parts.Add($"{Entries(change.Added)} new");
-        if (change.Changed > 0)
-            parts.Add($"{Entries(change.Changed)} different");
+        string[] parts =
+        [
+            .. Differences(change.Entries, "entry", "entries"),
+            .. Differences(change.DayLogs, "log post", "log posts"),
+            .. Differences(change.Papers, "paper", "papers"),
+        ];
 
         return "Your diary file is not as StudyDiary last saved it: "
             + string.Join(", ", parts)
@@ -253,5 +262,16 @@ internal sealed class DiaryKeeper : IDiaryKeeper
             + "an entry or a whole copy.";
     }
 
-    private static string Entries(int count) => count == 1 ? "1 entry is" : $"{count} entries are";
+    private static IEnumerable<string> Differences(
+        OutsideChange.Counts counts, string one, string several)
+    {
+        if (counts.Gone > 0)
+            yield return $"{HowMany(counts.Gone)} gone";
+        if (counts.Added > 0)
+            yield return $"{HowMany(counts.Added)} new";
+        if (counts.Changed > 0)
+            yield return $"{HowMany(counts.Changed)} different";
+
+        string HowMany(int count) => count == 1 ? $"1 {one} is" : $"{count} {several} are";
+    }
 }

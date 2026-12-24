@@ -11,29 +11,51 @@ using System.Text.Json;
 namespace StudyDiary.Data;
 
 /// <summary>
-/// How a diary that opens differs from the app's last save of it, counted
-/// in entries: it was changed outside the app, by hand or by a mistake, and
-/// the app cannot tell which (DESIGN §7).
+/// How a diary that opens differs from the app's last save of it: it was
+/// changed outside the app, by hand or by a mistake, and the app cannot tell
+/// which (DESIGN §7).
 /// </summary>
-public sealed record OutsideChange(int Gone, int Added, int Changed)
+public sealed record OutsideChange(
+    OutsideChange.Counts Entries, OutsideChange.Counts DayLogs, OutsideChange.Counts Papers)
 {
-    // Null when the entries are the same, as after a change of spacing only.
+    /// <summary>How many are gone, new, and held with other content.</summary>
+    public sealed record Counts(int Gone, int Added, int Changed)
+    {
+        internal static Counts None { get; } = new(0, 0, 0);
+    }
+
+    // Null when both are the same, as after a change of spacing only.
     internal static OutsideChange? Between(PayloadDto lastSaved, PayloadDto now)
     {
-        var before = lastSaved.Entries.ToDictionary(entry => entry.Id, AsText);
-        var after = now.Entries.ToDictionary(entry => entry.Id, AsText);
-
         var change = new OutsideChange(
+            Count(TextsById(lastSaved.Entries), TextsById(now.Entries)),
+            Count(TextsById(lastSaved.DayLogs), TextsById(now.DayLogs)),
+            Count(TextsById(lastSaved.Papers), TextsById(now.Papers)));
+
+        return change == new OutsideChange(Counts.None, Counts.None, Counts.None) ? null : change;
+    }
+
+    private static Counts Count(Dictionary<Guid, string> before, Dictionary<Guid, string> after) =>
+        new(
             Gone: before.Keys.Count(id => !after.ContainsKey(id)),
             Added: after.Keys.Count(id => !before.ContainsKey(id)),
             Changed: before.Count(pair =>
                 after.TryGetValue(pair.Key, out var text) && text != pair.Value));
 
-        return change == new OutsideChange(0, 0, 0) ? null : change;
-    }
-
     // As the file would hold it, so every field counts and one added later
     // counts by itself.
-    private static string AsText(EntryDto entry) =>
-        JsonSerializer.Serialize(entry, StudyDiaryJson.Context.EntryDto);
+    private static Dictionary<Guid, string> TextsById(IEnumerable<EntryDto> entries) =>
+        entries.ToDictionary(
+            entry => entry.Id,
+            entry => JsonSerializer.Serialize(entry, StudyDiaryJson.Context.EntryDto));
+
+    private static Dictionary<Guid, string> TextsById(IEnumerable<DayLogDto> posts) =>
+        posts.ToDictionary(
+            post => post.Id,
+            post => JsonSerializer.Serialize(post, StudyDiaryJson.Context.DayLogDto));
+
+    private static Dictionary<Guid, string> TextsById(IEnumerable<PaperDto> papers) =>
+        papers.ToDictionary(
+            paper => paper.Id,
+            paper => JsonSerializer.Serialize(paper, StudyDiaryJson.Context.PaperDto));
 }

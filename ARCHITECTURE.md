@@ -23,8 +23,8 @@
   base `Control`, obsolete APIs removed. **Ignore Avalonia-11-era tutorials.**
 - **Persistence: JSON via `System.Text.Json`** — in the BCL, so no dependency. **Two files per
   profile**, a plaintext `profile.json` header and a `payload.json` blob, plus an `attachments/`
-  folder once images ship; `schemaVersion`, Guid ids, atomic write-then-replace. DESIGN §7 has the
-  shape and the argument for two files rather than one. SQLite is **not a scheduled migration**: if
+  folder for images and a `papers/` folder for PDFs; `schemaVersion`, Guid ids, atomic
+  write-then-replace. DESIGN §7 has the shape and the argument for two files rather than one. SQLite is **not a scheduled migration**: if
   it ever lands it arrives as a second `IEntryStore` implementation behind the existing interface,
   and the access approach (raw `Microsoft.Data.Sqlite` vs an ORM) gets weighed against the
   dependency-cost rule at that point, not now.
@@ -37,6 +37,14 @@
   entry is promised, so a new version that breaks it fails a test. Before it was taken in, 150,000
   random formulas and ones nested 10,000 deep were tried: each was drawn or refused, none ended the
   app. Neither library imports a network function.
+- **PDFs: PDFium** — the engine Chrome draws PDF pages with, a native library in C++. Google publishes no
+  builds, so the app takes those of `bblanchon.PDFium.Linux` and `.Win32`, packages with the library and
+  no code, and calls the functions it needs itself (§6). BSD-3-Clause and Apache-2.0. The
+  builds are the ones without JavaScript, so a script in a PDF never runs. DESIGN §13 has the choice and
+  its costs. **Its version goes up at every release.** Then check that it still needs nothing installed
+  and imports no network function: `objdump -p pdfium.dll | grep "DLL Name"` gives only `KERNEL32`,
+  `ADVAPI32`, `GDI32` and `USER32`, and `nm -D --undefined-only libpdfium.so` has no `socket`, `connect`
+  or `getaddrinfo` (checked 2026-12, 162.0.8230).
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects and namespace root. The *product* name
@@ -59,7 +67,7 @@ any storage library makes it *physically incapable* of depending on them.
 ```
 StudyDiary.slnx
 ├── src/
-│   ├── StudyDiary.Domain      class library — Entry, DayLog, scheduler. No UI, no I/O.
+│   ├── StudyDiary.Domain      class library — Entry, DayLog, Paper, scheduler. No UI, no I/O.
 │   ├── StudyDiary.App         Avalonia shell.        → references Domain, Data
 │   └── StudyDiary.Data        IEntryStore, JSON, backup, migrations. → references Domain
 └── tests/
@@ -77,9 +85,11 @@ are scaffolded in the first release, since the thin slice persists.
 
 **Namespaces mirror the projects**, with `StudyDiary` as the root, and Domain is subdivided by
 concern — `StudyDiary.Domain.Scheduling` holds the ladder, the interval and the scheduler;
-`StudyDiary.Domain.Entries` holds `Entry` and, when it ships, `DayLog`. Keeping the subdivision is
+`StudyDiary.Domain.Entries` holds `Entry` and `DayLog`; `StudyDiary.Domain.Papers` holds `Paper` and
+the reading of BibTeX. Keeping the subdivision is
 worth the small friction: it is the cheapest available signal that a type has wandered into a
-neighbourhood it doesn't belong in. `Entries` referencing `Scheduling` is expected — an entry
+neighbourhood it doesn't belong in. An `Entry` names its paper by id, in a `Source`, so neither of
+those two references the other. `Entries` referencing `Scheduling` is expected — an entry
 holds its own `ReviewState`. The reverse would not be: `Scheduling` never names a type from
 `Entries`, which is the same rule the scheduler's signature already enforces.
 
@@ -236,7 +246,7 @@ contents, or by its identity?*
   → `ReviewInterval`, `LeitnerLadder`, `ReviewState`.
 - **`class`** — has an identity that persists while contents change. Two entries with identical text
   are **different entries**; editing an entry's text leaves it the same entry.
-  → `Entry`, `DayLog`.
+  → `Entry`, `DayLog`, `Paper`.
 
 Getting this backwards is a real bug, not a style preference: a record-typed `Entry` would report two
 distinct entries as equal whenever their text matched, and they would collide in sets and
@@ -320,7 +330,9 @@ written at 23:40 could silently move to the next day and lose its DayLog link. T
 which is the fact a diary wants.
 
 A DayLog carries the same pair for the same reasons (DESIGN §8): a created-day that decides which day
-it belongs to, and a timestamp that orders posts within that day.
+it belongs to, and a timestamp that orders posts within that day. The two can disagree on purpose: the
+day is settled when writing starts and the timestamp when it is saved, so a post finished past
+midnight stays on the day it is about.
 
 **`Entry.ModifiedAt` is a nullable `DateTimeOffset`,** null when the text was never edited (DESIGN
 §2). `Entry.Edit` is the only way to change the text, and it sets the timestamp in the same call,
@@ -436,6 +448,8 @@ rules restated as code obligations, and all of them hold from the first release.
 ```
 studydiary/
 ├── settings.json           this computer's, not a diary's (DESIGN §7)
+├── paper-text/
+│   └── default/            the words inside each PDF, which can be made again (DESIGN §9)
 └── profiles/
     ├── pre-restore/
     │   └── default/        a backup of each diary a restore replaced (DESIGN §7)
@@ -446,7 +460,8 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
-        └── attachments/    once images ship
+        ├── attachments/    the images in entries and log posts (DESIGN §7)
+        └── papers/         the PDFs of papers (DESIGN §7)
 ```
 
 **Profiles sit one level down from the first release, before profiles exist.** DESIGN §7 puts
@@ -467,8 +482,9 @@ skips it.
 **Every key and folder is described in FORMAT.md,** for someone reading a diary without the app. A
 test reads the keys from the serializer and fails when that file does not name one.
 
-`payload.json` has exactly two top-level keys, `entries` and `dayLogs`. `dayLogs` is written as
-an empty array from the first release: it is a collection rather than a field with semantics, so
+`payload.json` has exactly three top-level keys, `entries`, `dayLogs` and `papers`. `papers` came with
+`schemaVersion` 13, and a file from before then lacks it. `dayLogs` was written as
+an empty array from the first release until DayLog existed: it is a collection rather than a field with semantics, so
 there is no wrong default available, and it makes the payload's shape legible to someone reading
 the file by eye — which is a promise DESIGN §1 makes about this format.
 
@@ -477,8 +493,8 @@ the file by eye — which is a promise DESIGN §1 makes about this format.
 carries entries, review history and DayLogs. Two invariants follow:
 
 - **Nothing outside the payload may contain user text.** The profile name is the one accepted,
-  stated leak, because the picker has to show it. Attachments are the other: they are files in
-  `attachments/`, not payload content.
+  stated leak, because the picker has to show it. Attachments and papers are the other: they are files in
+  `attachments/` and `papers/`, not payload content.
 - **Nothing may depend on reading part of the payload without reading all of it.** No byte-range
   reads, and no index living outside it.
 
@@ -734,8 +750,7 @@ reader throw a `JsonException` (checked 2026-09), and the store treats it exactl
 that will not parse. The defaults skip an unknown key and keep the last of two, and a skipped key
 is gone at the next save (DESIGN §7). One consequence: removing a field is no longer free. An
 older file still carries the key, so the DTO keeps the property, read and ignored, or migration
-code removes it. `dayLogs` is held as raw JSON until DayLog exists, so nothing inside it is
-checked or dropped; its DTO is checked like any other once it exists.
+code removes it.
 A share file is the exception (DESIGN §7): it is read once and never written back, so an
 unknown key in one is skipped and reported, not refused. A duplicate key is still damage.
 
@@ -747,8 +762,7 @@ to write a null, which is the refuse-to-write rule above applied to one field. A
 legitimately be null says so in its type (`string?`). Absence is unaffected: the setting checks
 values that are present, never keys that are missing, so absent-reads-as-default still holds. It
 cannot see two places, and code covers both: a null inside a list, such as `"entries": [null]`, is
-left to the mapping, and a file that is only `null` to the store. A null inside `dayLogs` is raw
-JSON and passes through untouched, like everything else there.
+left to the mapping, and a file that is only `null` to the store.
 
 **A UTF-8 byte-order mark is skipped, not refused.** Some editors put three invisible bytes
 (`EF BB BF`) at the start of a file they save, and hand-edited files are expected (DESIGN §7);
@@ -848,15 +862,40 @@ worth stopping for (DESIGN §7).
 entry and changes nothing else. The entry keeps its reference, and the payload is never rewritten to
 "clean up" a file the user may be about to restore.
 
-**Attachments are referenced by bare filename** — a generated id plus the original extension
-(`a3f2c9d1.png`), resolved relative to the data folder at load time. Never an absolute path, which
+**Attachments are referenced by bare filename** — a generated id plus the extension for what the file
+holds (`a3f2c9d1b07e.png`), resolved relative to the data folder at load time. Never an absolute path, which
 breaks the moment the folder is copied; never the user's filename, which breaks the moment two
 `diagram.png` files meet. The original name is stored alongside as a **display label only**; nothing
-ever resolves through it.
+ever resolves through it. Both are in the body, as `![label](name)`, so the file has no key for
+images. `AttachmentName` says what such a name looks like, and `Open` refuses any other, so an entry
+pasted from anywhere cannot point at another file on the computer.
+
+**Images are reached through `IEntryStore.Attachments`.** They belong to entries, so whatever is handed
+the store has them, and only the daily log is handed them beside its own. Data looks at how a file
+begins to see that it is an image, and never decodes one.
 
 **Attachments are never shared between owners, and orphans are never collected.** The same image
 pasted into two entries writes two files with two ids — no deduplication, no reference counting. No
 code path deletes an attachment automatically, ever.
+
+**A paper's PDF is kept as an image is,** under a generated name, with the user's own name for it as a
+label. `NewFile` is the one place that writes a file nobody else may have: under another name first,
+flushed, then moved. `IPaperFiles.Find` gives a path and not a stream, because another program opens it.
+Data looks for `%PDF-` at the start and never reads further.
+
+**What is known about a paper is not saved apart from its BibTeX.** `Paper.Reference` reads it when the
+paper is made, so the file holds the BibTeX and the title and nothing derived from either.
+`BibTeXReference.Read` never throws: text it cannot read gives null, and the paper keeps the text.
+
+**A source naming a paper that is not in the file is damage.** The mapping refuses it, as it refuses two
+entries with one id. So deleting a paper is one store call with the entries it touches,
+`DeletePaperAsync(id, writtenFromIt)`, and one save: no crash can leave a link to nothing. A missing PDF
+is not damage, for the same reason a missing image is not.
+
+**`PaperCopies` keeps the papers beside automatic backups.** It runs before the zip is made, so a zip
+never names a paper that is not there yet. A copy is recognised by name and size, without reading every
+PDF at every backup. One whose size differs is copied as `…_2.pdf` and up, and a restore takes the
+highest number.
 
 **Enums serialize as strings** (`JsonStringEnumConverter<TEnum>`) while persistence is JSON: it
 sidesteps the reordering hazard and keeps the file readable by eye. The generic form, one per
@@ -965,7 +1004,26 @@ diary's list, where a click chooses the entry, so nothing in it can be selected 
 **The preview keeps what did not change.** `EntryText` compares the new parts with the old and replaces
 only those between the first and the last difference; making every control anew took 35 ms a key in an
 entry with fifteen formulas, and this takes 3. The preview is also drawn at a lower priority than keys
-are handled, so several quick ones are drawn once.
+are handled, so several quick ones are drawn once. An image in a part that did change is put in its new
+place instead of being read again, which would make it blink at every key.
+
+**Code is coloured by one reader, and languages are data.** `CodeReader` cuts code into pieces, each of
+one kind, with a single regular expression per language: comments first, then strings, keywords,
+numbers and names. `CodeLanguage` holds what differs between languages, so a new one is an item in its
+list and a test. It knows no grammar, and so cannot tell a type from a variable. The pieces put
+together are always the code itself, which a test holds it to with long and broken input.
+
+**`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
+is the only class that names it but `PngPicture`, which writes the pictures cut out of papers. Avalonia's
+own reader ignores how the camera was held, so phone photos would lie on their side. It also puts paper
+under a figure with a clear background, choosing white or dark by what is drawn on it and not by the
+theme. `AttachedImage` reads its file on another thread each time it comes on
+screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
+to.
+
+**Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
+and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
+is only text.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
@@ -997,6 +1055,74 @@ filter, a review, practice or the export, is handed the entries in `Rows`. So wh
 what they get, without a second reading of the filter. A new kind of question is a property, a line
 in `Matches` and one in `Parts`, which puts the filter into words. `Rows` is replaced as a whole when
 the filter changes, because a list control draws a new collection once and an altered one row by row.
+
+**The daily log is beside the entries, not over them.** `DailyLogViewModel` is always there on the diary,
+and `ShowsDailyLog` says which of the two stands next to the navigation. It keeps the posts and
+answers `PostsOf(day)`, which is all a session is handed of it: a function from a day to its posts,
+so a review can show the log and has no way to change it. The same split is in Data. `IDayLogStore` is
+apart from `IEntryStore` and from `IPaperStore`, and `IDiaryStore` is the three together, which only the
+diary takes. A post is
+written on the ordinary writing sheet, by two more view models over the same base, and `LogDay` is
+what tells the sheet to show a day in place of a title and tags.
+
+**Papers are a third place beside the navigation,** and `DiaryViewModel` holds which one shows as a single
+private value, so no two can. `PapersViewModel` is built like the daily log's. It reaches the diary
+through `PapersActions`, a record of named functions: C#'s way of handing over six callbacks without
+six parameters in a row. A session is handed `ISources`, which can say where an entry came from and open
+the PDF, and cannot change a paper.
+
+**`PdfiumDocument` is the only class that calls the PDF engine.** `Pdfium` declares its functions with
+`LibraryImport`: .NET writes the code that calls a C function when the project is compiled, which is
+P/Invoke without the work at run time. Those calls take pointers, so these two files alone have `unsafe`
+methods. PDFium does one thing at a time for the whole process, so everything waits its turn, on another
+thread, and a page scrolled past before its turn is never drawn. The file is read whole when it opens,
+so nothing holds it while a paper is read. View models see `IPdfDocument`, and count pages from 1.
+
+**What a page says is worked out from where its letters are.** A PDF has no paragraphs, only placed
+letters. `PageText` gets those and finds the lines, and a paragraph as lines of one size under each other,
+up to one that is pushed in or follows one that ended early. It is geometry and calls nothing, so it is
+tested on pages made of a few lines. The tests of the engine write their own small PDFs, and so also show
+that the library works on each system they run on.
+
+**Four small classes stand around `PageText`.** `TexLetters` puts back the "ff" and "fi" that a PDF made
+with TeX may give only as a number, by the font's name in `PdfiumDocument`, or by the letters beside it
+where the font has none. `LineNumbers` takes a manuscript's numbers out of the letters before any line is
+made of them. `WholeParagraph` follows a paragraph to the next column or page
+and is handed a function that reads a page, so it needs no PDF in its tests. `OutlineViewModel` is the
+table of contents, which knows the place being read and marks its section. What is picked is a `Passage`
+with parts on one page or more, and `CutOutAsync` puts their pictures under each other.
+
+**The reader is one view model over the diary or a session.** `ReaderViewModel` holds the place, the zoom,
+what is looked for and what is picked. `DiaryViewModel` holds it as `Reader`, over what was there, which
+is why a review waits as it was. `PageLayout` is where every page lies at a zoom, and `PaperPages` is one
+control that draws only the pages in the window, first from what it has and then sharply. A place is a
+page and a part of its height, so it holds at any size of the window. `IPaperOpener` opens a file and
+keeps the places, which are in `settings.json` and so not the diary's store to keep.
+
+**`PassageEntryViewModel` is a third sheet over the writing base.** It makes the body from the user's own
+words and the passage. The picture is a function it is handed, called once and only if a picture is
+wanted. `Formatting.Quote` writes text from a page as markdown that reads the same, and a test holds it to
+that by reading it back. A cut-out PNG states its density, and `ImageReader` shows any PNG that does at
+the size it means.
+
+**`SourcePickerViewModel` is choosing a source,** used by the writing sheet and by `SourcingViewModel`,
+which is to sources what `TaggingViewModel` is to tags. A source is worked out from it only on saving, so
+a paper that is renamed or deleted meanwhile is met as it is then.
+
+**The search reads everything each time, and there is no index.** Measured in December 2026 on 300 papers of 15
+pages and 5000 entries: under 0.2 seconds, off the UI thread, and half a second when nothing is found, since
+it then looks once more for words that only begin almost like it. An index would be a second
+copy of the diary that can disagree with it. `DiarySearch.Find` is a function from the words and the texts to
+what was found, and `SearchWords` holds the rules of what counts as the same word. `SearchedText` keeps each
+text beside a copy with its capitals and accents gone, letter for letter, so a place in one is a place in
+the other. Try an index only if a real diary is slow, and then for papers alone: they are what is large.
+
+**`PaperTexts` is what the search knows of the inside of papers.** It takes the text out of a PDF once, with
+the reader's own `PageText`, so whatever the search finds the reader finds too. `PaperTextFolder` keeps it, one
+file for each PDF with the PDF's size in it, which tells when another program changed it. When
+`PageText` learns to read a page better, raise `PaperTextFolder.CurrentVersion`, and every paper is gone
+through again. Such a file breaks neither rule of §5: it holds what the PDF beside the payload holds, and
+nothing of the payload.
 
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it

@@ -177,6 +177,52 @@ public class CrashShould
         },
         profile => RequireOneOfAsync(profile, ["Restored"], ["Restored", "Written since"]));
 
+    // Every file with an image's name is a whole image.
+    [Fact]
+    public Task LeaveNoHalfAnImageWhenItHitsTheKeepingOfOne() => AtEveryStepAsync(
+        async profile =>
+        {
+            await profile.CreateWithAsync("Old");
+            return async () =>
+            {
+                await profile.AddImageAsync();
+                await profile.AddImageAsync();
+            };
+        },
+        async profile =>
+        {
+            var folder = Path.Combine(profile.Folder, "attachments");
+            foreach (var file in Directory.Exists(folder) ? Directory.GetFiles(folder) : [])
+            {
+                if (AttachmentName.IsOne(Path.GetFileName(file)))
+                    Assert.Equal(TestProfile.AnImage(), File.ReadAllBytes(file));
+            }
+
+            await RequireOneOfAsync(profile, ["Old"]);
+        });
+
+    // Every copy of a paper with a paper's name is a whole one, or a restore
+    // would hand back half a paper.
+    [Fact]
+    public Task LeaveNoHalfAPaperBesideTheBackups() => AtEveryStepAsync(
+        async profile =>
+        {
+            var store = await profile.CreateWithAsync("Old");
+            await store.AddPaperAsync(TestProfile.APaper(await profile.AddPdfAsync()));
+            return () => store.BackUpAutomaticallyAsync(profile.Chosen);
+        },
+        async profile =>
+        {
+            foreach (var file in Directory.GetFiles(profile.Chosen, "*.pdf", SearchOption.AllDirectories))
+                Assert.Equal(TestProfile.APdf(), File.ReadAllBytes(file));
+
+            // Nor a backup without the paper it names.
+            if (AutomaticBackups.AllIn(profile.Chosen).Count > 0)
+                Assert.Single(Directory.GetFiles(profile.Chosen, "*.pdf", SearchOption.AllDirectories));
+
+            await RequireOneOfAsync(profile, ["Old"]);
+        });
+
     [Fact]
     public Task LeaveSettingsThatCanBeReadWhenItHitsAChangeOfThem() => AtEveryStepAsync(
         async profile =>

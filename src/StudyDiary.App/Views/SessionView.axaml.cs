@@ -10,6 +10,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -54,7 +55,8 @@ public partial class SessionView : UserControl
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _session is null || e.KeyModifiers != KeyModifiers.None)
+        // Not while a paper opened from here is in front of it.
+        if (e.Handled || _session is null || !IsEffectivelyVisible || e.KeyModifiers != KeyModifiers.None)
             return;
 
         e.Handled = Do(e, _session);
@@ -82,6 +84,10 @@ public partial class SessionView : UserControl
 
             case { Key: Key.U } when session.CanUndo:
                 session.Undo();
+                return true;
+
+            case { Key: Key.L } when session.CanToggleLog:
+                session.ToggleLog();
                 return true;
 
             case { Key: Key.Space } when session.CanKeepGoing:
@@ -118,6 +124,20 @@ public partial class SessionView : UserControl
             or nameof(SessionViewModel.CurrentEntry) or nameof(SessionViewModel.CanKeepGoing)
             or nameof(SessionViewModel.IsTagging))
             FocusOnce.Shown(NextAction);
+
+        // Under a long answer the log opens out of sight. Once it has been
+        // laid out, the page scrolls to it.
+        if (_session is { IsLogOpen: true } && e.PropertyName is nameof(SessionViewModel.IsLogOpen))
+            Dispatcher.UIThread.Post(ScrollToTheLog, DispatcherPriority.Input);
+    }
+
+    // With the space the bar covers below it, and from its top when it is
+    // taller than the page.
+    private void ScrollToTheLog()
+    {
+        const double UnderTheBar = 100;
+        var height = Math.Min(DayLog.Bounds.Height + UnderTheBar, Page.Viewport.Height);
+        DayLog.BringIntoView(new Rect(0, 0, DayLog.Bounds.Width, height));
     }
 
     // Two presses of Space must not go wrong. Once an answer shows the focus

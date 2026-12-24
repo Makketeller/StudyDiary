@@ -25,7 +25,7 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <views:EntryText Text="{Binding Prompt}" Look="question" />
+                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->
@@ -34,13 +34,47 @@
                             Content="The answer is under here" IsVisible="{Binding !IsRevealed}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <views:EntryText Text="{Binding Answer}"
+                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Answer}"
                                          IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
                                            IsVisible="{Binding !IsTagging}" />
                             <ContentControl Content="{Binding Tagging}" />
                         </Panel>
+                        <StackPanel Spacing="4" IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <!-- To the paper itself: the session stays where it is. -->
+                            <views:SourceLine Source="{Binding Source}" Command="{Binding OpenSource}" NeedsPdf="True" />
+                            <SelectableTextBlock Text="{Binding SourceProblem}" TextWrapping="Wrap"
+                                                 IsVisible="{Binding SourceProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <!-- Below everything of the entry's own, and closed until asked for (DESIGN §8). -->
+                        <Border x:Name="DayLog" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
+                                IsVisible="{Binding HasLog}">
+                            <StackPanel Spacing="8">
+                                <Button Command="{Binding ToggleLog}" Classes="quiet" Padding="8,0" Margin="-8,0"
+                                        IsEnabled="{Binding CanToggleLog}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Path Classes="icon" Data="{StaticResource IconLog}" />
+                                        <TextBlock Text="Your log from that day" />
+                                        <Border Classes="key"><TextBlock Text="L" /></Border>
+                                    </StackPanel>
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding ShownLog}" IsVisible="{Binding IsLogOpen}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LogPostText">
+                                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
+                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
+                                                                 Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

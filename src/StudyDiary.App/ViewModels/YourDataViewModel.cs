@@ -6,7 +6,6 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using StudyDiary.Domain.Entries;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
@@ -22,7 +21,7 @@ public sealed class YourDataViewModel : ViewModelBase
     private readonly IFilePicker _files;
     private readonly TimeProvider _clock;
     private readonly ShownEntries? _shown;
-    private readonly Action<Entry> _broughtBack;
+    private readonly Action<LostEntryOffer> _broughtBack;
     private readonly Action _finished;
 
     private IReadOnlyList<KeptFolder> _keptFolders = [];
@@ -34,6 +33,7 @@ public sealed class YourDataViewModel : ViewModelBase
     /// <param name="shown">
     /// What the diary's list is narrowed to, or null when it shows everything.
     /// </param>
+    /// <param name="hasLog">Whether anything is in the daily log.</param>
     /// <param name="broughtBack">Told of each entry the diary holds again.</param>
     /// <param name="finished">Called when the user goes back to the diary.</param>
     public YourDataViewModel(
@@ -42,7 +42,8 @@ public sealed class YourDataViewModel : ViewModelBase
         TimeProvider clock,
         AutomaticBackupViewModel automaticBackup,
         ShownEntries? shown,
-        Action<Entry> broughtBack,
+        bool hasLog,
+        Action<LostEntryOffer> broughtBack,
         Action finished)
     {
         ArgumentNullException.ThrowIfNull(keeper);
@@ -59,6 +60,7 @@ public sealed class YourDataViewModel : ViewModelBase
         _broughtBack = broughtBack;
         _finished = finished;
 
+        HasLog = hasLog;
         AutomaticBackup = automaticBackup;
         Copies = new CopiesViewModel(keeper, files, clock, keeper.DiaryName);
         Copies.PropertyChanged += (_, change) =>
@@ -174,6 +176,25 @@ public sealed class YourDataViewModel : ViewModelBase
             failure => OutMessage = $"The export didn't work. {failure}");
     }
 
+    /// <summary>
+    /// True when there is a daily log to export. It has a button of its own,
+    /// so a folder of entries never holds a journal by mistake (DESIGN §7).
+    /// </summary>
+    public bool HasLog { get; }
+
+    public async void ExportLog() => await ExportLogAsync();
+
+    public async Task ExportLogAsync()
+    {
+        if (await _files.ChooseFolderAsync("Choose where to put the text files") is not { } folder)
+            return;
+
+        await WhileBusyAsync(
+            async () => OutMessage =
+                $"Your daily log is text files in {await _keeper.ExportLogAsync(folder)}.",
+            failure => OutMessage = $"The export didn't work. {failure}");
+    }
+
     // Bringing back an entry
 
     public ObservableCollection<LostEntryOffer> LostEntries { get; } = [];
@@ -240,7 +261,7 @@ public sealed class YourDataViewModel : ViewModelBase
         LostMessage = "It is back in your diary, with its review history.";
 
         await lost.BringBack();
-        _broughtBack(lost.Entry);
+        _broughtBack(lost);
     }
 
     private void ForgetLostEntries()

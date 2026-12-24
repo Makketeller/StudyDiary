@@ -148,6 +148,36 @@ public class AppSettingsShould : IDisposable
         Assert.Equal("not json", File.ReadAllText(SettingsPath));
     }
 
+    // Where papers were left
+
+    [Fact]
+    public async Task RememberWhereEachPaperWasLeft()
+    {
+        var (one, two) = (Guid.NewGuid(), Guid.NewGuid());
+        var settings = await LoadAsync();
+        Assert.Null(settings.PlaceIn(one));
+
+        await settings.RememberPlaceAsync(one, new ReadingPlace(5, 0.25, 1.5));
+        await settings.RememberPlaceAsync(two, new ReadingPlace(2));
+        await settings.RememberPlaceAsync(one, new ReadingPlace(6, -0.01));
+
+        var loaded = await LoadAsync();
+        Assert.Equal(new ReadingPlace(6, -0.01), loaded.PlaceIn(one));
+        Assert.Equal(new ReadingPlace(2), loaded.PlaceIn(two));
+        Assert.Null(loaded.PlaceIn(Guid.NewGuid()));
+    }
+
+    // Closing a paper is not choosing a setting either.
+    [Fact]
+    public async Task LeaveAnUnreadableFileAloneWhenAPlaceIsRemembered()
+    {
+        File.WriteAllText(SettingsPath, "not json");
+
+        await (await LoadAsync()).RememberPlaceAsync(Guid.NewGuid(), new ReadingPlace(5));
+
+        Assert.Equal("not json", File.ReadAllText(SettingsPath));
+    }
+
     [Fact]
     public async Task EndOnTheLastThemeWhenManyAreTriedAtOnce()
     {

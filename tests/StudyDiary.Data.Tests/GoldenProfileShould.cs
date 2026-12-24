@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 using System.Text.Json.Nodes;
 
 namespace StudyDiary.Data.Tests;
@@ -37,11 +38,28 @@ public class GoldenProfileShould : IDisposable
 
     private void CopyTheProfileOf(string release)
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(GoldenFolder, release)))
-            File.Copy(file, Path.Combine(_folder, Path.GetFileName(file)));
+        var golden = Path.Combine(GoldenFolder, release);
+        foreach (var file in Directory.GetFiles(golden, "*", SearchOption.AllDirectories))
+        {
+            var copy = Path.Combine(_folder, Path.GetRelativePath(golden, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
     }
 
-    private async Task<IEntryStore> OpenAsync()
+    // None before 0.11.0.
+    private static string[] ImagesOf(string release) => FilesIn(release, "attachments");
+
+    // None before 0.13.0.
+    private static string[] PdfsOf(string release) => FilesIn(release, "papers");
+
+    private static string[] FilesIn(string release, string name)
+    {
+        var folder = Path.Combine(GoldenFolder, release, name);
+        return Directory.Exists(folder) ? Directory.GetFiles(folder) : [];
+    }
+
+    private async Task<IProfileStore> OpenAsync()
     {
         var outcome = await JsonEntryStore.OpenAsync(_folder, _clock);
         return Assert.IsType<OpenOutcome.Opened>(outcome).Store;
@@ -51,6 +69,16 @@ public class GoldenProfileShould : IDisposable
     private JsonArray EntriesOnDisk() =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, "payload.json")))!
             ["entries"]!.AsArray();
+
+    // Always empty before 0.12.0.
+    private JsonArray PostsOnDisk() =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, "payload.json")))!
+            ["dayLogs"]!.AsArray();
+
+    // Missing before 0.13.0.
+    private JsonArray PapersOnDisk() =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, "payload.json")))!
+            ["papers"]?.AsArray() ?? [];
 
     private static void AssertMatches(JsonNode? onDisk, Entry entry)
     {
@@ -68,6 +96,38 @@ public class GoldenProfileShould : IDisposable
         Assert.Equal(
             (string?)onDisk["reviewState"]!["enteredOn"],
             entry.ReviewState.EnteredOn.ToString("yyyy-MM-dd"));
+        AssertMatches(onDisk["source"], entry.Source);
+    }
+
+    // Null for none, and missing before 0.13.0.
+    private static void AssertMatches(JsonNode? onDisk, Source? source)
+    {
+        Assert.Equal(onDisk is null, source is null);
+        Assert.Equal((Guid?)onDisk?["paperId"], source?.PaperId);
+        Assert.Equal((string?)onDisk?["paperName"], source?.PaperName);
+        Assert.Equal((int?)onDisk?["page"], source?.Page);
+        Assert.Equal((bool?)onDisk?["isAnswer"], source?.IsAnswer);
+    }
+
+    private static void AssertMatches(JsonNode? onDisk, DayLog post)
+    {
+        Assert.NotNull(onDisk);
+        Assert.Equal((Guid)onDisk["id"]!, post.Id);
+        Assert.Equal((string?)onDisk["body"], post.Body);
+        Assert.Equal((string?)onDisk["createdOn"], post.CreatedOn.ToString("yyyy-MM-dd"));
+        Assert.Equal((DateTimeOffset)onDisk["createdAt"]!, post.CreatedAt);
+        Assert.Equal((DateTimeOffset?)onDisk["modifiedAt"], post.ModifiedAt);
+    }
+
+    private static void AssertMatches(JsonNode? onDisk, Paper paper)
+    {
+        Assert.NotNull(onDisk);
+        Assert.Equal((Guid)onDisk["id"]!, paper.Id);
+        Assert.Equal((string?)onDisk["title"], paper.Title);
+        Assert.Equal((string?)onDisk["bibtex"], paper.BibTeX);
+        Assert.Equal((string?)onDisk["pdf"]?["file"], paper.Pdf?.Name);
+        Assert.Equal((string?)onDisk["pdf"]?["label"], paper.Pdf?.Label);
+        Assert.Equal((DateTimeOffset)onDisk["addedAt"]!, paper.AddedAt);
     }
 
     [Theory]
@@ -106,5 +166,69 @@ public class GoldenProfileShould : IDisposable
             Assert.True(JsonNode.DeepEquals(
                 before[i]!["reviewHistory"], after[i]!["reviewHistory"]));
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Releases))]
+    public async Task KeepEveryLogPostThroughItsFirstSave(string release)
+    {
+        CopyTheProfileOf(release);
+        var before = PostsOnDisk();
+        var store = await OpenAsync();
+
+        await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
+
+        var posts = await (await OpenAsync()).GetDayLogsAsync();
+        Assert.Equal(before.Count, posts.Count);
+        for (var i = 0; i < before.Count; i++)
+            AssertMatches(before[i], posts[i]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Releases))]
+    public async Task KeepEveryImageThroughItsFirstSave(string release)
+    {
+        CopyTheProfileOf(release);
+        var store = await OpenAsync();
+
+        await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
+
+        var entries = await store.GetAllAsync();
+        var posts = await store.GetDayLogsAsync();
+        Assert.Equal(
+            ImagesOf(release).Select(Path.GetFileName).Order(),
+            entries.SelectMany(AttachmentName.In)
+                .Concat(posts.SelectMany(post => AttachmentName.In(post.Body)))
+                .Order());
+        foreach (var image in ImagesOf(release))
+        {
+            using var kept = new MemoryStream();
+            using (var file = store.Attachments.Open(Path.GetFileName(image))!)
+                file.CopyTo(kept);
+            Assert.Equal(File.ReadAllBytes(image), kept.ToArray());
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Releases))]
+    public async Task KeepEveryPaperThroughItsFirstSave(string release)
+    {
+        CopyTheProfileOf(release);
+        var before = PapersOnDisk();
+        var store = await OpenAsync();
+
+        await store.AddAsync(Entry.Create("New", "", new DateOnly(2030, 1, 1), Now));
+
+        var reopened = await OpenAsync();
+        var papers = await reopened.GetPapersAsync();
+        Assert.Equal(before.Count, papers.Count);
+        for (var i = 0; i < before.Count; i++)
+            AssertMatches(before[i], papers[i]);
+
+        Assert.Equal(
+            PdfsOf(release).Select(Path.GetFileName).Order(),
+            papers.Select(paper => paper.Pdf?.Name).OfType<string>().Order());
+        foreach (var pdf in PdfsOf(release))
+            Assert.Equal(File.ReadAllBytes(pdf), File.ReadAllBytes(reopened.PaperFiles.Find(Path.GetFileName(pdf))!));
     }
 }

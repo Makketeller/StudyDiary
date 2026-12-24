@@ -62,7 +62,7 @@ public class MarkdownReaderShould
     public void UnderstandALinkAsPeopleWriteIt(string body, string words, string address) =>
         Assert.Equal([new(words, TextStyle.Plain, new Uri(address))], Prose(body));
 
-    // An image is one until the app can show images, and it is never fetched.
+    // An image from anywhere but the diary's own folder is never fetched.
     [Theory]
     [InlineData("[run](file:///usr/bin/env)")]
     [InlineData("[run](javascript:alert)")]
@@ -72,6 +72,9 @@ public class MarkdownReaderShould
     [InlineData("[see](C:/notes/a.txt)")]
     [InlineData("[see](notes/a.txt)")]
     [InlineData("![plot](https://example.org/plot.png)")]
+    [InlineData("![plot](plot.png)")]
+    [InlineData("![plot](../a3f2c9d1b07e.png)")]
+    [InlineData("![plot](file:///home/me/a3f2c9d1b07e.png)")]
     [InlineData("[1]: https://example.org")]
     public void ShowWhatItDoesNotOpenAsItWasTyped(string body) =>
         Assert.Equal([new(body)], Prose(body));
@@ -94,8 +97,17 @@ public class MarkdownReaderShould
             part => Assert.IsType<ProsePart>(part),
             part => Assert.IsType<RulePart>(part),
             part => Assert.IsType<ProsePart>(Assert.Single(Assert.IsType<QuotePart>(part).Parts)),
-            part => Assert.Equal(new CodePart("def f():\n    pass"), part));
+            part => Assert.Equal(new CodePart("def f():\n    pass", "python"), part));
     }
+
+    [Theory]
+    [InlineData("```\nx\n```", null)]
+    [InlineData("    x", null)]
+    [InlineData("```c#\nx\n```", "c#")]
+    [InlineData("~~~ MATLAB\nx\n~~~", "MATLAB")]
+    [InlineData("```python title=\"a\"\nx\n```", "python")]
+    public void SayWhichLanguageCodeIsIn(string body, string? language) =>
+        Assert.Equal([new CodePart("x", language)], MarkdownReader.Read(body));
 
     [Fact]
     public void ReadListsInsideLists()
@@ -229,6 +241,12 @@ public class MarkdownReaderShould
         Assert.Equal("x\n+ y", Assert.Single(lines[1]).Latex);
     }
 
+    [Theory]
+    [InlineData("# On $E$\nmore", "On $E$")]
+    [InlineData("---", "---")]
+    public void GiveTheFirstLineInPlainWords(string text, string line) =>
+        Assert.Equal(line, MarkdownReader.PlainFirstLine(text));
+
     private static string TextOf(ImmutableArray<TextPiece> line) => string.Concat(line.Select(piece => piece.Text));
 
     // What the preview keeps while something else is being typed.
@@ -241,6 +259,7 @@ public class MarkdownReaderShould
     [InlineData("> a", "> b")]
     [InlineData("$$x$$", "$$y$$")]
     [InlineData("```\na\n```", "```\nb\n```")]
+    [InlineData("```\na\n```", "```python\na\n```")]
     public void KnowWhichPartsSayTheSame(string body, string other)
     {
         var part = Assert.Single(MarkdownReader.Read(body));
@@ -248,6 +267,60 @@ public class MarkdownReaderShould
         Assert.True(part.IsSameAs(Assert.Single(MarkdownReader.Read(body))));
         Assert.False(part.IsSameAs(Assert.Single(MarkdownReader.Read(other))));
     }
+
+    [Fact]
+    public void ReadAnImageOnALineOfItsOwn() =>
+        Assert.Equal([new ImagePart(Image, "plot.png")], MarkdownReader.Read($"![plot.png]({Image})"));
+
+    [Theory]
+    [InlineData("Before ![p](a3f2c9d1b07e.png) after")]
+    [InlineData("Before\n![p](a3f2c9d1b07e.png)\nafter")]
+    [InlineData("Before\n\n![p](a3f2c9d1b07e.png)\n\nafter")]
+    public void PutAnImageBetweenTheWordsAroundIt(string body) =>
+        Assert.Collection(MarkdownReader.Read(body),
+            part => Assert.Equal("Before", Assert.Single(Assert.IsType<ProsePart>(part).Pieces).Text),
+            part => Assert.Equal(new ImagePart(Image, "p"), part),
+            part => Assert.Equal("after", Assert.Single(Assert.IsType<ProsePart>(part).Pieces).Text));
+
+    [Fact]
+    public void FindImagesInsideListsQuotesAndHeadings()
+    {
+        var parts = MarkdownReader.Read($"- one ![p]({Image})\n\n> ![p]({Image})\n\n# Why ![p]({Image})");
+
+        var image = new ImagePart(Image, "p");
+        Assert.Equal(image, Assert.IsType<ListPart>(parts[0]).Items[0].Parts[1]);
+        Assert.Equal(image, Assert.Single(Assert.IsType<QuotePart>(parts[1]).Parts));
+        Assert.IsType<HeadingPart>(parts[2]);
+        Assert.Equal(image, parts[3]);
+    }
+
+    [Theory]
+    [InlineData("plot.png")]
+    [InlineData("my_long_file_name.png")]
+    [InlineData("www.example.org.png")]
+    [InlineData("__init__ [final] (2) *new* \\ `x` $E$ & <b>.png")]
+    [InlineData("Skärmbild från 2026-12-22 14-30-00.png")]
+    public void ReadBackTheLabelAnImageWasGiven(string label) =>
+        Assert.Equal(
+            [new ImagePart(Image, label)], MarkdownReader.Read(Formatting.ImageReference(label, Image)));
+
+    [Fact]
+    public void KeepAFormulaInAnImagesLabelAsTyped() =>
+        Assert.Equal([new ImagePart(Image, "$E$ over $k$")], MarkdownReader.Read($"![$E$ over $k$]({Image})"));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereIsAFormula() =>
+        Assert.Equal(["$$E = mc^2$$"], MarkdownReader.Lines($"![plot.png]({Image})\n\n$$E = mc^2$$").Select(TextOf));
+
+    [Fact]
+    public void LeaveImagesOutOfTheLinesWhenThereAreWords() =>
+        Assert.Equal(["What is this?"], MarkdownReader.Lines($"What is this?\n![plot.png]({Image})").Select(TextOf));
+
+    [Fact]
+    public void ListOnlyImagesByTheirLabels() =>
+        Assert.Equal(["plot.png", "Image"], MarkdownReader.Lines($"![plot.png]({Image})\n![]({Image})").Select(TextOf));
+
+    private const string Image = "a3f2c9d1b07e.png";
 
     private static IEnumerable<TextPiece> Prose(string body) =>
         Joined(Assert.IsType<ProsePart>(Assert.Single(MarkdownReader.Read(body))));

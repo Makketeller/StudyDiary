@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 using StudyDiary.Domain.Scheduling;
 
 namespace StudyDiary.Data.Tests;
@@ -42,11 +43,13 @@ internal sealed class TestProfile : IDisposable
 
     public string PreRestoreFolder => Path.Combine(Root, "profiles", "pre-restore", "default");
 
-    public static Entry AnEntry(string title = "Bloch's theorem") => new(
-        Guid.NewGuid(), title, "ψ(r + R) = e^{ik·R} ψ(r)",
+    public static Entry AnEntry(
+        string title = "Bloch's theorem", string body = "ψ(r + R) = e^{ik·R} ψ(r)",
+        Source? source = null) => new(
+        Guid.NewGuid(), title, body,
         new DateOnly(2026, 10, 6), Start,
         new ReviewState(3, new DateOnly(2026, 10, 20)), Start.AddDays(15),
-        [new Tag("chemistry"), new Tag("exam-january")]);
+        [new Tag("chemistry"), new Tag("exam-january")], source);
 
     public Task<IProfileStore> CreateAsync() =>
         JsonEntryStore.CreateAsync(Folder, "Physics", Clock);
@@ -60,6 +63,36 @@ internal sealed class TestProfile : IDisposable
 
         return store;
     }
+
+    /// <summary>
+    /// The bytes of an image as far as the app looks at them when it keeps one.
+    /// </summary>
+    public static byte[] AnImage(string rest = "pixels") =>
+        [0x89, .. "PNG\r\n\x1a\n"u8, .. System.Text.Encoding.UTF8.GetBytes(rest)];
+
+    /// <summary>Keeps an image in the profile and returns its name.</summary>
+    public async Task<string> AddImageAsync(string rest = "pixels") =>
+        await new AttachmentFolder(Folder).AddAsync(new MemoryStream(AnImage(rest)))
+        ?? throw new InvalidOperationException("The image was refused.");
+
+    /// <summary>The bytes of a PDF, as far as the app looks at them.</summary>
+    public static byte[] APdf(string rest = "pages") =>
+        [.. System.Text.Encoding.UTF8.GetBytes($"%PDF-1.7\n{rest}")];
+
+    /// <summary>Keeps a PDF in the profile and returns what names it.</summary>
+    public async Task<PdfFile> AddPdfAsync(string rest = "pages") => new(
+        await new PaperFolder(Folder).AddAsync(new MemoryStream(APdf(rest)))
+            ?? throw new InvalidOperationException("The PDF was refused."),
+        "edge-transport.pdf");
+
+    public static Paper APaper(PdfFile? pdf = null) => Paper.Create(
+        "Edge transport",
+        "@article{author2024edge, title = {Edge transport}, author = {Author, A. and Author, B.}, year = 2024}",
+        pdf, Start);
+
+    public string PaperPath(PdfFile pdf) => Path.Combine(Folder, "papers", pdf.Name);
+
+    public string AttachmentPath(string name) => Path.Combine(Folder, "attachments", name);
 
     public async Task<OpenOutcome.Opened> OpenAsync() =>
         Assert.IsType<OpenOutcome.Opened>(await JsonEntryStore.OpenAsync(Folder, Clock));

@@ -6,6 +6,8 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using StudyDiary.Domain.Papers;
+
 namespace StudyDiary.Data.Tests;
 
 public class AutomaticBackupsShould : IDisposable
@@ -61,6 +63,26 @@ public class AutomaticBackupsShould : IDisposable
         await store.BackUpAutomaticallyAsync(_profile.Chosen);
 
         Assert.Single(BackupNames());
+    }
+
+    // Such as an image the user found and put back: no entry has changed.
+    [Fact]
+    public async Task NoticeAnImageTheNewestLacks()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        var gone = await _profile.AddImageAsync();
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        _profile.Clock.Advance(TimeSpan.FromDays(1));
+        await _profile.AddImageAsync();
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Assert.Equal(2, BackupNames().Length);
+
+        // One that went missing is no reason: the newest backup still has it.
+        File.Delete(_profile.AttachmentPath(gone));
+        _profile.Clock.Advance(TimeSpan.FromDays(1));
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Assert.Equal(2, BackupNames().Length);
     }
 
     [Fact]
@@ -156,5 +178,101 @@ public class AutomaticBackupsShould : IDisposable
 
         Assert.Equal(old, AutomaticBackups.AllIn(_profile.Chosen)[0]);
         Assert.Equal(2, Directory.GetDirectories(OurFolder).Length);
+    }
+
+    // Papers, each kept once beside the zips (DESIGN §7)
+
+    private string[] PaperCopyNames() =>
+        [.. Directory.GetFiles(Path.Combine(Directory.GetDirectories(OurFolder)[0], "papers"))
+            .Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)];
+
+    private async Task<(IProfileStore Store, PdfFile Pdf)> CreateWithAPaperAsync()
+    {
+        var store = await _profile.CreateAsync();
+        var pdf = await _profile.AddPdfAsync();
+        await store.AddPaperAsync(TestProfile.APaper(pdf));
+        return (store, pdf);
+    }
+
+    [Fact]
+    public async Task KeepAPaperOnceAndOutOfEveryZip()
+    {
+        var (store, pdf) = await CreateWithAPaperAsync();
+
+        for (var i = 0; i < 3; i++)
+            await ChangeAndBackUpAfterAsync(store, TimeSpan.FromHours(1));
+
+        Assert.Equal([pdf.Name], PaperCopyNames());
+        foreach (var backup in AutomaticBackups.AllIn(_profile.Chosen))
+        {
+            using var zip = System.IO.Compression.ZipFile.OpenRead(backup.FilePath);
+            Assert.DoesNotContain(zip.Entries, item => item.FullName.EndsWith(".pdf"));
+        }
+    }
+
+    // A computer that has never had the paper: nothing is left but the folder
+    // the user chose.
+    [Fact]
+    public async Task BringPapersBackFromBesideTheZips()
+    {
+        var (store, pdf) = await CreateWithAPaperAsync();
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Directory.Delete(Path.Combine(_profile.Root, "profiles"), recursive: true);
+
+        var restored = await JsonEntryStore.RestoreAsync(
+            _profile.Folder, AutomaticBackups.AllIn(_profile.Chosen)[^1], _profile.Clock);
+
+        Assert.Equal(TestProfile.APdf(), File.ReadAllBytes(restored.PaperFiles.Find(pdf.Name)!));
+    }
+
+    [Fact]
+    public async Task RestoreWithoutAPaperThatIsNotThere()
+    {
+        var (store, pdf) = await CreateWithAPaperAsync();
+        await store.AddAsync(TestProfile.AnEntry("Phonons"));
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        Directory.Delete(_profile.Folder, recursive: true);
+        Directory.Delete(Path.Combine(Directory.GetDirectories(OurFolder)[0], "papers"), recursive: true);
+
+        var restored = await JsonEntryStore.RestoreAsync(
+            _profile.Folder, AutomaticBackups.AllIn(_profile.Chosen)[^1], _profile.Clock);
+
+        Assert.Null(restored.PaperFiles.Find(pdf.Name));
+        Assert.Single(await restored.GetPapersAsync());
+        Assert.Equal(["Phonons"], await _profile.TitlesOnDiskAsync());
+    }
+
+    // The program a paper is read in may save marks into it.
+    [Fact]
+    public async Task KeepAPaperAgainOnceItWasMarkedElsewhere()
+    {
+        var (store, pdf) = await CreateWithAPaperAsync();
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        var marked = TestProfile.APdf("pages and marks");
+        File.WriteAllBytes(_profile.PaperPath(pdf), marked);
+
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+
+        var second = pdf.Name.Replace(".pdf", "_2.pdf");
+        Assert.Equal([pdf.Name, second], PaperCopyNames());
+        Assert.Single(BackupNames());
+
+        Directory.Delete(_profile.Folder, recursive: true);
+        await JsonEntryStore.RestoreAsync(
+            _profile.Folder, AutomaticBackups.AllIn(_profile.Chosen)[^1], _profile.Clock);
+        Assert.Equal(marked, File.ReadAllBytes(_profile.PaperPath(pdf)));
+    }
+
+    [Fact]
+    public async Task KeepACopyOfAPaperThatIsGone()
+    {
+        var (store, pdf) = await CreateWithAPaperAsync();
+        await store.BackUpAutomaticallyAsync(_profile.Chosen);
+        File.Delete(_profile.PaperPath(pdf));
+
+        await ChangeAndBackUpAfterAsync(store, TimeSpan.FromHours(1));
+
+        Assert.Equal([pdf.Name], PaperCopyNames());
     }
 }

@@ -17,19 +17,20 @@ public class YourDataViewModelShould
 {
     private readonly FakeDiaryKeeper _keeper = new();
     private readonly FakeFilePicker _files = new() { Choice = "/chosen" };
-    private readonly List<Entry> _broughtBack = [];
+    private readonly List<LostEntryOffer> _broughtBack = [];
     private readonly ManualTimeProvider _clock =
         new(new DateTimeOffset(2026, 12, 22, 14, 0, 0, TimeSpan.FromHours(1)));
 
     private int _finished;
 
-    private async Task<YourDataViewModel> YourDataAsync(ShownEntries? shown = null)
+    private async Task<YourDataViewModel> YourDataAsync(
+        ShownEntries? shown = null, bool hasLog = false)
     {
         _keeper.Copies.Add(new KeptCopy(
             BackupFile.At("/copies/2026-12-21_09-05-00+0100.zip"), "Automatic backup"));
         var yourData = new YourDataViewModel(
             _keeper, _files, _clock, new AutomaticBackupViewModel(_keeper, _files, _clock),
-            shown, _broughtBack.Add, finished: () => _finished++);
+            shown, hasLog, _broughtBack.Add, finished: () => _finished++);
         await yourData.LoadAsync();
         return yourData;
     }
@@ -39,7 +40,7 @@ public class YourDataViewModelShould
     {
         var entry = Entry.Create(
             "Phonons", "", new DateOnly(2026, 12, 1), _clock.GetLocalNow());
-        return new LostEntryOffer(entry, () =>
+        return new LostEntryOffer(entry, Paper: null, () =>
         {
             _keeper.Calls.Add("bring back");
             return Task.CompletedTask;
@@ -166,7 +167,7 @@ public class YourDataViewModelShould
         await yourData.BringBackAsync();
 
         Assert.Equal(["bring back"], _keeper.Calls);
-        Assert.Equal([lost.Entry], _broughtBack);
+        Assert.Equal([lost], _broughtBack);
         Assert.Empty(yourData.LostEntries);
         await Assert.ThrowsAsync<InvalidOperationException>(yourData.BringBackAsync);
     }
@@ -218,4 +219,20 @@ public class YourDataViewModelShould
     [InlineData(5_000_000, "5 MB")]
     public void ShowASizeInUnitsPeopleRead(long bytes, string size) =>
         Assert.Equal(size, new KeptFolder("/x", "x", bytes).Size);
+
+    [Fact]
+    public async Task ExportTheDailyLogApartFromTheEntries()
+    {
+        _files.Choice = "/chosen";
+        var yourData = await YourDataAsync(hasLog: true);
+
+        await yourData.ExportLogAsync();
+
+        Assert.Equal(["export log to /chosen"], _keeper.Calls);
+        Assert.Contains("/chosen/log", yourData.OutMessage);
+    }
+
+    [Fact]
+    public async Task OfferNoLogExportWhileTheLogIsEmpty() =>
+        Assert.False((await YourDataAsync(hasLog: false)).HasLog);
 }

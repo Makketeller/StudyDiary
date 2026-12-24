@@ -255,7 +255,7 @@ Two distinct mechanisms, kept separate on purpose.
 - The backlog shrinks through ordinary use and is **never surfaced as a number or counter**.
   The end of a session offers "keep going" or does not; it never says how much is left.
 - During review, an optional toggle reveals the DayLogs for **the entry's created-day** (§8)
-  after you answer — not today's DayLogs.
+  once the answer shows — not today's DayLogs. Free practice has it too.
 
 **Important separation:** all of the above is a *serving* concern — how items are handed out of
 the ready pool. It does not touch scheduling or the definition of "ready", so it cannot corrupt
@@ -305,16 +305,41 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, and words in its title or body. The date reads
-  the entry's created-day; it is not a tag. What is asked of different things must all hold.
+  entry was written, the day its words last changed, the paper it came from (§9), and words in its title
+  or body. Of an image that is its label, never its file name. The date reads the entry's
+  created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
   tagged stays in the list until the filter changes. A new entry that does not match turns the
   filter off, because what was just written must be in sight.
+- **A tag is listed while an entry has it.** One that is asked for stays after its last entry lost it, until
+  the filter lets go of it.
 - **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
   number (§5).
 - **It is serving logic in the UI layer.** The domain never learns that filtering exists.
+
+### Searching everything
+
+**One search over the entries, the daily log and the text inside papers (DECIDED),** in a place of its own
+beside them. The filter narrows a list to work on, and this finds something again.
+
+- **Every word must be there,** and words in quotation marks belong together. For an entry they may be
+  spread over its title and body. For a paper they must be on one page, except those that are in its title,
+  authors, journal or year: "berg edge" finds the pages about edges in Berg's paper. A `#` in front asks for
+  a tag, as in the filter.
+- **Capitals, accents and kinds of dash make no difference,** so "schrodinger" finds "Schrödinger".
+- **Small slips are forgiven:** one letter wrong, missing, too many or swapped in a word of five to eight
+  letters, two in a longer one. Not in shorter words, where "band" and "bond" are both meant, and not in
+  numbers. When nothing at all is found, a word with a slip may also be the beginning of a longer one, so
+  "topolgic" finds "topological" while it is being typed.
+- **The word itself comes before one like it.** First the words that are it or begin with it, then those
+  that hold it, as "knowledge" holds "edge", then those spelled almost the same. Within each the newest is
+  first. A paper with the word itself on some pages shows only those pages.
+- **What is found is shown in its sentence,** and a click opens it: the entry, the day of the log, or the
+  paper at that page with the word lit up. Coming back, the search is as it was.
+- **Formulas in what is found are drawn.** One is shown as typed only when the word was found in its LaTeX.
+- **The page says what can be typed,** with an example of each, before a search and when nothing was found.
 
 ---
 
@@ -398,7 +423,7 @@ Backup must be trivial and restore must be *even easier* — an explicit MVP goa
 - **The data is one folder per profile**, containing the two JSON files described below,
   a `recovery/` folder of the app's own copies, a `damaged/` folder once a damaged file has
   been found, a `pre-upgrade/` folder once a newer version has taken over an older diary, a
-  `lock` file that says the diary is open, an `attachments/` folder once images ship, and a
+  `lock` file that says the diary is open, an `attachments/` folder once an image is added, and a
   `papers/` folder once papers do.
   Backup = copy that folder somewhere safe. The app
   helps the user find or produce it — a "reveal my
@@ -419,7 +444,7 @@ A profile's data folder contains:
 ```
 profile.json      the header — small, plaintext forever
 payload.json      everything else — entries, review history, DayLogs
-attachments/      once images ship
+attachments/      the images in entries and log posts, once there are any
 recovery/         the app's own copies — see Recovering from a damaged file
 damaged/          damaged files kept aside — see Recovering from a damaged file
 pre-upgrade/      the diary as an older version left it — see A copy before an upgrade
@@ -517,8 +542,8 @@ service's doing and the user's choice.
 - **Taken when the diary has changed since the last one:** when the app closes, when it opens if
   closing did not manage it, and once a day while it stays open. The app compares the diary with
   the newest backup rather than remembering whether it made one, so a crash, a stick that was
-  not plugged in and a deleted backup are all made good the same way. A diary with no entries is
-  not backed up, since there is nothing to lose.
+  not plugged in and a deleted backup are all made good the same way. A diary with no entries and
+  no daily log is not backed up, since there is nothing to lose.
 - **The app writes only inside a folder it makes itself,** `StudyDiary backups`, in the folder the
   user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. A new diary on a new computer therefore never
   crowds out the backups of the old one.
@@ -533,16 +558,19 @@ service's doing and the user's choice.
 
 ### Automatic backups keep each paper once
 
-**DECIDED.** A paper never changes once it is added, and a few hundred of them outweigh the rest of
+**DECIDED.** A paper hardly ever changes once it is added, and a few hundred of them outweigh the rest of
 the diary many times over: at 3 MB each, 200 papers are 600 MB, and in every one of up to 22
 automatic backups that is 13 GB.
 
 - **Automatic backups leave `papers/` out of the zip** and copy each paper once into a folder beside
   the zips, in the same place. A paper in there is never deleted by the app.
+- **A PDF that another program changed is copied again, beside the first.** The system's viewer can save
+  a highlight into the file. Restoring takes the newest copy, and nothing is written over.
 - **A backup made with the button holds everything,** papers included. It is the one to carry to
   another computer.
 - **Restoring an automatic backup takes the papers from the folder beside it.** If one is missing the
-  restore still goes through, names it, and the entries written from it keep their words.
+  restore still goes through, names it, and the entries written from it keep their words. Its PDF can
+  be chosen again on the paper's page.
 - **A copy made before a restore leaves papers out,** because a restore deletes no paper.
 
 ### Restore is not the same as import
@@ -587,16 +615,27 @@ stays.
 
 - **Only entries that are gone are offered.** Bringing back an older version of one that still
   exists would mean choosing between two histories of the same entry, which is merging (§11).
+- **Log posts are not offered (§8),** for now. One deleted by mistake comes back only by restoring
+  a whole copy.
+- **An entry brings its paper back with it,** PDF and all, if the diary has lost that too. A deleted
+  paper is not looked for by itself: like a log post, it comes back with a whole copy.
 - **No trash can.** A "deleted" marker in the file is one that every list and the ready pool must
   remember to skip, and forgetting once puts deleted entries into review.
 
 ### A readable export
 
 **One markdown file per entry (DECIDED):** its title, the day it was written, its tags and its body,
-in a new folder where the user chooses. It is what makes leaving easy for someone who does not
+in a new folder where the user chooses. An entry that came from a paper says so in words, with the
+paper's name and the page, but no PDF is copied: a folder of notes is easily handed on, and most papers
+may not be (above). It is what makes leaving easy for someone who does not
 read JSON. It holds no box and no review history, so it is not a backup, and says so where it is
 offered. Nothing reads it back in. While the diary's list is filtered (§4), the export can be of
 only what it shows, as a second button: exporting everything stays what the first one does.
+
+**The daily log is exported apart (DECIDED),** by a button of its own, into a folder of its own, as one
+file for each day. Leaving must be as easy for a journal as for entries, so it can be exported. But a
+folder of readable entries is the easiest thing in the app to hand to someone, so no such folder ever
+holds the log, and no box to untick decides it.
 
 ### The format is written down
 
@@ -610,7 +649,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them. If it cannot be read the app starts with none set, says so, and leaves the file alone until
+them, and where each paper was left, because turning a page is no change to a diary (§9). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
 ### One window per diary
@@ -630,12 +669,12 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
 **Decided, not open.**
 
 - **An attachment is referenced by bare filename, never a path — with the original name kept
-  as a label.** Attachments are named from a generated id plus the original extension
-  (`a3f2c9d1.png`) and resolved relative to the data folder at load time. An absolute path
+  as a label.** Attachments are named from a generated id plus the extension for what the file
+  holds (`a3f2c9d1b07e.png`) and resolved relative to the data folder at load time. An absolute path
   breaks the moment the folder is copied to another machine, which is the whole backup story;
   the user's original filename breaks the moment two `diagram.png` files meet. So the original
   name is stored alongside the reference as a **label only** — nothing ever resolves through
-  it. It exists because `a3f2c9d1.png` tells the user nothing about which image is missing,
+  it. It exists because `a3f2c9d1b07e.png` tells the user nothing about which image is missing,
   while `benzene-ring.png` does: a missing-file message shows both, recognisable name first.
 - **Attachments are never shared between owners.** Every attachment belongs to exactly
   one Entry or one DayLog; pasting the same image twice writes two files with two ids.
@@ -649,6 +688,15 @@ unrelated entry's text. Keeping them out also keeps the main file readable and t
   delete path that can remove the wrong one. If the folder ever grows uncomfortably, a
   "find unreferenced attachments" action can report them for the user to delete — but
   nothing deletes files automatically. This is a stated non-goal, not an oversight.
+
+- **An image is kept the moment it is added, not when the entry is saved.** A cancelled entry
+  therefore leaves a stray file, like a deleted one does.
+- **Pasting text that names an image copies the image too,** so an entry made from another's words
+  has files of its own.
+- **Backups hold the images** and check them like the rest. An automatic backup is also made when an
+  image has come back that the newest one lacks. An entry brought back from a backup brings its images.
+- **The readable export copies each entry's images beside its text,** under the same names, so any
+  markdown program shows them. The daily log's export does the same.
 
 LaTeX and code need no attachments: they are text inside the markdown body, and maths is rendered
 live rather than stored as images.
@@ -863,6 +911,17 @@ offered — the same reason review history cannot be backfilled.
   A DayLog carries its own id, a created-day and a
   timestamp for ordering within it; "the log for 3 March" is every DayLog with that created-day,
   in the order written. This is why the review toggle below shows a day rather than a text.
+- **A post has no title (DECIDED).** The day is the heading, and the time stands beside each post. A
+  title would ask for one more thing before writing a line about the day.
+- **A new post belongs to today, and to the day its sheet was opened (DECIDED).** What is begun at
+  23:50 and saved after midnight is about the day that ended. There is no writing for an earlier day:
+  "what you wrote that day" stays true. Reopen if real use asks for it.
+- **A post can be edited and deleted,** and keeps its day. When its words last changed is recorded, as
+  for an entry (§2).
+- **Only days with something written are listed.** No empty days, no calendar with gaps, no streak: a
+  day without a post is not something to look at (§5).
+- **The log is a screen of its own beside the diary,** with the day's posts and, under them, the
+  entries written that day. It is never mixed into the diary's list.
 - **A DayLog is NOT an Entry** (§2). No review shape, no Leitner state; never reviewed, never in
   the ready pool. Journaling is a separate entity, full stop.
 - **A DayLog's body is the same markdown container as an Entry's (§9).** Images, maths
@@ -871,6 +930,9 @@ offered — the same reason review history cannot be backfilled.
 - **Surfaced during review, optionally.** After you answer or reveal an Entry, an optional
   toggle shows the DayLogs for *that entry's created-day* — "what you journaled the day you
   learned this". Pure read; touches nothing in scheduling.
+  - **It is offered only when that day has something,** and it is closed again for every entry, so it
+    is there when asked for and never in the way. L opens and closes it. Each post has its time
+    beside it, as on the log's own page.
   - Emergent nicety: reviewing a fact months later can resurface the context and mood of the
     day you first wrote it.
 
@@ -920,9 +982,14 @@ same size of project as the deferred visual maths editor. A toolbar that wraps t
 markdown syntax gives the Word gesture (select, click **B**) with none of that — and it is the
 *same* mechanism as the LaTeX insertion palette. One concept serving both.
 
-The toolbar has seven buttons: bold, italic, heading, bulleted list, numbered list, link and code.
-Each has a key, named when the pointer rests on it, and pressing one again takes back what it did.
-It stands above the question and the answer, because it works on both: on the one written in last.
+The toolbar has eight buttons: bold, italic, heading, bulleted list, numbered list, link, code and image.
+Each has a key, named when the pointer rests on it, and pressing one again takes back what it did, except
+link and image. It stands above the question and the answer, because it works on both: on the one written
+in last.
+
+**Nobody has to know markdown to use what it can do.** So the code button opens a list with every
+language the app colours, and inside a block it ticks the block's own: another one changes it, and the
+same one again takes the block away. Its key does what fits the text without asking.
 
 ### How an entry's markdown is read (DECIDED)
 
@@ -931,7 +998,7 @@ It stands above the question and the answer, because it works on both: on the on
   running text keeps the title's size, and a heading in it does too.
 - **A single line break stays a line break.** Standard markdown makes it a space, which would run
   together every entry written while the body was plain text.
-- **No word goes missing.** Whatever the app does not draw, such as HTML or an image for now, is shown
+- **No word goes missing.** Whatever the app does not draw, such as HTML or an image on the web, is shown
   as it was typed.
 - **Nothing is fetched.** An address in an entry is never contacted by the app. A link opens in the
   user's own browser, only when clicked, and says where it goes before that. Only web and mail
@@ -941,6 +1008,11 @@ It stands above the question and the answer, because it works on both: on the on
 - **The app draws entries itself.** Markdig, which has no dependencies of its own, reads the markdown,
   and RaTeX draws the formulas. The ready-made controls for Avalonia were tried and rejected: each brings
   code that loads images from the web, and two of the three could not draw chemistry.
+- **Code is coloured when its language is named** after the ``` that opens it, and is plain otherwise.
+  The app never guesses one: a wrong guess colours wrongly. Keywords, strings, numbers and comments get
+  a colour and nothing else does, because the point is to read the code, not to check it.
+- **The app colours code itself too.** Of the libraries tried, TextMateSharp has no MATLAB, and
+  ColorCode takes MATLAB's transpose for the start of a string, so `x' * y'` came out half as text.
 
 ### How formulas are read (DECIDED)
 
@@ -977,26 +1049,75 @@ It stands above the question and the answer, because it works on both: on the on
 - **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
 - **It is closed until asked for,** then stays as it was left until the app closes.
 
+### Images (DECIDED)
+
+- **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
+  both sides of it end up above and below.
+- **A photo is shown the way the camera was held.**
+- **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
+  theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
+- **In the title too,** so a question can be about a figure. In review it is then in sight before the
+  answer, like the rest of the question.
+
 ### Papers (DECIDED)
 
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
 Settled on mockups before any of it was built.
 
+- **The place is called Papers and takes any PDF,** books and lecture slides too. The name says at once
+  what it is for, and the page says the rest.
 - **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
   so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
-  app; nothing is ever looked up online.
+  app; nothing is ever looked up online. The empty box says where to find it, since not everyone who
+  reads papers knows.
+- **BibTeX is kept as it was pasted,** and authors, journal and year are read from it each time, so what
+  is shown and what "Copy BibTeX" gives cannot disagree. Text the app cannot read is kept too, and says
+  so. Only the title is the user's own to change.
 - **An entry can name its source,** a paper and a page. **In review it appears with the answer, never
   before,** for the reason tags do (§10): where something comes from is a hint.
+- **A click on a source opens the PDF at its page,** from the diary and from review, where the session
+  waits as it was. A paper without a PDF has only its own page to show.
+- **A source is set like a tag.** It is chosen while writing or added later, it is not an edit, and
+  nothing asks for one. A diary without papers never mentions it. The page is counted from 1, as the
+  reader and other PDF viewers count, not as the journal printed it.
+- **Deleting a paper takes nothing that was written from it.** Those entries keep the paper's name and
+  the page as plain words, and lose only the link.
 - **Your own words come first.** An entry made from a page asks for the question and an answer in your
   own words, with the passage below them. Writing the entry is the first act of learning it, and an app
   that turned a paragraph into an entry with one click would have taken that part away.
 - **The passage is the user's choice each time:** included as text, included as a picture, or left out,
   with only the source kept. It is included unless they say otherwise.
+- **An entry from a page needs a question or some words of the user's own,** like any other entry. A
+  passage alone cannot be saved.
+- **Text is kept as a quote, and reads as it did on the page.** Words broken at the end of a line are
+  made whole, and signs that markdown would take for its own are written as plain ones.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
-  fraction comes out as scattered symbols.
-- **A paper reopens where it was left.**
-- **A paper has one optional question:** *What did this paper show, and do I believe it?* Answered, it
-  is an ordinary entry. Unanswered, nothing asks again.
+  fraction comes out as scattered symbols. A click on one that has its own line picks the whole of it.
+- **A click picks the whole paragraph,** also when it goes on in the next column or on the next page. The
+  entry names the page the paragraph begins on. A manuscript's line numbers are left out of the text.
+- **A picture from a page is a little larger than in print,** so that its letters are as large as the
+  diary's own, and has the detail for a screen of twice the usual sharpness.
+- **Words begun beside a page are kept** when another passage is picked, and until the app closes when
+  the paper is closed.
+- **A paper takes the whole window, and its pages stay white in every theme.** Figures are made for
+  white paper, and turning their colours round changes what they say.
+- **A paper reopens where it was left:** the page, the place on it and the zoom. Looking up a source
+  does not move that place, until another page is turned to from there.
+- **Links and the table of contents in a PDF work,** and after a jump there is a way back. An address on
+  the web opens in the browser, only on a click, and only web and mail addresses are links: a PDF comes
+  from others, and must not start a file or a program on the computer.
+- **A PDF locked with a password asks for it every time.** The password is used to open the file and is
+  never saved.
+- **A paper can have one summary entry,** and never has to. A button on its page starts an ordinary
+  entry with the question already written: *What did "…" show, and do I believe it?* It names the
+  paper, because in review the source is out of sight until the answer. The page only has the button
+  and does not ask the question itself: shown there, it read as a task to be done.
+- **The text of a paper is taken out once,** when it is added, and kept so that it can be searched (§4). It
+  is not part of the diary: it lies outside the diary's folder, is in no backup, and is made again when it
+  is gone or the PDF changed. The text of a deleted paper is deleted. A paper that cannot be searched
+  inside, such as a scan or one locked with a password, is named under the results, or it would seem to
+  hold nothing.
 - **No reading list.** Nothing marks a paper unread or counts how many are, for §5's reasons.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, and not the browser. Its cost is
@@ -1021,7 +1142,8 @@ Settled on mockups before any of it was built. Which release brings which part i
 - **The diary is three panes:** navigation and tags on the left, a compact list grouped by day in
   the middle, the chosen entry on the right, set for reading. A list stays usable at hundreds of
   entries, where one long page or a wall of cards does not. The line between the list and the entry
-  can be dragged, for longer titles or for more room to read.
+  can be dragged, for longer titles or for more room to read. While there is nothing to list, the page
+  has the room to itself and says how to begin.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between
@@ -1038,6 +1160,10 @@ Settled on mockups before any of it was built. Which release brings which part i
   folded away behind a button beside it. The navigation names every tag, and a click there or on an
   entry's own tag shows that tag alone. In review a tag is not a button, since a click would leave
   the review.
+- **Papers have their own list and page,** in place of the entries, as the daily log has. What was written
+  from a paper is listed there in the order of its pages.
+- **The search over everything is a place too,** with what it found grouped by where it is: entries, papers,
+  daily log.
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
@@ -1052,6 +1178,8 @@ change the look of the diary at times the user did not choose.
   a new screen is designed once.
 - **Every theme is readable:** at least 4.5:1 contrast between any text and what is behind it. A
   theme that cannot meet that is not shipped.
+- **Code has three colours of its own,** one set for the dark themes and one for the light. Taken from
+  the theme they would not differ from each other in Ink and Paper, which have no other colours.
 
 ### Tags, not decks
 
@@ -1109,11 +1237,6 @@ undecided — if it appears below, no decision exists yet.
 - **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
   §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
   same cap is unexamined.
-- **`DayLog`'s JSON shape.** The file-level shape is settled (§7), the review-history event is
-  settled (§7), and `Entry`'s is now a Data concern rather than a design one — Data owns a DTO per
-  persisted type, so the shape is decided when Data is written (ARCHITECTURE). What remains is
-  `DayLog`: its id, its created-day, and the timestamp that orders posts within a day (§8),
-  together with the title question below. Due before DayLog ships.
 - **What happens to review history when the ladder changes.** `boxBefore`/`boxAfter` are stored
   precisely so the log stays true under a changed ladder, but nothing records *which* ladder was
   in effect. Probably fine — FSRS cares about outcomes and dates, not intervals — but unexamined
@@ -1123,9 +1246,6 @@ undecided — if it appears below, no decision exists yet.
   only" and does not mention images. Omitting them means a shared entry arrives with a broken
   image reference; including them means a share is a folder or an archive rather than a single
   file. Nothing depends on it before shared export ships.
-- **Does a DayLog post have a title?** A blog-like model implies one; a diary implies not. Free
-  to decide before the schema exists, annoying afterwards — so it belongs with the per-entity
-  schema question above.
 - **What becomes of a source in a share?** The paper itself never travels (§7). Its title and page
   could, as plain text, or the source could be dropped. Nothing depends on it before shared export
   ships.

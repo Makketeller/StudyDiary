@@ -28,7 +28,8 @@ public class EntryMappingShould
     private static Entry AnEntry() => new(
         Guid.NewGuid(), "Title", "Body", CreatedOn, CreatedAt,
         new ReviewState(3, new DateOnly(2026, 9, 20)), ModifiedAt,
-        [new Tag("DFT"), new Tag("exam-january")]);
+        [new Tag("DFT"), new Tag("exam-january")],
+        Source.From(Guid.NewGuid(), page: 3, isAnswer: true));
 
     // Compared as text, because tags compare without capitals.
     private static IEnumerable<string> NamesOf(Entry entry) => entry.Tags.Select(tag => tag.Name);
@@ -51,6 +52,7 @@ public class EntryMappingShould
         Assert.Equal(entry.ReviewState, loaded.ReviewState);
         Assert.Equal(entry.ModifiedAt, loaded.ModifiedAt);
         Assert.Equal(NamesOf(entry), NamesOf(loaded));
+        Assert.Equal(entry.Source, loaded.Source);
     }
 
     [Fact]

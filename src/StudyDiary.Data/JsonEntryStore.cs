@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -26,12 +27,15 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 9;
+    internal const int CurrentSchemaVersion = 15;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
     private readonly ProfileDto _header;
     private readonly PayloadDto _payload;
+    private readonly AttachmentFolder _attachments;
+    private readonly PaperFolder _papers;
+    private readonly PaperTextFolder _paperTexts;
 
     // One save, backup or export at a time, in the order they were asked
     // for: a second save would otherwise write over the first one's
@@ -51,6 +55,9 @@ public sealed class JsonEntryStore : IProfileStore
         _clock = clock;
         _header = header;
         _payload = payload;
+        _attachments = new AttachmentFolder(profileFolder);
+        _papers = new PaperFolder(profileFolder);
+        _paperTexts = new PaperTextFolder(profileFolder);
         _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
@@ -206,7 +213,10 @@ public sealed class JsonEntryStore : IProfileStore
 
         DiskSteps.CreateFolder(profileFolder);
         if (copy is BackupFile backup)
-            await backup.AddArchivesToAsync(profileFolder);
+        {
+            await backup.AddOtherFilesToAsync(profileFolder);
+            await PaperCopies.AddToAsync(profileFolder, backup.FilePath, PdfsOf(payload.Papers));
+        }
 
         var store = new JsonEntryStore(profileFolder, clock, header, payload, files);
         await store.SaveAsync();
@@ -215,6 +225,8 @@ public sealed class JsonEntryStore : IProfileStore
 
     public Task<IReadOnlyList<Entry>> GetAllAsync() =>
         Task.FromResult(EntryMapping.ToEntries(_payload.Entries));
+
+    public IAttachments Attachments => _attachments;
 
     public Task AddAsync(Entry entry)
     {
@@ -281,6 +293,93 @@ public sealed class JsonEntryStore : IProfileStore
         });
     }
 
+    public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
+        Task.FromResult(DayLogMapping.ToDayLogs(_payload.DayLogs));
+
+    public Task AddDayLogAsync(DayLog post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+
+        return InTurnAsync(async () =>
+        {
+            if (_payload.DayLogs.Exists(dto => dto.Id == post.Id))
+                throw new InvalidOperationException($"Log post {post.Id} is already held.");
+
+            _payload.DayLogs.Add(DayLogMapping.ToDto(post));
+            await SaveAsync();
+        });
+    }
+
+    public Task UpdateDayLogAsync(DayLog post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+
+        return InTurnAsync(async () =>
+        {
+            _payload.DayLogs[IndexOfHeldDayLog(post.Id)] = DayLogMapping.ToDto(post);
+            await SaveAsync();
+        });
+    }
+
+    public Task DeleteDayLogAsync(Guid id) => InTurnAsync(async () =>
+    {
+        _payload.DayLogs.RemoveAt(IndexOfHeldDayLog(id));
+        await SaveAsync();
+    });
+
+    public Task<IReadOnlyList<Paper>> GetPapersAsync() =>
+        Task.FromResult(PaperMapping.ToPapers(_payload.Papers));
+
+    public IPaperFiles PaperFiles => _papers;
+
+    public IPaperTexts PaperTexts => _paperTexts;
+
+    public Task AddPaperAsync(Paper paper)
+    {
+        ArgumentNullException.ThrowIfNull(paper);
+
+        return InTurnAsync(async () =>
+        {
+            if (HoldsPaper(paper.Id))
+                throw new InvalidOperationException($"Paper {paper.Id} is already held.");
+
+            _payload.Papers.Add(PaperMapping.ToDto(paper));
+            await SaveAsync();
+        });
+    }
+
+    public Task UpdatePaperAsync(Paper paper)
+    {
+        ArgumentNullException.ThrowIfNull(paper);
+
+        return InTurnAsync(async () =>
+        {
+            _payload.Papers[IndexOfHeldPaper(paper.Id)] = PaperMapping.ToDto(paper);
+            await SaveAsync();
+        });
+    }
+
+    public Task DeletePaperAsync(Guid id, IReadOnlyList<Entry> writtenFromIt)
+    {
+        ArgumentNullException.ThrowIfNull(writtenFromIt);
+
+        return InTurnAsync(async () =>
+        {
+            var paper = IndexOfHeldPaper(id);
+            var changed = writtenFromIt.ToDictionary(entry => IndexOfHeldEntry(entry.Id));
+
+            // Whatever still links to it would make a file this app refuses.
+            if (_payload.Entries.Where((dto, index) =>
+                    (changed.TryGetValue(index, out var entry) ? entry.Source?.PaperId : dto.Source?.PaperId) == id).Any())
+                throw new InvalidOperationException($"An entry still links to paper {id}.");
+
+            foreach (var (index, entry) in changed)
+                _payload.Entries[index] = EntryMapping.ToDto(entry, _payload.Entries[index].ReviewHistory);
+            _payload.Papers.RemoveAt(paper);
+            await SaveAsync();
+        });
+    }
+
     public string ProfileName => _header.Name;
 
     public async Task<IReadOnlyList<LostEntry>> FindLostEntriesAsync(DiaryCopy copy)
@@ -291,7 +390,8 @@ public sealed class JsonEntryStore : IProfileStore
         var held = _payload.Entries.Select(dto => dto.Id).ToHashSet();
 
         return EntryMapping.ToEntries(payload.Entries)
-            .Zip(payload.Entries, (entry, dto) => new LostEntry(entry, dto))
+            .Zip(payload.Entries, (entry, dto) => new LostEntry(
+                entry, dto, payload.Papers.Find(paper => paper.Id == dto.Source?.PaperId), copy))
             .Where(lost => !held.Contains(lost.Entry.Id))
             .ToList();
     }
@@ -304,9 +404,44 @@ public sealed class JsonEntryStore : IProfileStore
         {
             RequireNotHeld(lost.Entry.Id);
 
+            // Its paper too, when that is gone: the source would name nothing.
+            var paper = lost.PaperDto is { } dto && !HoldsPaper(dto.Id) ? dto : null;
+
+            if (lost.Copy is BackupFile backup)
+            {
+                var pdf = paper is null ? [] : PdfsOf([paper]);
+                await TryAddFilesAsync(backup,
+                    [
+                        .. AttachmentName.In(lost.Entry).Select(DataLayout.AttachmentInBackup),
+                        .. pdf.Select(DataLayout.PaperInBackup),
+                    ]);
+                await PaperCopies.AddToAsync(_profileFolder, backup.FilePath, pdf);
+            }
+
+            if (paper is not null)
+                _payload.Papers.Add(paper);
             _payload.Entries.Add(lost.Dto);
             await SaveAsync();
         });
+    }
+
+    // A deleted entry's images are normally still here. They are not when the
+    // backup is of an earlier diary, on a disk that was lost. The words come
+    // back even when the stick is gone by now, and the entry then says which
+    // image is missing.
+    private async Task TryAddFilesAsync(BackupFile backup, HashSet<string> wanted)
+    {
+        if (wanted.Count == 0)
+            return;
+
+        try
+        {
+            await backup.AddOtherFilesToAsync(_profileFolder, wanted.Contains);
+        }
+        catch (Exception e) when (
+            e is IOException or UnauthorizedAccessException or InvalidDataException or RefusedFileException)
+        {
+        }
     }
 
     public Task BackUpAsync(string file)
@@ -319,7 +454,7 @@ public sealed class JsonEntryStore : IProfileStore
 
     public Task BackUpAutomaticallyAsync(string chosenFolder) => InTurnAsync(async () =>
     {
-        if (_payload.Entries.Count > 0)
+        if (_payload.Entries.Count > 0 || _payload.DayLogs.Count > 0 || _payload.Papers.Count > 0)
             await AutomaticBackups.BackUpIfChangedAsync(
                 chosenFolder, _profileFolder, _header.Id, _clock);
     });
@@ -338,7 +473,17 @@ public sealed class JsonEntryStore : IProfileStore
             chosenFolder,
             EntryMapping.ToEntries(_payload.Entries)
                 .Where(entry => only is null || only.Contains(entry.Id)),
+            PaperMapping.ToPapers(_payload.Papers),
+            _attachments,
             _clock));
+        return exported;
+    }
+
+    public async Task<string> ExportLogAsync(string chosenFolder)
+    {
+        var exported = "";
+        await InTurnAsync(async () => exported = await LogExport.WriteAsync(
+            chosenFolder, DayLogMapping.ToDayLogs(_payload.DayLogs), _attachments, _clock));
         return exported;
     }
 
@@ -367,7 +512,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// <summary>
     /// The whole check a profile's two files face, for a save's read-back
     /// and the recovery copies: a version this app reads, then each file
-    /// strictly, then every Entry rebuilt through the Domain (ARCHITECTURE).
+    /// strictly, then every entry, log post and paper rebuilt through the Domain (ARCHITECTURE).
     /// Open makes the same checks but answers a newer version as an outcome.
     /// </summary>
     /// <exception cref="RefusedFileException">
@@ -439,6 +584,29 @@ public sealed class JsonEntryStore : IProfileStore
             ? index
             : throw new KeyNotFoundException($"No entry {id} is held.");
     }
+
+    private int IndexOfHeldDayLog(Guid id)
+    {
+        var index = _payload.DayLogs.FindIndex(dto => dto.Id == id);
+
+        return index >= 0
+            ? index
+            : throw new KeyNotFoundException($"No log post {id} is held.");
+    }
+
+    private bool HoldsPaper(Guid id) => _payload.Papers.Exists(dto => dto.Id == id);
+
+    private int IndexOfHeldPaper(Guid id)
+    {
+        var index = _payload.Papers.FindIndex(dto => dto.Id == id);
+
+        return index >= 0
+            ? index
+            : throw new KeyNotFoundException($"No paper {id} is held.");
+    }
+
+    private static List<string> PdfsOf(IEnumerable<PaperDto> papers) =>
+        [.. papers.Select(paper => paper.Pdf?.File).OfType<string>()];
 
     private async Task SaveAsync()
     {
@@ -549,6 +717,9 @@ public sealed class JsonEntryStore : IProfileStore
         {
             var payload = Parse(payloadBytes, payloadPath, StudyDiaryJson.Context.PayloadDto);
             _ = EntryMapping.ToEntries(payload.Entries);
+            _ = DayLogMapping.ToDayLogs(payload.DayLogs);
+            _ = PaperMapping.ToPapers(payload.Papers);
+            PaperMapping.RequirePapersOf(payload.Entries, payload.Papers);
 
             return payload;
         }

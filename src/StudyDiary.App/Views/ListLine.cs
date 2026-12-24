@@ -53,7 +53,7 @@ public sealed class ListLine : TextBlock
 
     // A formula that cannot be drawn is shown as typed. The entry's page says
     // what is wrong with it.
-    private static Inline Drawn(TextPiece piece) =>
+    internal static Inline Drawn(TextPiece piece) =>
         piece.Latex is not null && Formula.TryDraw(piece.Latex, isOnItsOwn: false, out _) is { } formula
             ? new InlineUIContainer(formula)
             : LinkedText.Words(piece);

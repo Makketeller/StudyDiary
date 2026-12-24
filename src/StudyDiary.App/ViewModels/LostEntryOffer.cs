@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.App.ViewModels;
 
@@ -14,4 +15,8 @@ namespace StudyDiary.App.ViewModels;
 /// An entry the diary no longer holds, and the function that brings it back,
 /// paired like <see cref="CopyOffer"/> (ARCHITECTURE).
 /// </summary>
-public sealed record LostEntryOffer(Entry Entry, Func<Task> BringBack);
+/// <param name="Paper">
+/// The one it came from, when the diary has lost that too: it comes back with
+/// the entry.
+/// </param>
+public sealed record LostEntryOffer(Entry Entry, Paper? Paper, Func<Task> BringBack);

@@ -1,0 +1,126 @@
+{
+  "entries": [
+    {
+      "id": "18b44b36-acfa-45d0-9a19-8e93acd61593",
+      "title": "What carries the current?",
+      "body": "The edge states, with $\\sigma = e^2/h$.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T00:24:02.2484407+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2ec7ba19-bc4a-4650-bcfb-ccd5c8e2c572",
+        "paperName": null,
+        "page": 2,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "3282f819-ae42-4196-b8ef-0bfa14da6b52",
+      "title": "What did “Edge transport in $\\alpha$-RuCl$_{3}$” show, and do I believe it?",
+      "body": "One mode at the edge. Yes, mostly.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T00:24:11.8859142+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2ec7ba19-bc4a-4650-bcfb-ccd5c8e2c572",
+        "paperName": null,
+        "page": null,
+        "isAnswer": true
+      },
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "c9d08638-4589-4bd8-a935-0ea16fb44f31",
+      "title": "What is a spin wave?",
+      "body": "A ripple in the order of spins.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T00:24:26.0518089+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": null,
+        "paperName": "Lee 2021, Spin waves at the edge",
+        "page": 7,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "3977a760-e815-4580-8185-66dc42f10488",
+      "title": "An entry of my own",
+      "body": "With no paper. Edited.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T00:24:47.3485757+00:00",
+      "modifiedAt": "2026-12-24T00:25:31.9740458+00:00",
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-23"
+      },
+      "reviewHistory": []
+    }
+  ],
+  "dayLogs": [
+    {
+      "id": "e5863bea-6a8c-48a6-8cec-ee3269b5435c",
+      "body": "Read about $\\alpha$-RuCl$_3$ today.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T00:24:59.2052639+00:00",
+      "modifiedAt": null
+    }
+  ],
+  "papers": [
+    {
+      "id": "2ec7ba19-bc4a-4650-bcfb-ccd5c8e2c572",
+      "title": "Edge transport in $\\alpha$-RuCl$_{3}$",
+      "bibtex": "@article{muller2024edge, title = {Edge transport in $\\alpha$-RuCl$_{3}$}, author = {M{\\\"u}ller, Anna and van der Berg, Jan and others}, journal = {Phys. Rev. B}, year = {2024}, volume = {109}}",
+      "pdf": {
+        "file": "3d4d7d6d4601.pdf",
+        "label": "edge-transport.pdf"
+      },
+      "addedAt": "2026-12-23T00:23:53.5444911+00:00"
+    },
+    {
+      "id": "933ccdbf-96b8-4901-831a-094f624a48f6",
+      "title": "Lecture notes",
+      "bibtex": null,
+      "pdf": {
+        "file": "90473848a014.pdf",
+        "label": "lecture-notes.pdf"
+      },
+      "addedAt": "2026-12-23T00:24:41.7874688+00:00"
+    }
+  ]
+}

@@ -26,6 +26,8 @@ public abstract class SessionViewModel : ViewModelBase
     private protected const int SessionCap = 10;
 
     private readonly TimeProvider _clock;
+    private readonly Func<DateOnly, IReadOnlyList<DayLog>> _logOf;
+    private readonly ISources _sources;
     private readonly Action<Entry> _tagged;
     private readonly Action _finished;
 
@@ -37,19 +39,27 @@ public abstract class SessionViewModel : ViewModelBase
 
     private Entry? _currentEntry;
     private bool _isRevealed;
+    private bool _isLogOpen;
     private bool _canKeepGoing;
     private TaggingViewModel? _tagging;
     private Undoable? _latest;
     private string? _latestAnswer;
+    private string? _sourceProblem;
 
+    /// <param name="logOf">What the daily log holds for a day.</param>
+    /// <param name="sources">Where entries came from.</param>
     private protected SessionViewModel(
         IEntryStore store,
         TimeProvider clock,
+        Func<DateOnly, IReadOnlyList<DayLog>> logOf,
+        ISources sources,
         Action<Entry> tagged,
         Action finished)
     {
         Store = store;
         _clock = clock;
+        _logOf = logOf;
+        _sources = sources;
         _tagged = tagged;
         _finished = finished;
     }
@@ -70,11 +80,17 @@ public abstract class SessionViewModel : ViewModelBase
             if (!SetField(ref _currentEntry, value))
                 return;
 
+            // Undo goes from one answer straight to another, and the log that
+            // was open belonged to the first.
+            IsLogOpen = false;
+            SourceProblem = null;
+
             OnPropertyChanged(nameof(IsSessionOver));
             OnPropertyChanged(nameof(WrittenOn));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
             OnPropertyChanged(nameof(Tags));
+            OnPropertyChanged(nameof(Source));
             AnnounceWhatCanBeDone();
         }
     }
@@ -108,18 +124,48 @@ public abstract class SessionViewModel : ViewModelBase
 
     private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
 
+    public IAttachments Attachments => Store.Attachments;
+
     public string Answer => CurrentEntry?.Body ?? "";
 
     /// <summary>Shown with the answer: before it, a tag is a hint (DESIGN §10).</summary>
     public ImmutableArray<Tag> Tags => CurrentEntry?.Tags ?? [];
+
+    /// <summary>
+    /// Where the entry came from, or null. Shown with the answer, like the tags
+    /// (DESIGN §9).
+    /// </summary>
+    public SourceNote? Source => CurrentEntry is null ? null : _sources.NoteOf(CurrentEntry);
+
+    /// <summary>Why the paper could not be opened, or null.</summary>
+    public string? SourceProblem
+    {
+        get => _sourceProblem;
+        private set => SetField(ref _sourceProblem, value);
+    }
+
+    // Bound to the source under the answer: it only awaits (ARCHITECTURE).
+    public async void OpenSource() => await OpenSourceAsync();
+
+    /// <summary>
+    /// Opens the paper itself, beside the session, which carries on.
+    /// </summary>
+    public async Task OpenSourceAsync()
+    {
+        if (IsRevealed && Source is { Paper: { } paper, HasPdf: true })
+            SourceProblem = await _sources.OpenPdfAsync(paper, CurrentEntry!.Source!.Page);
+    }
 
     public bool IsRevealed
     {
         get => _isRevealed;
         private set
         {
-            if (SetField(ref _isRevealed, value))
-                AnnounceWhatCanBeDone();
+            if (!SetField(ref _isRevealed, value))
+                return;
+
+            IsLogOpen = false;
+            AnnounceWhatCanBeDone();
         }
     }
 
@@ -134,12 +180,16 @@ public abstract class SessionViewModel : ViewModelBase
 
     public bool CanFinish => !IsTagging;
 
+    public bool CanToggleLog => HasLog && !IsTagging;
+
     private void AnnounceWhatCanBeDone()
     {
         OnPropertyChanged(nameof(CanReveal));
         OnPropertyChanged(nameof(CanAnswer));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanFinish));
+        OnPropertyChanged(nameof(HasLog));
+        OnPropertyChanged(nameof(CanToggleLog));
     }
 
     /// <summary>True once a session is over while there is more to serve.</summary>
@@ -171,6 +221,30 @@ public abstract class SessionViewModel : ViewModelBase
         throw new InvalidOperationException("This session does not offer practice.");
 
     public void Reveal() => IsRevealed = true;
+
+    // The daily log of the day the entry was written (DESIGN §8). Only once
+    // the answer shows: what was written that day can give it away.
+
+    public bool HasLog => IsRevealed && CurrentEntry is not null && LogOfTheDay.Count > 0;
+
+    /// <summary>Closed again for every entry: it is there when asked for.</summary>
+    public bool IsLogOpen
+    {
+        get => _isLogOpen;
+        private set
+        {
+            if (SetField(ref _isLogOpen, value))
+                OnPropertyChanged(nameof(ShownLog));
+        }
+    }
+
+    /// <summary>The posts on screen, in the order written. Empty while closed.</summary>
+    public ImmutableArray<LogPostText> ShownLog =>
+        IsLogOpen ? [.. LogOfTheDay.Select(post => new LogPostText(post))] : [];
+
+    public void ToggleLog() => IsLogOpen = CanToggleLog && !IsLogOpen;
+
+    private IReadOnlyList<DayLog> LogOfTheDay => _logOf(CurrentEntry!.CreatedOn);
 
     // Tagging the entry on screen. It never touches the session, which
     // carries on where it was.

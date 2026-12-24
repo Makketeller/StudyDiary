@@ -12,12 +12,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.LogicalTree;
 using StudyDiary.App.ViewModels;
+using StudyDiary.Data;
 
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// An entry's title or body, drawn. <see cref="MarkdownReader"/> says what each part
+/// An entry's title or body, or a log post, drawn. <see cref="MarkdownReader"/> says what each part
 /// is; this makes a control for it and gives it a class, and Look.axaml says
 /// how that class looks.
 /// </summary>
@@ -25,6 +27,9 @@ public sealed class EntryText : Decorator
 {
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<EntryText, string?>(nameof(Text));
+
+    public static readonly StyledProperty<IAttachments?> AttachmentsProperty =
+        AvaloniaProperty.Register<EntryText, IAttachments?>(nameof(Attachments));
 
     public static readonly StyledProperty<string> LookProperty =
         AvaloniaProperty.Register<EntryText, string>(nameof(Look), Body);
@@ -40,6 +45,7 @@ public sealed class EntryText : Decorator
 
     private StackPanel _column;
     private ImmutableArray<TextBlockPart> _parts = [];
+    private List<AttachedImage> _imagesTakenOff = [];
 
     public EntryText() => Child = _column = Column([]);
 
@@ -49,16 +55,23 @@ public sealed class EntryText : Decorator
         set => SetValue(TextProperty, value);
     }
 
+    /// <summary>Where the images in the text are.</summary>
+    public IAttachments? Attachments
+    {
+        get => GetValue(AttachmentsProperty);
+        set => SetValue(AttachmentsProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == LookProperty)
+        if (change.Property == LookProperty || change.Property == AttachmentsProperty)
         {
             Child = _column = Column([]);
             _parts = [];
         }
 
-        if (change.Property == TextProperty || change.Property == LookProperty)
+        if (change.Property == TextProperty || change.Property == LookProperty || change.Property == AttachmentsProperty)
             Show(MarkdownReader.Read(Text ?? ""));
     }
 
@@ -74,8 +87,12 @@ public sealed class EntryText : Decorator
         while (after < shorter - before && parts[^(after + 1)].IsSameAs(_parts[^(after + 1)]))
             after++;
 
-        _column.Children.RemoveRange(before, _parts.Length - before - after);
+        var count = _parts.Length - before - after;
+        _imagesTakenOff = [.. _column.Children.Skip(before).Take(count)
+            .SelectMany(control => control.GetSelfAndLogicalDescendants()).OfType<AttachedImage>()];
+        _column.Children.RemoveRange(before, count);
         _column.Children.InsertRange(before, parts[before..^after].Select(ControlFor));
+        _imagesTakenOff = [];
         _parts = parts;
     }
 
@@ -96,6 +113,8 @@ public sealed class EntryText : Decorator
         QuotePart quote => new Border { Classes = { "quote" }, Child = Column(quote.Parts) },
         CodePart code => Code(code),
         FormulaPart formula => FormulaOnItsOwn(formula),
+        // Drawn again as soon as it is known where the images are.
+        ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -105,6 +124,19 @@ public sealed class EntryText : Decorator
         var words = new LinkedText { Classes = { look } };
         words.Show(pieces);
         return words;
+    }
+
+    // An image already on screen is used again, or it would blink at every key
+    // while its name or the list around it is written.
+    private AttachedImage Image(ImagePart part, IAttachments attachments)
+    {
+        if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
+            return new AttachedImage(part, attachments);
+
+        _imagesTakenOff.Remove(shown);
+        (shown.Parent as Panel)?.Children.Remove(shown);
+        shown.Part = part;
+        return shown;
     }
 
     // Two columns, so that a long item's second line starts under its first.
@@ -129,11 +161,19 @@ public sealed class EntryText : Decorator
         return grid;
     }
 
-    private static Border Code(CodePart code) => new()
+    private static Border Code(CodePart code)
     {
-        Classes = { "code" },
-        Child = Sideways(new SelectableTextBlock { Classes = { "code" }, Text = code.Code }),
-    };
+        var text = new SelectableTextBlock { Classes = { "code" } };
+        foreach (var piece in CodeReader.Read(code.Code, code.Language))
+        {
+            var run = new Run(piece.Text);
+            if (ClassFor(piece.Kind) is { } look)
+                run.Classes.Add(look);
+            text.Inlines!.Add(run);
+        }
+
+        return new Border { Classes = { "code" }, Child = Sideways(text) };
+    }
 
     // One that is wrong is shown as it was typed, and why.
     private static Control FormulaOnItsOwn(FormulaPart part)
@@ -159,5 +199,14 @@ public sealed class EntryText : Decorator
         HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
         VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
         Content = content,
+    };
+
+    private static string? ClassFor(CodeKind kind) => kind switch
+    {
+        CodeKind.Keyword => "codeKeyword",
+        CodeKind.Text => "codeText",
+        CodeKind.Number => "codeNumber",
+        CodeKind.Comment => "codeComment",
+        _ => null,
     };
 }

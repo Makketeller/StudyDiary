@@ -7,22 +7,28 @@
 // option) any later version. See LICENSE for details.
 
 using System.Collections.Immutable;
+using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Which entries the diary's list shows, by tags, days and words (DESIGN §4).
+/// Which entries the diary's list shows, by tags, days, words and paper (DESIGN §4).
 /// Every kind of question asked must hold. A new kind is a property here, a
 /// line in <see cref="Matches"/> and one in <c>Parts</c>.
 /// </summary>
 public sealed class FilterViewModel : ViewModelBase
 {
+    private static readonly PaperChoice AnyPaper = new(Paper: null, "Any paper");
+
     private readonly TimeProvider _clock;
     private readonly Action _changed;
 
     private string _words = "";
     private IReadOnlyList<TagChoice> _tags = [];
+    private IReadOnlyList<PaperChoice> _papers = [AnyPaper];
+    private PaperChoice _paper = AnyPaper;
     private bool _anyTagWillDo;
     private bool _isUntagged;
     private bool _isUnfolded;
@@ -172,6 +178,52 @@ public sealed class FilterViewModel : ViewModelBase
         IsUntagged = false;
     }
 
+    // Papers
+
+    /// <summary>Every paper in the diary, after the choice of any.</summary>
+    public IReadOnlyList<PaperChoice> Papers
+    {
+        get => _papers;
+        private set
+        {
+            if (SetField(ref _papers, value))
+                OnPropertyChanged(nameof(HasPapers));
+        }
+    }
+
+    public bool HasPapers => Papers.Count > 1;
+
+    /// <summary>The paper the entries came from.</summary>
+    public PaperChoice? Paper
+    {
+        get => _paper;
+        set
+        {
+            // A list on screen drops its selection while its papers change.
+            if (value is not null && SetField(ref _paper, value))
+                Announce();
+        }
+    }
+
+    /// <summary>
+    /// Offers the papers there are now. One that is asked about stays, unless
+    /// it was deleted: no entry can come from it any more.
+    /// </summary>
+    internal void OfferPapers(IEnumerable<Paper> papers)
+    {
+        var asked = _paper.Paper?.Id;
+        Papers = [AnyPaper, .. papers.Select(PaperChoice.For)];
+        Paper = Papers.FirstOrDefault(choice => choice.Paper?.Id == asked) ?? AnyPaper;
+        OnPropertyChanged(nameof(Paper));
+    }
+
+    /// <summary>Asks for what came from this paper and nothing else.</summary>
+    internal void ShowPaperAlone(Paper paper) => ChangeSeveral(() =>
+    {
+        Clear();
+        Paper = Papers.Single(choice => choice.Paper == paper);
+    });
+
     // The filter as a whole
 
     /// <summary>True while the choices beyond the words are on screen.</summary>
@@ -194,6 +246,7 @@ public sealed class FilterViewModel : ViewModelBase
         Words = "";
         IgnoreEveryTag();
         AnyTagWillDo = false;
+        Paper = AnyPaper;
         Written.Clear();
         Edited.Clear();
     });
@@ -206,6 +259,7 @@ public sealed class FilterViewModel : ViewModelBase
         var editedOn = entry.ModifiedAt is { } at ? DateOnly.FromDateTime(at.DateTime) : (DateOnly?)null;
 
         return MatchesTags(entry.Tags)
+            && (_paper.Paper is not { } paper || entry.Source?.PaperId == paper.Id)
             && Written.Matches(entry.CreatedOn, today)
             && Edited.Matches(editedOn, today)
             && WordsTyped().All(word => IsIn(entry, word));
@@ -225,10 +279,14 @@ public sealed class FilterViewModel : ViewModelBase
     }
 
     private static bool IsIn(Entry entry, string word) =>
-        entry.Title.Contains(word, StringComparison.OrdinalIgnoreCase)
-        || entry.Body.Contains(word, StringComparison.OrdinalIgnoreCase)
+        IsInText(entry.Title, word)
+        || IsInText(entry.Body, word)
         || (word.StartsWith('#') && entry.Tags.Any(tag =>
             tag.Name.StartsWith(word[1..], StringComparison.OrdinalIgnoreCase)));
+
+    // An image's file name is random and never shown, so only its label counts.
+    private static bool IsInText(string text, string word) =>
+        AttachmentName.WithoutReferences(text).Contains(word, StringComparison.OrdinalIgnoreCase);
 
     private string[] WordsTyped() =>
         Words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries); // null: any white space
@@ -245,6 +303,9 @@ public sealed class FilterViewModel : ViewModelBase
 
         foreach (var choice in Tags.Where(choice => choice.IsUnwanted))
             yield return choice.Label;
+
+        if (_paper != AnyPaper)
+            yield return $"from {_paper.Name}";
 
         if (Written.IsOn)
             yield return Written.Describe();

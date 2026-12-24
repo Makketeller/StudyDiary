@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 using System.Globalization;
 using System.Text;
 
@@ -27,13 +28,12 @@ internal static class MarkdownExport
     private const string ForbiddenInNames = "<>:\"/\\|?*";
 
     public static async Task<string> WriteAsync(
-        string chosenFolder, IEnumerable<Entry> entries, TimeProvider clock)
+        string chosenFolder, IEnumerable<Entry> entries, IEnumerable<Paper> papers,
+        IAttachments attachments, TimeProvider clock)
     {
-        if (!Directory.Exists(chosenFolder))
-            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
+        var folder = MakeFolder(chosenFolder, "StudyDiary export", clock);
 
-        var folder = NewFolder(chosenFolder, clock);
-        DiskSteps.CreateFolder(folder);
+        var byId = papers.ToDictionary(paper => paper.Id);
 
         // Without regard to capitals: on Windows and macOS, names that differ
         // only there are one file.
@@ -41,18 +41,38 @@ internal static class MarkdownExport
 
         foreach (var entry in entries.OrderBy(entry => entry.CreatedAt))
         {
+            await CopyImagesAsync(AttachmentName.In(entry), attachments, folder);
+
             var name = NameFor(entry);
             for (var counter = 2; !used.Add(name); counter++)
                 name = $"{NameFor(entry)}_{counter}";
 
             await DiskSteps.WriteAsync(
-                Path.Combine(folder, name + ".md"), Encoding.UTF8.GetBytes(TextOf(entry)));
+                Path.Combine(folder, name + ".md"), Encoding.UTF8.GetBytes(TextOf(entry, byId)));
         }
 
         return folder;
     }
 
-    internal static string TextOf(Entry entry)
+    // Beside the text, where the bare name in it finds them, so any program
+    // that shows markdown shows them too. One that is missing here is missing
+    // there, and the text still has what it was called.
+    internal static async Task CopyImagesAsync(
+        IEnumerable<string> names, IAttachments attachments, string folder)
+    {
+        foreach (var name in names)
+        {
+            var target = Path.Combine(folder, name);
+            if (File.Exists(target))
+                continue;
+
+            await using var image = attachments.Open(name);
+            if (image is not null)
+                await DiskSteps.WriteAsync(target, file => image.CopyToAsync(file));
+        }
+    }
+
+    internal static string TextOf(Entry entry, IReadOnlyDictionary<Guid, Paper> papers)
     {
         var parts = new List<string>();
 
@@ -65,15 +85,23 @@ internal static class MarkdownExport
         if (entry.Tags.Length > 0)
             parts.Add(string.Join(' ', entry.Tags.Select(tag => $"#{tag.Name}")));
 
+        if (entry.Source is { } source)
+            parts.Add($"Source: {NameOf(source, papers)}{(source.Page is { } page ? $", p. {page}" : "")}");
+
         if (!string.IsNullOrWhiteSpace(entry.Body))
             parts.Add(entry.Body);
 
         return string.Join("\n\n", parts) + "\n";
     }
 
+    // In full, since a folder of text files has no page for the paper.
+    private static string NameOf(Source source, IReadOnlyDictionary<Guid, Paper> papers) =>
+        OnOneLine(source.PaperId is { } id ? papers[id].FullName : source.PaperName!);
+
     internal static string NameFor(Entry entry)
     {
-        var words = OnOneLine(string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title);
+        var words = OnOneLine(AttachmentName.WithoutReferences(
+            string.IsNullOrWhiteSpace(entry.Title) ? entry.Body : entry.Title));
         var safe = string.Concat(words.Select(c =>
             char.IsControl(c) || ForbiddenInNames.Contains(c) ? '-' : c));
 
@@ -90,9 +118,13 @@ internal static class MarkdownExport
         return $"{Date(entry)} {safe}".TrimEnd('.', ' ');
     }
 
-    private static string NewFolder(string chosenFolder, TimeProvider clock)
+    // A new folder every time, so no export writes over an earlier one.
+    internal static string MakeFolder(string chosenFolder, string kind, TimeProvider clock)
     {
-        var name = "StudyDiary export "
+        if (!Directory.Exists(chosenFolder))
+            throw new DirectoryNotFoundException($"The folder {chosenFolder} can't be found.");
+
+        var name = kind + " "
             + clock.GetLocalNow().ToString(
                 DataLayout.TimestampFormat, CultureInfo.InvariantCulture);
         var folder = Path.Combine(chosenFolder, name);
@@ -100,6 +132,7 @@ internal static class MarkdownExport
         for (var counter = 2; Directory.Exists(folder); counter++)
             folder = Path.Combine(chosenFolder, $"{name}_{counter}");
 
+        DiskSteps.CreateFolder(folder);
         return folder;
     }
 

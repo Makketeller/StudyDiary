@@ -28,6 +28,12 @@ public partial class TagLine : UserControl
     public static readonly StyledProperty<ICommand?> TagCommandProperty =
         AvaloniaProperty.Register<TagLine, ICommand?>(nameof(TagCommand));
 
+    public static readonly StyledProperty<ICommand?> SourceCommandProperty =
+        AvaloniaProperty.Register<TagLine, ICommand?>(nameof(SourceCommand));
+
+    public static readonly StyledProperty<bool> CanAddSourceProperty =
+        AvaloniaProperty.Register<TagLine, bool>(nameof(CanAddSource));
+
     public TagLine()
     {
         InitializeComponent();
@@ -50,5 +56,18 @@ public partial class TagLine : UserControl
     {
         get => GetValue(TagCommandProperty);
         set => SetValue(TagCommandProperty, value);
+    }
+
+    /// <summary>Gives the entry a source, offered here beside the tags.</summary>
+    public ICommand? SourceCommand
+    {
+        get => GetValue(SourceCommandProperty);
+        set => SetValue(SourceCommandProperty, value);
+    }
+
+    public bool CanAddSource
+    {
+        get => GetValue(CanAddSourceProperty);
+        set => SetValue(CanAddSourceProperty, value);
     }
 }

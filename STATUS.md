@@ -1,14 +1,16 @@
-**Last updated:** 2026-12-23 · **Version:** 0.8.0 released, 0.9.0 built · **Tests:** 1324 green · **Repo:** 347 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.15.0 released · **Tests:** 2097 green · **Repo:** 576 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the symbol panel (0.9.0) in ROADMAP.
-- 0.9.0's golden profile, saved in `tests/StudyDiary.Data.Tests/Golden/` when it is released. The
-  test picks up a new folder by itself.
+- Everything after the search (0.15.0) in ROADMAP.
 
 ## Known defects in committed code
 
-None known.
+**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer only, with arXiv
+1002.3895, where "defined" is picked as "dened". The same paper reads well in tests and on another Linux
+system. Neither reading such letters from a font's numbers nor doing without the system's ICU library
+helped there. A picture of the passage is not affected. The search reads the same text, so it misses
+these words in that paper too.
 
 ## Known limits
 
@@ -47,7 +49,89 @@ is taken for the start of one, so after `$HOME` a symbol comes without dollar si
 
 **A link in an entry cannot be opened from the keyboard,** only with the mouse.
 
+**Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
+as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
+its line as a string.
+
+**A copied image is a PNG called "Pasted image",** since the clipboard has no name for it. The words in
+the square brackets can be changed by hand.
+
+**An animated GIF shows its first picture only.**
+
+**A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
+for posts.
+
+**A deleted paper comes back only with a whole copy,** or with a deleted entry that came from it.
+
+**A paper's title shows its LaTeX where a source is named or chosen,** which takes plain words only.
+
+**A passage chosen by dragging stays on one page.** Only a click follows a paragraph to the next.
+
+**What is an equation is a guess from the letters,** since a PDF does not say. One with many words in it is
+picked as text, and numbers in a table or a figure can be picked as an equation. A box works for all of them.
+
+**Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
+manuscript's line numbers.
+
+**Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
+Greek letter. "ff" and "fi" within a word are put back.
+
+**A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
+names it.
+
+**A formula is searched as it was typed,** in LaTeX. The search draws it, unless the word was found in it.
+Inside papers formulas are scattered signs.
+
+**The address of a link is not searched,** only its words. The filter over the list finds it.
+
 ## Decided this session
+
+**0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
+are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
+
+- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers, or half a
+  second when nothing is found.
+- **The text of papers is kept in `paper-text/`,** outside the diary and its backups.
+- **A slip in spelling is forgiven from five letters on,** also in a word not finished yet, and comes after
+  the word itself.
+- **An accent set apart from its letter is joined to it** when a page is read ("K¨onig"), which also mends
+  passages taken into entries.
+- **`schemaVersion` is 15** with no key changed, since every minor raises it.
+- **Tried on four papers from arxiv.org,** on Linux. On Windows only the tests have run.
+
+**0.14.0** (2026-12-23, built on 0.13.0 and released after it) adds the reader and entries made from a
+page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTURE §1 and §6:
+
+- **PDFium reads and draws,** called without a wrapper. Its version goes up at every release (ROADMAP).
+- **A paper takes the whole window,** with the entry being written beside the page.
+- **A click on a source opens the PDF at its page,** from the diary too, which went to the paper's page.
+- **Looking up a source does not move where the paper was left.**
+- **Links, the table of contents and a typed page number work,** each with a way back to where it was.
+- **A click picks a whole paragraph over columns and pages,** and an equation as a picture.
+- **A locked PDF asks for its password each time,** since the app keeps none.
+- **A picture that says how large it is meant to be is shown at that size,** wherever it came from.
+- **`schemaVersion` is 14** with no key changed, since every minor raises it.
+- **Tried on 13 papers from arxiv.org and 60 PDFs made with journals' templates,** on Linux. On Windows only
+  the tests have run.
+
+**0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
+after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **BibTeX is read by the app,** with no package, and kept as it was pasted.
+- **A deleted paper leaves its name** on what was written from it.
+- **A paper's summary entry names the paper** in its question, since review hides the source.
+- **A PDF changed by another program is copied again** beside the automatic backups.
+- **A click on a source** goes to the paper's page from the diary, and opens the PDF from a review.
+- **Images work in log posts too,** which bringing 0.11.0 and 0.12.0 together made possible.
+
+**0.12.0** (2026-12-23, built ahead of 0.8.0 to 0.11.0 and released after them) adds the daily log. The
+rules are in DESIGN §7 and §8, and how it is built is in ARCHITECTURE §6:
+
+- **A post has no title,** and belongs to the day its sheet was opened.
+- **Only days with something written are listed.**
+- **In review the log is offered with the answer,** when that day has one. L opens it.
+- **The readable export keeps the log apart,** behind its own button.
 
 **0.9.0** (2026-12-23) adds the symbol panel. The rules are in DESIGN §9, and how it is built is in
 ARCHITECTURE §6:
@@ -68,6 +152,24 @@ in ARCHITECTURE §3 and §6:
 - **Text boxes and the list show what was typed:** the font no longer turns `->` into an arrow there.
 - **In the diary's list a formula is its LaTeX** (until 0.9.0).
 
+**0.10.0** (2026-12-22) colours code whose language is named after the ```. The rules are in DESIGN §9 and
+§10, and how it is built is in ARCHITECTURE §6:
+
+- **No new package.** The app finds comments, strings, numbers and keywords itself, in Python, MATLAB,
+  C#, C and C++, Java, JavaScript and TypeScript, Julia and R.
+- **An unnamed language is never guessed,** and one the app does not know is plain.
+- **The code button opens a list of the languages,** because Markus could not tell that one is written
+  after the ```.
+- **Three colours for all dark themes and three for all light ones,** each at 4.5:1 or more.
+
+**0.11.0** (2026-12-22) adds images. The rules are in DESIGN §7 and §9, and how it is built is in
+ARCHITECTURE §5 and §6:
+
+- **`schemaVersion` goes from 7 to 11,** the numbers between being for 0.8.0 to 0.10.0.
+- **The export copies images beside the text files,** which ROADMAP left open.
+- **An entry brought back from a backup brings its images,** which a diary on a new disk lacks.
+- **No image is opened larger by clicking it.** Wait for a figure that needs it.
+
 **0.7.0** (2026-12-22) makes an entry's title and body markdown. The rules are in DESIGN §9, and how it is built is
 in ARCHITECTURE §6:
 
@@ -87,9 +189,10 @@ in ARCHITECTURE §6:
 - **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
-(ROADMAP), then the tutorial and 1.0.0. Papers are read inside the app with PDFium, there is no
-archive, and automatic backups keep each paper once (DESIGN §7, §9 and §13). Profiles, sharing,
-review shapes and macOS moved past 1.0. Nothing of it is built.
+(ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
+Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
+paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
+0.16.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
@@ -147,8 +250,8 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 
 **Use it.**
 
-**Try 0.9.0 and release it** (ROADMAP). Still to be tried when there is a chance: 0.8.0's formulas on
-a Windows without Visual C++ installed.
+**Try 0.11.0 and release it.** Still to be tried when there is a chance: 0.8.0's formulas on a Windows
+without Visual C++ installed.
 
 Open, not blocking:
 

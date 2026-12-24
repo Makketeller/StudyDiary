@@ -78,6 +78,11 @@ version, kept for the test 0.2.0 builds. Saved at the tag it costs a minute; col
 means rebuilding old tags. Like the `schemaVersion` bump from 0.2.0, it is part of cutting a
 release.
 
+**Raise PDFium's version at every release from 0.14.0 on,** patches included: take the newest
+`bblanchon.PDFium` packages, both of them, and check again that they need nothing installed and
+import no network functions (ARCHITECTURE has the commands). It is the one part of the app that
+opens files written by strangers, and it regularly has memory bugs fixed (DESIGN §13).
+
 *Windows caveat:* the extra binary is one more `dotnet publish` line, but a Windows build that has
 never been launched on Windows is a claim, not a release. Either smoke-test it in a VM before
 tagging or mark it explicitly untested. Path handling must use `Path.Combine` throughout —
@@ -266,7 +271,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.16.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.23.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -286,7 +291,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.16.0.
+  with 0.23.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -295,7 +300,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.16.0).
+someone who is not the author (all 0.23.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -410,9 +415,9 @@ the list's edge shows more of a long one.
 
 ### 0.10.0 — Syntax-highlighted code blocks.
 
-Fenced code with per-language highlighting. Separate from 0.7.0 because highlighting means
-another dependency (typically AvaloniaEdit / TextMate grammars) and it is pure polish on
-something that already works.
+Fenced code with per-language highlighting. Separate from 0.7.0 because it is pure polish on
+something that already works. It was expected to need another dependency, and does not: the usual
+one has no MATLAB, so the app colours code itself (DESIGN §9).
 
 *Done when:* a Python, a MATLAB and a C# block are each coloured for their language, readable in
 every theme. A block with no language, or one the app doesn't know, still shows as plain
@@ -430,7 +435,7 @@ the README against that.
 
 DESIGN §7's attachment rules all land here, and none of them are optional:
 
-- Stored as a generated id plus the original extension (`a3f2c9d1.png`), resolved relative to the
+- Stored as a generated id plus the extension for what it holds (`a3f2c9d1b07e.png`), resolved relative to the
   data folder — never an absolute path, never the user's filename.
 - The original filename is kept **as a display label only**; nothing ever resolves through it. A
   missing-file message shows both, recognisable name first.
@@ -446,8 +451,8 @@ DESIGN §7's attachment rules all land here, and none of them are optional:
 `attachments/` should travel with no change — prove it with a backup-and-restore test that
 includes an image rather than assume it. Recovery copies are the two JSON files only (DESIGN §7),
 which is safe because nothing ever deletes an attachment; bringing back one deleted entry finds
-its images still on disk for the same reason. The readable export decides here whether it copies
-images beside its files, and says so if it does not. The "Your data" screen adds `attachments/`
+its images still on disk for the same reason. The readable export copies images beside its
+files. The "Your data" screen adds `attachments/`
 to the folders whose size it shows, since orphaned images grow forever too.
 
 PDFs are not attached here. A PDF is a paper, with its own place and its own page from 0.13.0
@@ -473,9 +478,7 @@ reveal can hand over the answer.
 
 The day is the unit that gets surfaced, not the post: "the log for 3 March" is every DayLog with
 that created-day, in the order written. So each post carries its own id, a created-day and a
-timestamp that orders posts within the day — and possibly a title, which DESIGN §12 leaves open
-(a blog-like model implies one, a diary implies not). All of that is part of §12's per-entity
-schema question and has to be settled before this release writes a byte.
+timestamp that orders posts within the day, and no title (DESIGN §8).
 
 **First of the PhD edition,** because it only pays off months later: every week it exists sooner is
 a week of days worth coming back to. It is also the smallest part. Placed *after* the content
@@ -484,9 +487,8 @@ code blocks and images all work in a journal post because 0.7.0–0.11.0 already
 content pipeline and the one renderer. A DayLog is not a reduced journal format sitting beside the
 real one — and it is only free because of where this sits in the order.
 
-**Decide here:** whether the readable export from 0.4.0 includes DayLogs. It is the user's own
-copy for reading, not a share, so DESIGN §7's never-in-a-share rule does not decide it — but a
-folder of readable files is also the easiest thing to hand someone by mistake.
+The decisions this needed are in DESIGN: a post has no title and belongs to the day it was begun (§8),
+and the readable export keeps the log apart, in a folder and behind a button of its own (§7).
 
 *Done when:* write two posts on one day and one on another, and each day shows its own, in the order
 written. Review an entry from the first day: the log is offered after the answer is shown, never
@@ -504,9 +506,8 @@ A paper becomes something the diary knows about, and an entry can say which one 
   typed by hand is enough.
 - **A source on an entry:** a paper and, if wanted, a page. Set while writing or added later, like a
   tag, and like a tag it is not an edit. In review it appears with the answer.
-- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and the optional
-  question *What did this paper show, and do I believe it?*, which becomes an ordinary entry once it
-  is answered.
+- **A page for each paper:** its details, "Copy BibTeX", what was written from it, and a button for an
+  optional summary entry, which starts with *What did this paper show, and do I believe it?*
 - **Open the PDF** in the system's viewer. The app's own reader is the next release.
 - **Filter by paper,** wherever 0.6.0's filters are.
 
@@ -514,10 +515,9 @@ A paper becomes something the diary knows about, and an entry can say which one 
 with the button holds everything. This is the one part that reopens 0.4.0's machinery, so prove it
 the same way: restore from an automatic backup on a machine that has never had the papers.
 
-**Settle before a byte is written:** the JSON shape of a paper and of a source, in `FORMAT.md` too;
-whether the readable export names an entry's source (it probably should); and what deleting a paper
-does to the entries written from it. The likely answer is that they keep their words and the name of
-the paper, and lose only the link.
+**Settled while building:** the shape of a paper and of a source is in `FORMAT.md`; the readable export
+names an entry's source and copies no PDF; and deleting a paper leaves the entries their words and the
+paper's name, and takes only the link (DESIGN §7 and §9).
 
 *Done when:* add a paper from its PDF and pasted BibTeX, and the title, authors and year are right.
 Write an entry from it with a page number, and it is on the paper's page and has the source in the
@@ -533,23 +533,25 @@ without leaving the page (DESIGN §9).
   reopens where it was left: the same page, the same place, the same zoom. The place is kept in
   `settings.json` rather than the diary, because turning a page is not a change to a diary and must
   not set off a backup.
-- **Pick a paragraph** with a click, any run of text by dragging, or a figure or an equation by
-  drawing a box around it. The entry opens beside the page, so the paper stays in view.
+- **Pick a paragraph or an equation** with a click, any run of text by dragging, or a figure by drawing a
+  box around it. The entry opens beside the page, so the paper stays in view.
 - **The entry asks for the question and your own words first.** What was picked is included below
   them, as text or as a picture, or left out, chosen each time. Paper and page are filled in.
 - **The source opens the paper at its page,** from the diary and from review.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, called directly with no wrapper
-package. A trial in December 2026 settled the choice: DESIGN §13 has the reasons and the costs. What
-the trial leaves for this release:
+package. A trial in December 2026 settled the choice: DESIGN §13 has the reasons and the costs.
 
 - **Equations do not survive as text,** in any engine, because a page holds only placed letters. An
   equation is kept as a picture, and so can a paragraph that contains one be.
-- **Not tried yet:** Windows, scanned papers, which have no text to pick, and real published papers.
-  Try a dozen real ones before building the rest.
-- **Its version is raised at every release,** patches included, since it is the one part of the app
-  that opens files written by strangers. Add that to the release steps here.
-- **README names its dependencies.** PDFium joins them in this release.
+- **A scanned paper has no text to pick.** It is read like any other, and a box around a part of it is
+  kept as a picture.
+- **Its version is raised at every release,** patches included, as 0.1.0's release steps now say.
+
+- **Links and the table of contents work,** and so does typing a page number. Each jump has a way back.
+- **A click takes the whole of what was clicked:** a paragraph that goes on in the next column or on the
+  next page, or an equation on its own line, as a picture. A manuscript's line numbers are left out.
+- **A PDF locked with a password** asks for it, and the app never keeps it.
 
 *Done when:* open a two-column paper, click a paragraph, and that paragraph is in the new entry with
 its hyphenated words whole. Draw a box around a figure, and it is there as a picture, sharp. Choose
@@ -568,15 +570,226 @@ Placed after the log and the papers because it is worth most with all three to l
 thrown away and made again. It is not part of the diary, so it is kept outside the profile's folder
 and stays out of backups.
 
-**Open before building this:** whether a plain scan is fast enough over a few hundred papers. Try that
-first, since an index is a second copy of the diary that can disagree with it.
+**Settled while building:** a plain scan is fast enough, under 0.2 seconds for 300 papers and 5000 entries, so
+there is no index. The rules for what counts as found are in DESIGN §4. The mockup's buttons for a tag and
+a date are left out: `#tag` can be typed, and what a date asks of a paper is unclear.
 
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
+## After the PhD edition — 0.16.0 to 0.22.0
+
+Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
+about an app that has stopped changing. Four of them were planned for after 1.0. Every one is still
+measured against the four questions under "Beyond 1.0".
+
+**The order is a working order,** and each can trade places with its neighbour. Two things are fixed:
+the data page is made calmer before the tutorial, and the tutorial comes last.
+
+"Settled while building" says what a release turned out to do where the plan had left it open. Its rules
+join DESIGN together with the release itself.
+
+### 0.16.0 — Look back.
+
+A page you go and open, where the diary shows you an old day. The framing is *retrospective, not
+scoreboard*: it reports things that happened rather than grading them (DESIGN §5). Never on the review
+screen, never a badge, never a number on the main window.
+
+- **A day from about a year ago:** everything written that day, the entries and every DayLog, in the
+  order written (DESIGN §8). Distinct from the review screen's DayLog toggle, which is triggered by an
+  entry becoming ready and shows one entry's created-day. Here the calendar is the trigger and the day
+  is the subject, so it can surface entries nowhere near ready, and days with only a journal.
+- **"Still with you":** entries first written long ago and still known.
+- **How long the diary has been kept,** and other counts that can only grow.
+
+**Settled on mockups:** it is one page, and *"still know"* means that the latest answer was a Pass after
+a wait of a month or longer. That is a claim about retention, the only one the app makes.
+
+**"Still with you" can shrink, and survives on one condition: it is rendered as a list of specific
+entries, never as a score.** "You still know 12 of your 40 entries from 2026" is a score, and a bad week
+makes it 9: same words, different feature. DESIGN §5 states the general rule and the rejected examples.
+
+**It must not depend on the exact day.** Someone who opens it once a month should find something new,
+without scrolling through old days to get there.
+
+**Settled while building:**
+
+- It takes the fullest of the seven days around the date a year ago. With none there it goes further back,
+  and then to more recent days, down to a week old, so a young diary has something to show too.
+- Two cards lead on to the written days before and after, and "Another day" jumps to any other. A day that
+  was shown comes back only after half a year.
+- It is always in the navigation. It has no badge, so there is nothing to switch off.
+- Days studied is left out. It only grows, but beside the diary's first day it shows the days missed.
+
+*Done when:* open the page a few days after the date a full day was written last year, and that day is
+there with its entries and its log. Open it again, and it shows another day. An entry passed after a
+month can turn up under "Still with you"; fail it, and it is gone from there with nothing said about it.
+Nothing on the page says how many entries are still known.
+
+### 0.17.0 — Quick capture.
+
+A keyboard shortcut that works from any program opens a small window, for a thought or a screenshot
+that would otherwise be lost. The friction between having a thought and recording it is where most
+notes die.
+
+- **Write or paste, save, and be back** in the program you came from, without the diary coming up.
+- **What is saved is an ordinary entry,** of the day it was written. There is no inbox to empty.
+- **A screenshot is pasted,** and becomes an image in the entry (0.11.0).
+
+**Settled while building:**
+
+- The shortcut is set once, in the system's own keyboard settings, and starts the app with `--capture`. An
+  app that listens for keys itself has to run all the time, and on Linux under Wayland it may not
+  listen at all.
+- The app does not have to be running. The window never opens the diary: an open diary takes the thought in
+  when its window is next used, and a closed one when it opens.
+- The window has one box. A question, tags and a source are added later, with *Edit*.
+- Closing the window keeps the words for the next time.
+
+*Done when:* set the shortcut. With another program in front, press it, type a line, paste a screenshot
+and save, and you are back in that program. Both are in the diary under today, whether it was open or
+closed. Close the window without saving, and nothing is in the diary, but the words are there the next
+time. Do it on Linux and on Windows.
+
+### 0.18.0 — Hide parts of a figure.
+
+Cover regions of a figure and recall what is underneath: the labels on a phase diagram, a circuit, a
+Feynman diagram, an apparatus. Works on any image in an entry, one picked from a paper included.
+
+**One entry, one ladder,** however many parts are covered (DESIGN §2). Failing one part returns the
+whole entry to box 1, and the answer to that is a smaller entry.
+
+**It does not wait for cloze deletion.** It was planned to follow it, but covering part of a picture
+needs no new review shape.
+
+**Settled while building:**
+
+- A figure with parts hidden belongs to the question, also when it stands in the answer, so it is always
+  in sight, covered, before the answer is. With no question written, review asks "What is hidden here?".
+- Covers come off one at a time or all together, and there is one Pass or Fail for the entry.
+- The hidden parts are written in the entry's text beside the image, so the picture is never changed.
+
+*Done when:* cover three labels on a figure while writing. In review they are covered, can be lifted one
+at a time, and are all shown with the answer. The answer moves the entry one box, as for any entry.
+Change a cover afterwards, and the picture itself is untouched. Back up and restore, and the covers are
+still in place.
+
+### 0.19.0 — Find a symbol by drawing it, or by asking in words.
+
+For when you know what a symbol looks like, or what it is called, and not its LaTeX. Both are part of
+0.9.0's symbol panel, and both work offline.
+
+- **Ask in words:** the panel's search learns many more ordinary words, so "equation system" finds the
+  code for one, with blanks to fill in.
+- **Draw it:** draw a single symbol, see the five closest, and click one to insert it.
+
+**Not a chatbot, and not whole equations.** Either needs a large model inside the app, and a small one
+gives wrong code with confidence.
+
+**The words need nothing more,** and can reach the app in an earlier release than this one.
+
+**Drawing passed its trial in December 2026:** on drawings it had not seen, the right symbol was among the
+five in 97 of 100 cases, by comparing with example drawings, with no model and no new dependency. The
+examples come from Detexify and Hand TeX under the Open Database License, so they ship as a file of their own
+with that licence and credit to both.
+
+**Open before building this:** whether it is as good with Markus's own hand. If not, this release is the
+words alone.
+
+*Done when:* with the network off, search "equation system" and fill in the blanks of what it inserts.
+Draw an integral sign and a Greek letter, and each is among the five shown. Click one, and it is in the
+formula.
+
+### 0.20.0 — Read back through the daily log.
+
+Going through what you wrote, day after day, without studying. No question, no cover, no Pass or Fail,
+and no ladder: a DayLog is never reviewed (DESIGN §8), and reading it is only reading.
+
+**Different from its neighbours.** The log's page from 0.12.0 is for writing and for opening one day
+from a list. Look back picks a day for you. Here you choose where to begin and read on, as in a paper
+diary.
+
+**It comes beside what the log already does, and replaces none of it.** In review, the log from the day
+an entry was written is still offered with the answer (0.12.0), and the log's page still shows the
+entries written that day.
+
+- **The days follow each other as one text,** with only the days that have something written.
+- **Nothing is recorded:** not that it was read, how much, or when. An unread mark would be a debt.
+
+**Open before building this:** whether it is a way of showing the log's page or a page of its own, which
+way the days run, and whether the entries written on a day are shown there too.
+
+*Done when:* choose a day some months back and read forward through several days without going back to
+a list. Formulas and images show as they do in the log. Nothing asks for an answer, and afterwards the
+same entries are ready as before. Review an entry, and the log from its day is still offered with the
+answer.
+
+### 0.21.0 — Fledge: the name, the logo and the bird.
+
+The app is called **Fledge**, after what a young bird does when it learns to fly. It gets a logo, and a
+small bird that lives in the app.
+
+- **The name and the logo** are wherever a user meets the app: the window, the side menu, the app menu,
+  the downloads and the README. Until this release it is StudyDiary everywhere.
+- **The code name stays,** and so does the `studydiary` data folder (ARCHITECTURE), so no diary is moved.
+- **The bird is on every page,** small and still in the side menu, with a pose for each page. It is large
+  only where a page is empty and when a session is over. It can be turned off.
+
+**The bird never nags** (DESIGN §5). It never mentions missed days, never looks disappointed, and never
+reacts to Pass or Fail: a session that is over looks the same whatever the answers were. While a question
+is waiting for its answer it is not there at all.
+
+**On Linux the app puts itself in the app menu.** Nobody should have to be technical to use it, and today
+it takes a downloaded `studydiary.desktop`, a path typed into it, and a hidden folder to copy it to. It is
+here because the menu entry carries the name and the logo, and would otherwise change soon after it was
+made.
+
+- **It offers, and does it with one click.** It is not done unasked, needs no admin rights, and can be
+  taken back the same way.
+- **The entry keeps working:** when the app's file has been moved or replaced by a newer one, starting it
+  puts the entry right.
+- **On any Linux desktop,** since they share one standard for menu entries. The separate `.desktop` download
+  and its instructions in the README go.
+
+**Open before building this:** the very first start. A downloaded file has to be made runnable before the
+app can do anything for itself, and GNOME's file manager does not start a program on a click (ARCHITECTURE).
+Look for a download that opens without a terminal, and weigh it against needing admin rights and one more
+thing to maintain. Also whether Windows should offer the same for its Start menu.
+
+**Settled on drawings:** the bird is Puff, made up rather than a real kind. The logo so far is Puff as a
+notebook.
+
+**After the releases before it,** because it changes the menu that all of them share, **and before the
+tutorial,** which introduces the app by its name.
+
+**Before it is published:** look the name up in the European and Swedish trademark registers. The known
+uses are in other fields, and none found is a study or notes app.
+
+*Done when:* the window, the app menu and the downloaded file say Fledge, and the diary opens with
+everything in it. Every page has the bird, in a dark and in a light theme. Start a review, and it is gone
+until the session is over. Fail every entry in one session and pass every one in another, and the bird is
+the same after both. Turn it off, and it is gone from every page, also after a restart. On Linux, click once
+in the app and find it in the app menu with its logo, without a terminal or a text file. Move the app's
+file, start it once, and the menu entry still works.
+
+### 0.22.0 — A calmer data page.
+
+"Your data" has gained a part with nearly every release since 0.4.0, and shows all of it at once. It is
+overwhelming when you are tired, which is also when a mistake with a backup is easiest to make.
+
+**Nothing it can do is taken away.** What is there is sorted by how often it is needed: where the diary
+is and whether it is backed up come first, and the rest is opened when wanted. A backup that is failing
+is still said at once, wherever the rest is kept. No rule in DESIGN §7 changes.
+
+**Mockups first,** as for 0.5.0. Last before the tutorial, so that nothing is added to the page after it
+has been sorted.
+
+*Done when:* open the page and see at a glance whether the diary is safely backed up. Make a backup, go
+back to an earlier copy, bring back a deleted entry and export the log, each without searching for it.
+
 ## Finishing
 
-### 0.16.0 — Tutorial, last settings and polish.
+### 0.23.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
@@ -643,10 +856,9 @@ README with screenshots, and a written data-format compatibility guarantee built
 description from 0.4.0. The golden-file test that has run since 0.2.0 is the evidence; here it
 becomes a promise.
 
-**The app's name is due here** (DESIGN §12): 1.0 is the version handed to a stranger, and
-renaming a public product gets more expensive with every user. The code name `StudyDiary` stays
-whatever the product is called — namespaces are tedious to rename, a product is not
-(ARCHITECTURE).
+**The app has its name by now,** from 0.21.0: 1.0 is the version handed to a stranger, and renaming a
+public product gets more expensive with every user. The code name `StudyDiary` stays whatever the
+product is called — namespaces are tedious to rename, a product is not (ARCHITECTURE).
 
 Otherwise nothing new; only the promise that what exists is stable.
 
@@ -757,42 +969,9 @@ build that matters**; `osx-x64` only if someone asks.
 
 ## 1.x — deepening what exists
 
-The first two have a stated order: retrospect first, then the algorithm.
-
-**Retrospect — the first thing after 1.0.** An opt-in, off-by-default screen you have to go and
-open. Never on the review screen, never a badge, never a number on the main window. The framing is
-*retrospective, not scoreboard*: it reports things that happened rather than grading them.
-
-- "A year ago today you wrote this."
-- "Here are twelve entries you first wrote in 2026 and still know."
-- "You've been keeping this for 1,400 days."
-- Entries written, reviews completed, days studied — all monotonic, all safe.
-
-"A year ago today" — the day resurfaced: everything you wrote that day, and **every DayLog for
-that day** if there are any (DESIGN §8: any number per day, in the order written). Distinct from
-the review screen's DayLog toggle, which is triggered by an entry becoming ready and shows one
-entry's created-day. Here the calendar is the trigger and the day is the subject, so it can
-surface entries nowhere near ready — and days with no entries at all, just a journal.
-
-The second bullet needs its own defence, because the underlying set *can* shrink. It survives on
-one condition: **it is rendered as a list of specific entries, never as a score.** "You still
-know 12 of your 40 entries from 2026" is a score, and a bad week makes it 9 — same words,
-different feature. DESIGN §5 states the general rule: a count describes a list, a denominator
-or a comparison over time is a score.
-
-*"Still know" is undefined and has to be pinned before this ships.* Currently in box 4 or 5? Never
-failed? Passed most recently? Each produces a different list, and the third shrinks most
-violently. Whichever is chosen is a claim about retention — the only one the app makes.
-
-Apply the can-it-decrease rule ruthlessly (DESIGN §5 has the rejected examples).
-
-This is the diary axis doing work no flashcard app can copy — memory as a record of your own life
-rather than a performance metric. Placed first deliberately: it is the feature a stranger would
-switch for, whereas FSRS is one a stranger cannot see.
-
-**FSRS scheduling (highest single value, second in order).** The one change that measurably
-improves retention per minute studied. `IReviewScheduler` exists precisely for this, so it is a
-swap, not a rewrite. Ships alongside Leitner rather than replacing it: the user picks, and
+**FSRS scheduling — the first thing after 1.0, and the highest single value.** The one change that
+measurably improves retention per minute studied. `IReviewScheduler` exists precisely for this, so it
+is a swap, not a rewrite. Ships alongside Leitner rather than replacing it: the user picks, and
 existing box state maps onto initial FSRS parameters. Requires full review *history* — which is
 why 0.1.0 records every outcome from the first release.
 
@@ -817,10 +996,6 @@ punitive leech suspension, offer: *would you like to split this?* Diagnostic, no
 DESIGN §2 names splitting as the answer to one-ladder's cost and DESIGN §5 rejects per-box
 distribution charts because the diagnosis belongs on the entry rather than in a chart — so this
 is where that signal surfaces. **Before cloze**, which multiplies the failure mode it addresses.
-
-**Image occlusion.** Hide regions of a figure and recall what's underneath. Circuit diagrams,
-Feynman diagrams, phase diagrams, apparatus schematics. Depends on images and on cloze existing as
-a shape concept, and rides the same single ladder for the same reason.
 
 **Encryption-at-rest and an optional per-profile password.** Deferred, not rejected (DESIGN §8 and
 §11), and **demand-gated rather than ordered**: reopen if a real user asks, not preemptively.
@@ -848,9 +1023,6 @@ per-subject *ladders* would violate DESIGN §2.
 
 **More from papers.** Highlights and notes kept on the page itself, reading a Zotero library's exported
 file rather than one pasted entry at a time, and references written out as a list for a thesis.
-
-**Quick capture.** A global hotkey opening a minimal capture window, plus paste-a-screenshot-to-
-entry. The friction between having a thought and recording it is where most notes die.
 
 **Interop: import.** Anki `.apkg` import, markdown-folder import, CSV. The export half, which
 matters more, shipped at 0.4.0: it is the data-portability promise made real, and it is what lets

@@ -35,6 +35,8 @@ public sealed record Theme(
     string Soft,
     string Card)
 {
+    public CodeColours Code => IsDark ? CodeColours.OnDark : CodeColours.OnLight;
+
     /// <summary>The theme of a new diary (DESIGN §10).</summary>
     public static Theme Default { get; } = new(
         "Forest", IsDark: true, "#0F1816", "#15211E", "#273733", "#E6EEEB", "#98ABA5", "#7CD3BB", "#06251D", "#1B302A", "#1A2825");

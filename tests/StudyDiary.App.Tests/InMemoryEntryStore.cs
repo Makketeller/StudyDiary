@@ -8,16 +8,21 @@
 
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
+using StudyDiary.Domain.Papers;
 
 namespace StudyDiary.App.Tests;
 
 /// <summary>
-/// A store that keeps its entries in a list, so App's tests reach no disk
+/// A store that keeps its entries and log in lists, so App's tests reach no disk
 /// (ARCHITECTURE). Logs each saving call, so a test can check the order.
 /// </summary>
-internal sealed class InMemoryEntryStore(IEnumerable<Entry> entries) : IEntryStore
+internal sealed class InMemoryEntryStore(
+    IEnumerable<Entry> entries, IEnumerable<DayLog>? log = null, IEnumerable<Paper>? papers = null)
+    : IDiaryStore
 {
     private readonly List<Entry> _entries = [.. entries];
+    private readonly List<DayLog> _log = [.. log ?? []];
+    private readonly List<Paper> _papers = [.. papers ?? []];
     private readonly Dictionary<Guid, List<ReviewRecord>> _history = new();
 
     /// <summary>The saving calls made so far, in order.</summary>
@@ -28,6 +33,10 @@ internal sealed class InMemoryEntryStore(IEnumerable<Entry> entries) : IEntrySto
 
     public Task<IReadOnlyList<Entry>> GetAllAsync() =>
         Task.FromResult<IReadOnlyList<Entry>>([.. _entries]);
+
+    public FakeAttachments Attachments { get; } = new();
+
+    IAttachments IEntryStore.Attachments => Attachments;
 
     public Task AddAsync(Entry entry)
     {
@@ -88,6 +97,82 @@ internal sealed class InMemoryEntryStore(IEnumerable<Entry> entries) : IEntrySto
         _entries[index] = entry;
         _history[entry.Id].RemoveAt(_history[entry.Id].Count - 1);
         Calls.Add(nameof(UndoReviewAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
+        Task.FromResult<IReadOnlyList<DayLog>>([.. _log]);
+
+    public Task AddDayLogAsync(DayLog post)
+    {
+        if (_log.Exists(held => held.Id == post.Id))
+            throw new InvalidOperationException($"Log post {post.Id} is already held.");
+
+        _log.Add(post);
+        Calls.Add(nameof(AddDayLogAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateDayLogAsync(DayLog post)
+    {
+        var index = _log.FindIndex(held => held.Id == post.Id);
+        if (index < 0)
+            throw new KeyNotFoundException($"Log post {post.Id} is not held.");
+
+        _log[index] = post;
+        Calls.Add(nameof(UpdateDayLogAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteDayLogAsync(Guid id)
+    {
+        if (_log.RemoveAll(held => held.Id == id) == 0)
+            throw new KeyNotFoundException($"Log post {id} is not held.");
+
+        Calls.Add(nameof(DeleteDayLogAsync));
+        return Task.CompletedTask;
+    }
+
+    public FakePaperFiles PaperFiles { get; } = new();
+
+    IPaperFiles IPaperStore.PaperFiles => PaperFiles;
+
+    public FakePaperTexts PaperTexts { get; } = new();
+
+    IPaperTexts IPaperStore.PaperTexts => PaperTexts;
+
+    public Task<IReadOnlyList<Paper>> GetPapersAsync() =>
+        Task.FromResult<IReadOnlyList<Paper>>([.. _papers]);
+
+    public Task AddPaperAsync(Paper paper)
+    {
+        if (_papers.Exists(held => held.Id == paper.Id))
+            throw new InvalidOperationException($"Paper {paper.Id} is already held.");
+
+        _papers.Add(paper);
+        Calls.Add(nameof(AddPaperAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task UpdatePaperAsync(Paper paper)
+    {
+        var index = _papers.FindIndex(held => held.Id == paper.Id);
+        if (index < 0)
+            throw new KeyNotFoundException($"Paper {paper.Id} is not held.");
+
+        _papers[index] = paper;
+        Calls.Add(nameof(UpdatePaperAsync));
+        return Task.CompletedTask;
+    }
+
+    public Task DeletePaperAsync(Guid id, IReadOnlyList<Entry> writtenFromIt)
+    {
+        if (_papers.RemoveAll(held => held.Id == id) == 0)
+            throw new KeyNotFoundException($"Paper {id} is not held.");
+
+        foreach (var entry in writtenFromIt)
+            _entries[_entries.FindIndex(held => held.Id == entry.Id)] = entry;
+        Calls.Add(nameof(DeletePaperAsync));
         return Task.CompletedTask;
     }
 }

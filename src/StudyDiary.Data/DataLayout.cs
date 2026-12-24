@@ -28,6 +28,9 @@ public static class DataLayout
     internal const string RecoveryFolderName = "recovery";
     internal const string PreUpgradeFolderName = "pre-upgrade";
     internal const string PreRestoreFolderName = "pre-restore";
+    internal const string AttachmentsFolderName = "attachments";
+    internal const string PapersFolderName = "papers";
+    internal const string PaperTextFolderName = "paper-text";
     internal const string LockFileName = "lock";
     internal const string SettingsFileName = "settings.json";
     internal const string BackupsFolderName = "StudyDiary backups";
@@ -66,6 +69,11 @@ public static class DataLayout
 
     internal static string PayloadPath(string folder) => Path.Combine(folder, PayloadFileName);
 
+    // Relative to the profile's folder. A zip has / in names on every system.
+    internal static string AttachmentInBackup(string name) => $"{AttachmentsFolderName}/{name}";
+
+    internal static string PaperInBackup(string name) => $"{PapersFolderName}/{name}";
+
     // Beside the profiles, one folder per profile, so a restore never
     // replaces the folder its own safety copy is in (DESIGN §7).
     internal static string PreRestoreFolder(string profileFolder) =>
@@ -80,6 +88,14 @@ public static class DataLayout
         Path.Combine(
             Path.GetDirectoryName(Path.GetDirectoryName(profileFolder)!)!,
             SettingsFileName);
+
+    // Beside the profiles, one folder per profile: it can be made again, so it
+    // belongs in no backup (DESIGN §9).
+    internal static string PaperTextFolder(string profileFolder) =>
+        Path.Combine(
+            Path.GetDirectoryName(Path.GetDirectoryName(profileFolder)!)!,
+            PaperTextFolderName,
+            Path.GetFileName(profileFolder));
 
     // This moment as a name: 2026-10-08_14-30-12+0200.
     internal static string TimestampNow(TimeProvider clock)
