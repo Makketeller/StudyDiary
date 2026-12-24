@@ -391,7 +391,8 @@ public sealed class JsonEntryStore : IProfileStore
     {
         ArgumentNullException.ThrowIfNull(copy);
 
-        var (_, payload) = Check(await copy.ReadFilesAsync());
+        // In the background, because every copy may be looked through in turn.
+        var (_, payload) = await Task.Run(async () => Check(await copy.ReadFilesAsync()));
         var held = _payload.Entries.Select(dto => dto.Id).ToHashSet();
 
         return EntryMapping.ToEntries(payload.Entries)
