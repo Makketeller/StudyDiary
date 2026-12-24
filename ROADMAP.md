@@ -841,7 +841,11 @@ tool first, as chemistry programs do.
 **Settled while building:**
 
 - The names are 1,149 molecules chosen from "chemicals", a free Python package with PubChem's data (MIT). The
-  codes that were wrong or odd were put right by hand.
+  codes that were wrong or odd were put right by hand. Every structure was then compared with an independent
+  source: mostly OPSIN, a program from Cambridge that works a structure out from a systematic name, and two
+  published lists of molecules. That found butane, pentane, hexane and heptane one hydrogen short, some
+  hydrogens in unusual places, and about 70 other names that belong to something else. The other names,
+  which the search uses, were read through but not each looked up.
 - A molecule built by hand or pasted is recognised, and gets its name.
 - The library in the package needs Microsoft's C++ runtime on Windows, so releases build it from its source.
 - Rings that bridge each other, as in morphine, come out crowded. The engine's other way of placing
