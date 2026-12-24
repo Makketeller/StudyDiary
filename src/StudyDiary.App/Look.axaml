@@ -34,6 +34,8 @@
         <StreamGeometry x:Key="IconDown">M6,9 L12,15 L18,9</StreamGeometry>
         <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
         <StreamGeometry x:Key="IconTheme">F0 M12,3.2 A8.8,8.8 0 1 1 12,20.8 A8.8,8.8 0 1 1 12,3.2 Z M12,4.8 A7.2,7.2 0 0 0 12,19.2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconCapture">M13,3 L6,13 H11 L10,21 L18,10 H13 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconScreenshot">M4,8 V6 A2,2 0 0 1 6,4 H8 M16,4 H18 A2,2 0 0 1 20,6 V8 M20,16 V18 A2,2 0 0 1 18,20 H16 M8,20 H6 A2,2 0 0 1 4,18 V16 M12,9 V15 M9,12 H15</StreamGeometry>
         <StreamGeometry x:Key="IconData">M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z</StreamGeometry>
         <StreamGeometry x:Key="IconBullets">M9,6 H20 M9,12 H20 M9,18 H20 M4,6 H4.01 M4,12 H4.01 M4,18 H4.01</StreamGeometry>
         <StreamGeometry x:Key="IconNumbers">M10,6 H20 M10,12 H20 M10,18 H20 M4,5 L5.5,4 V9 M4,15.5 A1.5,1.5 0 0 1 7,15.5 C7,17 4,18 4,20 H7</StreamGeometry>
@@ -590,6 +592,16 @@
         <Setter Property="StrokeThickness" Value="0" />
     </Style>
 
+    <!-- One of a few things to have on the same page -->
+    <Style Selector="Button.tab">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="14,0" />
+    </Style>
+    <Style Selector="Button.tab.here /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- The navigation -->
 
     <Style Selector="Border.navigation">
@@ -603,6 +615,11 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.navigation TextBlock.group">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="10,14,0,0" />
     </Style>
     <Style Selector="Border.navigation Button.here /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Soft}" />
@@ -631,6 +648,17 @@
     <Style Selector="Border.popup">
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="BoxShadow" Value="0 12 32 0 #47000000" />
+    </Style>
+    <!-- The keys of a shortcut, or where to press them. -->
+    <Style Selector="Border.keys">
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.keys:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
     </Style>
     <Style Selector="Button.big">
         <Setter Property="MinHeight" Value="46" />

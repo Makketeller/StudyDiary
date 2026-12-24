@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.CaptureSheetView"
+             x:DataType="vm:CaptureSheetViewModel">
+    <!-- The same order as on the sheet for a new entry. -->
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding LogDay}" Classes="heading" Margin="0,0,0,12"
+                   IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,10"
+                    IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}">
+            <TextBox x:Name="QuestionBox" Text="{Binding Title}" PlaceholderText="Question or title"
+                     FontFeatures="-calt" FontSize="19" FontWeight="SemiBold" LineHeight="26"
+                     AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="96" />
+            <TextBox Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january" />
+        </StackPanel>
+        <TextBox x:Name="BodyBox" Text="{Binding Body}" PlaceholderText="{Binding BodyHint}"
+                 FontFeatures="-calt" FontSize="17" LineHeight="28"
+                 AcceptsReturn="True" TextWrapping="Wrap" />
+    </DockPanel>
+</UserControl>

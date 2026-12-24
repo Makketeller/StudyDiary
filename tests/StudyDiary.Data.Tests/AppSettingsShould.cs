@@ -113,6 +113,17 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task RememberThatQuickCaptureWasGivenKeys()
+    {
+        var settings = await LoadAsync();
+        Assert.False(settings.HasSetCaptureKeys);
+
+        await settings.RememberCaptureKeysWereSetAsync();
+
+        Assert.True((await LoadAsync()).HasSetCaptureKeys);
+    }
+
+    [Fact]
     public async Task RememberWhereTheWindowWas()
     {
         var window = new WindowPlacement(-1200, 40, 1100.5, 700, IsMaximized: true);

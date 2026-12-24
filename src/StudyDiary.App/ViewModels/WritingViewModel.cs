@@ -49,7 +49,7 @@ public abstract class WritingViewModel : ViewModelBase
     public virtual string? LogDay => null;
 
     /// <summary>What the empty text box says.</summary>
-    public string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
+    public virtual string BodyHint => LogDay is null ? "What did you learn?" : "How was the day?";
 
     public string Title
     {
@@ -66,10 +66,23 @@ public abstract class WritingViewModel : ViewModelBase
         get => _body;
         set
         {
-            if (SetField(ref _body, value))
-                OnPropertyChanged(nameof(CanSave));
+            if (!SetField(ref _body, value))
+                return;
+
+            OnPropertyChanged(nameof(CanSave));
+            OnBodyChanged();
         }
     }
+
+    private protected virtual void OnBodyChanged()
+    {
+    }
+
+    /// <summary>
+    /// The body as it is saved. A sheet that keeps images apart from the text
+    /// puts them together here.
+    /// </summary>
+    internal virtual string WholeBody => Body;
 
     /// <summary>The tags as typed, on one line.</summary>
     public string Tags
@@ -85,7 +98,7 @@ public abstract class WritingViewModel : ViewModelBase
     /// False while images are being added, too: what stands for them in the
     /// body would come after the entry is saved.
     /// </summary>
-    public bool CanSave => !Entry.IsBlank(Title, Body) && !_isAddingImages;
+    public bool CanSave => !Entry.IsBlank(Title, WholeBody) && !_isAddingImages;
 
     // Images. Each is kept as a file at once, and the body gets a line that
     // names it. The view knows where the cursor is, so it is given the line.
@@ -110,7 +123,7 @@ public abstract class WritingViewModel : ViewModelBase
     /// Keeps the images. Returns what to write in the body, or null for
     /// nothing.
     /// </summary>
-    public async Task<string?> AddImagesAsync(IReadOnlyList<NewImage> images)
+    public virtual async Task<string?> AddImagesAsync(IReadOnlyList<NewImage> images)
     {
         ArgumentNullException.ThrowIfNull(images);
 

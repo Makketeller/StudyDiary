@@ -43,6 +43,12 @@ public interface IProfileStore : IDiaryStore
     Task BringBackAsync(LostEntry lost);
 
     /// <summary>
+    /// Makes an entry of every thought that quick capture has left for this
+    /// diary (DESIGN §9), all in one save.
+    /// </summary>
+    Task<TakenIn> TakeInCapturedAsync();
+
+    /// <summary>
     /// Writes a backup to <paramref name="file"/>, replacing one already
     /// there only once the new one is whole.
     /// </summary>

@@ -460,6 +460,7 @@ studydiary/
         ├── recovery/       the app's own copies (DESIGN §7)
         ├── damaged/        damaged files kept aside (DESIGN §7)
         ├── pre-upgrade/    the diary as an older version left it (DESIGN §7)
+        ├── captured/       thoughts from quick capture, until taken in (DESIGN §9)
         ├── attachments/    the images in entries and log posts (DESIGN §7)
         └── papers/         the PDFs of papers (DESIGN §7)
 ```
@@ -854,6 +855,14 @@ and like it deletes only what has a name of ours.
 `FileShare.None`, which asks the operating system to let nobody else open it. App takes it before
 anything reads the diary and holds it until it exits.
 
+**Quick capture hands its thoughts over as files.** Its window is a process of its own that takes no
+lock, never reads the diary, and writes one file per thought into `captured/`. The process that has
+the diary makes entries and posts of them, saves once, and only then deletes the files. Each gets the id in
+its file, so a crash in between cannot bring it twice. Files need no connection between the two
+processes, and wait as long as they have to for a diary that is closed, damaged or not yet made. The
+images are the exception: they go straight into `attachments/`, where every file has a new name and
+none is ever changed.
+
 **Settings are read leniently, unlike a diary.** A key from another version is carried through a save
 (`[JsonExtensionData]`), and a file that cannot be read counts as none, because nothing in it is
 worth stopping for (DESIGN §7).
@@ -1022,7 +1031,7 @@ screen, keeps nothing after it leaves, and looks for a missing file again when t
 to.
 
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
-and a text box does not wait. So `WritingView` always stops its paste, and asks for it again when there
+and a text box does not wait. So `ImagePasting` always stops its paste, and asks for it again when there
 is only text.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
@@ -1180,6 +1189,44 @@ backup, an export and a look at a copy catch `IOException` and `UnauthorizedAcce
 what the system said, and carry on, because memory and file still agree. A failed save of the diary
 still goes to the last-resort handler (§5), whatever caused it, and so does any other exception. A
 restore that fails has already closed the store, so the diary is opened afresh.
+
+**`--capture` opens `CaptureWindow` in place of the main one.** `App` branches before it takes the lock, so
+no `DiaryKeeper` exists in that process. From the menu the same window opens in the diary's own
+process, and still hands its thought over as a file: one way in is enough. In the main process,
+`DiaryKeeper` takes in what is waiting when the diary opens, whenever the window becomes the active one,
+and before the last backup. It does not watch the folder: looking then is enough, and a watcher reports on
+another thread and can miss a file.
+
+**Its two tabs are two `CaptureSheetViewModel`s,** each a `WritingViewModel` with pictures beside its text.
+`CaptureViewModel` holds both, says which one is on screen, and keeps the words of the other when one is
+saved.
+
+**The system keeps the shortcut, and `ICaptureShortcut` is how the app sets it.** `App` picks one of three:
+
+- `GnomeCaptureShortcut` writes one of GNOME's custom shortcuts through `gsettings`, which comes with GNOME.
+  The alternative was a D-Bus call to the desktop's portal, which needs the app to be running. When the
+  app runs with an `XDG_DATA_HOME` of its own, the command carries it, so a thought reaches the diary
+  the shortcut was set in.
+- `WindowsCaptureShortcut` writes a link with a shortcut key into the Start menu, where Windows looks for
+  them. Links are made through COM, and three functions of `user32` tell whether keys are free. Ctrl +
+  Alt is AltGr to Windows, so keys that type a sign with it on the user's keyboard count as taken.
+- `CaptureShortcutByHand` only knows the command, for every other desktop. KDE has no program for it like
+  `gsettings`, and shortcuts written into its files are reported as ignored (KDE bugs 488997, 511924).
+
+**`QuickCapture` sets the keys the first time.** `settings.json` only says that this was done, so that keys
+the user removed don't come back. Which keys they are can be changed in the system too, so the system
+is asked each time. A copy of the app with a data home of its own, opened to try something out,
+doesn't take the shortcut from the diary that has it. A release build points it at itself when it opens, since a new version is often a new
+file somewhere else. A Debug build does not, or it would take it from the diary in daily use.
+
+**Screenshots are behind `IScreenshots`,** and the window hides while one is taken (`OutOfTheWay`):
+
+- `PortalScreenshots` asks the desktop's portal over D-Bus, with `Tmds.DBus.Protocol`, which Avalonia
+  brings along. Wayland lets no app read the screen itself. GNOME 46 can answer that nothing was taken
+  when it was, because its window closes before the picture is written, so the clipboard is looked at
+  as well: GNOME puts every screenshot there.
+- `WindowsScreenshots` copies each screen with GDI and has the user mark a part of the copy in
+  `ScreenPartWindow`. Windows' own tool gives its pictures only to packaged apps.
 
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A
