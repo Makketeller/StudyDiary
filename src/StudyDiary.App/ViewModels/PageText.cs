@@ -729,10 +729,17 @@ public sealed partial class PageText
         return StartsIn(first, last).Contains(line);
     }
 
-    // Letters that a font sets as one, and marks no reader sees.
+    // Letters that a font sets as one, and marks no reader sees. The letters are
+    // written out: Normalize could take them apart too, but on Linux it asks a
+    // library of the system's, which is not the same on every computer.
     private static string Plain(char letter) => letter switch
     {
-        >= '\uFB00' and <= '\uFB06' => letter.ToString().Normalize(NormalizationForm.FormKC),
+        '\uFB00' => "ff",
+        '\uFB01' => "fi",
+        '\uFB02' => "fl",
+        '\uFB03' => "ffi",
+        '\uFB04' => "ffl",
+        '\uFB05' or '\uFB06' => "st",
         '\u00AD' or '\uFFFE' or '\uFEFF' => "",
         _ when char.IsSurrogate(letter) => letter.ToString(),
         _ when char.IsWhiteSpace(letter) => " ",
