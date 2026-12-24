@@ -990,10 +990,12 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 - **Over the real app, never a slideshow.** Pictures of screens go stale with every release and teach
   nothing. A small panel beside the real buttons is enough, so no tutorial framework is added.
 - **Nothing is blocked.** Every step can be skipped, and the app works as usual beside the panel.
-- **Nothing counts what is left.** A finished chapter has a check mark. There is no bar at 25 percent, no
-  reminder of an unfinished guide, and no mark on the menu (DESIGN §5).
+- **Nothing nags about what is left.** The quick start says "step 2 of 4", to show how short it is, and a
+  finished chapter has a check mark. There is no bar at 25 percent, no reminder of an unfinished guide, and
+  no mark on the menu (DESIGN §5).
 - **Puff stands on the panel, but the words are the app's.** DESIGN §10 has Puff say nothing and leave while
-  a question waits. Both hold: no speech bubble, and the panel is without a bird during practice.
+  a question waits. Both hold: no speech bubble, and the panel is without a bird during practice. While
+  Puff is on the panel, the place in the menu is empty, so there is never more than one.
 - **One text, one place.** The tips and the Help page share their sentences, so they cannot disagree.
 - **It all works without the network,** as the app does.
 
