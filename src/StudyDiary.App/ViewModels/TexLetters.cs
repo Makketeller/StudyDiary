@@ -27,6 +27,8 @@ internal static partial class TexLetters
 
     // Fonts with more letters, for more languages, have these five elsewhere.
     private const char FirstJoined = '\u000B', FirstJoinedInNewer = '\u001B';
+    private const char LineEnd = '\r';
+    private const int AHandful = 5;
     private const string Joined = "\uFB00\uFB01\uFB02\uFB03\uFB04";
 
     [GeneratedRegex(@"(\A|\+)CM(R|BX|B|TI|SL|BXTI|BXSL|SS|SSBX|SSI)\d")]
@@ -53,15 +55,21 @@ internal static partial class TexLetters
         if (inWords.Count == 0)
             return letters;
 
-        var isNewer = !inWords.Exists(at => IsJoined(letters[at].Character, FirstJoined));
+        // Some papers have their "c" at the number of "fl", which is never the
+        // more common of the two.
+        var atLineEnd = inWords.Count(at => letters[at].Character == LineEnd);
+        var isC = atLineEnd > AHandful && atLineEnd > letters.Count(letter => letter.Character == 'c');
+        var isNewer = !inWords.Exists(at =>
+            letters[at].Character != LineEnd && IsJoined(letters[at].Character, FirstJoined));
+
         var read = letters.ToBuilder();
         foreach (var at in inWords)
         {
             var number = letters[at].Character;
             read[at] = letters[at] with
             {
-                Character = isNewer && IsJoined(number, FirstJoinedInNewer)
-                    ? Joined[number - FirstJoinedInNewer]
+                Character = number == LineEnd ? ReadLineEnd(letters, at, isC)
+                    : isNewer && IsJoined(number, FirstJoinedInNewer) ? Joined[number - FirstJoinedInNewer]
                     : Read(InText, number),
             };
         }
@@ -69,18 +77,27 @@ internal static partial class TexLetters
         return read.ToImmutable();
     }
 
-    private static bool IsJoined(char number, char first) => number >= first && number < first + Joined.Length;
-
     // "fl" ends no word, and its number is also that of a line's end, which
     // the labels of some figures have.
+    private static char ReadLineEnd(ImmutableArray<PageLetter> letters, int at, bool isC) =>
+        isC ? 'c'
+        : at + 1 < letters.Length && Touches(letters[at], letters[at + 1]) ? Read(InText, LineEnd)
+        : LineEnd;
+
+    private static bool IsJoined(char number, char first) => number >= first && number < first + Joined.Length;
+
     private static bool IsInAWord(ImmutableArray<PageLetter> letters, int at) =>
         letters[at] is { Character: >= FirstJoined and < ' ', HasPlace: true, IsMath: false } letter
-        && ((at > 0 && letter.Character != '\r' && Touches(letters[at - 1], letter))
-            || (at + 1 < letters.Length && Touches(letter, letters[at + 1])));
+        && ((at > 0 && Touches(letters[at - 1], letter)) || (at + 1 < letters.Length && Touches(letter, letters[at + 1])));
 
-    private static bool Touches(PageLetter left, PageLetter right) =>
-        (char.IsAsciiLetterLower(left.Character) || char.IsAsciiLetterLower(right.Character))
-        && left.HasPlace && right.HasPlace
-        && Math.Abs(left.Baseline - right.Baseline) < 0.1 * right.Box.Height
-        && Math.Abs(right.Box.Left - left.Box.Right) < 0.15 * right.Box.Height;
+    // The engine puts a space between words, so this need not be strict. Boxes
+    // of fonts without a name can be as low as the letters themselves.
+    private static bool Touches(PageLetter left, PageLetter right)
+    {
+        var height = Math.Max(left.Box.Height, right.Box.Height);
+        return (char.IsAsciiLetterLower(left.Character) || char.IsAsciiLetterLower(right.Character))
+            && left.HasPlace && right.HasPlace
+            && Math.Abs(left.Baseline - right.Baseline) < 0.1 * height
+            && Math.Abs(right.Box.Left - left.Box.Right) < 0.3 * height;
+    }
 }
