@@ -112,7 +112,6 @@ public sealed class DiaryViewModel : ViewModelBase
             GoTo(Place.Entries);
             ShowWhatMatches();
         });
-        Filter.OfferTagsOf(Entries);
         Filter.OfferPapers(Papers.All);
         ShowWhatMatches();
         Entries.CollectionChanged += (_, change) =>
@@ -324,6 +323,8 @@ public sealed class DiaryViewModel : ViewModelBase
         SelectedEntry = selected is not null && IndexOfRow(selected) >= 0
             ? selected
             : Rows.FirstOrDefault()?.Entry;
+        // A tag without entries is kept only while it is asked for.
+        Filter.OfferTagsOf(Entries);
         AnnounceThePage();
         OnPropertyChanged(nameof(EmptyPageText));
     }

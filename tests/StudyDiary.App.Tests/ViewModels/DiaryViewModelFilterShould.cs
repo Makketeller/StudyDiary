@@ -46,6 +46,14 @@ public class DiaryViewModelFilterShould
     private static IEnumerable<string> TitlesOf(DiaryViewModel diary) =>
         diary.Rows.Select(row => row.Title);
 
+    private Task ChangeTheOnlyLabTag(DiaryViewModel diary)
+    {
+        diary.SelectedEntry = _entries[3];
+        diary.StartTagging();
+        diary.Tagging!.Tags = "exam";
+        return diary.Tagging.SaveAsync();
+    }
+
     [Fact]
     public async Task StartWithEveryEntry()
     {
@@ -195,6 +203,29 @@ public class DiaryViewModelFilterShould
         await diary.Tagging.SaveAsync();
 
         Assert.Equal(["#exam", "#lab", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+    }
+
+    [Fact]
+    public async Task ForgetATagWithItsLastEntry()
+    {
+        var diary = await ADiary();
+        await ChangeTheOnlyLabTag(diary);
+
+        Assert.Equal(["#exam", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+    }
+
+    [Fact]
+    public async Task ForgetATagWithoutEntriesOnceNobodyAsksForIt()
+    {
+        var diary = await ADiary();
+        diary.ShowTag(new Tag("lab"));
+        await ChangeTheOnlyLabTag(diary);
+        Assert.Equal(["#exam", "#lab", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+
+        diary.Filter.Tags.Single(tag => tag.Name == "#lab").ToggleAlone();
+
+        Assert.Equal(["#exam", "#physics"], diary.Filter.Tags.Select(tag => tag.Name));
+        Assert.Equal(["A", "B", "C", "D"], TitlesOf(diary));
     }
 
     [Fact]
