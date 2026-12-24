@@ -277,7 +277,7 @@ in ARCHITECTURE §6:
 - **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
-(ROADMAP), then the features added that December, 0.16.0 to 0.23.0, then the tutorial and 1.0.0.
+(ROADMAP), then the features added that December, 0.16.0 to 0.24.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
 

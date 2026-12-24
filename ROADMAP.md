@@ -271,7 +271,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.24.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.25.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -291,7 +291,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.24.0.
+  with 0.25.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -300,7 +300,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.24.0).
+someone who is not the author (all 0.25.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -577,7 +577,7 @@ a date are left out: `#tag` can be typed, and what a date asks of a paper is unc
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
-## After the PhD edition — 0.16.0 to 0.23.0
+## After the PhD edition — 0.16.0 to 0.24.0
 
 Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
 about an app that has stopped changing. Five of them were planned for after 1.0. Every one is still
@@ -836,9 +836,35 @@ was not run.
 ring without typing any code. Paste the code for aspirin from Wikipedia and see it drawn. All three show in
 the diary and in review, in a light theme and a dark one, and review does not give the name away.
 
+### 0.24.0 — Graphs, constants and the toolbar.
+
+Two things every science uses, and a toolbar with room for them. Both work without the network, and neither
+needs a new library.
+
+- **Graphs from a formula:** type `sin(x)/x`, or start from a ready-made curve such as a bell curve, and the
+  plot stands in the entry. Up to three curves in one graph, the part of x to show, and names on the axes. The
+  app draws it, so it follows the theme and stays sharp. The entry keeps the formula, never a picture.
+- **Physical constants:** a panel at the side, like the symbols. Search for "Planck", and a click writes it
+  with its unit, to four digits or with all that are known. The values are CODATA's, from 2022.
+- **The toolbar in groups:** letters, lists, things to add, and then the science: symbols, graph, constants and
+  molecule, each with its name. In a narrow window the names go and the order stays.
+
+While writing, a graph and a constant are small tags, as images and molecules are.
+
+**Settled on mockups:** every tool is one click away. The other way tried put image, graph, constants and molecule
+in an Insert menu, which made the bar shorter and each of them a click further.
+
+**Not in it:** a periodic table, and physics diagrams such as circuits. Nobody has missed them yet.
+
+**After the molecules,** whose button the toolbar has to hold, **and before the tutorial** like the rest.
+
+*Done when:* with the network off, draw `sin(x)/x` in a question and give its axes names. Search for "Planck" and
+click it into the answer. Both show in the diary and in review, in a light theme and a dark one. Every button of
+the toolbar can be reached in the smallest window.
+
 ## Finishing
 
-### 0.24.0 — Tutorial, last settings and polish.
+### 0.25.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
