@@ -33,7 +33,7 @@
         <StreamGeometry x:Key="IconUp">M6,15 L12,9 L18,15</StreamGeometry>
         <StreamGeometry x:Key="IconDown">M6,9 L12,15 L18,9</StreamGeometry>
         <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
-        <StreamGeometry x:Key="IconTheme">F0 M12,3.2 A8.8,8.8 0 1 1 12,20.8 A8.8,8.8 0 1 1 12,3.2 Z M12,4.8 A7.2,7.2 0 0 0 12,19.2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSettings">M4,7 H12 M18,7 H20 M12,7 A3,3 0 1 1 18,7 A3,3 0 1 1 12,7 Z M4,17 H6 M12,17 H20 M6,17 A3,3 0 1 1 12,17 A3,3 0 1 1 6,17 Z</StreamGeometry>
         <StreamGeometry x:Key="IconCapture">M13,3 L6,13 H11 L10,21 L18,10 H13 Z</StreamGeometry>
         <StreamGeometry x:Key="IconScreenshot">M4,8 V6 A2,2 0 0 1 6,4 H8 M16,4 H18 A2,2 0 0 1 20,6 V8 M20,16 V18 A2,2 0 0 1 18,20 H16 M8,20 H6 A2,2 0 0 1 4,18 V16 M12,9 V15 M9,12 H15</StreamGeometry>
         <StreamGeometry x:Key="IconData">M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z</StreamGeometry>
@@ -636,6 +636,12 @@
         <Setter Property="BorderThickness" Value="0,0,1,0" />
         <Setter Property="Padding" Value="12,16" />
     </Style>
+    <!-- The app's name, in the logo's letters (Nunito ExtraBold) and as an
+         outline, so that no font is shipped for six of them. -->
+    <Style Selector="Path.wordmark">
+        <Setter Property="Fill" Value="{DynamicResource Ink}" />
+        <Setter Property="Data" Value="F1 M3.9 20.23Q2.91 20.23 2.38 19.69Q1.85 19.14 1.85 18.1V3.78Q1.85 2.76 2.39 2.22Q2.94 1.67 3.95 1.67H12.84Q13.62 1.67 14.03 2.07Q14.43 2.48 14.43 3.23Q14.43 4.01 14.03 4.41Q13.62 4.82 12.84 4.82H5.88V9.29H12.27Q13.05 9.29 13.47 9.69Q13.88 10.09 13.88 10.85Q13.88 11.6 13.47 12.02Q13.05 12.43 12.27 12.43H5.88V18.1Q5.88 20.23 3.9 20.23Z M20.93 20.29Q18.62 20.29 17.47 19Q16.33 17.71 16.33 15.16V3.44Q16.33 2.45 16.84 1.94Q17.34 1.44 18.3 1.44Q19.24 1.44 19.75 1.94Q20.25 2.45 20.25 3.44V15.01Q20.25 16.07 20.71 16.58Q21.16 17.09 21.92 17.09Q22.13 17.09 22.31 17.06Q22.49 17.04 22.7 17.04Q23.11 16.98 23.28 17.28Q23.45 17.58 23.45 18.47Q23.45 19.25 23.14 19.65Q22.83 20.05 22.18 20.18Q21.92 20.21 21.58 20.25Q21.24 20.29 20.93 20.29Z M31.62 20.29Q29.35 20.29 27.73 19.47Q26.1 18.65 25.23 17.15Q24.36 15.66 24.36 13.63Q24.36 11.65 25.19 10.16Q26.03 8.66 27.52 7.82Q29.02 6.97 30.91 6.97Q32.29 6.97 33.41 7.43Q34.53 7.88 35.33 8.73Q36.14 9.57 36.56 10.78Q36.97 11.99 36.97 13.47Q36.97 13.97 36.66 14.21Q36.35 14.46 35.75 14.46H27.59V12.43H34.14L33.72 12.8Q33.72 11.73 33.41 11.02Q33.1 10.3 32.51 9.94Q31.93 9.57 31.07 9.57Q30.11 9.57 29.43 10.02Q28.76 10.46 28.39 11.29Q28.03 12.12 28.03 13.29V13.5Q28.03 15.48 28.95 16.41Q29.87 17.35 31.69 17.35Q32.32 17.35 33.12 17.19Q33.93 17.04 34.63 16.7Q35.23 16.41 35.7 16.5Q36.17 16.59 36.43 16.93Q36.69 17.27 36.72 17.71Q36.76 18.15 36.53 18.58Q36.3 19.01 35.75 19.3Q34.87 19.79 33.76 20.04Q32.66 20.29 31.62 20.29Z M44.23 20.29Q42.56 20.29 41.3 19.48Q40.04 18.67 39.34 17.17Q38.64 15.66 38.64 13.6Q38.64 11.55 39.34 10.07Q40.04 8.59 41.3 7.78Q42.56 6.97 44.23 6.97Q45.73 6.97 46.89 7.7Q48.05 8.43 48.46 9.6H48.18V3.44Q48.18 2.45 48.67 1.94Q49.17 1.44 50.13 1.44Q51.06 1.44 51.58 1.94Q52.1 2.45 52.1 3.44V18.23Q52.1 19.19 51.6 19.71Q51.09 20.23 50.15 20.23Q49.22 20.23 48.71 19.71Q48.2 19.19 48.2 18.23V16.46L48.49 17.48Q48.13 18.75 46.94 19.52Q45.76 20.29 44.23 20.29ZM45.4 17.35Q46.25 17.35 46.88 16.93Q47.5 16.52 47.87 15.7Q48.23 14.88 48.23 13.6Q48.23 11.71 47.45 10.81Q46.67 9.91 45.4 9.91Q44.56 9.91 43.93 10.3Q43.29 10.69 42.94 11.51Q42.59 12.33 42.59 13.6Q42.59 15.5 43.37 16.42Q44.15 17.35 45.4 17.35Z M61.26 24.97Q59.85 24.97 58.56 24.73Q57.28 24.5 56.29 24.03Q55.69 23.77 55.44 23.35Q55.2 22.94 55.24 22.47Q55.28 22 55.55 21.64Q55.82 21.27 56.24 21.13Q56.65 20.99 57.12 21.2Q58.27 21.72 59.24 21.87Q60.22 22.03 60.92 22.03Q62.58 22.03 63.41 21.27Q64.25 20.52 64.25 18.96V16.98H64.48Q64.09 18.18 62.87 18.93Q61.65 19.69 60.16 19.69Q58.45 19.69 57.17 18.89Q55.9 18.1 55.2 16.66Q54.5 15.22 54.5 13.32Q54.5 11.89 54.9 10.72Q55.3 9.55 56.04 8.72Q56.78 7.88 57.84 7.43Q58.89 6.97 60.16 6.97Q61.7 6.97 62.88 7.72Q64.06 8.46 64.45 9.65L64.19 10.48V9Q64.19 8.04 64.7 7.53Q65.21 7.03 66.14 7.03Q67.08 7.03 67.57 7.53Q68.07 8.04 68.07 9V18.52Q68.07 21.72 66.31 23.34Q64.56 24.97 61.26 24.97ZM61.33 16.75Q62.22 16.75 62.85 16.33Q63.49 15.92 63.86 15.15Q64.22 14.38 64.22 13.32Q64.22 11.71 63.43 10.81Q62.63 9.91 61.33 9.91Q60.45 9.91 59.8 10.32Q59.15 10.72 58.8 11.48Q58.45 12.25 58.45 13.32Q58.45 14.93 59.23 15.84Q60.01 16.75 61.33 16.75Z M77.74 20.29Q75.48 20.29 73.85 19.47Q72.23 18.65 71.36 17.15Q70.49 15.66 70.49 13.63Q70.49 11.65 71.32 10.16Q72.15 8.66 73.64 7.82Q75.14 6.97 77.04 6.97Q78.42 6.97 79.53 7.43Q80.65 7.88 81.46 8.73Q82.26 9.57 82.68 10.78Q83.1 11.99 83.1 13.47Q83.1 13.97 82.78 14.21Q82.47 14.46 81.87 14.46H73.71V12.43H80.26L79.85 12.8Q79.85 11.73 79.53 11.02Q79.22 10.3 78.64 9.94Q78.05 9.57 77.19 9.57Q76.23 9.57 75.56 10.02Q74.88 10.46 74.52 11.29Q74.15 12.12 74.15 13.29V13.5Q74.15 15.48 75.07 16.41Q76 17.35 77.82 17.35Q78.44 17.35 79.25 17.19Q80.05 17.04 80.76 16.7Q81.35 16.41 81.82 16.5Q82.29 16.59 82.55 16.93Q82.81 17.27 82.85 17.71Q82.89 18.15 82.65 18.58Q82.42 19.01 81.87 19.3Q80.99 19.79 79.88 20.04Q78.78 20.29 77.74 20.29Z" />
+    </Style>
     <Style Selector="Border.navigation Button">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -650,6 +656,22 @@
     <Style Selector="Border.navigation Button.here /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Soft}" />
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- Puff, the bird (DESIGN §10). Small and standing on something, or large
+         on a page with nothing else on it. Whether it shows is one setting for
+         all, so a page with a condition of its own puts that on a panel around it. -->
+
+    <Style Selector="views|Puff">
+        <Setter Property="IsVisible" Value="{DynamicResource ShowsPuff}" />
+        <Setter Property="Width" Value="72" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="views|Puff.large">
+        <Setter Property="Width" Value="168" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
     <!-- What lies on top of the page -->

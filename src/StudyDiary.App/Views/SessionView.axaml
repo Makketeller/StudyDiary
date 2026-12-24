@@ -124,6 +124,7 @@
         <!-- The end of a session (DESIGN §4). -->
         <StackPanel IsVisible="{Binding IsSessionOver}" Spacing="14" MaxWidth="520" Margin="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
+            <views:Puff Classes="large" Pose="{Binding EndPose}" />
             <TextBlock Text="{Binding EndHeading}" Classes="question" TextAlignment="Center" />
             <TextBlock Text="{Binding EndText}" Classes="reading" Foreground="{DynamicResource Muted}"
                        TextAlignment="Center" />

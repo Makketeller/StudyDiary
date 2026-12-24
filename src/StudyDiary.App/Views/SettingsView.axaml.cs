@@ -11,9 +11,9 @@ using Avalonia.Controls;
 
 namespace StudyDiary.App.Views;
 
-public partial class ThemePickerView : UserControl
+public partial class SettingsView : UserControl
 {
-    public ThemePickerView()
+    public SettingsView()
     {
         InitializeComponent();
     }

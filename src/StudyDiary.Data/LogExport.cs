@@ -22,7 +22,7 @@ internal static class LogExport
     public static async Task<string> WriteAsync(
         string chosenFolder, IEnumerable<DayLog> posts, IAttachments attachments, TimeProvider clock)
     {
-        var folder = MarkdownExport.MakeFolder(chosenFolder, "StudyDiary daily log", clock);
+        var folder = MarkdownExport.MakeFolder(chosenFolder, "Fledge daily log", clock);
 
         foreach (var day in posts.GroupBy(post => post.CreatedOn))
         {

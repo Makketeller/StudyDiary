@@ -17,7 +17,7 @@ namespace StudyDiary.App;
 /// </summary>
 internal sealed class WindowFilePicker(Window window) : IFilePicker
 {
-    private static readonly FilePickerFileType BackupType = new("StudyDiary backup")
+    private static readonly FilePickerFileType BackupType = new("Fledge backup")
     {
         Patterns = ["*.zip"],
         MimeTypes = ["application/zip"],

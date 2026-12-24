@@ -74,27 +74,30 @@
             <!-- Over both boxes, because it writes in both. Its buttons are not
                  focusable: the text keeps its selection for the next one. -->
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
-                <StackPanel x:Name="FormatBar" Orientation="Horizontal" Spacing="2" Margin="22,12">
-                    <StackPanel.Styles>
-                        <Style Selector=":is(Button)"><Setter Property="Focusable" Value="False" /></Style>
-                    </StackPanel.Styles>
-                    <Button x:Name="BoldButton" Classes="format" Content="B" FontWeight="Bold" />
-                    <!-- A slanted letter leans out of its own box, which would cut it. -->
-                    <Button x:Name="ItalicButton" Classes="format"><TextBlock Text="I" FontStyle="Italic" Padding="4,0" /></Button>
-                    <Button x:Name="HeadingButton" Classes="format" Content="H" FontWeight="SemiBold" />
-                    <Button x:Name="BulletsButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconBullets}" /></Button>
-                    <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
-                    <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
-                    <Button x:Name="CodeButton" Classes="format">
-                        <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
-                            <Path Classes="icon" Data="{StaticResource IconCode}" />
-                            <Path Classes="icon" Data="{StaticResource IconDownSmall}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
-                    <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
-                                  IsChecked="{Binding Symbols.IsOpen}" />
-                </StackPanel>
+                <Panel>
+                    <views:Puff Pose="Writing" Margin="0,0,28,0" />
+                    <StackPanel x:Name="FormatBar" Orientation="Horizontal" Spacing="2" Margin="22,12">
+                        <StackPanel.Styles>
+                            <Style Selector=":is(Button)"><Setter Property="Focusable" Value="False" /></Style>
+                        </StackPanel.Styles>
+                        <Button x:Name="BoldButton" Classes="format" Content="B" FontWeight="Bold" />
+                        <!-- A slanted letter leans out of its own box, which would cut it. -->
+                        <Button x:Name="ItalicButton" Classes="format"><TextBlock Text="I" FontStyle="Italic" Padding="4,0" /></Button>
+                        <Button x:Name="HeadingButton" Classes="format" Content="H" FontWeight="SemiBold" />
+                        <Button x:Name="BulletsButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconBullets}" /></Button>
+                        <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
+                        <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
+                        <Button x:Name="CodeButton" Classes="format">
+                            <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
+                                <Path Classes="icon" Data="{StaticResource IconCode}" />
+                                <Path Classes="icon" Data="{StaticResource IconDownSmall}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
+                        <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
+                                      IsChecked="{Binding Symbols.IsOpen}" />
+                    </StackPanel>
+                </Panel>
             </Border>
             <Border DockPanel.Dock="Bottom" Padding="28,14"
                     TabIndex="3" KeyboardNavigation.TabNavigation="Local"

@@ -43,6 +43,9 @@ public sealed class AppSettings
     /// <summary>The name of the theme the user picked, or null for none.</summary>
     public string? Theme => _settings.Theme;
 
+    /// <summary>Whether Puff, the bird, shows (DESIGN §10).</summary>
+    public bool ShowsPuff => _settings.ShowsPuff != false;
+
     /// <summary>Where the window was last, or null before the first close.</summary>
     public WindowPlacement? Window => _settings.Window is { } window
         ? new WindowPlacement(
@@ -81,6 +84,12 @@ public sealed class AppSettings
     public Task SetThemeAsync(string name)
     {
         _settings.Theme = name;
+        return SaveAsync();
+    }
+
+    public Task SetShowsPuffAsync(bool shows)
+    {
+        _settings.ShowsPuff = shows;
         return SaveAsync();
     }
 
@@ -165,6 +174,18 @@ public sealed class AppSettings
     public Task RememberCaptureKeysWereSetAsync()
     {
         _settings.HasSetCaptureKeys = true;
+        return SaveAsync();
+    }
+
+    /// <summary>
+    /// Whether the user has said yes or no to having the app in the computer's
+    /// app menu. It is offered once (DESIGN §10).
+    /// </summary>
+    public bool HasAnsweredAppMenuOffer => _settings.HasAnsweredAppMenuOffer == true;
+
+    public Task RememberAppMenuOfferWasAnsweredAsync()
+    {
+        _settings.HasAnsweredAppMenuOffer = true;
         return SaveAsync();
     }
 

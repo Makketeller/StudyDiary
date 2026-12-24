@@ -12,7 +12,7 @@ namespace StudyDiary.App.Tests;
 
 public class GnomeCaptureShortcutShould
 {
-    private const string Program = "/home/me/Apps/StudyDiary";
+    private const string Program = "/home/me/Apps/Fledge";
 
     private readonly FakeGsettings _gsettings = new();
 
@@ -52,9 +52,9 @@ public class GnomeCaptureShortcutShould
     [Fact]
     public async Task ReachAProgramWhoseFolderHasSpacesAndQuotes()
     {
-        await AShortcut("/home/me/Ann's apps/StudyDiary").SetAsync(ShortcutKeys.Suggested);
+        await AShortcut("/home/me/Ann's apps/Fledge").SetAsync(ShortcutKeys.Suggested);
 
-        Assert.Equal(@"'/home/me/Ann'\''s apps/StudyDiary' --capture", _gsettings.Own["command"]);
+        Assert.Equal(@"'/home/me/Ann'\''s apps/Fledge' --capture", _gsettings.Own["command"]);
         Assert.NotNull(await AShortcut().FindAsync());
     }
 
@@ -130,10 +130,22 @@ public class GnomeCaptureShortcutShould
     {
         await AShortcut().SetAsync(ShortcutKeys.Suggested);
 
-        await AShortcut("/new/StudyDiary").FollowProgramAsync();
+        await AShortcut("/new/Fledge").FollowProgramAsync();
 
-        Assert.Equal("'/new/StudyDiary' --capture", _gsettings.Own["command"]);
+        Assert.Equal("'/new/Fledge' --capture", _gsettings.Own["command"]);
         Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
+    }
+
+    // The app was called StudyDiary until 0.21.0.
+    [Fact]
+    public async Task TakeTheNewNameOfTheApp()
+    {
+        await AShortcut("/old/StudyDiary").SetAsync(ShortcutKeys.Suggested);
+        _gsettings.Own["name"] = "StudyDiary quick capture";
+
+        await AShortcut().FollowProgramAsync();
+
+        Assert.Equal("Fledge quick capture", _gsettings.Own["name"]);
     }
 
     [Fact]

@@ -1,16 +1,17 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StudyDiary.App.ViewModels"
-             x:Class="StudyDiary.App.Views.ThemePickerView"
-             x:DataType="vm:ThemePickerViewModel">
+             x:Class="StudyDiary.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
     <!-- The margin is in here, not around the view, which would cut the shadow. -->
     <Border Classes="popup" Width="420" Padding="16" Margin="16,24,40,104">
         <StackPanel Spacing="10">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Close" Command="{Binding Close}" Classes="quiet"
                         MinHeight="32" Padding="8,0" IsCancel="True" />
-                <TextBlock Text="Theme" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+                <TextBlock Text="Settings" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
             </DockPanel>
+            <TextBlock Text="Theme" Classes="muted" FontSize="13" Margin="4,0" />
             <ListBox x:Name="ThemeList" Classes="bare" ItemsSource="{Binding Themes}" SelectedItem="{Binding Selected}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel ItemWidth="96" /></ItemsPanelTemplate>
@@ -44,6 +45,11 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            <CheckBox Content="Show Puff, the bird" IsChecked="{Binding ShowsPuff}" Margin="4,0" />
+            <CheckBox Content="{Binding AppMenu.SwitchText}" IsChecked="{Binding AppMenu.IsIn}" Margin="4,-6,4,0"
+                      IsVisible="{Binding AppMenu, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding AppMenu.Problem}" TextWrapping="Wrap" Margin="4,0"
+                       IsVisible="{Binding AppMenu.Problem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
             <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>

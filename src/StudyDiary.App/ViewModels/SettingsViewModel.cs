@@ -1,0 +1,93 @@
+// StudyDiary — local-first study diary with spaced repetition.
+// Copyright (C) 2026 Markus Wallin
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version. See LICENSE for details.
+
+namespace StudyDiary.App.ViewModels;
+
+/// <summary>
+/// What can be set about the app itself: its theme, whether Puff shows, and
+/// whether the computer's app menu has it (DESIGN §10). A change is used at once and the settings stay open, so
+/// several themes can be tried on the diary behind them.
+/// </summary>
+public sealed class SettingsViewModel : ViewModelBase
+{
+    private readonly IThemeKeeper _themes;
+    private readonly Action _finished;
+
+    private string? _problem;
+
+    internal SettingsViewModel(IThemeKeeper themes, AppMenuViewModel? appMenu, Action finished)
+    {
+        _themes = themes;
+        AppMenu = appMenu;
+        _finished = finished;
+    }
+
+    public IReadOnlyList<Theme> Themes => Theme.All;
+
+    public Theme Selected
+    {
+        get => _themes.Current;
+        // Bound to the list, which picks by setting: like a bound method it
+        // only starts the work (ARCHITECTURE).
+        set => Pick(value);
+    }
+
+    /// <summary>Whether Puff, the bird, is on the pages.</summary>
+    public bool ShowsPuff
+    {
+        get => _themes.ShowsPuff;
+        // Bound to the check box, like the theme.
+        set => ShowPuff(value);
+    }
+
+    /// <summary>Null where the app can't put itself in one.</summary>
+    public AppMenuViewModel? AppMenu { get; }
+
+    /// <summary>Why the latest choice was not remembered, or null.</summary>
+    public string? Problem
+    {
+        get => _problem;
+        private set => SetField(ref _problem, value);
+    }
+
+    public async void Pick(Theme theme) => await PickAsync(theme);
+
+    public async Task PickAsync(Theme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        if (theme == _themes.Current)
+            return;
+
+        await RememberAsync("The theme", _themes.UseAsync(theme), nameof(Selected));
+    }
+
+    private async void ShowPuff(bool shows) => await ShowPuffAsync(shows);
+
+    public async Task ShowPuffAsync(bool shows)
+    {
+        if (shows != _themes.ShowsPuff)
+            await RememberAsync("Your choice", _themes.ShowPuffAsync(shows), nameof(ShowsPuff));
+    }
+
+    // It is in use before it is kept, so the change is announced first.
+    private async Task RememberAsync(string what, Task keeping, string property)
+    {
+        OnPropertyChanged(property);
+        try
+        {
+            await keeping;
+            Problem = null;
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            Problem = $"{what} couldn't be remembered. {e.Message}";
+        }
+    }
+
+    public void Close() => _finished();
+}

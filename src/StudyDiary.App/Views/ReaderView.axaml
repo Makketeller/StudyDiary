@@ -58,7 +58,10 @@
                                 IsVisible="{Binding Saved, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Text="{Binding Saved}" TextWrapping="Wrap" FontWeight="Medium" />
                         </Border>
-                        <TextBlock Text="Make an entry" Classes="heading" />
+                        <Panel>
+                            <TextBlock Text="Make an entry" Classes="heading" VerticalAlignment="Bottom" />
+                            <views:Puff Pose="Reading" />
+                        </Panel>
                         <TextBlock TextWrapping="Wrap" Classes="muted"
                                    Text="Click a paragraph or an equation, or drag around a figure." />
                         <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13"
@@ -96,7 +99,7 @@
 
             <StackPanel Classes="column" IsVisible="{Binding IsLocked}">
                 <TextBlock Text="This PDF is locked" Classes="heading" />
-                <TextBlock Text="It opens with its password. StudyDiary doesn't keep it, and asks again the next time."
+                <TextBlock Text="It opens with its password. Fledge doesn't keep it, and asks again the next time."
                            TextWrapping="Wrap" Classes="muted" />
                 <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="•" RevealPassword="False"
                          PlaceholderText="Password" />
