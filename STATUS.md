@@ -1,11 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.12.0 released, 0.13.0 to 0.15.0 built · **Tests:** 2030 green · **Repo:** 536 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 and 0.15.0 built · **Tests:** 2072 green · **Repo:** 544 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the search (0.15.0) in ROADMAP.
 - 0.15.0's golden profile. It needs nothing special: the search adds nothing to the diary's files.
 - 0.14.0's golden profile, holding an entry made from a page.
-- 0.13.0's golden profile, holding papers and sources, and the golden test comparing them.
 
 ## Known defects in committed code
 
@@ -71,6 +70,9 @@ picked as text, and numbers in a table or a figure can be picked as an equation.
 
 **Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
 manuscript's line numbers.
+
+**Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
+Greek letter. "ff" and "fi" within a word are put back.
 
 **The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
 review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
@@ -189,7 +191,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.12.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.14.0 to 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
