@@ -1042,7 +1042,8 @@ Settled on mockups before any of it was built.
   what it is for, and the page says the rest.
 - **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
   so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
-  app; nothing is ever looked up online.
+  app; nothing is ever looked up online. The empty box says where to find it, since not everyone who
+  reads papers knows.
 - **BibTeX is kept as it was pasted,** and authors, journal and year are read from it each time, so what
   is shown and what "Copy BibTeX" gives cannot disagree. Text the app cannot read is kept too, and says
   so. Only the title is the user's own to change.
