@@ -72,9 +72,15 @@ shows "Windows protected your PC" the first time: choose *More info*, then *Run 
 computer managed by an employer or school may not offer *Run anyway* at all; that is its
 owner's policy, and only they can allow it.
 
-**Linux:** download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
-get it in your app menu, download `studydiary.desktop` too, change its `Exec=` line to the full
-path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
+**Linux:** any distribution from about 2022 on (Ubuntu 22.04, Debian 12 or Fedora 35), on a 64-bit Intel or
+AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
+get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
+the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
+
+**Quick capture** (from 0.17.0) opens a small window from anywhere, for an entry, a line in the daily log or a
+screenshot. Press Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that
+window takes other keys. The keys work on Windows and on GNOME. Other Linux desktops get a command to add in their
+keyboard settings.
 
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on
 Linux. Copy that whole folder and you have copied everything. The JSON files alone leave your images

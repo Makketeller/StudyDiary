@@ -44,6 +44,26 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
+    public async Task PutCapturedThoughtsInOrderAndKeepThePage()
+    {
+        var oldest = AnEntry("Oldest", new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero));
+        var newest = AnEntry("Newest", new DateTimeOffset(2026, 10, 3, 9, 0, 0, TimeSpan.Zero));
+        var diary = await ADiary(new InMemoryEntryStore([newest, oldest]));
+        diary.SelectedEntry = oldest;
+
+        diary.Show(
+        [
+            AnEntry("Between", new DateTimeOffset(2026, 10, 2, 9, 0, 0, TimeSpan.Zero)),
+            AnEntry("Just now", new DateTimeOffset(2026, 10, 4, 9, 0, 0, TimeSpan.Zero)),
+        ]);
+
+        Assert.Equal(
+            new[] { "Just now", "Newest", "Between", "Oldest" },
+            diary.Rows.Select(row => row.Entry.Title));
+        Assert.Equal(oldest, diary.SelectedEntry);
+    }
+
+    [Fact]
     public async Task ShowYourDataInPlaceOfTheListUntilItIsFinished()
     {
         var diary = await AnEmptyDiary();
@@ -189,6 +209,31 @@ public class DiaryWindowViewModelShould
 
         diary.ToggleThemePicker();
         Assert.Null(diary.ThemePicker);
+    }
+
+    [Fact]
+    public async Task OpenQuickCaptureFromTheMenu()
+    {
+        var quickCapture = new FakeQuickCapture();
+        var diary = await AnEmptyDiary(quickCapture: quickCapture);
+
+        diary.OpenQuickCapture();
+
+        Assert.Equal(1, quickCapture.TimesOpened);
+    }
+
+    [Fact]
+    public async Task ShowTheKeysOfQuickCaptureAsTheyAreNow()
+    {
+        var quickCapture = new FakeQuickCapture { Keys = ShortcutKeys.Suggested };
+        var diary = await AnEmptyDiary(quickCapture: quickCapture);
+
+        await diary.LoadCaptureKeysAsync();
+        Assert.Equal("Ctrl + Alt + N", diary.CaptureKeys);
+
+        quickCapture.Keys = null;
+        await diary.LoadCaptureKeysAsync();
+        Assert.Null(diary.CaptureKeys);
     }
 
     [Fact]
@@ -484,10 +529,13 @@ public class DiaryWindowViewModelShould
         diary.Rows.Select(row => row.DayHeading);
 
     private static Task<DiaryViewModel> ADiary(
-        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null) =>
+        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null,
+        FakeQuickCapture? quickCapture = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(),
+            quickCapture ?? new FakeQuickCapture());
 
-    private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
+    private static Task<DiaryViewModel> AnEmptyDiary(FakeQuickCapture? quickCapture = null) =>
+        ADiary(new InMemoryEntryStore([]), quickCapture: quickCapture);
 }

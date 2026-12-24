@@ -30,6 +30,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IFilePicker _files;
     private readonly IThemeKeeper _themes;
     private readonly IPaperOpener _opener;
+    private readonly IQuickCapture _quickCapture;
     private readonly NewEntryViewModel _newEntry;
 
     // The sheets begun on a paper's page, which keep their words too. One for
@@ -55,6 +56,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private SourcingViewModel? _sourcing;
     private YourDataViewModel? _yourData;
     private ThemePickerViewModel? _themePicker;
+    private string? _captureKeys;
     private string? _notice;
 
     private DiaryViewModel(
@@ -68,6 +70,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IThemeKeeper themes,
         IPaperOpener opener,
         IShownDays shownDays,
+        IQuickCapture quickCapture,
         string? notice,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -82,6 +85,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _files = files;
         _themes = themes;
         _opener = opener;
+        _quickCapture = quickCapture;
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
@@ -142,6 +146,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IThemeKeeper themes,
         IPaperOpener opener,
         IShownDays shownDays,
+        IQuickCapture quickCapture,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -154,10 +159,12 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(shownDays);
+        ArgumentNullException.ThrowIfNull(quickCapture);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays, notice,
+            store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
+            quickCapture, notice,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -903,7 +910,7 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         PutAsideForASession();
         PracticeStart = new PracticeStartViewModel(
-            Filter.Description, hasEntries: Rows.Count > 0,
+            Filter.Description, canStart: EntriesShown().Any(entry => entry.HasQuestion),
             start: StartPractice,
             cancel: () => PracticeStart = null);
         Session = null;
@@ -994,12 +1001,23 @@ public sealed class DiaryViewModel : ViewModelBase
         if (lost.Paper is { } paper)
             Papers.Take(paper);
 
-        var entry = lost.Entry;
-        var index = 0;
-        while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
-            index++;
+        Show([lost.Entry]);
+    }
 
-        KeepSelection(() => Entries.Insert(index, entry));
+    /// <summary>
+    /// Puts entries that came from elsewhere where they belong in time. What
+    /// is on the page stays there.
+    /// </summary>
+    internal void Show(IReadOnlyList<Entry> entries)
+    {
+        foreach (var entry in entries)
+        {
+            var index = 0;
+            while (index < Entries.Count && Entries[index].CreatedAt > entry.CreatedAt)
+                index++;
+
+            KeepSelection(() => Entries.Insert(index, entry));
+        }
     }
 
     // Picking a theme
@@ -1017,4 +1035,22 @@ public sealed class DiaryViewModel : ViewModelBase
         : null;
 
     public void CloseThemePicker() => ThemePicker = null;
+
+    // Quick capture (DESIGN §9)
+
+    /// <summary>
+    /// The keys that open quick capture from any program, for the menu to show
+    /// under its name, or null.
+    /// </summary>
+    public string? CaptureKeys
+    {
+        get => _captureKeys;
+        private set => SetField(ref _captureKeys, value);
+    }
+
+    public void OpenQuickCapture() => _quickCapture.Open();
+
+    /// <summary>Looks up the keys, which can be changed outside the diary.</summary>
+    public async Task LoadCaptureKeysAsync() =>
+        CaptureKeys = (await _quickCapture.FindKeysAsync())?.ToString();
 }

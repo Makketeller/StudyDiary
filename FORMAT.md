@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 16. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 17. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -119,19 +119,45 @@ belong to the app and are not in the file.
 | `recovery/` | The app's own copies of the two files, one folder per copy. Older ones are deleted. |
 | `damaged/` | The two files as they were each time the app could not open them. |
 | `pre-upgrade/` | The two files as an older version of the app left them. |
+| `captured/` | What quick capture has written and the diary has not taken in yet, below. |
 | `lock` | Nothing. The app holds it while the diary is open. |
 
-Each folder inside the last three is named for when it was made: `2026-12-22_14-30-05+0100` is the
+Each folder inside `recovery/`, `damaged/` and `pre-upgrade/` is named for when it was made: `2026-12-22_14-30-05+0100` is the
 local time, then the distance from UTC. `_2` at the end is the second one in that second. Folders
 from before 0.4.0 lack the distance.
 
 Beside the profile's folder, `pre-restore/default/` holds a backup of every diary that a restore
 replaced.
 
+### A thought in `captured/`
+
+Each is a file named for its `id`, ending in `.json`. The app makes an entry of it, in box 1, or a post in
+the daily log, and deletes the file. New in `schemaVersion` 17.
+
+| Key | Value |
+|---|---|
+| `id` | The id its entry or its post gets. |
+| `isLogPost` | `true` for a post in the daily log, which has no title and no tags. |
+| `title` | The question or title. Empty for none. |
+| `tags` | The tags, as an entry has them. |
+| `body` | Its text, in the same markdown as an entry's. An entry has a title or a body, and a post a body. |
+| `createdOn` | The day it was written. |
+| `createdAt` | The moment it was written. |
+
+`unfinished.json` beside them holds the words a capture window was closed on without saving, for the next
+one to begin with.
+
+| Key | Value |
+|---|---|
+| `title` | The question or title. |
+| `tagsTyped` | The tags as they were typed, on one line. |
+| `body` | The text of the entry. |
+| `logBody` | The text of the post in the daily log. |
+
 ## A backup
 
-An ordinary zip file holding the profile's folder as `profiles/default/`, without `recovery/` and
-`lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
+An ordinary zip file holding the profile's folder as `profiles/default/`, without `recovery/`,
+`captured/` and `lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
 over the two in the diary's folder, and add the files in its `attachments/` and `papers/` to the diary's.
 
 Automatic backups are in `StudyDiary backups/default-3f2a9c1e/` in the folder you chose, where the
@@ -149,6 +175,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 |---|---|
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
 | `theme` | The name of the theme picked, or `null` for none. |
+| `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
 | `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |

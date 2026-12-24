@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.16.0 released · **Tests:** 2183 green · **Repo:** 607 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.16.0 released, 0.17.0 built · **Tests:** 2323 green · **Repo:** 647 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after "Look back" (0.16.0) in ROADMAP.
+- Everything after quick capture (0.17.0) in ROADMAP.
+- 0.17.0's golden profile. It needs nothing special: what is captured is an ordinary entry or post.
 
 ## Known defects in committed code
 
@@ -84,7 +85,35 @@ Inside papers formulas are scattered signs.
 
 **The address of a link is not searched,** only its words. The filter over the list finds it.
 
+**A captured thought shows in an open diary once its window is used,** not while it only stands beside
+another one.
+
+**Quick capture's shortcut is set by hand on Linux desktops not built on GNOME,** such as KDE. Its
+window gives the command.
+
+**Choosing quick capture's keys in a second diary moves the shortcut there.** There is one for all the copies
+of the app that a user has.
+
 ## Decided this session
+
+**0.17.0** (2026-12-24, built on 0.16.0) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
+is built is in ARCHITECTURE §5 and §6:
+
+- **It works from the first start,** since "turning on" made no sense to its first user. The app writes the
+  shortcut into the system, which starts it with `--capture`. The app listens for no keys.
+- **The menu opens it too,** and the window has a button that takes a screenshot.
+- **Two tabs, *Entry* and *Daily log*.** The first has a question, tags and an answer. One box alone, tried first,
+  gave entries that review could not ask well.
+- **An entry without a question is kept and not asked,** in review or free practice, until it has one. It keeps its
+  box, the scheduler knows nothing of it, and the filter finds these entries.
+- **The menu is in three groups,** with *New entry* as the one coloured button on top.
+- **A thought is a file in `captured/`** until the diary makes an entry or a post of it, so the window never
+  needs the lock.
+- **No inbox and no mark:** what is saved is an ordinary entry or post.
+- **`schemaVersion` is 17,** 16 being for the release before it.
+- **Tried in a whole GNOME desktop,** version 46: the keys pressed in another program, where the window gets
+  the keyboard at once, a screenshot taken there, and back in that program after saving. On Windows only
+  the tests have run, and they press no keys and mark no part of a screen.
 
 **0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
 day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
@@ -249,7 +278,7 @@ The decisions are in ARCHITECTURE §5–6 and DESIGN §2, §4 and §7:
 - **Restore reaches the damaged screen as an offer from `App`,** so the JSON store is named only
   in the composition root.
 - **A session serves the longest-ready half and a random half, shuffled;** `NextReviewOn` is on
-  `IReviewScheduler` for it. An untitled entry is reviewed as a Note. Review is always available.
+  `IReviewScheduler` for it. An untitled entry was reviewed as a Note until 0.17.0. Review is always available.
 - **A review saves its history before the entry.**
 - **The blank-entry rule lives on `Entry.IsBlank`,** asked by the constructor and the Add button.
 - **A Debug build keeps its own data folder,** `studydiary-dev/`.

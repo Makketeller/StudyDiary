@@ -34,14 +34,14 @@ public sealed class PracticeStartViewModel : ViewModelBase
 
     /// <param name="filter">What the list is narrowed to, or null.</param>
     internal PracticeStartViewModel(
-        string? filter, bool hasEntries, Action<PracticeOrder> start, Action cancel)
+        string? filter, bool canStart, Action<PracticeOrder> start, Action cancel)
     {
-        CanStart = hasEntries;
-        What = (hasEntries, filter) switch
+        CanStart = canStart;
+        What = (canStart, filter) switch
         {
-            (false, null) => "There is nothing to practise until you have written an entry.",
-            (false, _) => $"{filter}. No entry matches it.",
-            (true, null) => "Everything in your diary. To practise only some of it, "
+            (false, null) => "There is nothing to practise until you have written an entry with a question.",
+            (false, _) => $"{filter}. No entry with a question matches it.",
+            (true, null) => "Every entry with a question. To practise only some of them, "
                 + "filter the diary's list first.",
             (true, _) => filter,
         };

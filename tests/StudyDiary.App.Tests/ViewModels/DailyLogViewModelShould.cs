@@ -38,7 +38,7 @@ public class DailyLogViewModelShould
     private Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
 
     private async Task<DiaryViewModel> ADiaryOnItsLog(params DayLog[] posts) =>
         await ADiaryOnItsLog(new InMemoryEntryStore([], posts));
@@ -48,6 +48,27 @@ public class DailyLogViewModelShould
         var diary = await ADiary(store);
         diary.OpenDailyLog();
         return diary;
+    }
+
+    [Fact]
+    public async Task ShowPostsFromElsewhereAndStayOnItsDay()
+    {
+        var diary = await ADiaryOnItsLog(DayLog.Create("Yesterday", Today.AddDays(-1), Now.AddDays(-1)));
+
+        diary.DailyLog.Show([DayLog.Create("Today", Today, Now)]);
+
+        Assert.Equal([Today, Today.AddDays(-1)], diary.DailyLog.Days.Select(row => row.Day));
+        Assert.Equal(Today.AddDays(-1), diary.DailyLog.SelectedDay?.Day);
+    }
+
+    [Fact]
+    public async Task ShowTheFirstPostFromElsewhere()
+    {
+        var diary = await ADiaryOnItsLog();
+
+        diary.DailyLog.Show([DayLog.Create("Today", Today, Now)]);
+
+        Assert.Equal(Today, diary.DailyLog.SelectedDay?.Day);
     }
 
     private static async Task Write(DiaryViewModel diary, string body)
