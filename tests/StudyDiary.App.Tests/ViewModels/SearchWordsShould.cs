@@ -77,6 +77,33 @@ public class SearchWordsShould
     [InlineData("superconductor", "semiconductor")]
     public void NotTakeAnotherWordForASlip(string typed, string text) => Assert.Null(Find(typed, text));
 
+    [Theory]
+    [InlineData("topolg")] // left out
+    [InlineData("topolgic")]
+    [InlineData("tpoolog")] // swapped
+    [InlineData("topollogi")] // put in
+    [InlineData("topalog")] // changed
+    public void ForgiveASlipInAWordStillBeingTyped(string typed)
+    {
+        SearchedText[] texts = [new("A topological insulator")];
+        var words = SearchWords.Read(typed);
+
+        Assert.Null(words.Find(texts));
+
+        var match = words.AsUnfinished().Find(texts);
+        Assert.Equal(Nearness.CloseBeginning, match?.Nearness);
+        Assert.Equal(new TextRange(2, 13), Assert.Single(match!.Places[0]).Range);
+    }
+
+    [Theory]
+    [InlineData("topolgic", "the topology")]
+    [InlineData("topolgic", "a topo map")]
+    [InlineData("bnad", "a bandwidth")] // too short to tell
+    [InlineData("logicla", "a topological insulator")] // not where the word begins
+    [InlineData("\"topolgic\"", "a topological insulator")]
+    public void NotTakeAnotherWordForOneStillBeingTyped(string typed, string text) =>
+        Assert.Null(SearchWords.Read(typed).AsUnfinished().Find([new(text)]));
+
     [Fact]
     public void FindEachWordInAnyOfTheTexts()
     {
