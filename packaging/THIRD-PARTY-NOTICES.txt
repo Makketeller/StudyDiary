@@ -12079,7 +12079,7 @@ Comments) 1950 to 1952 in the files http://tools.ietf.org/html/rfc1950
 
 InChI 1.06
 ----------
-Fledge uses it under section 3 of its licence, which allows the GNU General Public License in its
+The app uses it under section 3 of its licence, which allows the GNU General Public License in its
 place. Its source, as it is built into Indigo, is in third_party/inchi of the source of Indigo above.
 
 IUPAC/InChI-Trust Licence for the
