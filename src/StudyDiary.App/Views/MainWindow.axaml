@@ -8,7 +8,7 @@
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Fledge" Icon="avares://Fledge/fledge.ico"
-        Width="1200" Height="760" MinWidth="940" MinHeight="560"
+        Width="1200" Height="800" MinWidth="940" MinHeight="650"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
@@ -48,7 +48,7 @@
                 <views:ListLine Pieces="{Binding Preview}" MaxLines="1" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DataTemplate>
-        <DataTemplate DataType="vm:ThemePickerViewModel"><views:ThemePickerView /></DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel"><views:SettingsView /></DataTemplate>
 
         <DataTemplate DataType="vm:OpeningViewModel">
             <StackPanel Classes="column">
@@ -99,7 +99,10 @@
         <DataTemplate DataType="vm:YourDataViewModel">
             <ScrollViewer>
                 <StackPanel Classes="column" Spacing="28">
-                    <Button Content="Back to the diary" Command="{Binding Finish}" IsCancel="True" />
+                    <Panel>
+                        <Button Content="Back to the diary" Command="{Binding Finish}" IsCancel="True" />
+                        <views:Puff />
+                    </Panel>
 
                     <StackPanel Spacing="8">
                         <TextBlock Text="Where your diary is" Classes="heading" />

@@ -9,17 +9,18 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Picking a theme (DESIGN §10). A pick is used at once and the picker stays
-/// open, so several can be tried on the diary behind it.
+/// What can be set about the app itself: its theme, and whether Puff shows
+/// (DESIGN §10). A change is used at once and the settings stay open, so
+/// several themes can be tried on the diary behind them.
 /// </summary>
-public sealed class ThemePickerViewModel : ViewModelBase
+public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeKeeper _themes;
     private readonly Action _finished;
 
     private string? _problem;
 
-    internal ThemePickerViewModel(IThemeKeeper themes, Action finished)
+    internal SettingsViewModel(IThemeKeeper themes, Action finished)
     {
         _themes = themes;
         _finished = finished;
@@ -35,7 +36,15 @@ public sealed class ThemePickerViewModel : ViewModelBase
         set => Pick(value);
     }
 
-    /// <summary>Why the theme was not remembered, or null.</summary>
+    /// <summary>Whether Puff, the bird, is on the pages.</summary>
+    public bool ShowsPuff
+    {
+        get => _themes.ShowsPuff;
+        // Bound to the check box, like the theme.
+        set => ShowPuff(value);
+    }
+
+    /// <summary>Why the latest choice was not remembered, or null.</summary>
     public string? Problem
     {
         get => _problem;
@@ -50,16 +59,29 @@ public sealed class ThemePickerViewModel : ViewModelBase
         if (theme == _themes.Current)
             return;
 
+        await RememberAsync("The theme", _themes.UseAsync(theme), nameof(Selected));
+    }
+
+    private async void ShowPuff(bool shows) => await ShowPuffAsync(shows);
+
+    public async Task ShowPuffAsync(bool shows)
+    {
+        if (shows != _themes.ShowsPuff)
+            await RememberAsync("Your choice", _themes.ShowPuffAsync(shows), nameof(ShowsPuff));
+    }
+
+    // It is in use before it is kept, so the change is announced first.
+    private async Task RememberAsync(string what, Task keeping, string property)
+    {
+        OnPropertyChanged(property);
         try
         {
-            var picking = _themes.UseAsync(theme);
-            OnPropertyChanged(nameof(Selected));
-            await picking;
+            await keeping;
             Problem = null;
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
-            Problem = $"The theme couldn't be remembered. {e.Message}";
+            Problem = $"{what} couldn't be remembered. {e.Message}";
         }
     }
 

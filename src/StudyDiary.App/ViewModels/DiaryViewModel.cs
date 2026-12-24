@@ -8,6 +8,8 @@
 
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Diagnostics;
 using StudyDiary.Data;
 using StudyDiary.Domain.Entries;
 using StudyDiary.Domain.Papers;
@@ -55,7 +57,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private TaggingViewModel? _tagging;
     private SourcingViewModel? _sourcing;
     private YourDataViewModel? _yourData;
-    private ThemePickerViewModel? _themePicker;
+    private SettingsViewModel? _settings;
     private string? _captureKeys;
     private string? _notice;
 
@@ -129,7 +131,11 @@ public sealed class DiaryViewModel : ViewModelBase
             if (ShowsSearch)
                 Search.NoticeChangedEntries();
             OnPropertyChanged(nameof(EmptyPageText));
+            OnPropertyChanged(nameof(MenuPuff));
         };
+        DailyLog.PropertyChanged += FollowForPuff;
+        Papers.PropertyChanged += FollowForPuff;
+        LookBack.PropertyChanged += FollowForPuff;
     }
 
     /// <param name="notice">
@@ -308,7 +314,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>Back to every entry, with nothing in front of the list.</summary>
     public void ShowWholeDiary()
     {
-        ThemePicker = null;
+        Settings = null;
         GoTo(Place.Entries);
         Filter.Clear();
     }
@@ -671,8 +677,30 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         EntryFromLookBack = null;
         PutAsideWhatIsOnThePage();
-        ThemePicker = null;
+        Settings = null;
         GoTo(place);
+    }
+
+    /// <summary>
+    /// What Puff does beside the app's name, or null on an empty page, where
+    /// the page has it in large (DESIGN §10).
+    /// </summary>
+    public PuffPose? MenuPuff => _place switch
+    {
+        Place.Entries => Entries.Count > 0 ? PuffPose.Perched : null,
+        Place.DailyLog => DailyLog.IsReading ? PuffPose.Reading : DailyLog.HasPosts ? PuffPose.Writing : null,
+        Place.Papers => Papers.HasPapers ? PuffPose.Reading : null,
+        Place.Search => PuffPose.Searching,
+        Place.LookBack => LookBack.HasDay ? PuffPose.LookingBack : null,
+        _ => throw new UnreachableException($"Unknown place: {_place}"),
+    };
+
+    // What the places say of themselves, which decides whether one is empty.
+    private void FollowForPuff(object? place, PropertyChangedEventArgs change)
+    {
+        if (change.PropertyName is nameof(DailyLogViewModel.HasPosts) or nameof(DailyLogViewModel.IsReading)
+            or nameof(PapersViewModel.HasPapers) or nameof(LookBackViewModel.HasDay))
+            OnPropertyChanged(nameof(MenuPuff));
     }
 
     private void GoTo(Place place)
@@ -685,6 +713,7 @@ public sealed class DiaryViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsPapers));
         OnPropertyChanged(nameof(ShowsSearch));
         OnPropertyChanged(nameof(ShowsLookBack));
+        OnPropertyChanged(nameof(MenuPuff));
     }
 
     // What a search found (DESIGN §4)
@@ -798,7 +827,7 @@ public sealed class DiaryViewModel : ViewModelBase
         }
 
         PutAsideWhatIsOnThePage();
-        ThemePicker = null;
+        Settings = null;
         var reader = new ReaderViewModel(
             paper, file, page, _opener, Entries, writing,
             new ReaderActions(
@@ -937,7 +966,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // still open under the list showing the old ones.
     private void PutAsideForASession()
     {
-        ThemePicker = null;
+        Settings = null;
         PutAsideWhatIsOnThePage();
     }
 
@@ -987,7 +1016,7 @@ public sealed class DiaryViewModel : ViewModelBase
             broughtBack: Show,
             finished: () => YourData = null);
 
-        ThemePicker = null;
+        Settings = null;
 
         // Shown at once, and filled in as the copies are found.
         YourData = yourData;
@@ -1020,21 +1049,21 @@ public sealed class DiaryViewModel : ViewModelBase
         }
     }
 
-    // Picking a theme
+    // Settings: the theme and the like
 
-    /// <summary>The themes to pick from, or null while closed.</summary>
-    public ThemePickerViewModel? ThemePicker
+    /// <summary>The settings, or null while closed.</summary>
+    public SettingsViewModel? Settings
     {
-        get => _themePicker;
-        private set => SetField(ref _themePicker, value);
+        get => _settings;
+        private set => SetField(ref _settings, value);
     }
 
-    // The button that opens the picker closes it too.
-    public void ToggleThemePicker() => ThemePicker = ThemePicker is null
-        ? new ThemePickerViewModel(_themes, finished: CloseThemePicker)
+    // The button that opens them closes them too.
+    public void ToggleSettings() => Settings = Settings is null
+        ? new SettingsViewModel(_themes, finished: CloseSettings)
         : null;
 
-    public void CloseThemePicker() => ThemePicker = null;
+    public void CloseSettings() => Settings = null;
 
     // Quick capture (DESIGN §9)
 

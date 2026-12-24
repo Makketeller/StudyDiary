@@ -46,6 +46,7 @@
             <Panel Classes="page">
                 <StackPanel Spacing="16" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center"
                             IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
+                    <Panel IsVisible="{Binding !HasPapers}"><views:Puff Classes="large" Pose="Reading" /></Panel>
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
                     <!-- The one above the list, while there is no list. -->
                     <Button Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">

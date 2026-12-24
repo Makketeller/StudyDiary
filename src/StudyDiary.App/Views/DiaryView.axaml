@@ -26,6 +26,14 @@
 
             <Border DockPanel.Dock="Left" Classes="navigation" Width="208">
                 <DockPanel>
+                    <!-- As high with Puff as without: nothing moves when it goes. -->
+                    <Panel DockPanel.Dock="Top" Height="60" Margin="0,-8,0,0">
+                        <Path Classes="wordmark" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,10"
+                              AutomationProperties.Name="Fledge" />
+                        <Panel IsVisible="{Binding MenuPuff, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <views:Puff Pose="{Binding MenuPuff}" Margin="0,0,10,0" />
+                        </Panel>
+                    </Panel>
                     <StackPanel DockPanel.Dock="Top" Spacing="4">
                         <Button Command="{Binding StartNewEntry}" Classes="accent">
                             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -91,10 +99,10 @@
                         </Button>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Spacing="4">
-                        <Button Command="{Binding ToggleThemePicker}">
+                        <Button Command="{Binding ToggleSettings}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Path Classes="icon solid" Data="{StaticResource IconTheme}" />
-                                <TextBlock Text="Theme" />
+                                <Path Classes="icon" Data="{StaticResource IconSettings}" />
+                                <TextBlock Text="Settings" />
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding OpenYourData}">
@@ -168,9 +176,11 @@
                     </DockPanel>
 
                     <Panel Classes="page">
-                        <TextBlock Text="{Binding EmptyPageText}" Classes="muted"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
+                            <Panel IsVisible="{Binding !Entries.Count}"><views:Puff Classes="large" /></Panel>
+                            <TextBlock Text="{Binding EmptyPageText}" Classes="muted" HorizontalAlignment="Center" />
+                        </StackPanel>
 
                         <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <Button DockPanel.Dock="Top" Command="{Binding GoBackToLookBack}" Classes="quiet"
@@ -227,7 +237,7 @@
             </StackPanel>
         </Border>
 
-        <ContentControl Content="{Binding ThemePicker}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+        <ContentControl Content="{Binding Settings}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
 
         <Panel IsVisible="{Binding Writing, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />

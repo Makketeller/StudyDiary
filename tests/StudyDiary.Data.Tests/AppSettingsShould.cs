@@ -114,6 +114,18 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task ShowPuffUntilTurnedOffAndRememberIt()
+    {
+        Assert.True((await LoadAsync()).ShowsPuff);
+
+        await (await LoadAsync()).SetShowsPuffAsync(false);
+        Assert.False((await LoadAsync()).ShowsPuff);
+
+        await (await LoadAsync()).SetShowsPuffAsync(true);
+        Assert.True((await LoadAsync()).ShowsPuff);
+    }
+
+    [Fact]
     public async Task RememberThatQuickCaptureWasGivenKeys()
     {
         var settings = await LoadAsync();

@@ -209,6 +209,7 @@ public abstract class SessionViewModel : ViewModelBase
         {
             SetField(ref _canKeepGoing, value);
             OnPropertyChanged(nameof(EndHeading));
+            OnPropertyChanged(nameof(EndPose));
             OnPropertyChanged(nameof(EndText));
             OnPropertyChanged(nameof(OffersPractice));
         }
@@ -220,6 +221,12 @@ public abstract class SessionViewModel : ViewModelBase
     public abstract string EndHeading { get; }
 
     public abstract string EndText { get; }
+
+    /// <summary>
+    /// Off again after a session, whatever the answers were (DESIGN §5), and
+    /// asleep when there was nothing to ask.
+    /// </summary>
+    public PuffPose EndPose => LatestAnswer is null ? PuffPose.Asleep : PuffPose.TakingOff;
 
     public abstract string KeepGoingText { get; }
 

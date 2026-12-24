@@ -22,6 +22,9 @@ internal sealed class SettingsDto
 
     public string? Theme { get; set; }
 
+    /// <summary>Whether Puff, the bird, shows. It does until it is turned off.</summary>
+    public bool? ShowsPuff { get; set; }
+
     public WindowPlacementDto? Window { get; set; }
 
     /// <summary>Where each paper was left, by its id.</summary>

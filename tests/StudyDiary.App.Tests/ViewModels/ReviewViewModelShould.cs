@@ -39,6 +39,26 @@ public class ReviewViewModelShould
         Assert.Equal(10, served.Count);
     }
 
+    // Puff never says how it went (DESIGN §5).
+    [Theory]
+    [InlineData(ReviewOutcome.Pass)]
+    [InlineData(ReviewOutcome.Fail)]
+    public async Task EndWithTheSameBirdWhateverTheAnswersWere(ReviewOutcome outcome)
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(3)));
+        var announced = new List<string?>();
+        review.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        await AnswerTheWholeSession(review, outcome);
+
+        Assert.Equal(PuffPose.TakingOff, review.EndPose);
+        Assert.Contains(nameof(ReviewViewModel.EndPose), announced);
+    }
+
+    [Fact]
+    public async Task LetTheBirdSleepWhenNothingIsReady() =>
+        Assert.Equal(PuffPose.Asleep, (await AReview(new InMemoryEntryStore([]))).EndPose);
+
     [Theory]
     [InlineData(10, 10)]
     [InlineData(11, 2)]

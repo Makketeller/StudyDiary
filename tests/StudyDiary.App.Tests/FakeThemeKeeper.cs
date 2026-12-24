@@ -10,17 +10,27 @@ using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Tests;
 
-/// <summary>Remembers the theme picked, or fails to when told to.</summary>
+/// <summary>Remembers what was picked, or fails to when told to.</summary>
 internal sealed class FakeThemeKeeper : IThemeKeeper
 {
     public Theme Current { get; private set; } = Theme.Default;
 
-    /// <summary>Thrown once the theme is in use, when set.</summary>
+    /// <summary>Thrown once the choice is in use, when set.</summary>
     public Exception? Failure { get; set; }
 
     public Task UseAsync(Theme theme)
     {
         Current = theme;
-        return Failure is null ? Task.CompletedTask : Task.FromException(Failure);
+        return Kept();
     }
+
+    public bool ShowsPuff { get; private set; } = true;
+
+    public Task ShowPuffAsync(bool shows)
+    {
+        ShowsPuff = shows;
+        return Kept();
+    }
+
+    private Task Kept() => Failure is null ? Task.CompletedTask : Task.FromException(Failure);
 }
