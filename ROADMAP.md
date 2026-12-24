@@ -696,8 +696,6 @@ For when you know what a symbol looks like, or what it is called, and not its La
 **Not a chatbot, and not whole equations.** Either needs a large model inside the app, and a small one
 gives wrong code with confidence. How it works is in DESIGN §9 and ARCHITECTURE §6.
 
-**It can reach the app in an earlier release than this one,** since it needs nothing from those between.
-
 *Done when:* with the network off, search "equation system" and fill in the blanks of what it inserts.
 Draw an integral sign and a Greek letter, and each is among the eight shown. Click one, and it is in the
 formula.
