@@ -14,7 +14,8 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// The small window of quick capture, the only one of a process of its own.
+/// The small window of quick capture. The shortcut opens it as the only window of a
+/// process of its own, and the menu beside the diary.
 /// </summary>
 public partial class CaptureWindow : Window
 {
