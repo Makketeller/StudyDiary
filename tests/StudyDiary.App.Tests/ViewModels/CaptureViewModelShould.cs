@@ -17,10 +17,11 @@ public class CaptureViewModelShould
     private static readonly DateTimeOffset Now = new(2026, 10, 9, 0, 30, 0, TimeSpan.FromHours(2));
 
     private readonly FakeCaptures _captures = new();
+    private readonly FakeScreenshots _screenshots = new();
     private int _timesClosed;
 
     private CaptureViewModel ACapture(string unfinished = "") => new(
-        _captures, new FakeFilePicker(), new ManualTimeProvider(Now), unfinished, closed: () => _timesClosed++);
+        _captures, new FakeFilePicker(), _screenshots, new FakeCaptureShortcut(), new ManualTimeProvider(Now), unfinished, closed: () => _timesClosed++);
 
     [Fact]
     public async Task KeepTheThoughtAndCloseTheWindow()
@@ -159,16 +160,126 @@ public class CaptureViewModelShould
     }
 
     [Fact]
-    public void ShowOnlyTheImagesInTheText()
+    public async Task ShowAScreenshotBesideTheWordsAndKeepItAfterThem()
+    {
+        _screenshots.Next = AScreenshot();
+        var capture = ACapture();
+        capture.Body = "The gap closes here";
+
+        await capture.AddScreenshotAsync();
+
+        Assert.Equal("The gap closes here", capture.Body);
+        Assert.True(capture.HasPictures);
+        var reference = Assert.Single(capture.Pictures).Reference;
+        Assert.StartsWith("![Screenshot](", reference);
+
+        await capture.SaveAsync();
+        Assert.Equal($"The gap closes here\n\n{reference}", Assert.Single(_captures.Kept).Body);
+    }
+
+    [Fact]
+    public async Task SaveAPictureWithoutWords()
     {
         var capture = ACapture();
-        var announced = new List<string?>();
-        capture.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
-        Assert.Null(capture.Images);
+        Assert.False(capture.CanSave);
 
-        capture.Body = "Look:\n![Pasted image](a3f2c9d1b07e.png)\nand **this**";
+        // As it is pasted, too: the text box is given nothing to write.
+        Assert.Null(await capture.AddImagesAsync([AScreenshot()]));
+        Assert.True(capture.CanSave);
+        Assert.False(capture.CanClose);
+        var reference = capture.Pictures[0].Reference;
+        await capture.SaveAsync();
 
-        Assert.Equal("![](a3f2c9d1b07e.png)", capture.Images);
-        Assert.Contains(nameof(CaptureViewModel.Images), announced);
+        Assert.Equal(reference, Assert.Single(_captures.Kept).Body);
     }
+
+    [Fact]
+    public async Task LetAPictureBeRemoved()
+    {
+        var capture = ACapture();
+        await capture.AddImagesAsync([AScreenshot()]);
+        await capture.AddImagesAsync([AScreenshot()]);
+        var second = capture.Pictures[1];
+
+        capture.Pictures[0].Remove();
+        Assert.Equal([second], capture.Pictures);
+
+        second.Remove();
+        Assert.False(capture.HasPictures);
+        Assert.False(capture.CanSave);
+    }
+
+    [Fact]
+    public async Task HaveItsPicturesTheNextTimeToo()
+    {
+        var first = ACapture();
+        first.Body = "Half a thou";
+        await first.AddImagesAsync([AScreenshot()]);
+        var reference = first.Pictures[0].Reference;
+        await first.CancelAsync();
+
+        var next = ACapture(_captures.Unfinished);
+
+        Assert.Equal("Half a thou", next.Body);
+        Assert.Equal(reference, Assert.Single(next.Pictures).Reference);
+    }
+
+    [Fact]
+    public async Task AddNothingWhenNoScreenshotWasTakenAfterAll()
+    {
+        var capture = ACapture();
+
+        await capture.AddScreenshotAsync();
+
+        Assert.False(capture.HasPictures);
+        Assert.Null(capture.Problem);
+    }
+
+    [Fact]
+    public async Task SayWhatToDoWhereNoScreenshotCanBeTaken()
+    {
+        _screenshots.Failure = new IOException("There is no portal.");
+        var capture = ACapture();
+
+        await capture.AddScreenshotAsync();
+        Assert.Contains("paste it with Ctrl+V", capture.Problem);
+
+        _screenshots.Failure = null;
+        await capture.AddScreenshotAsync();
+        Assert.Null(capture.Problem);
+    }
+
+    [Fact]
+    public async Task TakeOneScreenshotAtATime()
+    {
+        var user = new TaskCompletionSource();
+        _screenshots.Wait = user.Task;
+        _screenshots.Next = AScreenshot();
+        var capture = ACapture();
+
+        var first = capture.AddScreenshotAsync();
+        await capture.AddScreenshotAsync();
+        user.SetResult();
+        await first;
+
+        Assert.Single(capture.Pictures);
+        Assert.Equal(1, _screenshots.TimesTaken);
+    }
+
+    [Fact]
+    public void ShowItsKeysAndGoBackToTheThought()
+    {
+        var capture = ACapture();
+        capture.Body = "Half a thou";
+
+        capture.ShowShortcut();
+        Assert.True(capture.ShowsShortcut);
+
+        capture.Shortcut.Close();
+        Assert.False(capture.ShowsShortcut);
+        Assert.Equal("Half a thou", capture.Body);
+    }
+
+    private static NewImage AScreenshot() => new(
+        "Screenshot", () => Task.FromResult<Stream>(new MemoryStream([1, 2, 3])));
 }

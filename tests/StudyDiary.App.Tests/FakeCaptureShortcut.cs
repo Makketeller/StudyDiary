@@ -31,7 +31,13 @@ internal sealed class FakeCaptureShortcut : ICaptureShortcut
 
     public Task RemoveAsync() => Answer(Failure is null ? Keys = null : Keys);
 
-    public Task FollowProgramAsync() => Task.CompletedTask;
+    public int TimesFollowed { get; private set; }
+
+    public Task FollowProgramAsync()
+    {
+        TimesFollowed++;
+        return Task.CompletedTask;
+    }
 
     private Task<T> Answer<T>(T answer) =>
         Failure is null ? Task.FromResult(answer) : Task.FromException<T>(Failure);

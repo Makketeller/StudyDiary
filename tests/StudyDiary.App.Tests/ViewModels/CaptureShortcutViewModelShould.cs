@@ -18,13 +18,14 @@ public class CaptureShortcutViewModelShould
     private readonly FakeCaptureShortcut _system = new();
 
     [Fact]
-    public async Task OfferToTurnItOnWhileThereIsNoShortcut()
+    public async Task OfferTheSuggestedKeysWhileThereAreNone()
     {
         var shortcut = await AShortcut();
 
-        Assert.True(shortcut.IsOff);
-        Assert.False(shortcut.IsOn);
+        Assert.True(shortcut.HasNone);
+        Assert.False(shortcut.HasKeys);
         Assert.False(shortcut.IsAsking);
+        Assert.True(shortcut.LacksKeys);
     }
 
     [Fact]
@@ -34,20 +35,30 @@ public class CaptureShortcutViewModelShould
 
         var shortcut = await AShortcut();
 
-        Assert.True(shortcut.IsOn);
-        Assert.False(shortcut.IsOff);
+        Assert.True(shortcut.HasKeys);
+        Assert.False(shortcut.HasNone);
         Assert.Equal(Other, shortcut.Keys);
+        Assert.False(shortcut.LacksKeys);
     }
 
     [Fact]
-    public async Task TurnItOnWithOneClick()
+    public void SayNothingBeforeItIsLookedUp()
+    {
+        var shortcut = new CaptureShortcutViewModel(_system, () => { });
+
+        Assert.False(shortcut.LacksKeys);
+        Assert.False(shortcut.HasKeys);
+    }
+
+    [Fact]
+    public async Task UseTheSuggestedKeysWithOneClick()
     {
         var shortcut = await AShortcut();
 
-        await shortcut.TurnOnAsync();
+        await shortcut.UseSuggestedAsync();
 
         Assert.Equal(Suggested, _system.Keys);
-        Assert.True(shortcut.IsOn);
+        Assert.True(shortcut.HasKeys);
     }
 
     [Fact]
@@ -56,7 +67,7 @@ public class CaptureShortcutViewModelShould
         _system.Taken.Add(Suggested);
         var shortcut = await AShortcut();
 
-        await shortcut.TurnOnAsync();
+        await shortcut.UseSuggestedAsync();
 
         Assert.Null(_system.Keys);
         Assert.True(shortcut.IsAsking);
@@ -75,7 +86,7 @@ public class CaptureShortcutViewModelShould
 
         Assert.Equal(Other, _system.Keys);
         Assert.Equal(Other, shortcut.Keys);
-        Assert.True(shortcut.IsOn);
+        Assert.True(shortcut.HasKeys);
     }
 
     [Fact]
@@ -117,7 +128,7 @@ public class CaptureShortcutViewModelShould
 
         await shortcut.PressAsync(Other);
 
-        Assert.True(shortcut.IsOn);
+        Assert.True(shortcut.HasKeys);
         Assert.Null(shortcut.Message);
     }
 
@@ -141,20 +152,20 @@ public class CaptureShortcutViewModelShould
 
         shortcut.StopAsking();
 
-        Assert.True(shortcut.IsOn);
+        Assert.True(shortcut.HasKeys);
         Assert.Null(shortcut.Message);
     }
 
     [Fact]
-    public async Task TurnItOff()
+    public async Task RemoveTheKeys()
     {
         _system.Keys = Suggested;
         var shortcut = await AShortcut();
 
-        await shortcut.TurnOffAsync();
+        await shortcut.RemoveAsync();
 
         Assert.Null(_system.Keys);
-        Assert.True(shortcut.IsOff);
+        Assert.True(shortcut.HasNone);
     }
 
     [Fact]
@@ -163,21 +174,21 @@ public class CaptureShortcutViewModelShould
         var shortcut = await AShortcut();
         _system.Failure = new IOException("No such schema.");
 
-        await shortcut.TurnOnAsync();
+        await shortcut.UseSuggestedAsync();
 
         Assert.Equal("The shortcut couldn't be set. No such schema.", shortcut.Message);
-        Assert.True(shortcut.IsOff);
+        Assert.True(shortcut.HasNone);
     }
 
     [Fact]
-    public async Task StillOfferToTurnItOnWhenItCouldNotBeLookedUp()
+    public async Task StillOfferKeysWhenItCouldNotBeLookedUp()
     {
         _system.Failure = new IOException("No such schema.");
 
         var shortcut = await AShortcut();
 
         Assert.Equal("The shortcut couldn't be looked up. No such schema.", shortcut.Message);
-        Assert.True(shortcut.IsOff);
+        Assert.True(shortcut.HasNone);
     }
 
     [Fact]
@@ -189,8 +200,9 @@ public class CaptureShortcutViewModelShould
         await shortcut.LoadAsync();
 
         Assert.True(shortcut.IsSetByHand);
-        Assert.False(shortcut.IsOff);
-        Assert.False(shortcut.IsOn);
+        Assert.False(shortcut.HasNone);
+        Assert.False(shortcut.HasKeys);
+        Assert.True(shortcut.LacksKeys);
         Assert.Equal("StudyDiary --capture", shortcut.CommandToSetByHand);
     }
 
@@ -201,10 +213,10 @@ public class CaptureShortcutViewModelShould
         var announced = new List<string?>();
         shortcut.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
 
-        await shortcut.TurnOnAsync();
+        await shortcut.UseSuggestedAsync();
 
-        Assert.Contains(nameof(CaptureShortcutViewModel.IsOff), announced);
-        Assert.Contains(nameof(CaptureShortcutViewModel.IsOn), announced);
+        Assert.Contains(nameof(CaptureShortcutViewModel.HasNone), announced);
+        Assert.Contains(nameof(CaptureShortcutViewModel.HasKeys), announced);
         Assert.Contains(nameof(CaptureShortcutViewModel.Keys), announced);
     }
 

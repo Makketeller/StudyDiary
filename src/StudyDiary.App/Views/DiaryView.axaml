@@ -63,6 +63,18 @@
                                 <TextBlock Text="New entry" />
                             </StackPanel>
                         </Button>
+                        <Button Command="{Binding OpenQuickCapture}"
+                                ToolTip.Tip="A small window for a thought or a screenshot">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconCapture}" />
+                                <StackPanel>
+                                    <TextBlock Text="Quick capture" />
+                                    <!-- How to have it from another program too. -->
+                                    <TextBlock Text="{Binding CaptureKeys, StringFormat='{}{0}, anywhere'}" Classes="muted" FontSize="12" FontWeight="Normal"
+                                               IsVisible="{Binding CaptureKeys, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding AskHowToPractise}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconPractice}" />
@@ -71,12 +83,6 @@
                         </Button>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Spacing="4">
-                        <Button Command="{Binding ToggleCaptureShortcut}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Path Classes="icon" Data="{StaticResource IconKeyboard}" />
-                                <TextBlock Text="Quick capture" />
-                            </StackPanel>
-                        </Button>
                         <Button Command="{Binding ToggleThemePicker}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon solid" Data="{StaticResource IconTheme}" />
@@ -203,7 +209,6 @@
         </Border>
 
         <ContentControl Content="{Binding ThemePicker}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-        <ContentControl Content="{Binding CaptureShortcut}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
 
         <Panel IsVisible="{Binding Writing, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />

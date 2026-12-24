@@ -60,7 +60,7 @@ public abstract class PaperTests
         await Task.Yield();
         return await DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, new FakeCaptureShortcut());
+            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, new FakeQuickCapture());
     }
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>

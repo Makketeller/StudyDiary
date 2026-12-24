@@ -9,8 +9,8 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Turning quick capture on, by a click or by pressing the keys to use
-/// (DESIGN §9).
+/// The keys that open quick capture from any program: which they are, and
+/// changing them by pressing others (DESIGN §9).
 /// </summary>
 public sealed class CaptureShortcutViewModel : ViewModelBase
 {
@@ -29,7 +29,7 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
         _finished = finished;
     }
 
-    /// <summary>The keys in use, or null while quick capture is off.</summary>
+    /// <summary>The keys in use, or null for none.</summary>
     public ShortcutKeys? Keys
     {
         get => _keys;
@@ -55,9 +55,12 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
 
     public bool IsSetByHand => CommandToSetByHand is not null;
 
-    public bool IsOff => _isLoaded && !IsSetByHand && !IsAsking && Keys is null;
+    public bool HasNone => _isLoaded && !IsSetByHand && !IsAsking && Keys is null;
 
-    public bool IsOn => !IsSetByHand && !IsAsking && Keys is not null;
+    public bool HasKeys => !IsSetByHand && !IsAsking && Keys is not null;
+
+    /// <summary>True when nothing is known to open quick capture, for a line that offers it.</summary>
+    public bool LacksKeys => IsSetByHand || (_isLoaded && Keys is null);
 
     /// <summary>True while the next keys pressed become the shortcut.</summary>
     public bool IsAsking
@@ -85,10 +88,10 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
     // Each void method is what a button is bound to: it only awaits
     // (ARCHITECTURE).
 
-    public async void TurnOn() => await TurnOnAsync();
+    public async void UseSuggested() => await UseSuggestedAsync();
 
     /// <summary>With the suggested keys, or by asking for others when they are taken.</summary>
-    public Task TurnOnAsync() => UseAsync(Suggested);
+    public Task UseSuggestedAsync() => UseAsync(Suggested);
 
     public void Ask()
     {
@@ -119,9 +122,9 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
             await UseAsync(keys);
     }
 
-    public async void TurnOff() => await TurnOffAsync();
+    public async void Remove() => await RemoveAsync();
 
-    public Task TurnOffAsync() => TryAsync("The shortcut couldn't be removed.", async () =>
+    public Task RemoveAsync() => TryAsync("The shortcut couldn't be removed.", async () =>
     {
         await _shortcut.RemoveAsync();
         Keys = null;
@@ -167,7 +170,8 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
 
     private void AnnounceWhatShows()
     {
-        OnPropertyChanged(nameof(IsOff));
-        OnPropertyChanged(nameof(IsOn));
+        OnPropertyChanged(nameof(HasNone));
+        OnPropertyChanged(nameof(HasKeys));
+        OnPropertyChanged(nameof(LacksKeys));
     }
 }

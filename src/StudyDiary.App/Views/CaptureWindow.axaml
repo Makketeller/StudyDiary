@@ -5,31 +5,75 @@
         x:Class="StudyDiary.App.Views.CaptureWindow"
         x:DataType="vm:CaptureViewModel"
         Title="Quick capture - StudyDiary"
-        Width="560" Height="250" MinWidth="380" MinHeight="230"
+        Width="560" Height="300" MinWidth="460" MinHeight="280"
         WindowStartupLocation="CenterScreen" Topmost="True">
     <!-- Above other windows, so that a value can be read off the one it is about. -->
-    <DockPanel Margin="20">
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Keeps the words for the next time (Esc)" />
-                <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" ToolTip.Tip="Ctrl+Enter" />
+    <Panel Margin="20,20,20,12">
+        <DockPanel IsVisible="{Binding !ShowsShortcut}">
+            <!-- What opens this window, said where it is wondered about. -->
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" MinHeight="32">
+                <Button DockPanel.Dock="Right" Content="Change" Command="{Binding ShowShortcut}" Classes="quiet"
+                        MinHeight="32" Padding="8,0" FontSize="13" IsVisible="{Binding Shortcut.HasKeys}" />
+                <Button DockPanel.Dock="Right" Content="Choose keys" Command="{Binding ShowShortcut}" Classes="quiet"
+                        MinHeight="32" Padding="8,0" FontSize="13" IsVisible="{Binding Shortcut.LacksKeys}" />
+                <TextBlock Classes="muted" FontSize="13" VerticalAlignment="Center" IsVisible="{Binding Shortcut.HasKeys}"
+                           Text="{Binding Shortcut.Keys, StringFormat='{}{0} opens this from any program'}" />
+                <TextBlock Classes="muted" FontSize="13" VerticalAlignment="Center" IsVisible="{Binding Shortcut.LacksKeys}"
+                           Text="Keys can open this from any program" />
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button DockPanel.Dock="Left" Click="TakeScreenshot" ToolTip.Tip="Mark a part of the screen, and it is added here">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IconScreenshot}" />
+                        <TextBlock Text="Screenshot" />
+                    </StackPanel>
+                </Button>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Keeps the words for the next time (Esc)" />
+                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" ToolTip.Tip="Ctrl+Enter" />
+                </StackPanel>
+                <TextBlock Text="Ctrl+Enter saves" Classes="muted" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+                <SelectableTextBlock Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                     IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                     IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
-            <TextBlock Text="Ctrl+Enter saves" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+            <!-- Whole, however large the screen it is of. -->
+            <ScrollViewer x:Name="PicturesRow" DockPanel.Dock="Bottom" Height="180" Margin="0,14,0,0"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          IsVisible="{Binding HasPictures}">
+                <ItemsControl ItemsSource="{Binding Pictures}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CapturedPicture">
+                            <Panel>
+                                <!-- The line shows where a picture as dark as the window ends. -->
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Top">
+                                    <Viewbox StretchDirection="DownOnly" MaxWidth="480">
+                                        <views:EntryText Text="{Binding Reference}"
+                                                         Attachments="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).Attachments}" />
+                                    </Viewbox>
+                                </Border>
+                                <Button Command="{Binding Remove}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="6" Padding="6" MinHeight="0" ToolTip.Tip="Remove the picture"
+                                        AutomationProperties.Name="Remove the picture"
+                                        Background="{DynamicResource Card}">
+                                    <Path Classes="icon" Data="{StaticResource IconClose}" />
+                                </Button>
+                            </Panel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBox x:Name="ThoughtBox" Text="{Binding Body}" PlaceholderText="Write down a thought. It goes into your diary."
+                     FontFeatures="-calt" FontSize="17" LineHeight="28"
+                     AcceptsReturn="True" TextWrapping="Wrap" />
         </DockPanel>
-        <StackPanel DockPanel.Dock="Bottom">
-            <SelectableTextBlock Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                 IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                 IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        </StackPanel>
-        <!-- Whole, however large the screen it is of. -->
-        <Viewbox x:Name="Pictures" DockPanel.Dock="Bottom" Height="200" Margin="0,14,0,0"
-                 StretchDirection="DownOnly" HorizontalAlignment="Left"
-                 IsVisible="{Binding Images, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Images}" />
-        </Viewbox>
-        <TextBox x:Name="ThoughtBox" Text="{Binding Body}" PlaceholderText="A thought, or a screenshot with Ctrl+V"
-                 FontFeatures="-calt" FontSize="17" LineHeight="28"
-                 AcceptsReturn="True" TextWrapping="Wrap" />
-    </DockPanel>
+        <views:CaptureShortcutView DataContext="{Binding Shortcut}" Margin="0,0,0,8"
+                                   IsVisible="{Binding $parent[Window].((vm:CaptureViewModel)DataContext).ShowsShortcut}" />
+    </Panel>
 </Window>

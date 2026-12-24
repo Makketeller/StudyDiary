@@ -3,54 +3,46 @@
              xmlns:vm="using:StudyDiary.App.ViewModels"
              x:Class="StudyDiary.App.Views.CaptureShortcutView"
              x:DataType="vm:CaptureShortcutViewModel">
-    <!-- The margin is in here, not around the view, which would cut the shadow. -->
-    <Border Classes="popup" Width="420" Padding="16" Margin="16,24,40,150">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <!-- Esc closes one thing at a time: first the asking. -->
+            <Button DockPanel.Dock="Right" Content="Done" Command="{Binding Close}" Classes="accent"
+                    IsVisible="{Binding !IsAsking}" IsCancel="{Binding !IsAsking}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNone}">
+                <Button Content="Use these keys" Command="{Binding UseSuggested}" />
+                <Button Content="Choose other keys" Command="{Binding Ask}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasKeys}">
+                <Button Content="Change keys" Command="{Binding Ask}" />
+                <Button Content="Remove" Command="{Binding Remove}" Classes="quiet" />
+            </StackPanel>
+            <Button Content="Cancel" Command="{Binding StopAsking}" HorizontalAlignment="Left"
+                    IsVisible="{Binding IsAsking}" IsCancel="{Binding IsAsking}" />
+            <Button Content="Copy the command" Click="CopyCommand" HorizontalAlignment="Left"
+                    IsVisible="{Binding IsSetByHand}" />
+        </DockPanel>
         <StackPanel Spacing="12">
-            <DockPanel>
-                <!-- Esc closes one thing at a time: first the asking. -->
-                <Button DockPanel.Dock="Right" Content="Close" Command="{Binding Close}" Classes="quiet"
-                        MinHeight="32" Padding="8,0" IsCancel="{Binding !IsAsking}" />
-                <TextBlock Text="Quick capture" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
-            </DockPanel>
-            <TextBlock TextWrapping="Wrap" Margin="4,0"
-                       Text="Press a shortcut in any program, and a small window opens for a thought or a screenshot. It goes into your diary." />
+            <TextBlock Text="Keys that open quick capture from any program" FontWeight="SemiBold" TextWrapping="Wrap" />
 
-            <StackPanel Spacing="12" IsVisible="{Binding IsOff}">
-                <Border Classes="keys"><TextBlock Text="{Binding Suggested}" /></Border>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Turn on" Command="{Binding TurnOn}" Classes="accent" />
-                    <Button Content="Choose other keys" Command="{Binding Ask}" />
-                </StackPanel>
-            </StackPanel>
-
-            <StackPanel Spacing="12" IsVisible="{Binding IsOn}">
-                <Border Classes="keys"><TextBlock Text="{Binding Keys}" /></Border>
-                <TextBlock Text="It is on. Try it now, or while you read something else." TextWrapping="Wrap" Margin="4,0" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Change keys" Command="{Binding Ask}" />
-                    <Button Content="Turn off" Command="{Binding TurnOff}" />
-                </StackPanel>
-            </StackPanel>
+            <Border Classes="keys" IsVisible="{Binding HasNone}"><TextBlock Text="{Binding Suggested}" /></Border>
+            <Border Classes="keys" IsVisible="{Binding HasKeys}"><TextBlock Text="{Binding Keys}" /></Border>
 
             <StackPanel Spacing="12" IsVisible="{Binding IsAsking}">
                 <Border x:Name="KeysBox" Classes="keys" Focusable="True">
                     <TextBlock Text="Press the keys you want" FontWeight="Normal" />
                 </Border>
                 <!-- Keys that the system or another program has never reach the app. -->
-                <TextBlock Text="If nothing happens, something else already uses those keys." TextWrapping="Wrap"
-                           Classes="muted" Margin="4,0" />
-                <Button Content="Cancel" Command="{Binding StopAsking}" IsCancel="{Binding IsAsking}" />
+                <TextBlock Text="If nothing happens, something else already uses those keys." TextWrapping="Wrap" Classes="muted" />
             </StackPanel>
 
             <StackPanel Spacing="12" IsVisible="{Binding IsSetByHand}">
-                <TextBlock TextWrapping="Wrap" Margin="4,0"
-                           Text="StudyDiary can't set the shortcut on this desktop. Open its keyboard settings, add a shortcut of your own, and give it this command:" />
+                <TextBlock TextWrapping="Wrap"
+                           Text="StudyDiary can't set them on this desktop. Open its keyboard settings, add a shortcut of your own, and give it this command:" />
                 <Border Classes="keys"><SelectableTextBlock Text="{Binding CommandToSetByHand}" TextWrapping="Wrap" FontWeight="Normal" /></Border>
-                <Button Content="Copy the command" Click="CopyCommand" />
             </StackPanel>
 
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="4,0"
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
                        IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
-    </Border>
+    </DockPanel>
 </UserControl>

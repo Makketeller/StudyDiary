@@ -91,23 +91,55 @@ public partial class App : Application
             return;
         }
 
-        var shortcut = TheCaptureShortcut();
-        var keeper = new DiaryKeeper(
+        // Named before it is made: the diary opens quick capture, which hands
+        // its thought to the diary.
+        DiaryKeeper? keeper = null;
+        CaptureWindow? captureWindow = null;
+        var quickCapture = new QuickCapture(TheCaptureShortcut(), settings, OpenCapture);
+        keeper = new DiaryKeeper(
             viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
-            shortcut, profileFolder);
+            quickCapture, profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
-        window.Activated += async (_, _) =>
-        {
-            // After a bug nothing more is written.
-            if (!lastResort.HasFailed)
-                await keeper.TakeInCapturedAsync();
-        };
+        window.Activated += (_, _) => TakeInCaptured();
+        // Its words are kept, as whenever it closes.
+        window.Closed += (_, _) => captureWindow?.Close();
         DispatcherTimer.Run(() => { BackUpOnceADay(keeper); return true; }, DailyBackupCheck);
         // A Debug build would take the shortcut from the diary in daily use.
 #if !DEBUG
-        await FollowProgramAsync(shortcut);
+        await quickCapture.SetUpKeysAsync();
 #endif
+        await keeper.LoadCaptureKeysAsync();
+
+        // An event handler: it only awaits (ARCHITECTURE).
+        async void TakeInCaptured()
+        {
+            // After a bug nothing more is written.
+            if (keeper is null || lastResort.HasFailed)
+                return;
+
+            await keeper.TakeInCapturedAsync();
+            await keeper.LoadCaptureKeysAsync();
+        }
+
+        // From the menu. The window is the same as the shortcut's, and leaves
+        // its thought in the same place.
+        async void OpenCapture()
+        {
+            if (captureWindow is not null)
+            {
+                captureWindow.Activate();
+                return;
+            }
+
+            captureWindow = new CaptureWindow();
+            captureWindow.Closed += (_, _) =>
+            {
+                captureWindow = null;
+                TakeInCaptured();
+            };
+            await ShowCaptureAsync(captureWindow, profileFolder);
+        }
     }
 
     // Each system keeps shortcuts in a way of its own (DESIGN §9).
@@ -129,33 +161,35 @@ public partial class App : Application
             : new CaptureShortcutByHand(program);
     }
 
-    // Nobody asked for this, so nothing is said when it fails: the shortcut is
-    // then as it was, and Quick capture in the menu says what is wrong.
-    private static async Task FollowProgramAsync(ICaptureShortcut shortcut)
-    {
-        try
-        {
-            await shortcut.FollowProgramAsync();
-        }
-        catch (Exception e) when (OutsideFailure.Is(e))
-        {
-        }
-    }
-
     // Quick capture (DESIGN §9). It takes no lock and opens no diary: that may
     // be open in another window, or belong to a version this one can't read.
     private static async Task StartCaptureAsync(
         IClassicDesktopStyleApplicationLifetime desktop, string profileFolder)
     {
-        var captures = new CapturedFolder(profileFolder);
         var window = new CaptureWindow();
         LastResortHandler.Install(window);
-        window.DataContext = new CaptureViewModel(
-            captures, new WindowFilePicker(window), TimeProvider.System,
-            unfinished: await captures.TakeUnfinishedAsync(),
-            closed: window.Close);
         desktop.MainWindow = window;
+        await ShowCaptureAsync(window, profileFolder);
+    }
+
+    private static async Task ShowCaptureAsync(CaptureWindow window, string profileFolder)
+    {
+        var captures = new CapturedFolder(profileFolder);
+        IScreenshots screenshots = OperatingSystem.IsWindows()
+            ? new WindowsScreenshots(window)
+            : new PortalScreenshots(window);
+        var capture = new CaptureViewModel(
+            captures, new WindowFilePicker(window), screenshots, TheCaptureShortcut(),
+            TimeProvider.System, unfinished: await captures.TakeUnfinishedAsync(),
+            closed: window.Close);
+        window.DataContext = capture;
         window.Show();
+        // GNOME gives a new window the keyboard only when asked to, if the
+        // program in front was just typed in.
+        window.Activate();
+
+        // After it shows: the keys are only said below the box.
+        await capture.Shortcut.LoadAsync();
     }
 
     // The timer's entry point: it only awaits (ARCHITECTURE).

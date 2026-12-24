@@ -30,7 +30,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IFilePicker _files;
     private readonly IThemeKeeper _themes;
     private readonly IPaperOpener _opener;
-    private readonly ICaptureShortcut _shortcut;
+    private readonly IQuickCapture _quickCapture;
     private readonly NewEntryViewModel _newEntry;
 
     // The sheets begun on a paper's page, which keep their words too. One for
@@ -55,7 +55,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private SourcingViewModel? _sourcing;
     private YourDataViewModel? _yourData;
     private ThemePickerViewModel? _themePicker;
-    private CaptureShortcutViewModel? _captureShortcut;
+    private string? _captureKeys;
     private string? _notice;
 
     private DiaryViewModel(
@@ -68,7 +68,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
-        ICaptureShortcut shortcut,
+        IQuickCapture quickCapture,
         string? notice,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -83,7 +83,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _files = files;
         _themes = themes;
         _opener = opener;
-        _shortcut = shortcut;
+        _quickCapture = quickCapture;
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
@@ -140,7 +140,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
-        ICaptureShortcut shortcut,
+        IQuickCapture quickCapture,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -152,11 +152,11 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(opener);
-        ArgumentNullException.ThrowIfNull(shortcut);
+        ArgumentNullException.ThrowIfNull(quickCapture);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, themes, opener, shortcut,
+            store, clock, scheduler, ladder, random, keeper, files, themes, opener, quickCapture,
             notice,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
@@ -300,7 +300,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>Back to every entry, with nothing in front of the list.</summary>
     public void ShowWholeDiary()
     {
-        ClosePopups();
+        ThemePicker = null;
         GoTo(Place.Entries);
         Filter.Clear();
     }
@@ -610,7 +610,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void LeaveTheEntriesFor(Place place)
     {
         PutAsideWhatIsOnThePage();
-        ClosePopups();
+        ThemePicker = null;
         GoTo(place);
     }
 
@@ -736,7 +736,7 @@ public sealed class DiaryViewModel : ViewModelBase
         }
 
         PutAsideWhatIsOnThePage();
-        ClosePopups();
+        ThemePicker = null;
         var reader = new ReaderViewModel(
             paper, file, page, _opener, Entries, writing,
             new ReaderActions(
@@ -871,7 +871,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // still open under the list showing the old ones.
     private void PutAsideForASession()
     {
-        ClosePopups();
+        ThemePicker = null;
         PutAsideWhatIsOnThePage();
     }
 
@@ -921,7 +921,7 @@ public sealed class DiaryViewModel : ViewModelBase
             broughtBack: Show,
             finished: () => YourData = null);
 
-        ClosePopups();
+        ThemePicker = null;
 
         // Shown at once, and filled in as the copies are found.
         YourData = yourData;
@@ -964,42 +964,27 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     // The button that opens the picker closes it too.
-    public void ToggleThemePicker()
+    public void ToggleThemePicker() => ThemePicker = ThemePicker is null
+        ? new ThemePickerViewModel(_themes, finished: CloseThemePicker)
+        : null;
+
+    public void CloseThemePicker() => ThemePicker = null;
+
+    // Quick capture (DESIGN §9)
+
+    /// <summary>
+    /// The keys that open quick capture from any program, for the menu to show
+    /// under its name, or null.
+    /// </summary>
+    public string? CaptureKeys
     {
-        var opens = ThemePicker is null;
-        ClosePopups();
-        if (opens)
-            ThemePicker = new ThemePickerViewModel(_themes, finished: ClosePopups);
+        get => _captureKeys;
+        private set => SetField(ref _captureKeys, value);
     }
 
-    // Turning quick capture on
+    public void OpenQuickCapture() => _quickCapture.Open();
 
-    /// <summary>The shortcut of quick capture, or null while closed.</summary>
-    public CaptureShortcutViewModel? CaptureShortcut
-    {
-        get => _captureShortcut;
-        private set => SetField(ref _captureShortcut, value);
-    }
-
-    // Bound to the Quick capture button: it only awaits (ARCHITECTURE).
-    public async void ToggleCaptureShortcut() => await ToggleCaptureShortcutAsync();
-
-    public async Task ToggleCaptureShortcutAsync()
-    {
-        var opens = CaptureShortcut is null;
-        ClosePopups();
-        if (!opens)
-            return;
-
-        var shortcut = new CaptureShortcutViewModel(_shortcut, finished: ClosePopups);
-        CaptureShortcut = shortcut;
-        await shortcut.LoadAsync();
-    }
-
-    // The two open from the same corner, so only one is there at a time.
-    private void ClosePopups()
-    {
-        ThemePicker = null;
-        CaptureShortcut = null;
-    }
+    /// <summary>Looks up the keys, which can be changed outside the diary.</summary>
+    public async Task LoadCaptureKeysAsync() =>
+        CaptureKeys = (await _quickCapture.FindKeysAsync())?.ToString();
 }

@@ -22,7 +22,7 @@ public partial class CaptureWindow : Window
     {
         InitializeComponent();
         ImagePasting.AddTo(ThoughtBox);
-        Pictures.PropertyChanged += (_, change) =>
+        PicturesRow.PropertyChanged += (_, change) =>
         {
             if (change.Property == IsVisibleProperty)
                 MakeRoomForPictures();
@@ -41,8 +41,8 @@ public partial class CaptureWindow : Window
     // Below the text, which keeps the room it had.
     private void MakeRoomForPictures()
     {
-        var room = Pictures.Height + Pictures.Margin.Top;
-        Height = Math.Max(MinHeight, Pictures.IsVisible ? Height + room : Height - room);
+        var room = PicturesRow.Height + PicturesRow.Margin.Top;
+        Height = Math.Max(MinHeight, PicturesRow.IsVisible ? Height + room : Height - room);
     }
 
     // Closing cannot await, so it is turned down until the words are kept. Not
@@ -59,7 +59,8 @@ public partial class CaptureWindow : Window
 
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
-        if (DataContext is not CaptureViewModel capture)
+        // While the keys are being changed, these are for that.
+        if (DataContext is not CaptureViewModel { ShowsShortcut: false } capture)
             return;
 
         switch (e)
@@ -74,5 +75,15 @@ public partial class CaptureWindow : Window
                 e.Handled = true;
                 break;
         }
+    }
+
+    // An event handler: it only awaits (ARCHITECTURE).
+    private async void TakeScreenshot(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not CaptureViewModel capture)
+            return;
+
+        await capture.AddScreenshotAsync();
+        FocusOnce.Shown(ThoughtBox);
     }
 }

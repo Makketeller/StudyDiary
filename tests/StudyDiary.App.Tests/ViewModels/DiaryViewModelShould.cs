@@ -212,29 +212,28 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
-    public async Task OpenAndCloseQuickCapturesShortcutWithTheSameButton()
+    public async Task OpenQuickCaptureFromTheMenu()
     {
-        var diary = await AnEmptyDiary();
+        var quickCapture = new FakeQuickCapture();
+        var diary = await AnEmptyDiary(quickCapture: quickCapture);
 
-        await diary.ToggleCaptureShortcutAsync();
-        Assert.True(diary.CaptureShortcut?.IsOff);
+        diary.OpenQuickCapture();
 
-        await diary.ToggleCaptureShortcutAsync();
-        Assert.Null(diary.CaptureShortcut);
+        Assert.Equal(1, quickCapture.TimesOpened);
     }
 
     [Fact]
-    public async Task ShowOnePopupAtATime()
+    public async Task ShowTheKeysOfQuickCaptureAsTheyAreNow()
     {
-        var diary = await AnEmptyDiary();
+        var quickCapture = new FakeQuickCapture { Keys = ShortcutKeys.Suggested };
+        var diary = await AnEmptyDiary(quickCapture: quickCapture);
 
-        diary.ToggleThemePicker();
-        await diary.ToggleCaptureShortcutAsync();
-        Assert.Null(diary.ThemePicker);
+        await diary.LoadCaptureKeysAsync();
+        Assert.Equal("Ctrl + Alt + N", diary.CaptureKeys);
 
-        diary.ToggleThemePicker();
-        Assert.Null(diary.CaptureShortcut);
-        Assert.NotNull(diary.ThemePicker);
+        quickCapture.Keys = null;
+        await diary.LoadCaptureKeysAsync();
+        Assert.Null(diary.CaptureKeys);
     }
 
     [Fact]
@@ -530,10 +529,13 @@ public class DiaryWindowViewModelShould
         diary.Rows.Select(row => row.DayHeading);
 
     private static Task<DiaryViewModel> ADiary(
-        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null) =>
+        InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null,
+        FakeQuickCapture? quickCapture = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeCaptureShortcut());
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(),
+            quickCapture ?? new FakeQuickCapture());
 
-    private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
+    private static Task<DiaryViewModel> AnEmptyDiary(FakeQuickCapture? quickCapture = null) =>
+        ADiary(new InMemoryEntryStore([]), quickCapture: quickCapture);
 }
