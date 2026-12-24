@@ -31,8 +31,6 @@ public abstract class PaperTests
     // xunit keeps what is set here for the test.
     protected PaperTests() => SynchronizationContext.SetSynchronizationContext(new OneAtATime());
 
-    private protected ManualTimeProvider Clock { get; } = new(Now);
-
     private protected FakeFilePicker Files { get; } = new();
 
     private protected FakePaperOpener Opener { get; } = new();
@@ -63,7 +61,7 @@ public abstract class PaperTests
         // From here on the test itself takes turns with what it started.
         await Task.Yield();
         return await DiaryViewModel.LoadAsync(
-            store, Clock, new LeitnerScheduler(), LeitnerLadder.Default,
+            store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, ShownDays);
     }
 
