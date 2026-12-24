@@ -13,8 +13,8 @@ namespace StudyDiary.App;
 class Program
 {
     /// <summary>
-    /// Opens the small window of quick capture in place of the diary. Users
-    /// put it in their system's keyboard settings, so it never changes.
+    /// Opens the small window of quick capture in place of the diary. It stands
+    /// in people's keyboard settings, so it never changes.
     /// </summary>
     internal const string CaptureArgument = "--capture";
 

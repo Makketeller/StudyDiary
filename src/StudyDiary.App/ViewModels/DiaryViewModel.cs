@@ -30,6 +30,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IFilePicker _files;
     private readonly IThemeKeeper _themes;
     private readonly IPaperOpener _opener;
+    private readonly ICaptureShortcut _shortcut;
     private readonly NewEntryViewModel _newEntry;
 
     // The sheets begun on a paper's page, which keep their words too. One for
@@ -54,6 +55,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private SourcingViewModel? _sourcing;
     private YourDataViewModel? _yourData;
     private ThemePickerViewModel? _themePicker;
+    private CaptureShortcutViewModel? _captureShortcut;
     private string? _notice;
 
     private DiaryViewModel(
@@ -66,6 +68,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
+        ICaptureShortcut shortcut,
         string? notice,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -80,6 +83,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _files = files;
         _themes = themes;
         _opener = opener;
+        _shortcut = shortcut;
         _notice = notice;
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
@@ -137,6 +141,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IFilePicker files,
         IThemeKeeper themes,
         IPaperOpener opener,
+        ICaptureShortcut shortcut,
         string? notice = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -148,10 +153,12 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(opener);
+        ArgumentNullException.ThrowIfNull(shortcut);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
-            store, clock, scheduler, ladder, random, keeper, files, themes, opener, notice,
+            store, clock, scheduler, ladder, random, keeper, files, themes, opener, shortcut,
+            notice,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -294,7 +301,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// <summary>Back to every entry, with nothing in front of the list.</summary>
     public void ShowWholeDiary()
     {
-        ThemePicker = null;
+        ClosePopups();
         GoTo(Place.Entries);
         Filter.Clear();
     }
@@ -602,7 +609,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void LeaveTheEntriesFor(Place place)
     {
         PutAsideWhatIsOnThePage();
-        ThemePicker = null;
+        ClosePopups();
         GoTo(place);
     }
 
@@ -728,7 +735,7 @@ public sealed class DiaryViewModel : ViewModelBase
         }
 
         PutAsideWhatIsOnThePage();
-        ThemePicker = null;
+        ClosePopups();
         var reader = new ReaderViewModel(
             paper, file, page, _opener, Entries, writing,
             new ReaderActions(
@@ -863,7 +870,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // still open under the list showing the old ones.
     private void PutAsideForASession()
     {
-        ThemePicker = null;
+        ClosePopups();
         PutAsideWhatIsOnThePage();
     }
 
@@ -913,7 +920,7 @@ public sealed class DiaryViewModel : ViewModelBase
             broughtBack: Show,
             finished: () => YourData = null);
 
-        ThemePicker = null;
+        ClosePopups();
 
         // Shown at once, and filled in as the copies are found.
         YourData = yourData;
@@ -956,9 +963,42 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     // The button that opens the picker closes it too.
-    public void ToggleThemePicker() => ThemePicker = ThemePicker is null
-        ? new ThemePickerViewModel(_themes, finished: CloseThemePicker)
-        : null;
+    public void ToggleThemePicker()
+    {
+        var opens = ThemePicker is null;
+        ClosePopups();
+        if (opens)
+            ThemePicker = new ThemePickerViewModel(_themes, finished: ClosePopups);
+    }
 
-    public void CloseThemePicker() => ThemePicker = null;
+    // Turning quick capture on
+
+    /// <summary>The shortcut of quick capture, or null while closed.</summary>
+    public CaptureShortcutViewModel? CaptureShortcut
+    {
+        get => _captureShortcut;
+        private set => SetField(ref _captureShortcut, value);
+    }
+
+    // Bound to the Quick capture button: it only awaits (ARCHITECTURE).
+    public async void ToggleCaptureShortcut() => await ToggleCaptureShortcutAsync();
+
+    public async Task ToggleCaptureShortcutAsync()
+    {
+        var opens = CaptureShortcut is null;
+        ClosePopups();
+        if (!opens)
+            return;
+
+        var shortcut = new CaptureShortcutViewModel(_shortcut, finished: ClosePopups);
+        CaptureShortcut = shortcut;
+        await shortcut.LoadAsync();
+    }
+
+    // The two open from the same corner, so only one is there at a time.
+    private void ClosePopups()
+    {
+        ThemePicker = null;
+        CaptureShortcut = null;
+    }
 }

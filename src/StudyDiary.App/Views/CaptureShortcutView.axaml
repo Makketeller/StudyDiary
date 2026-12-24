@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.CaptureShortcutView"
+             x:DataType="vm:CaptureShortcutViewModel">
+    <!-- The margin is in here, not around the view, which would cut the shadow. -->
+    <Border Classes="popup" Width="420" Padding="16" Margin="16,24,40,150">
+        <StackPanel Spacing="12">
+            <DockPanel>
+                <!-- Esc closes one thing at a time: first the asking. -->
+                <Button DockPanel.Dock="Right" Content="Close" Command="{Binding Close}" Classes="quiet"
+                        MinHeight="32" Padding="8,0" IsCancel="{Binding !IsAsking}" />
+                <TextBlock Text="Quick capture" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+            </DockPanel>
+            <TextBlock TextWrapping="Wrap" Margin="4,0"
+                       Text="Press a shortcut in any program, and a small window opens for a thought or a screenshot. It goes into your diary." />
+
+            <StackPanel Spacing="12" IsVisible="{Binding IsOff}">
+                <Border Classes="keys"><TextBlock Text="{Binding Suggested}" /></Border>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Turn on" Command="{Binding TurnOn}" Classes="accent" />
+                    <Button Content="Choose other keys" Command="{Binding Ask}" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="12" IsVisible="{Binding IsOn}">
+                <Border Classes="keys"><TextBlock Text="{Binding Keys}" /></Border>
+                <TextBlock Text="It is on. Try it now, or while you read something else." TextWrapping="Wrap" Margin="4,0" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Change keys" Command="{Binding Ask}" />
+                    <Button Content="Turn off" Command="{Binding TurnOff}" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="12" IsVisible="{Binding IsAsking}">
+                <Border x:Name="KeysBox" Classes="keys" Focusable="True">
+                    <TextBlock Text="Press the keys you want" FontWeight="Normal" />
+                </Border>
+                <Button Content="Cancel" Command="{Binding StopAsking}" IsCancel="{Binding IsAsking}" />
+            </StackPanel>
+
+            <StackPanel Spacing="12" IsVisible="{Binding IsSetByHand}">
+                <TextBlock TextWrapping="Wrap" Margin="4,0"
+                           Text="StudyDiary can't set the shortcut on this desktop. Open its keyboard settings, add a shortcut of your own, and give it this command:" />
+                <Border Classes="keys"><SelectableTextBlock Text="{Binding CommandToSetByHand}" TextWrapping="Wrap" FontWeight="Normal" /></Border>
+                <Button Content="Copy the command" Click="CopyCommand" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="4,0"
+                       IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -212,6 +212,32 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
+    public async Task OpenAndCloseQuickCapturesShortcutWithTheSameButton()
+    {
+        var diary = await AnEmptyDiary();
+
+        await diary.ToggleCaptureShortcutAsync();
+        Assert.True(diary.CaptureShortcut?.IsOff);
+
+        await diary.ToggleCaptureShortcutAsync();
+        Assert.Null(diary.CaptureShortcut);
+    }
+
+    [Fact]
+    public async Task ShowOnePopupAtATime()
+    {
+        var diary = await AnEmptyDiary();
+
+        diary.ToggleThemePicker();
+        await diary.ToggleCaptureShortcutAsync();
+        Assert.Null(diary.ThemePicker);
+
+        diary.ToggleThemePicker();
+        Assert.Null(diary.CaptureShortcut);
+        Assert.NotNull(diary.ThemePicker);
+    }
+
+    [Fact]
     public async Task CloseTheThemePickerWhenAReviewStarts()
     {
         var diary = await AnEmptyDiary();
@@ -507,7 +533,7 @@ public class DiaryWindowViewModelShould
         InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener());
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeCaptureShortcut());
 
     private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
 }

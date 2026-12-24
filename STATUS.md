@@ -87,17 +87,25 @@ Inside papers formulas are scattered signs.
 **A captured thought shows in an open diary once its window is used,** not while it only stands beside
 another one.
 
+**Quick capture's shortcut is set by hand on Linux desktops not built on GNOME,** such as KDE. The menu gives
+the command.
+
+**Turning quick capture on for a second diary moves the shortcut there.** There is one for all the copies of
+the app that a user has.
+
 ## Decided this session
 
 **0.17.0** (2026-12-23, built on 0.15.0 and released after 0.16.0) adds quick capture. The rules are in
 DESIGN §9, and how it is built is in ARCHITECTURE §5 and §6:
 
-- **The system's keyboard settings start the app with `--capture`.** The app listens for no keys.
+- **The menu turns it on,** since nobody should have to be technical to use the app. The app writes the shortcut
+  into the system, which starts it with `--capture`. The app listens for no keys.
 - **A thought is a file in `captured/`** until the diary makes an entry of it, so the window never needs the lock.
 - **No inbox and no mark:** what is saved is an ordinary entry without a title.
 - **`schemaVersion` is 17,** 16 being for the release before it.
-- **Tried under GNOME's window manager,** version 46, where the window gets the keyboard at once. On Windows
-  only the tests have run.
+- **Tried in a whole GNOME desktop,** version 46: turned on in the menu, pressed in another program, where the
+  window gets the keyboard at once, and back in that program after saving. On Windows only the tests have
+  run, and they don't press the keys.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:

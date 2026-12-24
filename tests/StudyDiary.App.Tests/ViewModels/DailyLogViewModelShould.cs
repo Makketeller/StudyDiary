@@ -38,7 +38,7 @@ public class DailyLogViewModelShould
     private Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeCaptureShortcut());
 
     private async Task<DiaryViewModel> ADiaryOnItsLog(params DayLog[] posts) =>
         await ADiaryOnItsLog(new InMemoryEntryStore([], posts));

@@ -91,9 +91,10 @@ public partial class App : Application
             return;
         }
 
+        var shortcut = TheCaptureShortcut();
         var keeper = new DiaryKeeper(
             viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
-            profileFolder);
+            shortcut, profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
         window.Activated += async (_, _) =>
@@ -103,6 +104,42 @@ public partial class App : Application
                 await keeper.TakeInCapturedAsync();
         };
         DispatcherTimer.Run(() => { BackUpOnceADay(keeper); return true; }, DailyBackupCheck);
+        // A Debug build would take the shortcut from the diary in daily use.
+#if !DEBUG
+        await FollowProgramAsync(shortcut);
+#endif
+    }
+
+    // Each system keeps shortcuts in a way of its own (DESIGN §9).
+    private static ICaptureShortcut TheCaptureShortcut()
+    {
+        var program = Environment.ProcessPath
+            ?? throw new InvalidOperationException("The program doesn't know its own path.");
+
+        if (OperatingSystem.IsWindows())
+            return new WindowsCaptureShortcut(
+                Environment.GetFolderPath(Environment.SpecialFolder.Programs), program);
+
+        // .NET passes over a relative path in it, as the standard asks.
+        var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        return GnomeCaptureShortcut.IsFor(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"))
+            ? new GnomeCaptureShortcut(
+                GnomeCaptureShortcut.RunGsettingsAsync, program,
+                Path.IsPathRooted(dataHome) ? dataHome : null)
+            : new CaptureShortcutByHand(program);
+    }
+
+    // Nobody asked for this, so nothing is said when it fails: the shortcut is
+    // then as it was, and Quick capture in the menu says what is wrong.
+    private static async Task FollowProgramAsync(ICaptureShortcut shortcut)
+    {
+        try
+        {
+            await shortcut.FollowProgramAsync();
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+        }
     }
 
     // Quick capture (DESIGN §9). It takes no lock and opens no diary: that may

@@ -1176,6 +1176,22 @@ no `DiaryKeeper` exists in that process. In the main one, `DiaryKeeper` takes in
 the diary opens, whenever the window becomes the active one, and before the last backup. It does not
 watch the folder: looking then is enough, and a watcher reports on another thread and can miss a file.
 
+**The system keeps the shortcut, and `ICaptureShortcut` is how the app sets it.** `App` picks one of three:
+
+- `GnomeCaptureShortcut` writes one of GNOME's custom shortcuts through `gsettings`, which comes with GNOME.
+  The alternative was a D-Bus call to the desktop's portal, which needs the app to be running. When the
+  app runs with an `XDG_DATA_HOME` of its own, the command carries it, so a thought reaches the diary
+  the shortcut was set in.
+- `WindowsCaptureShortcut` writes a link with a shortcut key into the Start menu, where Windows looks for
+  them. Links are made through COM, and three functions of `user32` tell whether keys are free. Ctrl +
+  Alt is AltGr to Windows, so keys that type a sign with it on the user's keyboard count as taken.
+- `CaptureShortcutByHand` only knows the command, for every other desktop. KDE has no program for it like
+  `gsettings`, and shortcuts written into its files are reported as ignored (KDE bugs 488997, 511924).
+
+Nothing about the shortcut is in `settings.json`: it can be changed in the system too, so the system is
+asked each time. A release build points it at itself when it opens, since a new version is often a new
+file somewhere else. A Debug build does not, or it would take it from the diary in daily use.
+
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A
 second copy of the app never saves it: the first one's settings are not its to change.

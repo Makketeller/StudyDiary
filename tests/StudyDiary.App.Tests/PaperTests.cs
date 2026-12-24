@@ -54,7 +54,7 @@ public abstract class PaperTests
     private protected Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener);
+            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, new FakeCaptureShortcut());
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>
         new(label, () => Task.FromResult<Stream>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content))));

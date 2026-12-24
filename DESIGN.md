@@ -1063,9 +1063,16 @@ Most notes are lost between having the thought and getting to where it is writte
 opens a small window over whatever is on screen, with one box in it, for a thought or a pasted
 screenshot. Ctrl+Enter saves it and the window is gone.
 
-- **The shortcut is the system's own.** Its keyboard settings start the app with `--capture`. An app that
-  listens for keys itself has to run all the time, and on Linux under Wayland it may not listen at
-  all. This works whether the diary is open or not, and nothing runs in between.
+- **Turning it on is one click.** *Quick capture* in the menu suggests Ctrl + Alt + N, and *Change keys*
+  takes the next keys pressed. Nobody has to know what a command is to use the app. It is off until
+  then: an app doesn't take keys from every other program without being asked.
+- **The shortcut is the system's own,** which starts the app with `--capture`. An app that listens for keys
+  itself has to run all the time, and on Linux under Wayland it may not listen at all. This works
+  whether the diary is open or not, and nothing runs in between.
+- **Keys that something else has are not taken,** nor any with fewer than two of Ctrl, Alt and Shift held
+  down, which programs need for themselves.
+- **A desktop the app can't set it on** gets the command to copy into its keyboard settings. That is every
+  Linux desktop but GNOME and those built on it.
 - **It asks for nothing but the thought.** No question, tags or source: those are given later, with
   *Edit*, and nothing marks an entry as lacking them (§5).
 - **What is saved is an ordinary entry,** of the day it was written, in box 1. There is no inbox to

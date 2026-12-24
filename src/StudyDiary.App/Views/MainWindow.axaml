@@ -39,6 +39,7 @@
         <!-- Used on the page and in review. -->
         <DataTemplate DataType="vm:TaggingViewModel"><views:TaggingView /></DataTemplate>
         <DataTemplate DataType="vm:ThemePickerViewModel"><views:ThemePickerView /></DataTemplate>
+        <DataTemplate DataType="vm:CaptureShortcutViewModel"><views:CaptureShortcutView /></DataTemplate>
 
         <DataTemplate DataType="vm:OpeningViewModel">
             <StackPanel Classes="column">
