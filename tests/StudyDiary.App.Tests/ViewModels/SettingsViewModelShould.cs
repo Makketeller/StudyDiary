@@ -12,7 +12,7 @@ using StudyDiary.Domain.Scheduling;
 
 namespace StudyDiary.App.Tests.ViewModels;
 
-public class ThemePickerViewModelShould
+public class SettingsViewModelShould
 {
     private readonly FakeThemeKeeper _themes = new();
 
@@ -21,65 +21,89 @@ public class ThemePickerViewModelShould
     {
         await _themes.UseAsync(Theme.Named("Dune"));
 
-        Assert.Equal("Dune", (await APicker()).Selected.Name);
+        Assert.Equal("Dune", (await TheSettings()).Selected.Name);
     }
 
     [Fact]
     public async Task UseAPickedThemeAtOnceAndStayOpen()
     {
         var diary = await ADiary();
-        diary.ToggleThemePicker();
+        diary.ToggleSettings();
         var announced = new List<string?>();
-        diary.ThemePicker!.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+        diary.Settings!.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
 
-        await diary.ThemePicker.PickAsync(Theme.Named("Peach"));
+        await diary.Settings.PickAsync(Theme.Named("Peach"));
 
         Assert.Equal("Peach", _themes.Current.Name);
-        Assert.NotNull(diary.ThemePicker);
-        Assert.Contains(nameof(ThemePickerViewModel.Selected), announced);
+        Assert.NotNull(diary.Settings);
+        Assert.Contains(nameof(SettingsViewModel.Selected), announced);
     }
 
     [Fact]
     public async Task SayWhenTheThemeCouldNotBeRemembered()
     {
-        var picker = await APicker();
+        var settings = await TheSettings();
         _themes.Failure = new IOException("The disk is full.");
 
-        await picker.PickAsync(Theme.Named("Peach"));
+        await settings.PickAsync(Theme.Named("Peach"));
 
-        Assert.Equal("The theme couldn't be remembered. The disk is full.", picker.Problem);
-        Assert.Equal("Peach", picker.Selected.Name);
+        Assert.Equal("The theme couldn't be remembered. The disk is full.", settings.Problem);
+        Assert.Equal("Peach", settings.Selected.Name);
     }
 
     [Fact]
     public async Task DropTheProblemOnceAThemeIsRemembered()
     {
-        var picker = await APicker();
+        var settings = await TheSettings();
         _themes.Failure = new IOException("The disk is full.");
-        await picker.PickAsync(Theme.Named("Peach"));
+        await settings.PickAsync(Theme.Named("Peach"));
         _themes.Failure = null;
 
-        await picker.PickAsync(Theme.Named("Dune"));
+        await settings.PickAsync(Theme.Named("Dune"));
 
-        Assert.Null(picker.Problem);
+        Assert.Null(settings.Problem);
+    }
+
+    [Fact]
+    public async Task ShowPuffUntilTurnedOff()
+    {
+        var settings = await TheSettings();
+        Assert.True(settings.ShowsPuff);
+
+        await settings.ShowPuffAsync(false);
+
+        Assert.False(settings.ShowsPuff);
+        Assert.False(_themes.ShowsPuff);
+    }
+
+    [Fact]
+    public async Task SayWhenHidingPuffCouldNotBeRemembered()
+    {
+        var settings = await TheSettings();
+        _themes.Failure = new IOException("The disk is full.");
+
+        await settings.ShowPuffAsync(false);
+
+        Assert.Equal("Your choice couldn't be remembered. The disk is full.", settings.Problem);
+        Assert.False(settings.ShowsPuff);
     }
 
     [Fact]
     public async Task GoAwayWhenClosed()
     {
         var diary = await ADiary();
-        diary.ToggleThemePicker();
+        diary.ToggleSettings();
 
-        diary.ThemePicker!.Close();
+        diary.Settings!.Close();
 
-        Assert.Null(diary.ThemePicker);
+        Assert.Null(diary.Settings);
     }
 
-    private async Task<ThemePickerViewModel> APicker()
+    private async Task<SettingsViewModel> TheSettings()
     {
         var diary = await ADiary();
-        diary.ToggleThemePicker();
-        return diary.ThemePicker!;
+        diary.ToggleSettings();
+        return diary.Settings!;
     }
 
     // Made the way the app makes one: by the diary.

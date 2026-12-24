@@ -38,8 +38,9 @@ public class AppSettingsShould : IDisposable
 
     // Someone looking for old backups points at the folder they are in.
     [Theory]
+    [InlineData("Fledge backups")]
+    [InlineData("Fledge backups", "default-3f2a9c1e")]
     [InlineData("StudyDiary backups")]
-    [InlineData("StudyDiary backups", "default-3f2a9c1e")]
     public async Task TakeAFolderTheAppMadeForTheOneItIsIn(params string[] inside)
     {
         var chosen = Path.Combine([_profile.Chosen, .. inside]);
@@ -113,6 +114,18 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task ShowPuffUntilTurnedOffAndRememberIt()
+    {
+        Assert.True((await LoadAsync()).ShowsPuff);
+
+        await (await LoadAsync()).SetShowsPuffAsync(false);
+        Assert.False((await LoadAsync()).ShowsPuff);
+
+        await (await LoadAsync()).SetShowsPuffAsync(true);
+        Assert.True((await LoadAsync()).ShowsPuff);
+    }
+
+    [Fact]
     public async Task RememberThatQuickCaptureWasGivenKeys()
     {
         var settings = await LoadAsync();
@@ -121,6 +134,17 @@ public class AppSettingsShould : IDisposable
         await settings.RememberCaptureKeysWereSetAsync();
 
         Assert.True((await LoadAsync()).HasSetCaptureKeys);
+    }
+
+    [Fact]
+    public async Task RememberThatTheAppMenuWasOffered()
+    {
+        var settings = await LoadAsync();
+        Assert.False(settings.HasAnsweredAppMenuOffer);
+
+        await settings.RememberAppMenuOfferWasAnsweredAsync();
+
+        Assert.True((await LoadAsync()).HasAnsweredAppMenuOffer);
     }
 
     [Fact]

@@ -757,13 +757,16 @@ made.
 - **On any Linux desktop,** since they share one standard for menu entries. The separate `.desktop` download
   and its instructions in the README go.
 
-**Open before building this:** the very first start. A downloaded file has to be made runnable before the
-app can do anything for itself, and GNOME's file manager does not start a program on a click (ARCHITECTURE).
-Look for a download that opens without a terminal, and weigh it against needing admin rights and one more
-thing to maintain. Also whether Windows should offer the same for its Start menu.
+**The light themes come first** in the list, and Sage is the standard one instead of Forest. A theme that was
+picked stays.
 
-**Settled on drawings:** the bird is Puff, made up rather than a real kind. The logo so far is Puff as a
-notebook.
+**Settled while building:**
+
+- The bird is Puff, made up rather than a real kind. The logo is Puff as a notebook.
+- The Linux download is an archive, because it keeps the permission to run: a double click unpacks it and
+  another starts the app, with no terminal and no admin rights.
+- Windows gets the same offer for its Start menu.
+- The button for the themes is now *Settings*, with the switches for the bird and the menu.
 
 **After the releases before it,** because it changes the menu that all of them share, **and before the
 tutorial,** which introduces the app by its name.

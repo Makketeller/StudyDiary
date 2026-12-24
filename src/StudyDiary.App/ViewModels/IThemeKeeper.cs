@@ -9,7 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// The theme the whole app is drawn in. An interface, so view models stay
+/// What the whole app looks like: its theme, and whether Puff is in it. An interface, so view models stay
 /// free of Avalonia and of the settings file (ARCHITECTURE).
 /// </summary>
 public interface IThemeKeeper
@@ -21,4 +21,10 @@ public interface IThemeKeeper
     /// remember leaves the app in it.
     /// </summary>
     Task UseAsync(Theme theme);
+
+    /// <summary>Whether Puff, the bird, is on the pages (DESIGN §10).</summary>
+    bool ShowsPuff { get; }
+
+    /// <summary>Shows or hides Puff at once, then remembers it.</summary>
+    Task ShowPuffAsync(bool shows);
 }

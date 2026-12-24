@@ -22,6 +22,9 @@ internal sealed class SettingsDto
 
     public string? Theme { get; set; }
 
+    /// <summary>Whether Puff, the bird, shows. It does until it is turned off.</summary>
+    public bool? ShowsPuff { get; set; }
+
     public WindowPlacementDto? Window { get; set; }
 
     /// <summary>Where each paper was left, by its id.</summary>
@@ -35,6 +38,9 @@ internal sealed class SettingsDto
 
     /// <summary>True once the app has given quick capture its keys.</summary>
     public bool? HasSetCaptureKeys { get; set; }
+
+    /// <summary>True once the user said yes or no to the app menu.</summary>
+    public bool? HasAnsweredAppMenuOffer { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }

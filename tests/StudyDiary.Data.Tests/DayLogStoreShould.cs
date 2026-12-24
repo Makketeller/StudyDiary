@@ -188,7 +188,7 @@ public class DayLogStoreShould : IDisposable
 
         var folder = await store.ExportLogAsync(_profile.Chosen);
 
-        Assert.StartsWith("StudyDiary daily log ", Path.GetFileName(folder));
+        Assert.StartsWith("Fledge daily log ", Path.GetFileName(folder));
         Assert.Equal(
             ["2026-12-22.md", "2026-12-24.md"],
             Directory.GetFiles(folder).Select(path => Path.GetFileName(path)).Order());

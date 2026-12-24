@@ -68,10 +68,18 @@ public class ThemeShould
     [InlineData(null)]
     [InlineData("")]
     [InlineData("A theme from a later version")]
-    public void BeForestWhenNoneIsKnownByTheName(string? name)
+    public void BeSageWhenNoneIsKnownByTheName(string? name)
     {
-        Assert.Equal("Forest", Theme.Named(name).Name);
+        Assert.Equal("Sage", Theme.Named(name).Name);
         Assert.Contains(Theme.Default, Theme.All);
+    }
+
+    [Fact]
+    public void ComeWithTheLightOnesFirst()
+    {
+        var isDark = Theme.All.Select(theme => theme.IsDark).ToList();
+
+        Assert.Equal(isDark.Order(), isDark);
     }
 
     private static double Contrast(string one, string other)

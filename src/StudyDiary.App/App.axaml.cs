@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 using StudyDiary.App.Views;
@@ -96,9 +97,11 @@ public partial class App : Application
         DiaryKeeper? keeper = null;
         CaptureWindow? captureWindow = null;
         var quickCapture = new QuickCapture(TheCaptureShortcut(), settings, OpenCapture);
+        var appMenu = TheAppMenu(settings);
+        appMenu?.FollowProgram();
         keeper = new DiaryKeeper(
             viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
-            quickCapture, profileFolder);
+            quickCapture, appMenu, profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
         window.Activated += (_, _) => TakeInCaptured();
@@ -142,23 +145,43 @@ public partial class App : Application
         }
     }
 
+    // Null for a Debug build, which would take the place of the app in daily
+    // use, and for a system whose menu is not known.
+    private static AppMenu? TheAppMenu(AppSettings settings)
+    {
+#if DEBUG
+        return null;
+#else
+        IAppMenuEntry? entry =
+            OperatingSystem.IsWindows() ? new WindowsAppMenuEntry(StartMenu, ThisProgram)
+            : OperatingSystem.IsLinux() ? new LinuxAppMenuEntry(
+                ThisProgram, () => AssetLoader.Open(new Uri("avares://Fledge/fledge.png")),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"),
+                DataHome)
+            : null;
+        return entry is null ? null : new AppMenu(entry, settings);
+#endif
+    }
+
+    private static string ThisProgram => Environment.ProcessPath
+        ?? throw new InvalidOperationException("The program doesn't know its own path.");
+
+    private static string StartMenu => Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+
+    // XDG_DATA_HOME, or null. .NET passes over a relative path in it, as the
+    // standard asks.
+    private static string? DataHome =>
+        Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { } path && Path.IsPathRooted(path) ? path : null;
+
     // Each system keeps shortcuts in a way of its own (DESIGN §9).
     private static ICaptureShortcut TheCaptureShortcut()
     {
-        var program = Environment.ProcessPath
-            ?? throw new InvalidOperationException("The program doesn't know its own path.");
-
         if (OperatingSystem.IsWindows())
-            return new WindowsCaptureShortcut(
-                Environment.GetFolderPath(Environment.SpecialFolder.Programs), program);
+            return new WindowsCaptureShortcut(StartMenu, ThisProgram);
 
-        // .NET passes over a relative path in it, as the standard asks.
-        var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         return GnomeCaptureShortcut.IsFor(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"))
-            ? new GnomeCaptureShortcut(
-                GnomeCaptureShortcut.RunGsettingsAsync, program,
-                Path.IsPathRooted(dataHome) ? dataHome : null)
-            : new CaptureShortcutByHand(program);
+            ? new GnomeCaptureShortcut(GnomeCaptureShortcut.RunGsettingsAsync, ThisProgram, DataHome)
+            : new CaptureShortcutByHand(ThisProgram);
     }
 
     // Quick capture (DESIGN §9). It takes no lock and opens no diary: that may

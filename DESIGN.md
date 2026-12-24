@@ -1,6 +1,6 @@
 # Study Diary — Design
 
-> Working name: TBD. Open-source, local-first study diary with spaced-repetition review.
+> **Fledge.** Open-source, local-first study diary with spaced-repetition review.
 > Code name **StudyDiary**. Repo: https://github.com/Makketeller/StudyDiary
 >
 > **What this file is:** product decisions and the reasoning behind them, so a future reader
@@ -581,8 +581,9 @@ service's doing and the user's choice.
   the newest backup rather than remembering whether it made one, so a crash, a stick that was
   not plugged in and a deleted backup are all made good the same way. A diary with no entries and
   no daily log is not backed up, since there is nothing to lose.
-- **The app writes only inside a folder it makes itself,** `StudyDiary backups`, in the folder the
-  user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. A new diary on a new computer therefore never
+- **The app writes only inside a folder it makes itself,** `Fledge backups`, in the folder the
+  user chose (choosing that folder itself means the one it is in), with one folder per diary inside it. One
+  from before the app was called Fledge keeps its name and stays in use. A new diary on a new computer therefore never
   crowds out the backups of the old one.
 - **The newest ten are kept, and the first of each of the last twelve months that has one.** Older
   ones are deleted. This is the second exception to nothing being deleted automatically (below).
@@ -686,7 +687,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them, where each paper was left, because turning a page is no change to a diary (§9), and which old days
+them, whether the bird shows (§10), where each paper was left, because turning a page is no change to a diary (§9), and which old days
 "Look back" has shown (§5). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
@@ -887,7 +888,7 @@ the app keeps its own copies and offers one back.
 - **When a profile will not load, the app offers the newest copy that does,** in plain words,
   saying when it was taken so the user knows what may be missing:
 
-  > Your diary couldn't be opened, so nothing has been changed. StudyDiary keeps its own
+  > Your diary couldn't be opened, so nothing has been changed. Fledge keeps its own
   > copies, and the most recent one is from today at 14:30. Open that copy instead?
   >
   > The damaged files have been kept at `…`. You can look at them yourself if you want to.
@@ -1302,9 +1303,9 @@ Settled on mockups before any of it was built. Which release brings which part i
 ### Themes, not light and dark (DECIDED)
 
 The user picks one of a set of colour themes, some dark and some light, and the app keeps to it
-**whatever the system's setting is**. A new diary opens in Forest, a dark green, until another is
-picked. Following the system would mean choosing a pair of themes rather than one, and would
-change the look of the diary at times the user did not choose.
+**whatever the system's setting is**. The light ones come first. A new diary opens in Sage, a light green
+that the blue bird stands out against, until another is picked. Following the system would mean choosing
+a pair of themes rather than one, and would change the look of the diary at times the user did not choose.
 
 - **A theme is colours and nothing else.** Layout, fonts and sizes are the same in all of them, so
   a new screen is designed once.
@@ -1312,6 +1313,38 @@ change the look of the diary at times the user did not choose.
   theme that cannot meet that is not shipped.
 - **Code has three colours of its own,** one set for the dark themes and one for the light. Taken from
   the theme they would not differ from each other in Ink and Paper, which have no other colours.
+
+### The name, the logo and the bird (DECIDED)
+
+The app is called **Fledge**, after what a young bird does when it learns to fly. The code name stays, and
+so does the data folder `studydiary`, so that no diary is ever moved for a name. The logo is the bird as a
+notebook.
+
+**The bird is Puff.** It is made up rather than a real kind, and drawn with round, simple shapes. It keeps
+its colours in every theme, as a logo does.
+
+- **It is on every page,** small, still, and standing on something: beside the name in the navigation, on a
+  sheet's edge, on the box of quick capture. What it holds or does fits the page, such as a pencil where
+  you write and glasses where you read.
+- **It is large only where nothing else is:** on a page that is empty, and when a session is over.
+- **It is not there while a question waits,** nor with the answer. Nothing may distract from recalling, and a
+  face beside Pass and Fail would seem to judge.
+- **It never nags (§5).** It says nothing, and never mentions missed days or looks disappointed. A
+  session that is over looks the same whatever the answers were. Where nothing was asked it is asleep.
+- **It is not where something has gone wrong,** such as a diary that can't be opened. A happy bird
+  has no place there.
+- **It can be turned off,** once for every page, in the settings.
+
+### The app menu (DECIDED)
+
+What people download is one file, and nobody should have to know what a menu entry is to have one.
+
+- **The app offers it once, above the diary,** and one click does it. It is never done unasked. After a no
+  it does not ask again, and the settings have a switch for it either way.
+- **It needs no admin rights,** and leaves nothing behind when it is taken back.
+- **The entry follows the app.** A file that was moved, or a newer one that was downloaded, is what the menu
+  opens after it has been started once.
+- **It works the same on every Linux desktop and in Windows' Start menu.**
 
 ### Tags, not decks
 
@@ -1363,9 +1396,6 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 Genuinely open. Items settled elsewhere have been removed rather than left here looking
 undecided — if it appears below, no decision exists yet.
 
-- **Name** for the app (the code name `StudyDiary` is settled). *Needed before the app is handed
-  to a stranger*, since renaming a public repo's product identity
-  gets more expensive with every user.
 - **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
   §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
   same cap is unexamined.

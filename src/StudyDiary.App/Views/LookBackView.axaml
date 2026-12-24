@@ -6,6 +6,7 @@
              x:DataType="vm:LookBackViewModel">
     <Panel>
         <StackPanel IsVisible="{Binding !HasDay}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="32" Spacing="12">
+            <views:Puff Classes="large" Pose="LookingBack" />
             <TextBlock Text="Your first days will come back here" Classes="title" TextAlignment="Center" />
             <TextBlock Text="What you write this week can be read here a week from now, then after a month, and after a year."
                        Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />

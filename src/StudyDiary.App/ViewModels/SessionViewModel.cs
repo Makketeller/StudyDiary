@@ -221,6 +221,12 @@ public abstract class SessionViewModel : ViewModelBase
 
     public abstract string EndText { get; }
 
+    /// <summary>
+    /// Off again after a session, whatever the answers were (DESIGN §5), and
+    /// asleep when there was nothing to ask.
+    /// </summary>
+    public PuffPose EndPose => LatestAnswer is null ? PuffPose.Asleep : PuffPose.TakingOff;
+
     public abstract string KeepGoingText { get; }
 
     /// <summary>True when free practice is the next thing to offer.</summary>
@@ -325,6 +331,7 @@ public abstract class SessionViewModel : ViewModelBase
         {
             SetField(ref _latestAnswer, value);
             OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(EndPose));
         }
     }
 

@@ -50,10 +50,12 @@
                     <TextBlock Text="{Binding Heading}" Classes="title" VerticalAlignment="Center" Margin="0,0,16,0" />
                 </DockPanel>
                 <Panel>
-                    <TextBlock Text="A few lines about a day, whenever you feel like it. They can be shown again when you review something you learned that day."
-                               Classes="muted" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               IsVisible="{Binding !HasPosts}" />
+                    <StackPanel MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsVisible="{Binding !HasPosts}">
+                        <views:Puff Classes="large" Pose="Writing" />
+                        <TextBlock Text="A few lines about a day, whenever you feel like it. They can be shown again when you review something you learned that day."
+                                   Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+                    </StackPanel>
                     <ScrollViewer IsVisible="{Binding HasPosts}">
                         <!-- A column that fills the page up to a width, from the left. -->
                         <Grid Margin="40,20,20,104">

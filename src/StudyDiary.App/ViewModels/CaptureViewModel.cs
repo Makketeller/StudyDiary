@@ -112,7 +112,7 @@ public sealed class CaptureViewModel : ViewModelBase
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
-            Problem = "StudyDiary can't take a screenshot here. Take one with your computer's own "
+            Problem = "Fledge can't take a screenshot here. Take one with your computer's own "
                 + "screenshot key, and paste it with Ctrl+V.";
         }
         finally

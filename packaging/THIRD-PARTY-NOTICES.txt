@@ -1,4 +1,4 @@
-StudyDiary is licensed under GPL-3.0-or-later. The files people download also contain the work of
+Fledge is licensed under GPL-3.0-or-later. The files people download also contain the work of
 others, listed here with their licences. The texts are copied from each project as they are.
 
 - .NET runtime (MIT)
@@ -17,6 +17,8 @@ others, listed here with their licences. The texts are copied from each project 
   https://github.com/AvaloniaUI/angle
 - Inter, the font (SIL Open Font License 1.1)
   https://github.com/rsms/inter
+- Nunito, the font of the letters in the app's name, which are drawn as a picture (SIL Open Font License 1.1)
+  https://github.com/googlefonts/nunito
 - Markdig (BSD-2-Clause)
   https://github.com/xoofx/markdig
 - RaTeX.Net (MIT)

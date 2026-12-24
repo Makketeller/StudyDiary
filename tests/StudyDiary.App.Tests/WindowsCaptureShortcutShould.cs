@@ -86,6 +86,21 @@ public sealed class WindowsCaptureShortcutShould : IDisposable
         Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
     }
 
+    // The app was called StudyDiary until 0.21.0.
+    [Fact(Skip = OnlyOnWindows, SkipUnless = nameof(IsWindows))]
+    public async Task TakeTheNewNameOfTheApp()
+    {
+        await AShortcut().SetAsync(ShortcutKeys.Suggested);
+        var link = Assert.Single(Directory.GetFiles(_folder));
+        File.Move(link, Path.Combine(_folder, "StudyDiary quick capture.lnk"));
+        Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
+
+        await AShortcut().FollowProgramAsync();
+
+        Assert.Equal([link], Directory.GetFiles(_folder));
+        Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
+    }
+
     [Fact(Skip = OnlyOnWindows, SkipUnless = nameof(IsWindows))]
     public async Task NotTurnItselfOnWhenFollowingTheProgram()
     {

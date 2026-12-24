@@ -34,7 +34,8 @@ public static class DataLayout
     internal const string CapturedFolderName = "captured";
     internal const string LockFileName = "lock";
     internal const string SettingsFileName = "settings.json";
-    internal const string BackupsFolderName = "StudyDiary backups";
+    internal const string BackupsFolderName = "Fledge backups";
+    internal const string FormerBackupsFolderName = "StudyDiary backups";
     internal const string BackupFileSuffix = ".zip";
 
     // Folders named for a moment: sorts in time order as plain text, and no

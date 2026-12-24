@@ -200,15 +200,51 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
-    public async Task OpenAndCloseTheThemePickerWithTheSameButton()
+    public async Task OpenAndCloseSettingsWithTheSameButton()
     {
         var diary = await AnEmptyDiary();
 
-        diary.ToggleThemePicker();
-        Assert.NotNull(diary.ThemePicker);
+        diary.ToggleSettings();
+        Assert.NotNull(diary.Settings);
 
-        diary.ToggleThemePicker();
-        Assert.Null(diary.ThemePicker);
+        diary.ToggleSettings();
+        Assert.Null(diary.Settings);
+    }
+
+    [Fact]
+    public async Task LeavePuffInTheMenuOutWhileThePageShowsItInLarge()
+    {
+        var diary = await AnEmptyDiary();
+        Assert.Null(diary.MenuPuff);
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        await Add(diary, "First");
+
+        Assert.Equal(PuffPose.Perched, diary.MenuPuff);
+        Assert.Contains(nameof(DiaryViewModel.MenuPuff), announced);
+    }
+
+    [Fact]
+    public async Task GivePuffSomethingToDoInEachPlace()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Long ago", Now.AddYears(-1))]));
+        diary.DailyLog.Write();
+        diary.Writing!.Body = "A line";
+        await diary.Writing.SaveAsync();
+
+        diary.OpenDailyLog();
+        Assert.Equal(PuffPose.Writing, diary.MenuPuff);
+        diary.DailyLog.Read();
+        Assert.Equal(PuffPose.Reading, diary.MenuPuff);
+        diary.OpenPapers();
+        Assert.Null(diary.MenuPuff);
+        diary.OpenLookBack();
+        Assert.Equal(PuffPose.LookingBack, diary.MenuPuff);
+        diary.OpenSearch();
+        Assert.Equal(PuffPose.Searching, diary.MenuPuff);
+        diary.ShowWholeDiary();
+        Assert.Equal(PuffPose.Perched, diary.MenuPuff);
     }
 
     [Fact]
@@ -237,14 +273,14 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
-    public async Task CloseTheThemePickerWhenAReviewStarts()
+    public async Task CloseSettingsWhenAReviewStarts()
     {
         var diary = await AnEmptyDiary();
-        diary.ToggleThemePicker();
+        diary.ToggleSettings();
 
         diary.StartReview();
 
-        Assert.Null(diary.ThemePicker);
+        Assert.Null(diary.Settings);
         Assert.False(diary.ShowsDiary);
     }
 
