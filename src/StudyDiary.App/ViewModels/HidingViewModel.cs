@@ -10,6 +10,22 @@ using System.Collections.Immutable;
 
 namespace StudyDiary.App.ViewModels;
 
+/// <summary>What pressing the mouse somewhere on the figure would take hold of.</summary>
+public enum Hold
+{
+    /// <summary>Nothing, so it would begin a new part.</summary>
+    None,
+
+    /// <summary>A part, to move it.</summary>
+    Part,
+
+    // A corner of the selected part, to pull it.
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
 /// <summary>
 /// Marking the parts of one figure that review will cover: draw a box, move
 /// it, pull its corners, delete it. Everything is in percent of the figure
@@ -70,6 +86,23 @@ public sealed class HidingViewModel : ViewModelBase
     // The mouse
 
     /// <summary>
+    /// What <see cref="Press"/> would take hold of there, for the mouse to show.
+    /// </summary>
+    public Hold HoldAt(double x, double y, double reachX, double reachY)
+    {
+        if (Selected is { } selected && OppositeCorner(Parts[selected], x, y, reachX, reachY) is var (fixedX, fixedY))
+            return (fixedX == Parts[selected].Right, fixedY == Parts[selected].Bottom) switch
+            {
+                (true, true) => Hold.TopLeft,
+                (false, true) => Hold.TopRight,
+                (true, false) => Hold.BottomLeft,
+                (false, false) => Hold.BottomRight,
+            };
+
+        return PartAt(x, y) is null ? Hold.None : Hold.Part;
+    }
+
+    /// <summary>
     /// Takes hold of a corner of the selected part, or of the part under the
     /// mouse, or begins a new one.
     /// </summary>
@@ -85,17 +118,14 @@ public sealed class HidingViewModel : ViewModelBase
             return;
         }
 
-        for (var i = Parts.Length - 1; i >= 0; i--)
+        Selected = PartAt(x, y);
+        if (Selected is { } pressed)
         {
-            if (Parts[i] is var part && part.Contains(x, y))
-            {
-                Selected = i;
-                _drag = (toX, toY) => part.MovedTo(part.Left + toX - x, part.Top + toY - y);
-                return;
-            }
+            var part = Parts[pressed];
+            _drag = (toX, toY) => part.MovedTo(part.Left + toX - x, part.Top + toY - y);
+            return;
         }
 
-        Selected = null;
         _drag = (toX, toY) => HiddenPart.Between(x, y, toX, toY);
     }
 
@@ -127,6 +157,18 @@ public sealed class HidingViewModel : ViewModelBase
         _drag = null;
         if (!Parts.SequenceEqual(_atPress))
             _before.Push(_atPress);
+    }
+
+    // The last one drawn lies over the others.
+    private int? PartAt(double x, double y)
+    {
+        for (var i = Parts.Length - 1; i >= 0; i--)
+        {
+            if (Parts[i].Contains(x, y))
+                return i;
+        }
+
+        return null;
     }
 
     // The corner that stays where it is while the one under the mouse is

@@ -30,6 +30,29 @@ public class HidingViewModelShould
         hiding.Release();
     }
 
+    [Theory]
+    [InlineData(20, 15, Hold.Part)]
+    [InlineData(5, 5, Hold.None)]
+    [InlineData(10, 10, Hold.TopLeft)]
+    [InlineData(30.5, 9.5, Hold.TopRight)]
+    [InlineData(9.5, 20.5, Hold.BottomLeft)]
+    [InlineData(30, 20, Hold.BottomRight)]
+    public void TellWhatTheMouseWouldTakeHoldOf(double x, double y, Hold expected)
+    {
+        var hiding = AHiding(Label);
+        Drag(hiding, (15, 15));
+
+        Assert.Equal(expected, hiding.HoldAt(x, y, reachX: 1, reachY: 1));
+    }
+
+    [Fact]
+    public void HaveNoCornersToPullOnABoxThatIsNotSelected()
+    {
+        var hiding = AHiding(Label);
+
+        Assert.Equal(Hold.Part, hiding.HoldAt(10, 10, reachX: 1, reachY: 1));
+    }
+
     [Fact]
     public void AddOneBoxForOneDrag()
     {

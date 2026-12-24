@@ -35,6 +35,13 @@ public sealed class HidingCanvas : Control
     private static readonly IPen Edge = new Pen(new SolidColorBrush(Color.FromRgb(30, 100, 200)), 1.5).ToImmutable();
     private static readonly IPen SelectedEdge = new Pen(new SolidColorBrush(Color.FromRgb(20, 70, 160)), 2.5).ToImmutable();
 
+    private static readonly Cursor ToDraw = new(StandardCursorType.Cross);
+    private static readonly Cursor ToMove = new(StandardCursorType.Hand);
+    private static readonly Cursor TopLeft = new(StandardCursorType.TopLeftCorner);
+    private static readonly Cursor TopRight = new(StandardCursorType.TopRightCorner);
+    private static readonly Cursor BottomLeft = new(StandardCursorType.BottomLeftCorner);
+    private static readonly Cursor BottomRight = new(StandardCursorType.BottomRightCorner);
+
     private HidingViewModel? _hiding;
     private ShownImage? _image;
 
@@ -42,7 +49,7 @@ public sealed class HidingCanvas : Control
     {
         Focusable = true;
         FocusAdorner = null;
-        Cursor = new Cursor(StandardCursorType.Cross);
+        Cursor = ToDraw;
         RenderOptions.SetBitmapInterpolationMode(this, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
     }
 
@@ -176,13 +183,30 @@ public sealed class HidingCanvas : Control
 
         var (x, y) = InPercent(e.GetPosition(this), place);
         _hiding.DragTo(x, y);
+        // The one it was pressed with stays until it is let go.
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            ShowHold(x, y, place);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
         _hiding?.Release();
+        // What was just drawn can be picked up from here on.
+        if (Place() is { Width: > 0 } place && InPercent(e.GetPosition(this), place) is var (x, y))
+            ShowHold(x, y, place);
     }
+
+    private void ShowHold(double x, double y, Rect place) =>
+        Cursor = _hiding?.HoldAt(x, y, Reach / place.Width * 100, Reach / place.Height * 100) switch
+        {
+            Hold.Part => ToMove,
+            Hold.TopLeft => TopLeft,
+            Hold.TopRight => TopRight,
+            Hold.BottomLeft => BottomLeft,
+            Hold.BottomRight => BottomRight,
+            _ => ToDraw,
+        };
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
