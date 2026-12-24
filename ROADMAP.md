@@ -716,8 +716,14 @@ entries written that day.
 - **The days follow each other as one text,** with only the days that have something written.
 - **Nothing is recorded:** not that it was read, how much, or when. An unread mark would be a debt.
 
-**Open before building this:** whether it is a way of showing the log's page or a page of its own, which
-way the days run, and whether the entries written on a day are shown there too.
+**Settled while building:**
+
+- It is a way of showing the log's page, opened by a button over the list of days, and not another place
+  in the navigation.
+- The days run from the chosen one towards now. Two cards at the top lead to the written day before and
+  to where the log begins.
+- The entries written on a day are under it, as lines that unfold in place. A day with entries and no post
+  is left out, as in the log's list.
 
 *Done when:* choose a day some months back and read forward through several days without going back to
 a list. Formulas and images show as they do in the log. Nothing asks for an answer, and afterwards the
