@@ -4,34 +4,6 @@
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.LookBackView"
              x:DataType="vm:LookBackViewModel">
-    <UserControl.DataTemplates>
-        <DataTemplate DataType="vm:LookBackEntryRow">
-            <StackPanel>
-                <Button Command="{Binding Toggle}" Classes="line">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Classes="muted" FontSize="13"
-                                   Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
-                                   TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                </Button>
-                <StackPanel IsVisible="{Binding IsOpen}" Margin="0,14,0,8" Spacing="12">
-                    <views:EntryText Text="{Binding Title}" IsVisible="{Binding RepeatsTitle}"
-                                     Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
-                    <views:EntryText Text="{Binding Body}" IsVisible="{Binding HasBody}"
-                                     Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
-                    <Button Content="Open in the diary" Command="{Binding OpenInDiary}" Classes="quiet"
-                            Padding="12,0" Margin="-12,0,0,0" HorizontalAlignment="Left" />
-                </StackPanel>
-            </StackPanel>
-        </DataTemplate>
-        <DataTemplate DataType="vm:LookBackStep">
-            <StackPanel Spacing="4">
-                <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" />
-                <views:ListLine Pieces="{Binding Preview}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-        </DataTemplate>
-    </UserControl.DataTemplates>
     <Panel>
         <StackPanel IsVisible="{Binding !HasDay}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Margin="32" Spacing="12">
             <TextBlock Text="Your first days will come back here" Classes="title" TextAlignment="Center" />
@@ -72,7 +44,13 @@
 
                 <StackPanel IsVisible="{Binding HasEntries}">
                     <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" />
-                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}" />
+                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
+                                <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
@@ -86,7 +64,13 @@
                     <TextBlock Text="Still with you" Classes="heading" />
                     <TextBlock Text="The last time these came back, after a month or longer, you knew them."
                                Classes="muted" TextWrapping="Wrap" Margin="0,4,0,4" />
-                    <ItemsControl ItemsSource="{Binding StillWithYou}" />
+                    <ItemsControl ItemsSource="{Binding StillWithYou}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
+                                <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <TextBlock Text="{Binding SinceText}" Classes="muted" TextWrapping="Wrap" />

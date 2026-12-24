@@ -970,6 +970,15 @@ offered — the same reason review history cannot be backfilled.
   day without a post is not something to look at (§5).
 - **The log is a screen of its own beside the diary,** with the day's posts and, under them, the
   entries written that day. It is never mixed into the diary's list.
+- **The log can be read back as one text (DECIDED),** apart from any studying: the written days one after
+  another, from a day you choose towards now, as in a paper diary. It is a way of showing the log's page,
+  not a page of its own, and the log's part in a review stays as it is.
+  - **The entries of each day are under it,** as lines that unfold in place. They are there to be read:
+    nothing is covered, nothing asks for an answer, and no box moves.
+  - **Nothing about the reading is recorded,** not that it happened, how far it went or when. An unread
+    mark would be a debt (§5).
+  - **It says how far back the earlier day is, never how many days there are** or were missed.
+  - **"Look back" (§5) picks a day for you; here you choose where to begin.**
 - **A DayLog is NOT an Entry** (§2). No review shape, no Leitner state; never reviewed, never in
   the ready pool. Journaling is a separate entity, full stop.
 - **A DayLog's body is the same markdown container as an Entry's (§9).** Images, maths
