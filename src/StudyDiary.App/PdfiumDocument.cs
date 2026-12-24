@@ -63,7 +63,7 @@ internal sealed partial class PdfiumDocument : IPdfDocument
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
-            return new PdfOpening.Refused("The part of Fledge that reads PDFs doesn't work on this computer.");
+            return new PdfOpening.Refused("The part of Inse that reads PDFs doesn't work on this computer.");
         }
         finally
         {
@@ -99,7 +99,7 @@ internal sealed partial class PdfiumDocument : IPdfDocument
                 return Pdfium.FPDF_GetLastError().Value switch
                 {
                     Pdfium.PasswordError => new PdfOpening.Locked(),
-                    Pdfium.SecurityError => new PdfOpening.Refused("It is locked in a way Fledge doesn't know."),
+                    Pdfium.SecurityError => new PdfOpening.Refused("It is locked in a way Inse doesn't know."),
                     _ => new PdfOpening.Refused("It is damaged, or no PDF."),
                 };
 

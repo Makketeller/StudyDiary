@@ -18,7 +18,7 @@ namespace StudyDiary.App;
 /// too. They are reached with <c>gsettings</c>, a program that comes with GNOME.
 /// </summary>
 /// <param name="gsettings">Runs it with these arguments and gives what it wrote.</param>
-/// <param name="program">The full path of Fledge.</param>
+/// <param name="program">The full path of Inse.</param>
 /// <param name="dataHome">
 /// <c>XDG_DATA_HOME</c>, or null. The desktop may not have it, and a thought
 /// must reach the diary that the shortcut was set in.
@@ -32,7 +32,7 @@ internal sealed partial class GnomeCaptureShortcut(
     private const string Path =
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/studydiary-capture/";
 
-    private const string Name = "Fledge quick capture";
+    private const string Name = "Inse quick capture";
 
     private const string OtherDataHome = "env XDG_DATA_HOME=";
 
@@ -105,7 +105,7 @@ internal sealed partial class GnomeCaptureShortcut(
         if (await FindAsync() is null || await ReadAsync(Path, "command") == Command)
             return;
 
-        // The name too: it was another one before the app was called Fledge.
+        // The name too: it was another one before the app was called Inse.
         await WriteAsync("name", Name);
         await WriteAsync("command", Command);
     }

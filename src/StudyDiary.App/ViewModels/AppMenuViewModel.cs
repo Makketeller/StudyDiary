@@ -9,7 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Fledge in the app menu: offered once above the diary, and a switch in the
+/// Inse in the app menu: offered once above the diary, and a switch in the
 /// settings after that (DESIGN §10).
 /// </summary>
 public sealed class AppMenuViewModel : ViewModelBase
@@ -25,7 +25,7 @@ public sealed class AppMenuViewModel : ViewModelBase
         _menu = menu;
         _isOffered = menu.IsToBeOffered;
         _message = _isOffered
-            ? $"Would you like Fledge in your {menu.Name}? Then it opens like your other apps."
+            ? $"Would you like Inse in your {menu.Name}? Then it opens like your other apps."
             : null;
     }
 
@@ -57,7 +57,7 @@ public sealed class AppMenuViewModel : ViewModelBase
         }
 
         IsOffered = false;
-        Message = $"Fledge is in your {_menu.Name} now. You can take it out again in Settings.";
+        Message = $"Inse is in your {_menu.Name} now. You can take it out again in Settings.";
     }
 
     public async void Decline() => await DeclineAsync();
@@ -76,11 +76,11 @@ public sealed class AppMenuViewModel : ViewModelBase
 
     // In the settings
 
-    public string SwitchText => $"Show Fledge in your {_menu.Name}";
+    public string SwitchText => $"Show Inse in your {_menu.Name}";
 
     public bool IsIn
     {
-        get => _menu.HasFledge;
+        get => _menu.HasApp;
         // Bound to the check box: like a bound method it only starts the work
         // (ARCHITECTURE).
         set => Set(value);
@@ -113,8 +113,8 @@ public sealed class AppMenuViewModel : ViewModelBase
         catch (Exception e) when (OutsideFailure.Is(e))
         {
             Problem = isIn
-                ? $"Fledge couldn't be added to your {_menu.Name}. {e.Message}"
-                : $"Fledge couldn't be taken out of your {_menu.Name}. {e.Message}";
+                ? $"Inse couldn't be added to your {_menu.Name}. {e.Message}"
+                : $"Inse couldn't be taken out of your {_menu.Name}. {e.Message}";
             // The check box has already changed, and hears that it was not so
             // only after its own change is done.
             await Task.Yield();

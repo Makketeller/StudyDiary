@@ -11,12 +11,12 @@ using StudyDiary.Data;
 
 namespace StudyDiary.App;
 
-/// <summary>Keeps Fledge in the app menu for those who asked for it.</summary>
+/// <summary>Keeps Inse in the app menu for those who asked for it.</summary>
 internal sealed class AppMenu(IAppMenuEntry entry, AppSettings settings) : IAppMenu
 {
     public string Name => entry.MenuName;
 
-    public bool HasFledge => entry.Exists;
+    public bool HasApp => entry.Exists;
 
     // Without settings the app can't know whether it has offered.
     public bool IsToBeOffered =>

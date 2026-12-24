@@ -31,7 +31,7 @@ internal static class MarkdownExport
         string chosenFolder, IEnumerable<Entry> entries, IEnumerable<Paper> papers,
         IAttachments attachments, TimeProvider clock)
     {
-        var folder = MakeFolder(chosenFolder, "Fledge export", clock);
+        var folder = MakeFolder(chosenFolder, "Inse export", clock);
 
         var byId = papers.ToDictionary(paper => paper.Id);
 

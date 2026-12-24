@@ -16,7 +16,7 @@ public class AutomaticBackupsShould : IDisposable
 
     public void Dispose() => _profile.Dispose();
 
-    private string OurFolder => Path.Combine(_profile.Chosen, "Fledge backups");
+    private string OurFolder => Path.Combine(_profile.Chosen, "Inse backups");
 
     private string[] BackupNames() =>
         [.. AutomaticBackups.AllIn(_profile.Chosen).Select(backup => Path.GetFileName(backup.FilePath))];

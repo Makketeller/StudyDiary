@@ -12,7 +12,7 @@ namespace StudyDiary.App.Tests;
 
 public class GnomeCaptureShortcutShould
 {
-    private const string Program = "/home/me/Apps/Fledge";
+    private const string Program = "/home/me/Apps/Inse";
 
     private readonly FakeGsettings _gsettings = new();
 
@@ -52,9 +52,9 @@ public class GnomeCaptureShortcutShould
     [Fact]
     public async Task ReachAProgramWhoseFolderHasSpacesAndQuotes()
     {
-        await AShortcut("/home/me/Ann's apps/Fledge").SetAsync(ShortcutKeys.Suggested);
+        await AShortcut("/home/me/Ann's apps/Inse").SetAsync(ShortcutKeys.Suggested);
 
-        Assert.Equal(@"'/home/me/Ann'\''s apps/Fledge' --capture", _gsettings.Own["command"]);
+        Assert.Equal(@"'/home/me/Ann'\''s apps/Inse' --capture", _gsettings.Own["command"]);
         Assert.NotNull(await AShortcut().FindAsync());
     }
 
@@ -130,9 +130,9 @@ public class GnomeCaptureShortcutShould
     {
         await AShortcut().SetAsync(ShortcutKeys.Suggested);
 
-        await AShortcut("/new/Fledge").FollowProgramAsync();
+        await AShortcut("/new/Inse").FollowProgramAsync();
 
-        Assert.Equal("'/new/Fledge' --capture", _gsettings.Own["command"]);
+        Assert.Equal("'/new/Inse' --capture", _gsettings.Own["command"]);
         Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
     }
 
@@ -145,7 +145,7 @@ public class GnomeCaptureShortcutShould
 
         await AShortcut().FollowProgramAsync();
 
-        Assert.Equal("Fledge quick capture", _gsettings.Own["name"]);
+        Assert.Equal("Inse quick capture", _gsettings.Own["name"]);
     }
 
     [Fact]

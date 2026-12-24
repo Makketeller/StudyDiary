@@ -17,5 +17,5 @@ public sealed class NewerViewModel(int fileSchemaVersion, int supportedSchemaVer
 {
     public string Details { get; } =
         $"The file's format is version {fileSchemaVersion}. "
-        + $"This version of Fledge reads up to version {supportedSchemaVersion}.";
+        + $"This version of Inse reads up to version {supportedSchemaVersion}.";
 }

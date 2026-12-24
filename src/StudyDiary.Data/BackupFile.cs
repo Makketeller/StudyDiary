@@ -85,7 +85,7 @@ public sealed record BackupFile : DiaryCopy
             // Broken by something else while the diary is open. Not a bug, so
             // it is reported like a missing folder.
             throw new IOException(
-                "The diary's files were changed outside Fledge and can't be read.", e);
+                "The diary's files were changed outside Inse and can't be read.", e);
         }
 
         await WriteUncheckedAsync(file, profileFolder, clock, checkAgainst: files, withPapers);
@@ -335,7 +335,7 @@ public sealed record BackupFile : DiaryCopy
 
     private static RefusedFileException NotABackup(string file, Exception? inner = null) =>
         new(file, new JsonException(
-            $"{Path.GetFileName(file)} is not a Fledge backup.",
+            $"{Path.GetFileName(file)} is not an Inse backup.",
             path: null, lineNumber: null, bytePositionInLine: null, inner));
 
     private static bool IsImageOrPaper(string relative) =>

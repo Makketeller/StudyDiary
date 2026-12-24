@@ -13,7 +13,7 @@ namespace StudyDiary.App;
 
 /// <summary>The entry as a link in the Start menu.</summary>
 /// <param name="startMenu">The folder of the user's own Start menu.</param>
-/// <param name="program">The full path of Fledge, whose logo the link shows.</param>
+/// <param name="program">The full path of Inse, whose logo the link shows.</param>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsAppMenuEntry(string startMenu, string program) : IAppMenuEntry
 {
@@ -23,7 +23,7 @@ internal sealed class WindowsAppMenuEntry(string startMenu, string program) : IA
 
     public bool IsRight => Try(() => WindowsLink.Read(LinkFile).StartsProgram(program));
 
-    private string LinkFile => Path.Combine(startMenu, "Fledge.lnk");
+    private string LinkFile => Path.Combine(startMenu, "Inse.lnk");
 
     public void Write() => Try(() =>
     {

@@ -33,8 +33,8 @@ jobs:
       matrix:
         # A runtime identifier (RID) is .NET's name for a target system.
         include:
-          - { rid: linux-x64, os: ubuntu-latest, file: Fledge-linux.tar.gz }
-          - { rid: win-x64, os: windows-latest, file: Fledge.exe }
+          - { rid: linux-x64, os: ubuntu-latest, file: Inse-linux.tar.gz }
+          - { rid: win-x64, os: windows-latest, file: Inse.exe }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -58,7 +58,7 @@ jobs:
       # the file it holds opens with a double click.
       - name: Pack the Linux file
         if: matrix.rid == 'linux-x64'
-        run: tar -czf out/${{ matrix.file }} -C out Fledge
+        run: tar -czf out/${{ matrix.file }} -C out Inse
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.rid }}
@@ -92,5 +92,5 @@ jobs:
             echo "::error::$tag already exists. Bump <Version> in StudyDiary.App.csproj first."
             exit 1
           fi
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Fledge $version" --generate-notes \
-            out/Fledge-linux.tar.gz out/Fledge.exe packaging/THIRD-PARTY-NOTICES.txt
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Inse $version" --generate-notes \
+            out/Inse-linux.tar.gz out/Inse.exe packaging/THIRD-PARTY-NOTICES.txt

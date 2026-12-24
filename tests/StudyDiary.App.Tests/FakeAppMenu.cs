@@ -15,9 +15,9 @@ internal sealed class FakeAppMenu : IAppMenu
 {
     public string Name => "app menu";
 
-    public bool HasFledge { get; set; }
+    public bool HasApp { get; set; }
 
-    public bool IsToBeOffered => !HasFledge && !IsAnswered;
+    public bool IsToBeOffered => !HasApp && !IsAnswered;
 
     public bool IsAnswered { get; private set; }
 
@@ -40,11 +40,11 @@ internal sealed class FakeAppMenu : IAppMenu
         return Task.CompletedTask;
     }
 
-    private void Change(bool hasFledge)
+    private void Change(bool hasApp)
     {
         if (Failure is not null)
             throw Failure;
 
-        HasFledge = hasFledge;
+        HasApp = hasApp;
     }
 }

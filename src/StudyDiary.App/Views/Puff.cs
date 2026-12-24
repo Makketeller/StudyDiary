@@ -15,7 +15,7 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// Puff, the bird of Fledge (DESIGN §10): a drawing that never moves and is not
+/// Puff, the bird of Inse (DESIGN §10): a drawing that never moves and is not
 /// in the way of a click. It keeps its colours in every theme, like the logo.
 /// Every pose is the same body with other wings, eyes and things to hold.
 /// </summary>

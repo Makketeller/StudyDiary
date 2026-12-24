@@ -1,6 +1,6 @@
 # File format
 
-> Every file Fledge writes, and what each value means, so a diary can be read without the app.
+> Every file Inse writes, and what each value means, so a diary can be read without the app.
 > Describes `schemaVersion` 21. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
@@ -165,7 +165,7 @@ An ordinary zip file holding the profile's folder as `profiles/default/`, withou
 `captured/` and `lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
 over the two in the diary's folder, and add the files in its `attachments/` and `papers/` to the diary's.
 
-Automatic backups are in `Fledge backups/default-3f2a9c1e/` in the folder you chose, where the
+Automatic backups are in `Inse backups/default-3f2a9c1e/` in the folder you chose, where the
 last part is the start of the diary's `id`. The folder is called `StudyDiary backups` if they began
 before 0.21.0, when the app had that name. Each is named for when it was made, like the folders
 above. They hold no papers. Those are in the `papers/` folder beside them, each once, so copy that
@@ -183,7 +183,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `theme` | The name of the theme picked, or `null` for none. |
 | `showsPuff` | `false` when the bird is turned off. Without the key it shows. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
-| `hasAnsweredAppMenuOffer` | `true` once you said yes or no to having Fledge in the app menu, so that it does not ask again. |
+| `hasAnsweredAppMenuOffer` | `true` once you said yes or no to having Inse in the app menu, so that it does not ask again. |
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
 | `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |

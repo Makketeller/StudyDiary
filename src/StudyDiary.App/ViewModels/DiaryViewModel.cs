@@ -1069,7 +1069,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     public void CloseSettings() => Settings = null;
 
-    /// <summary>Fledge in the computer's app menu, or null where it can't be.</summary>
+    /// <summary>Inse in the computer's app menu, or null where it can't be.</summary>
     public AppMenuViewModel? AppMenu { get; }
 
     // Quick capture (DESIGN §9)

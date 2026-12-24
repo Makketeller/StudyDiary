@@ -195,7 +195,7 @@ public class CaptureShortcutViewModelShould
     public async Task GiveOnlyTheCommandWhereTheAppCannotSetIt()
     {
         var shortcut = new CaptureShortcutViewModel(
-            new FakeCaptureShortcut { CommandToSetByHand = "Fledge --capture" }, () => { });
+            new FakeCaptureShortcut { CommandToSetByHand = "Inse --capture" }, () => { });
 
         await shortcut.LoadAsync();
 
@@ -203,7 +203,7 @@ public class CaptureShortcutViewModelShould
         Assert.False(shortcut.HasNone);
         Assert.False(shortcut.HasKeys);
         Assert.True(shortcut.LacksKeys);
-        Assert.Equal("Fledge --capture", shortcut.CommandToSetByHand);
+        Assert.Equal("Inse --capture", shortcut.CommandToSetByHand);
     }
 
     [Fact]
