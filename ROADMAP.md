@@ -271,7 +271,7 @@ and everything is back. Starting the app twice gives one window and one "already
 ### 0.5.0 — Look and feel foundations.
 
 The first real care for the GUI, placed early because the app is used every day from 0.1.0. It
-lays the foundations every later screen inherits and leaves the final polish to 0.25.0: free
+lays the foundations every later screen inherits and leaves the final polish to 0.26.0: free
 practice and filters, the editor, maths preview, images, DayLogs and the profile picker all
 arrive after this, so styling every screen in detail now would mean doing much of it twice.
 
@@ -291,7 +291,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   has to survive the maintenance-cost rule before it is added.
 - **Review without the mouse.** Keys for starting a session, reveal, pass, fail, "keep going"
   and "done for now", so a whole session runs from the keyboard. The rest of the shortcuts stay
-  with 0.25.0.
+  with 0.26.0.
 - **Comfortable reading.** Text size and line length chosen for reading long entries, not only
   for fitting the window.
 - **Remembers the window's size and position,** in `settings.json` too — one reason this release
@@ -300,7 +300,7 @@ arrive after this, so styling every screen in detail now would mean doing much o
   button in review.
 
 *Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.25.0).
+someone who is not the author (all 0.26.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -577,7 +577,7 @@ a date are left out: `#tag` can be typed, and what a date asks of a paper is unc
 *Done when:* search for a word that is in an entry, a log post and a paper, and all three are found.
 Click the paper's result, and it opens at that page.
 
-## After the PhD edition — 0.16.0 to 0.24.0
+## After the PhD edition — 0.16.0 to 0.25.0
 
 Features chosen in December 2026 to come before the tutorial, so that the tutorial is written once,
 about an app that has stopped changing. Five of them were planned for after 1.0. Every one is still
@@ -890,9 +890,38 @@ in an Insert menu, which made the bar shorter and each of them a click further.
 click it into the answer. Both show in the diary and in review, in a light theme and a dark one. Every button of
 the toolbar can be reached in the smallest window.
 
+### 0.25.0 — More advanced graphs.
+
+0.24.0 draws y as a function of x. Much of physics needs more than that.
+
+- **Two variables, seen from above:** a function of x and y as a colour map or as contour lines, such as a
+  potential or a diffraction pattern.
+- **Two variables in 3D:** the same function as a surface, which can be turned with the mouse.
+- **More advanced things.** Which ones is open. Candidates: polar and parametric curves, logarithmic axes, vector
+  fields, points with error bars from measured data, a curve fitted to them, and constants in a formula that can
+  be moved with a slider.
+
+What 0.24.0 settled still holds: the entry keeps the formula and not a picture, the app draws it in the colours of
+the theme, everything works without the network, and an ordinary curve stays as easy as it is now.
+
+**Open until it is planned:**
+
+- Which of the candidates to build, and whether they fit in one release or need two.
+- How a surface shows in review and in the diary: turning there too, or as it was left while writing.
+- Whether the app can draw surfaces itself, fast enough to turn, or needs a library. Measured before it is chosen.
+- How measured points are kept, since a formula says nothing of them.
+
+**Mockups come first,** as for 0.24.0, and no code before them.
+
+**After the simple graphs,** which it builds on, **and before the tutorial** like the rest.
+
+*Done when:* with the network off, draw a function of x and y as a colour map and as a surface, turn the surface,
+and find both in the diary and in review, in a light theme and a dark one. The rest of the check is written once
+it is settled which of the candidates are in.
+
 ## Finishing
 
-### 0.25.0 — Tutorial, last settings and polish.
+### 0.26.0 — Tutorial, last settings and polish.
 
 The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
 tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have

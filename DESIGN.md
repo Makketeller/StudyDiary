@@ -1171,7 +1171,8 @@ same one again takes the block away. Its key does what fits the text without ask
 - **While writing, it is a small tag,** as an image is. The preview has a button to change it.
 - **One curve does not say its formula,** not in review and not for a screen reader, since the formula may be
   what is asked. With more curves a line under the graph says which is which, or they could not be told apart.
-- **Only y as a function of x,** and no measured points. A figure from another program is an image.
+- **Only y as a function of x for now,** and no measured points. Functions of two variables, in 2D and 3D, are
+  planned (ROADMAP 0.25.0). Until then a figure from another program is an image.
 
 ### Physical constants (DECIDED)
 
