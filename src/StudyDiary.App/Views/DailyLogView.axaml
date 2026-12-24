@@ -6,29 +6,38 @@
              x:DataType="vm:DailyLogViewModel">
     <Panel>
         <!-- As the diary's list and page. -->
-        <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}">
+        <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}" IsVisible="{Binding !IsReading}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" MinWidth="240" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
-            <ListBox Classes="bare rows list" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
-                     Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LogDayRow">
-                        <StackPanel>
-                            <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
-                                       IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <Border Classes="row">
-                                <StackPanel Spacing="3">
-                                    <TextBlock Text="{Binding Name}" Classes="headline" />
-                                    <views:ListLine Pieces="{Binding Preview}" Classes="muted preview" TextWrapping="Wrap" MaxLines="2" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <DockPanel Classes="list">
+                <Button DockPanel.Dock="Top" Command="{Binding Read}"
+                        HorizontalAlignment="Stretch" Margin="12,12,12,4">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Path Classes="icon" Data="{StaticResource IconDiary}" />
+                        <TextBlock Text="Read on from this day" />
+                    </StackPanel>
+                </Button>
+                <ListBox Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+                         Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogDayRow">
+                            <StackPanel>
+                                <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
+                                           IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <Border Classes="row">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="{Binding Name}" Classes="headline" />
+                                        <views:ListLine Pieces="{Binding Preview}" Classes="muted preview" TextWrapping="Wrap" MaxLines="2" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
 
             <DockPanel Classes="page">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
@@ -100,6 +109,8 @@
             </DockPanel>
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
         </Grid>
+
+        <ContentControl Content="{Binding Reading}" IsVisible="{Binding IsReading}" />
 
         <Border Classes="bar" IsVisible="{Binding IsConfirmingDelete}">
             <StackPanel Orientation="Horizontal" Spacing="8">

@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.19.0 released · **Tests:** 4454 green · **Repo:** 711 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.19.0 released, 0.20.0 built · **Tests:** 4477 green · **Repo:** 711 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after finding a symbol (0.19.0) in ROADMAP.
+- Everything after reading back through the log (0.20.0) in ROADMAP.
+- 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
 
 ## Known defects in committed code
 
@@ -99,6 +100,14 @@ window gives the command.
 of the app that a user has.
 
 ## Decided this session
+
+**0.20.0** (2026-12-23, built on 0.16.0 and released after 0.19.0) reads back through the daily log as one
+text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:
+
+- **A way of showing the log's page,** not another place in the navigation.
+- **The days run from the chosen one towards now,** with each day's entries under it.
+- **`schemaVersion` is 20** with no key changed, since every minor raises it.
+- **Tried on Linux** with a made-up log of three years. On Windows only the tests have run.
 
 **0.19.0** (2026-12-24, built on 0.18.0 and released after it) finds symbols by drawing or by asking in words.
 The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
@@ -257,7 +266,6 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added that December, 0.16.0 to 0.23.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.20.0 is built and on a branch.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:

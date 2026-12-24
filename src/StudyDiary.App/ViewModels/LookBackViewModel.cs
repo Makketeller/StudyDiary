@@ -133,31 +133,11 @@ public sealed class LookBackViewModel : ViewModelBase
     /// </summary>
     internal void NoticeChangedEntries()
     {
-        StillWithYou = Updated(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
+        StillWithYou = UnfoldingEntryRow.Updated(StillWithYou, [.. StillWithYou.Select(row => row.Entry)
             .Where(entry => _entries.Contains(entry) && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
             .Select(StillKnownRow)]);
-        EntriesOfTheDay = Updated(EntriesOfTheDay, RowsOfTheDay());
+        EntriesOfTheDay = UnfoldingEntryRow.Updated(EntriesOfTheDay, RowsOfTheDay());
         AnnounceTheDay();
-    }
-
-    // An entry announces no changes, so a changed one gets a new row
-    // (ARCHITECTURE). The others keep theirs.
-    private static ImmutableArray<LookBackEntryRow> Updated(
-        ImmutableArray<LookBackEntryRow> before, ImmutableArray<LookBackEntryRow> rows)
-    {
-        ImmutableArray<LookBackEntryRow> updated = [.. rows.Select(row => UpdatedRow(before, row))];
-        return updated.SequenceEqual(before) ? before : updated;
-    }
-
-    private static LookBackEntryRow UpdatedRow(ImmutableArray<LookBackEntryRow> before, LookBackEntryRow row)
-    {
-        var old = before.FirstOrDefault(old => old.Entry == row.Entry);
-        if (old is not null && old.ShowsTheSameAs(row))
-            return old;
-
-        if (old is { IsOpen: true })
-            row.Toggle();
-        return row;
     }
 
     // The day
@@ -190,10 +170,10 @@ public sealed class LookBackViewModel : ViewModelBase
 
     public bool HasPosts => !Posts.IsEmpty;
 
-    private ImmutableArray<LookBackEntryRow> _entriesOfTheDay = [];
+    private ImmutableArray<UnfoldingEntryRow> _entriesOfTheDay = [];
 
     /// <summary>What was written in the diary that day, in the order it was.</summary>
-    public ImmutableArray<LookBackEntryRow> EntriesOfTheDay
+    public ImmutableArray<UnfoldingEntryRow> EntriesOfTheDay
     {
         get => _entriesOfTheDay;
         private set
@@ -209,18 +189,18 @@ public sealed class LookBackViewModel : ViewModelBase
 
     public bool HasEntries => !EntriesOfTheDay.IsEmpty;
 
-    private LookBackStep? _earlier;
-    private LookBackStep? _later;
+    private DayStep? _earlier;
+    private DayStep? _later;
 
     /// <summary>The written day before this one, or null.</summary>
-    public LookBackStep? Earlier
+    public DayStep? Earlier
     {
         get => _earlier;
         private set => SetField(ref _earlier, value);
     }
 
     /// <summary>The written day after this one, or null.</summary>
-    public LookBackStep? Later
+    public DayStep? Later
     {
         get => _later;
         private set => SetField(ref _later, value);
@@ -260,9 +240,9 @@ public sealed class LookBackViewModel : ViewModelBase
         await _shownDays.RememberAsync(_shown);
     }
 
-    private LookBackStep? StepTo(DateOnly? day, DateOnly from) => day is not { } other
+    private DayStep? StepTo(DateOnly? day, DateOnly from) => day is not { } other
         ? null
-        : new LookBackStep(other, TimeText.Step(from, other), FirstLineOf(other));
+        : new DayStep(other, TimeText.Step(from, other), FirstLineOf(other));
 
     private ImmutableArray<TextPiece> FirstLineOf(DateOnly day) =>
         _log.PostsOf(day) is [var first, ..]
@@ -272,10 +252,10 @@ public sealed class LookBackViewModel : ViewModelBase
     private IEnumerable<Entry> EntriesOf(DateOnly day) =>
         _entries.Where(entry => entry.CreatedOn == day).OrderBy(entry => entry.CreatedAt);
 
-    private ImmutableArray<LookBackEntryRow> RowsOfTheDay() => _day is not { } day
+    private ImmutableArray<UnfoldingEntryRow> RowsOfTheDay() => _day is not { } day
         ? []
-        : [.. EntriesOf(day).Select(entry => new LookBackEntryRow(
-            entry, TagText.Show(entry.Tags), openInDiary: () => _openEntry(entry)))];
+        : [.. EntriesOf(day).Select(entry => UnfoldingEntryRow.OnItsDay(
+            entry, openInDiary: () => _openEntry(entry)))];
 
     private void AnnounceTheDay()
     {
@@ -291,14 +271,14 @@ public sealed class LookBackViewModel : ViewModelBase
 
     // Still with you
 
-    private ImmutableArray<LookBackEntryRow> _stillWithYou = [];
+    private ImmutableArray<UnfoldingEntryRow> _stillWithYou = [];
 
     /// <summary>
     /// A few of the entries that are still known (<see cref="StillKnown"/>),
     /// others each time. Never how many there are: that number can go down
     /// (DESIGN §5).
     /// </summary>
-    public ImmutableArray<LookBackEntryRow> StillWithYou
+    public ImmutableArray<UnfoldingEntryRow> StillWithYou
     {
         get => _stillWithYou;
         private set
@@ -315,7 +295,7 @@ public sealed class LookBackViewModel : ViewModelBase
     public bool HasStillWithYou => !StillWithYou.IsEmpty;
 
     // Not those of the day itself, which are on the page already.
-    private ImmutableArray<LookBackEntryRow> PickStillKnown(DateOnly? except)
+    private ImmutableArray<UnfoldingEntryRow> PickStillKnown(DateOnly? except)
     {
         var known = _entries
             .Where(entry => entry.CreatedOn != except && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
@@ -325,7 +305,7 @@ public sealed class LookBackViewModel : ViewModelBase
         return [.. known.Take(FewEntries).OrderBy(entry => entry.CreatedAt).Select(StillKnownRow)];
     }
 
-    private LookBackEntryRow StillKnownRow(Entry entry) => new(
+    private UnfoldingEntryRow StillKnownRow(Entry entry) => new(
         entry, TimeText.ShortDay(entry.CreatedOn), openInDiary: () => _openEntry(entry));
 
     // The whole diary
