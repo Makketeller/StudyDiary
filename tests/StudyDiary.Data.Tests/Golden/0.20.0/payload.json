@@ -1,0 +1,225 @@
+{
+  "entries": [
+    {
+      "id": "f97dba05-ee7a-4249-8528-0994096a1e51",
+      "title": "What decides how fast heat flows in a rod?",
+      "body": "The temperatures, the length and the material.\n\n> Heat flows from the hot end of a rod to the cold end. How fast it flows depends on the difference in temperature, on the length of the rod and on what it is made of, which is what the thermal conductivity measures.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:05:34.1343315+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 1,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "12954e1a-8731-49de-b823-09b04702de65",
+      "title": "Which end of the rod is the hot one?",
+      "body": "![From Heat in a rod, p. 2](81a0ce489024.png)",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:05:48.6926094+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 2,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 2,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Pass",
+          "boxBefore": 1,
+          "boxAfter": 2,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "bd944fa2-07e9-4f8f-b00e-11095885c6c5",
+      "title": "What does the steady state look like?",
+      "body": "A straight line from hot to cold.",
+      "createdOn": "2026-12-23",
+      "createdAt": "2026-12-23T08:06:03.853975+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "heat"
+      ],
+      "source": {
+        "paperId": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+        "paperName": null,
+        "page": 2,
+        "isAnswer": false
+      },
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": [
+        {
+          "reviewedOn": "2026-12-24",
+          "outcome": "Fail",
+          "boxBefore": 1,
+          "boxAfter": 1,
+          "isPractice": false
+        }
+      ]
+    },
+    {
+      "id": "8026c2c3-f5f8-48dc-a4e3-e1841b13e583",
+      "title": "What does the slope of the line tell?",
+      "body": "How strongly the heat flows: $q = -k\\,dT/dx$.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:18:20.7484444+01:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "c0d7870a-6ccd-4d62-b269-a5893bfac797",
+      "title": "What is a transient?",
+      "body": "The time before the steady state.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:10:56.196151+00:00",
+      "modifiedAt": null,
+      "tags": [
+        "heat",
+        "lab"
+      ],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "15e78cb1-e6cb-4829-abff-c58f090870e1",
+      "title": "",
+      "body": "A loose thought about insulation",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:11:01.2142216+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "f48f08a7-6878-4af6-9cd8-557fd456ccae",
+      "title": "Name the phases\n![Pasted image](6dc5bdc0d9f7.png \"hidden: 44.7 20.6 11.4 7.4, 27.2 49.6 11.3 6.7\")",
+      "body": "Between them both are there at once.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:31:27.6591501+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "5f79a535-3f8f-43af-a437-f411fa676116",
+      "title": "![Pasted image](c4f8ac72de03.png \"hidden: 44.7 20.6 11.4 7.4\")",
+      "body": "",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:31:36.7874386+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    },
+    {
+      "id": "e27a4804-c7fc-4137-a680-ad1c661d50b8",
+      "title": "What is blue vitriol?",
+      "body": "Copper sulfate with water in it: $\\ce{CuSO4*5H2O}$. Angle $\\alpha$",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T19:00:36.7003632+00:00",
+      "modifiedAt": null,
+      "tags": [],
+      "source": null,
+      "reviewState": {
+        "box": 1,
+        "enteredOn": "2026-12-24"
+      },
+      "reviewHistory": []
+    }
+  ],
+  "dayLogs": [
+    {
+      "id": "46b706d8-2599-449d-9cae-a0223956e424",
+      "body": "Read about heat in a rod, and looked for the word temperature in it.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T08:38:45.1608421+00:00",
+      "modifiedAt": null
+    },
+    {
+      "id": "3a65d0db-c6cf-4299-9f35-575f88dd1ef4",
+      "body": "Looked back at the notes about the rod.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:18:25.5775305+01:00",
+      "modifiedAt": null
+    },
+    {
+      "id": "7b24c1de-ba82-4399-ba33-99135032b303",
+      "body": "Captured while reading about rods",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T18:11:06.2687276+00:00",
+      "modifiedAt": null
+    },
+    {
+      "id": "8d2a1592-0f34-4e17-9584-fb9294a133e4",
+      "body": "Read back through the whole log, from the first day on.",
+      "createdOn": "2026-12-24",
+      "createdAt": "2026-12-24T21:54:10.1898004+00:00",
+      "modifiedAt": null
+    }
+  ],
+  "papers": [
+    {
+      "id": "2eb6c680-b4e7-4c75-a336-e1245bfa3407",
+      "title": "Heat in a rod",
+      "bibtex": null,
+      "pdf": {
+        "file": "9bafe20faaca.pdf",
+        "label": "heat-in-a-rod.pdf"
+      },
+      "addedAt": "2026-12-23T08:05:21.1102636+00:00"
+    }
+  ]
+}
