@@ -1122,7 +1122,8 @@ which is to sources what `TaggingViewModel` is to tags. A source is worked out f
 a paper that is renamed or deleted meanwhile is met as it is then.
 
 **The search reads everything each time, and there is no index.** Measured in December 2026 on 300 papers of 15
-pages and 5000 entries: under 0.2 seconds for any search, off the UI thread. An index would be a second
+pages and 5000 entries: under 0.2 seconds, off the UI thread, and half a second when nothing is found, since
+it then looks once more for words that only begin almost like it. An index would be a second
 copy of the diary that can disagree with it. `DiarySearch.Find` is a function from the words and the texts to
 what was found, and `SearchWords` holds the rules of what counts as the same word. `SearchedText` keeps each
 text beside a copy with its capitals and accents gone, letter for letter, so a place in one is a place in

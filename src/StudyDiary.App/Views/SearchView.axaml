@@ -38,6 +38,26 @@
                 <StackPanel Spacing="28">
                     <TextBlock Text="{Binding EmptyText}" Classes="muted" TextWrapping="Wrap"
                                IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel Spacing="10" IsVisible="{Binding ShowsHints}">
+                        <TextBlock Text="What you can type" Classes="muted" FontSize="13" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="28" RowSpacing="10">
+                            <TextBlock Grid.Row="0" Text="edge transport" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Classes="muted" TextWrapping="Wrap"
+                                       Text="Both words, in any order, in one entry, in one post or on one page." />
+                            <TextBlock Grid.Row="1" Text="&quot;edge transport&quot;" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" TextWrapping="Wrap"
+                                       Text="These words side by side, in this order." />
+                            <TextBlock Grid.Row="2" Text="berg edge" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" TextWrapping="Wrap"
+                                       Text="An author and a word: the pages about edges in Berg’s papers." />
+                            <TextBlock Grid.Row="3" Text="#physics" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="muted" TextWrapping="Wrap"
+                                       Text="Entries with this tag." />
+                            <TextBlock Grid.Row="4" Text="topolgic" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Classes="muted" TextWrapping="Wrap"
+                                       Text="Small typos are fine, and so is a word you haven’t finished." />
+                        </Grid>
+                    </StackPanel>
                     <ItemsControl ItemsSource="{Binding Sections}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Spacing="28" /></ItemsPanelTemplate>

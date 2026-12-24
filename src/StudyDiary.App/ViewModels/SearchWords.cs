@@ -28,8 +28,13 @@ public sealed partial class SearchWords
     private const int LongestWord = 40;
 
     private readonly ImmutableArray<Word> _words;
+    private readonly bool _mayBeUnfinished;
 
-    private SearchWords(ImmutableArray<Word> words) => _words = words;
+    private SearchWords(ImmutableArray<Word> words, bool mayBeUnfinished = false)
+    {
+        _words = words;
+        _mayBeUnfinished = mayBeUnfinished;
+    }
 
     /// <param name="Slips">How many letters may be wrong, missing, too many or swapped.</param>
     private sealed record Word(string Text, int Slips);
@@ -57,6 +62,13 @@ public sealed partial class SearchWords
         : 2);
 
     public bool IsEmpty => _words.IsEmpty;
+
+    /// <summary>
+    /// The same words, where one with a slip in it may also be the beginning of
+    /// a longer word, as it is while someone types. That fits many more words,
+    /// so it is for when nothing else was found.
+    /// </summary>
+    public SearchWords AsUnfinished() => new(_words, mayBeUnfinished: true);
 
     /// <summary>
     /// Finds the words in texts that belong together, such as a title and a
@@ -95,7 +107,7 @@ public sealed partial class SearchWords
 
     // The nearest there is in any of the texts, and only that: beside "edge"
     // itself, "knowledge" is not what was meant.
-    private static (Nearness Nearness, List<TextRange>?[] Places)? Find(Word word, IReadOnlyList<SearchedText> texts)
+    private (Nearness Nearness, List<TextRange>?[] Places)? Find(Word word, IReadOnlyList<SearchedText> texts)
     {
         var words = new List<TextRange>?[texts.Count];
         var within = new List<TextRange>?[texts.Count];
@@ -109,8 +121,14 @@ public sealed partial class SearchWords
         if (word.Slips == 0)
             return null;
 
-        List<TextRange>?[] close = [.. texts.Select(text => FindAlmost(word, text.Folded))];
-        return close.Any(found => found is not null) ? (Nearness.CloseSpelling, close) : null;
+        List<TextRange>?[] close = [.. texts.Select(text => FindAlmost(word, text.Folded, isBeginning: false))];
+        if (close.Any(found => found is not null))
+            return (Nearness.CloseSpelling, close);
+        if (!_mayBeUnfinished)
+            return null;
+
+        close = [.. texts.Select(text => FindAlmost(word, text.Folded, isBeginning: true))];
+        return close.Any(found => found is not null) ? (Nearness.CloseBeginning, close) : null;
     }
 
     private static (List<TextRange>? Words, List<TextRange>? Within) FindAsSpelled(string word, string text)
@@ -132,7 +150,7 @@ public sealed partial class SearchWords
 
     // Spelling
 
-    private static List<TextRange>? FindAlmost(Word word, string text)
+    private static List<TextRange>? FindAlmost(Word word, string text, bool isBeginning)
     {
         List<TextRange>? found = null;
         for (var start = 0; start < text.Length; start++)
@@ -166,8 +184,9 @@ public sealed partial class SearchWords
 
         void AddIfClose(int from, int to)
         {
-            if (Math.Abs(to - from - word.Text.Length) <= word.Slips
-                && IsClose(word.Text, text.AsSpan(from, to - from), word.Slips))
+            var longer = to - from - word.Text.Length;
+            if (longer >= -word.Slips && (isBeginning || longer <= word.Slips)
+                && IsClose(word.Text, text.AsSpan(from, to - from), word.Slips, isBeginning))
                 (found ??= []).Add(new(from, to));
         }
     }
@@ -180,20 +199,24 @@ public sealed partial class SearchWords
     /// letter changed, left out, put in, or swapped with the next. Known as
     /// the Damerau–Levenshtein distance.
     /// </summary>
-    private static bool IsClose(ReadOnlySpan<char> a, ReadOnlySpan<char> b, int most)
+    /// <param name="isBeginning">Whether b may go on after what becomes a.</param>
+    private static bool IsClose(ReadOnlySpan<char> a, ReadOnlySpan<char> b, int most, bool isBeginning)
     {
+        if (isBeginning && b.Length > a.Length + most)
+            b = b[..(a.Length + most)];
+
         // What they begin and end with alike costs nothing.
         var same = a.CommonPrefixLength(b);
         a = a[same..];
         b = b[same..];
-        while (a.Length > 0 && b.Length > 0 && a[^1] == b[^1])
+        while (!isBeginning && a.Length > 0 && b.Length > 0 && a[^1] == b[^1])
         {
             a = a[..^1];
             b = b[..^1];
         }
 
         if (a.Length == 0 || b.Length == 0)
-            return Math.Max(a.Length, b.Length) <= most;
+            return Math.Max(a.Length, isBeginning ? 0 : b.Length) <= most;
 
         // steps[j] is the least from the letters of a so far to the first j of b.
         Span<int> beforeLast = stackalloc int[b.Length + 1];
@@ -225,6 +248,6 @@ public sealed partial class SearchWords
             steps = reused;
         }
 
-        return last[b.Length] <= most;
+        return isBeginning ? last.ContainsAnyInRange(0, most) : last[b.Length] <= most;
     }
 }
