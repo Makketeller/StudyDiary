@@ -1065,6 +1065,15 @@ blanks in the symbols, so nothing has to be remembered while the user types. One
 symbol was just written, because a letter typed right after `\alpha` needs a space first. The tests go
 through every symbol, so a new line of data is checked by being there.
 
+**Finding a drawn symbol is a comparison, not a model.** `DrawnShape` turns a drawing into 256 numbers, the
+ink in each of four directions in each square of an 8 by 8 grid, and `SymbolDrawings` compares those with
+some 34 000 example drawings from `symbol-drawings.txt`. That is about a hundred lines of arithmetic and no
+dependency. A small neural network was tried and found the right symbol one time in a hundred more often,
+which is not worth a file of weights that nobody can read. A test holds the matching to drawings that are
+not among the examples, because a mistake in it would show in no single drawing. A new symbol is found by
+drawing once it has a line in that file. The examples are read in the background when the place to draw in
+is opened, which takes about a second.
+
 **The list shows rows, not entries.** `EntryRow` is an entry with what the list and the page show of
 it: a headline, a preview line, and the day's heading on the first entry of each day. The headings
 are part of the rows, so the list stays one list with one selection. `Entry` is Domain and

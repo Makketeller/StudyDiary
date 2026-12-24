@@ -30,6 +30,9 @@ public partial class SymbolsView : UserControl
     {
         InitializeComponent();
         SearchBox.KeyDown += OnSearchKeyDown;
+        // The best match is at the top, wherever the panel was scrolled to.
+        SearchBox.TextChanged += (_, _) => Scroller.ScrollToHome();
+        Pad.Drawn += OnStrokeDrawn;
     }
 
     public event Action<Symbol>? Picked;
@@ -50,8 +53,35 @@ public partial class SymbolsView : UserControl
 
     private void OnSymbolClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { DataContext: Symbol symbol })
-            Picked?.Invoke(symbol);
+        if (sender is not Button { DataContext: Symbol symbol })
+            return;
+
+        // The place to draw in stays, ready for the next symbol.
+        (DataContext as SymbolsViewModel)?.ClearDrawing();
+        Picked?.Invoke(symbol);
+    }
+
+    private void OnStrokeDrawn(IReadOnlyList<InkPoint> stroke)
+    {
+        (DataContext as SymbolsViewModel)?.AddStroke(stroke);
+        Scroller.ScrollToHome();
+    }
+
+    private void OnUndoStrokeClick(object? sender, RoutedEventArgs e) => (DataContext as SymbolsViewModel)?.UndoStroke();
+
+    private void OnClearClick(object? sender, RoutedEventArgs e) => (DataContext as SymbolsViewModel)?.ClearDrawing();
+
+    private void OnSearchByNameClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SymbolsViewModel symbols)
+            symbols.IsDrawing = false;
+        StartSearch();
+    }
+
+    private void OnShowsAllClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SymbolsViewModel symbols)
+            symbols.ShowsAll = !symbols.ShowsAll;
     }
 
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)

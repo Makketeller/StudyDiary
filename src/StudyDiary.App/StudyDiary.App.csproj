@@ -22,6 +22,11 @@
     <PackageReference Include="RaTeX.Avalonia" Version="1.0.0" />
   </ItemGroup>
 
+  <!-- Data under a licence of its own, which stands at its top. -->
+  <ItemGroup>
+    <EmbeddedResource Include="symbol-drawings.txt" LogicalName="symbol-drawings.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\StudyDiary.Domain\StudyDiary.Domain.csproj" />
     <ProjectReference Include="..\StudyDiary.Data\StudyDiary.Data.csproj" />

@@ -137,3 +137,9 @@ adware, which is the specific outcome this project exists to avoid.
 
 The files you download also contain the work of others.
 [THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt) lists it, with the licences.
+
+The example drawings of symbols, [symbol-drawings.txt](src/StudyDiary.App/symbol-drawings.txt) and the
+smaller file its tests use, are not under the GPL. They come from
+[Detexify](https://github.com/kirel/detexify-data) and
+[Hand TeX](https://github.com/VoxelCubes/Hand-TeX) and are under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
