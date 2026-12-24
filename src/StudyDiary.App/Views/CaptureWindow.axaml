@@ -4,7 +4,7 @@
         xmlns:views="using:StudyDiary.App.Views"
         x:Class="StudyDiary.App.Views.CaptureWindow"
         x:DataType="vm:CaptureViewModel"
-        Title="Quick capture - Fledge"
+        Title="Quick capture - Fledge" Icon="avares://Fledge/fledge.ico"
         Width="560" Height="440" MinWidth="480" MinHeight="400"
         WindowStartupLocation="CenterScreen" Topmost="True">
     <!-- Above other windows, so that a value can be read off the one it is about. -->

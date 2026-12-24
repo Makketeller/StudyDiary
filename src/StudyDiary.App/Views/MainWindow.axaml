@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Fledge"
+        Title="Fledge" Icon="avares://Fledge/fledge.ico"
         Width="1200" Height="760" MinWidth="940" MinHeight="560"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
