@@ -36,6 +36,9 @@
                 <Border x:Name="KeysBox" Classes="keys" Focusable="True">
                     <TextBlock Text="Press the keys you want" FontWeight="Normal" />
                 </Border>
+                <!-- Keys that the system or another program has never reach the app. -->
+                <TextBlock Text="If nothing happens, something else already uses those keys." TextWrapping="Wrap"
+                           Classes="muted" Margin="4,0" />
                 <Button Content="Cancel" Command="{Binding StopAsking}" IsCancel="{Binding IsAsking}" />
             </StackPanel>
 
