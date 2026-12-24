@@ -630,18 +630,15 @@ notes die.
 
 **Settled while building:**
 
-- *Quick capture* in the menu turns it on with one click, with Ctrl + Alt + N or with keys pressed there.
-  It is off until then.
-- The app writes the shortcut into the system, which starts the app with `--capture`. An app that listens
-  for keys itself has to run all the time, and on Linux under Wayland it may not listen at all.
-- That works on Windows, on GNOME and on desktops built on GNOME. Other Linux desktops, KDE among them,
-  get a command to copy into their keyboard settings.
+- The shortcut is set once, in the system's own keyboard settings, and starts the app with `--capture`. An
+  app that listens for keys itself has to run all the time, and on Linux under Wayland it may not
+  listen at all.
 - The app does not have to be running. The window never opens the diary: an open diary takes the thought in
   when its window is next used, and a closed one when it opens.
 - The window has one box. A question, tags and a source are added later, with *Edit*.
 - Closing the window keeps the words for the next time.
 
-*Done when:* turn it on in the app, with no command typed. With another program in front, press the keys, type a line, paste a screenshot
+*Done when:* set the shortcut. With another program in front, press it, type a line, paste a screenshot
 and save, and you are back in that program. Both are in the diary under today, whether it was open or
 closed. Close the window without saving, and nothing is in the diary, but the words are there the next
 time. Do it on Linux and on Windows.
