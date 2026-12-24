@@ -67,7 +67,7 @@ formula can be found by drawing it or asking in words. Molecules are drawn as ch
 found by name or put together by clicking. The daily log can be read back
 as one text, day after day. Puff, a small bird, keeps you company, and never says
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
-back what you lost. Next comes a tutorial.
+back what you lost. Next come graphs from a formula, and physical constants to look up.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
