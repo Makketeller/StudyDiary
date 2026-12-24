@@ -681,23 +681,16 @@ For when you know what a symbol looks like, or what it is called, and not its La
 
 - **Ask in words:** the panel's search learns many more ordinary words, so "equation system" finds the
   code for one, with blanks to fill in.
-- **Draw it:** draw a single symbol, see the five closest, and click one to insert it.
+- **Draw it:** draw a single symbol, see the eight closest, and click one to insert it.
+- **As many symbols as the app can draw,** with the everyday ones first.
 
 **Not a chatbot, and not whole equations.** Either needs a large model inside the app, and a small one
-gives wrong code with confidence.
+gives wrong code with confidence. How it works is in DESIGN §9 and ARCHITECTURE §6.
 
-**The words need nothing more,** and can reach the app in an earlier release than this one.
-
-**Drawing passed its trial in December 2026:** on drawings it had not seen, the right symbol was among the
-five in 97 of 100 cases, by comparing with example drawings, with no model and no new dependency. The
-examples come from Detexify and Hand TeX under the Open Database License, so they ship as a file of their own
-with that licence and credit to both.
-
-**Open before building this:** whether it is as good with Markus's own hand. If not, this release is the
-words alone.
+**It can reach the app in an earlier release than this one,** since it needs nothing from those between.
 
 *Done when:* with the network off, search "equation system" and fill in the blanks of what it inserts.
-Draw an integral sign and a Greek letter, and each is among the five shown. Click one, and it is in the
+Draw an integral sign and a Greek letter, and each is among the eight shown. Click one, and it is in the
 formula.
 
 ### 0.20.0 — Read back through the daily log.
