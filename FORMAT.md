@@ -1,7 +1,7 @@
 # File format
 
-> Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 20. Why it is shaped this way is in DESIGN.md §7.
+> Every file Fledge writes, and what each value means, so a diary can be read without the app.
+> Describes `schemaVersion` 21. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -165,8 +165,9 @@ An ordinary zip file holding the profile's folder as `profiles/default/`, withou
 `captured/` and `lock`. To restore one by hand, close the app, copy `profile.json` and `payload.json` from it
 over the two in the diary's folder, and add the files in its `attachments/` and `papers/` to the diary's.
 
-Automatic backups are in `StudyDiary backups/default-3f2a9c1e/` in the folder you chose, where the
-last part is the start of the diary's `id`. Each is named for when it was made, like the folders
+Automatic backups are in `Fledge backups/default-3f2a9c1e/` in the folder you chose, where the
+last part is the start of the diary's `id`. The folder is called `StudyDiary backups` if they began
+before 0.21.0, when the app had that name. Each is named for when it was made, like the folders
 above. They hold no papers. Those are in the `papers/` folder beside them, each once, so copy that
 one too. `a3f2c9d1b07e_2.pdf` there is the same paper after another program changed it: use the
 highest number, and leave the number out of the name in the diary's folder. The backups in
