@@ -1,9 +1,8 @@
-**Last updated:** 2026-12-24 · **Version:** 0.16.0 released, 0.17.0 built · **Tests:** 2323 green · **Repo:** 647 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.17.0 released · **Tests:** 2328 green · **Repo:** 650 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after quick capture (0.17.0) in ROADMAP.
-- 0.17.0's golden profile. It needs nothing special: what is captured is an ordinary entry or post.
 
 ## Known defects in committed code
 
@@ -96,7 +95,7 @@ of the app that a user has.
 
 ## Decided this session
 
-**0.17.0** (2026-12-24, built on 0.16.0) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
+**0.17.0** (2026-12-24, built on 0.16.0 and released after it) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
 is built is in ARCHITECTURE §5 and §6:
 
 - **It works from the first start,** since "turning on" made no sense to its first user. The app writes the
@@ -232,7 +231,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.17.0, 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:
