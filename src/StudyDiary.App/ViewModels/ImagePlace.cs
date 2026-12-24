@@ -9,6 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>Where one of the diary's images stands in a text.</summary>
+/// <param name="Open">Where it begins.</param>
 /// <param name="AfterName">Right after its name, where a title can begin.</param>
 /// <param name="Close">The bracket that ends it.</param>
-public readonly record struct ImagePlace(string Name, int AfterName, int Close);
+public readonly record struct ImagePlace(string Name, int Open, int AfterName, int Close);

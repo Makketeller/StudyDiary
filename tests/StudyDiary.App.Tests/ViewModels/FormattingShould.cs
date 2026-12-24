@@ -210,6 +210,19 @@ public class FormattingShould
     public void HidePartsOfOneImageAndChangeNothingElse(string text, string expected) =>
         Assert.Equal(expected, Formatting.HideParts(text, Image, [new HiddenPart(1, 2, 3, 4)]));
 
+    [Theory]
+    [InlineData("Which?", $"![p]({Image})", $"Which?\n\n![p]({Image})", "")]
+    [InlineData("", $"One.\n\n![p]({Image})\n\nTwo.", $"![p]({Image})", "One.\n\nTwo.")]
+    [InlineData("Which?\n", $"![p]({Image})\nTwo.", $"Which?\n\n![p]({Image})", "Two.")]
+    [InlineData("Which?", $"One.\r\n\r\n![p]({Image})\r\n", $"Which?\n\n![p]({Image})", "One.")]
+    [InlineData("Which?", $"See ![p]({Image}) here.", $"Which?\n\n![p]({Image})", "See  here.")]
+    [InlineData("Which?", $"![p]({Image})\n\n![q]({Image})", $"Which?\n\n![p]({Image})", "")]
+    [InlineData($"Which? ![p]({Image})", $"![p]({Image})", $"Which? ![p]({Image})", $"![p]({Image})")]
+    [InlineData("Which?", "![p](000000000000.png)", "Which?", "![p](000000000000.png)")]
+    public void MoveAnImageFromTheAnswerToTheQuestion(
+        string question, string answer, string expectedQuestion, string expectedAnswer) =>
+        Assert.Equal((expectedQuestion, expectedAnswer), Formatting.MoveToQuestion(question, answer, Image));
+
     [Fact]
     public void LeaveNoTraceOfPartsThatAreHiddenNoMore() =>
         Assert.Equal($"![p]({Image})", Formatting.HideParts($"![p]({Image} \"hidden: 9 9 9 9\")", Image, []));

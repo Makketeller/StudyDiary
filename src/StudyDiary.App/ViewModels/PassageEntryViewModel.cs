@@ -222,8 +222,11 @@ public sealed class PassageEntryViewModel : WritingViewModel
     private async Task SaveAsync(Passage passage, string kept)
     {
         var now = _clock.GetLocalNow();
-        var body = string.Join("\n\n", new[] { Body.TrimEnd(), kept }.Where(part => part.Length > 0));
-        var entry = Entry.Create(Title, body, DateOnly.FromDateTime(now.DateTime), now);
+        // A figure with parts hidden is what the entry asks.
+        var isAsked = HasMoreThanWords;
+        var title = isAsked ? Formatting.BelowIt(Title, kept) : Title;
+        var body = string.Join("\n\n", new[] { Body.TrimEnd(), isAsked ? "" : kept }.Where(part => part.Length > 0));
+        var entry = Entry.Create(title, body, DateOnly.FromDateTime(now.DateTime), now);
         entry.SetTags(TagText.Read(Tags));
         entry.SetSource(Domain.Entries.Source.From(_paper.Id, passage.Page));
 

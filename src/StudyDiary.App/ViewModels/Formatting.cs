@@ -164,6 +164,43 @@ public static partial class Formatting
         return text;
     }
 
+    /// <summary>
+    /// Takes an image out of the answer and puts it below the question. One
+    /// that is in the question already stays where it is, in both.
+    /// </summary>
+    public static (string Question, string Answer) MoveToQuestion(string question, string answer, string name)
+    {
+        var places = MarkdownReader.ImagesIn(answer).Where(image => image.Name == name).ToList();
+        if (places.Count == 0 || MarkdownReader.ImagesIn(question).Any(image => image.Name == name))
+            return (question, answer);
+
+        var figure = answer[places[0].Open..(places[0].Close + 1)];
+        // From the last to the first, so the places of the others hold.
+        foreach (var image in Enumerable.Reverse(places))
+            answer = WithoutImage(answer, image);
+
+        return (BelowIt(question, figure), answer);
+    }
+
+    /// <summary>The figure below the question, or alone when there is none.</summary>
+    public static string BelowIt(string question, string figure) =>
+        string.IsNullOrWhiteSpace(question) ? figure : $"{question.TrimEnd()}\n\n{figure}";
+
+    // One that had its lines to itself leaves a single gap behind it.
+    private static string WithoutImage(string text, ImagePlace image)
+    {
+        var (before, after) = (text[..image.Open], text[(image.Close + 1)..]);
+        var (start, end) = (before.TrimEnd(), after.TrimStart());
+        var isAlone = (start == "" || before[start.Length..].Contains('\n'))
+            && (end == "" || after[..^end.Length].Contains('\n'));
+        if (!isAlone)
+            return before + after;
+
+        return start == "" ? end
+            : end == "" ? start
+            : $"{start}\n\n{end}";
+    }
+
     /// <summary>Puts words where the selection was, and the cursor after them.</summary>
     public static SelectedText Insert(SelectedText from, string words) => new(
         from.Text.Remove(from.Start, from.End - from.Start).Insert(from.Start, words),

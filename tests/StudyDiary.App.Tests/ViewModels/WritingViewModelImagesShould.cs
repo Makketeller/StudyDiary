@@ -104,9 +104,9 @@ public class WritingViewModelImagesShould
     // Hiding parts of a figure
 
     [Theory]
-    [InlineData("![p](a3f2c9d1b07e.png)", "Words")]
+    [InlineData("Question\n\n![p](a3f2c9d1b07e.png)", "Words")]
     [InlineData("Question", "Words\n\n![p](a3f2c9d1b07e.png)")]
-    public async Task WriteTheHiddenPartsIntoTheTextWithTheFigure(string title, string body)
+    public async Task PutAFigureWithPartsHiddenInTheQuestion(string title, string body)
     {
         var writing = await ANewEntry();
         (writing.Title, writing.Body) = (title, body);
@@ -116,8 +116,24 @@ public class WritingViewModelImagesShould
         writing.Hiding!.Done();
 
         Assert.Null(writing.Hiding);
-        Assert.Equal(
-            (title + body).Replace(".png)", ".png \"hidden: 10 10 20 10\")"), writing.Title + writing.Body);
+        Assert.Equal("Question\n\n![p](a3f2c9d1b07e.png \"hidden: 10 10 20 10\")", writing.Title);
+        Assert.Equal("Words", writing.Body);
+    }
+
+    [Fact]
+    public async Task LeaveAFigureWhereItIsWhenNothingIsHiddenAnyMore()
+    {
+        var writing = await ANewEntry();
+        writing.Body = "![p](a3f2c9d1b07e.png \"hidden: 10 10 20 10\")";
+
+        writing.StartHiding(new ImagePart("a3f2c9d1b07e.png", "p") { Hidden = [new(10, 10, 20, 10)] });
+        writing.Hiding!.Press(15, 15, reachX: 1, reachY: 1);
+        writing.Hiding.Release();
+        writing.Hiding.DeleteSelected();
+        writing.Hiding.Done();
+
+        Assert.Equal("", writing.Title);
+        Assert.Equal("![p](a3f2c9d1b07e.png)", writing.Body);
     }
 
     [Fact]

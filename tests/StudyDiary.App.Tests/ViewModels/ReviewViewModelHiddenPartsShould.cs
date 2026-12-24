@@ -73,6 +73,18 @@ public class ReviewViewModelHiddenPartsShould
         Assert.Equal("You wrote this on Thursday 8 October 2026", review.WrittenOn);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("Ferrite and austenite.")]
+    public async Task AskWhatIsHiddenWhenTheFigureIsTheWholeQuestion(string body)
+    {
+        var review = await AReview(Figure, body);
+
+        Assert.Equal($"What is hidden here?\n\n{Figure}", review.Prompt);
+        Assert.Equal("", review.HiddenFigures);
+        Assert.Equal(body != "", review.HasCoveredAnswer);
+    }
+
     [Fact]
     public async Task StillAskForTheGistOfANoteWithAFigureInIt()
     {

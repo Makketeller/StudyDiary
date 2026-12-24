@@ -103,8 +103,9 @@ public class PassageEntryViewModelShould : PaperTests
 
         await writing.SaveAsync();
 
-        Assert.Equal(
-            "![From Author 2024, p. 2](000000000001.png \"hidden: 10 10 20 10\")", Assert.Single(diary.Entries).Body);
+        var entry = Assert.Single(diary.Entries);
+        Assert.Equal("![From Author 2024, p. 2](000000000001.png \"hidden: 10 10 20 10\")", entry.Title);
+        Assert.Equal("", entry.Body);
         Assert.Empty(writing.Hidden);
     }
 

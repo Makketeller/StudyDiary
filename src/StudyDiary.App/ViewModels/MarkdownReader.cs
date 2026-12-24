@@ -111,12 +111,16 @@ public static class MarkdownReader
             .Where(link => link.IsImage && AttachmentName.IsOne(link.Url)
                 && link.Reference is null && text[link.Span.End] == ')')
             .OrderBy(link => link.Span.Start)
-            .Select(link => new ImagePlace(link.Url!, link.UrlSpan.End + 1, link.Span.End));
+            .Select(link => new ImagePlace(link.Url!, link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
     }
 
     /// <summary>The images of which review covers a part, wherever they stand in the text.</summary>
     public static IEnumerable<ImagePart> FiguresWithHiddenParts(string text) =>
         Read(text).SelectMany(WithPartsInside).OfType<ImagePart>().Where(image => image.Hidden.Length > 0);
+
+    /// <summary>Whether a text is figures of which review covers a part, and nothing else.</summary>
+    public static bool HasOnlyHiddenParts(string text) =>
+        FiguresWithHiddenParts(text).Any() && !HasMoreThanHiddenParts(text);
 
     /// <summary>Whether a text has anything in it but figures of which review covers a part.</summary>
     public static bool HasMoreThanHiddenParts(string text) =>

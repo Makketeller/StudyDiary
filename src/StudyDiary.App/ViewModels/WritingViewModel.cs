@@ -200,6 +200,9 @@ public abstract class WritingViewModel : ViewModelBase
                 {
                     Title = Formatting.HideParts(Title, image.Name, hidden);
                     Body = Formatting.HideParts(Body, image.Name, hidden);
+                    // It asks for them, so it goes where the question is.
+                    if (hidden.Length > 0)
+                        (Title, Body) = Formatting.MoveToQuestion(Title, Body, image.Name);
                 }
 
                 Hiding = null;

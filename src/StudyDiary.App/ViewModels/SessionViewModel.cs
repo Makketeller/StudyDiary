@@ -118,7 +118,8 @@ public abstract class SessionViewModel : ViewModelBase
             if (CurrentEntry is null)
                 return "";
 
-            return HasTitle(CurrentEntry) ? CurrentEntry.Title
+            return MarkdownReader.HasOnlyHiddenParts(CurrentEntry.Title) ? $"What is hidden here?\n\n{CurrentEntry.Title}"
+                : HasTitle(CurrentEntry) ? CurrentEntry.Title
                 : AsksOnlyForHiddenParts ? "What is hidden here?"
                 : $"What did you write on {TimeText.Day(CurrentEntry.CreatedOn)}?";
         }
