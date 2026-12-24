@@ -1,9 +1,8 @@
-**Last updated:** 2026-12-24 · **Version:** 0.21.0 released, 0.22.0 built · **Tests:** 4545 green · **Repo:** 768 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.22.0 released · **Tests:** 4550 green · **Repo:** 790 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the calmer data page (0.22.0) in ROADMAP.
-- 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
 
 ## Known defects in committed code
 
@@ -111,8 +110,8 @@ diary, makes the menu open that one until the usual one is started again.
 - **Deleted entries are found in every copy at once,** each offered from the newest that holds it.
 - **Nothing it could do is gone.** Folders that hold nothing are no longer listed.
 - **`schemaVersion` is 22** with no key changed, since every minor raises it.
-- **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
-  have run. A diary from the published 0.21.0 opens in it, and is copied first.
+- **The published Linux file is tried on screen:** it opens a diary from 0.21.0, copies it first, and brings
+  back a deleted entry. On Windows only the tests have run.
 
 **0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
