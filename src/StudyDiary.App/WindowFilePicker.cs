@@ -44,47 +44,47 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
 
     public async Task<IReadOnlyList<NewImage>> ChooseImagesAsync()
     {
-        var files = await window.StorageProvider.OpenFilePickerAsync(
+        var files = await ThatExistAsync(window.StorageProvider.OpenFilePickerAsync(
             new FilePickerOpenOptions
             {
                 Title = "Choose images",
                 AllowMultiple = true,
                 FileTypeFilter = [ImageType],
-            });
+            }));
 
         return [.. files.Select(ToNewImage)];
     }
 
     public async Task<PickedPdf?> ChoosePdfAsync()
     {
-        var files = await window.StorageProvider.OpenFilePickerAsync(
+        var files = await ThatExistAsync(window.StorageProvider.OpenFilePickerAsync(
             new FilePickerOpenOptions
             {
                 Title = "Choose a PDF",
                 AllowMultiple = false,
                 FileTypeFilter = [PdfType],
-            });
+            }));
 
         return files.Count == 0 ? null : new PickedPdf(files[0].Name, files[0].OpenReadAsync);
     }
 
     public async Task<string?> ChooseFolderAsync(string title)
     {
-        var folders = await window.StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        var folders = await ThatExistAsync(window.StorageProvider.OpenFolderPickerAsync(
+            new FolderPickerOpenOptions { Title = title, AllowMultiple = false }));
 
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
     }
 
     public async Task<string?> ChooseBackupAsync()
     {
-        var files = await window.StorageProvider.OpenFilePickerAsync(
+        var files = await ThatExistAsync(window.StorageProvider.OpenFilePickerAsync(
             new FilePickerOpenOptions
             {
                 Title = "Choose a backup",
                 AllowMultiple = false,
                 FileTypeFilter = [BackupType],
-            });
+            }));
 
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
@@ -109,4 +109,19 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
 
     public Task<bool> OpenFileAsync(string file) =>
         window.Launcher.LaunchFileInfoAsync(new FileInfo(file));
+
+    // GTK's window lets a name be typed that isn't there, and Avalonia throws on it.
+    // Nothing was chosen then, as with Cancel.
+    private static async Task<IReadOnlyList<T>> ThatExistAsync<T>(Task<IReadOnlyList<T>> choosing)
+        where T : IStorageItem
+    {
+        try
+        {
+            return await choosing;
+        }
+        catch (ArgumentException)
+        {
+            return [];
+        }
+    }
 }
