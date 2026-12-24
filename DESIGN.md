@@ -1092,16 +1092,17 @@ a figure can be hidden, and review covers it until it has been recalled.
 
 - **The user draws a box over each part,** on a figure in the entry being written or on one just picked
   from a paper. The figure's file is never changed.
-- **A figure with parts hidden is part of the question,** whichever box it was put in. From the answer it
-  comes up covered below the question, and the rest of the answer stays under its own cover. Nobody
-  has to know that a figure "belongs" in the title.
+- **A figure with parts hidden is part of the question,** so hiding a part moves it there from the answer.
+  The upper box is then always what is asked and the lower one what is recalled, nobody has to work out
+  where a figure "belongs", and it stays in its place on screen when the answer shows. One that is put
+  back into the answer by hand is still asked, covered, below the question.
 - **Covers come off one at a time or all together.** A click lifts a cover or puts it back, a key lifts
   the next, and revealing the answer lifts them all. Which were lifted is not recorded.
 - **There is one Pass or Fail for the entry,** however many parts are hidden (§2). A figure that keeps
   failing for one label is better split.
 - **Where nothing is asked, the parts are only outlined:** on the diary's page and once the answer shows.
-- **It is no review shape of its own and nothing new to choose.** A figure with parts hidden and no
-  question asks "What is hidden here?". For that reason it can be saved from a paper without a word typed:
+- **It is no review shape of its own and nothing new to choose.** A figure with parts hidden and no words
+  to ask for them asks "What is hidden here?". For that reason it can be saved from a paper without a word typed:
   choosing what to hide is the thinking that the question box is there for.
 - **The parts are written in the text, after the image's name,** in percent of its size, in the place
   markdown has for a caption. So they are copied, undone and exported with the image, hold at any size,

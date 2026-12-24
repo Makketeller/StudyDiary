@@ -99,7 +99,8 @@ hides parts of a figure in review. The rules are in DESIGN §9, and how it is bu
 - **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
   written in the entry's text.
 - **One entry, one ladder** (DESIGN §2) holds as it was written.
-- **A figure with parts hidden is a question by itself,** also from a paper.
+- **A figure with parts hidden is a question by itself,** also from a paper. Hiding a part moves it to the
+  question, since MB found it unclear which box it belonged in.
 - **`schemaVersion` is 18,** the numbers between being for 0.16.0 and 0.17.0.
 - **Tried on screen on Linux.** On Windows only the tests have run.
 
