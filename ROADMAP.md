@@ -740,8 +740,25 @@ small bird that lives in the app.
 reacts to Pass or Fail: a session that is over looks the same whatever the answers were. While a question
 is waiting for its answer it is not there at all.
 
-**Settled on drawings,** the bird 5% smaller than first drawn. The logo so far is a notebook whose elastic
-band is the stripe over the bird's eye.
+**On Linux the app puts itself in the app menu.** Nobody should have to be technical to use it, and today
+it takes a downloaded `studydiary.desktop`, a path typed into it, and a hidden folder to copy it to. It is
+here because the menu entry carries the name and the logo, and would otherwise change soon after it was
+made.
+
+- **It offers, and does it with one click.** It is not done unasked, needs no admin rights, and can be
+  taken back the same way.
+- **The entry keeps working:** when the app's file has been moved or replaced by a newer one, starting it
+  puts the entry right.
+- **On any Linux desktop,** since they share one standard for menu entries. The separate `.desktop` download
+  and its instructions in the README go.
+
+**Open before building this:** the very first start. A downloaded file has to be made runnable before the
+app can do anything for itself, and GNOME's file manager does not start a program on a click (ARCHITECTURE).
+Look for a download that opens without a terminal, and weigh it against needing admin rights and one more
+thing to maintain. Also whether Windows should offer the same for its Start menu.
+
+**Settled on drawings:** the bird is Puff, made up rather than a real kind. The logo so far is Puff as a
+notebook.
 
 **After the releases before it,** because it changes the menu that all of them share, **and before the
 tutorial,** which introduces the app by its name.
@@ -752,7 +769,9 @@ uses are in other fields, and none found is a study or notes app.
 *Done when:* the window, the app menu and the downloaded file say Fledge, and the diary opens with
 everything in it. Every page has the bird, in a dark and in a light theme. Start a review, and it is gone
 until the session is over. Fail every entry in one session and pass every one in another, and the bird is
-the same after both. Turn it off, and it is gone from every page, also after a restart.
+the same after both. Turn it off, and it is gone from every page, also after a restart. On Linux, click once
+in the app and find it in the app menu with its logo, without a terminal or a text file. Move the app's
+file, start it once, and the menu entry still works.
 
 ### 0.22.0 — A calmer data page.
 
