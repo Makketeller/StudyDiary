@@ -232,6 +232,7 @@
         <Panel IsVisible="{Binding Writing, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
             <ContentControl Content="{Binding Writing}" />
+            <ContentControl Content="{Binding Writing.Hiding}" />
         </Panel>
         <Panel IsVisible="{Binding PaperSheet, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
@@ -243,6 +244,8 @@
         </Panel>
         <ContentControl Content="{Binding Session}" IsVisible="{Binding ShowsSession}" />
         <ContentControl Content="{Binding Reader}" />
+        <!-- Over the paper too: a figure whose parts are being hidden needs the room. -->
+        <ContentControl Content="{Binding Reader.Writing.Hiding}" />
         <ContentControl Content="{Binding YourData}" />
     </Panel>
 </UserControl>

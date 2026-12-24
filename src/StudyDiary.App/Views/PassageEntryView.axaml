@@ -37,8 +37,10 @@
                         <SelectableTextBlock Text="{Binding Passage.Text}" FontSize="14" TextWrapping="Wrap" />
                     </Border>
                     <Border Classes="passage paper" IsVisible="{Binding UsesPicture}">
-                        <Image x:Name="Picture" MaxHeight="320" MinHeight="24" Stretch="Uniform" StretchDirection="DownOnly" />
+                        <views:CoveredPicture x:Name="Picture" MaxHeight="320" MinHeight="24" />
                     </Border>
+                    <Button x:Name="HideButton" Command="{Binding StartHidingInPicture}" HorizontalAlignment="Left"
+                            IsVisible="{Binding UsesPicture}" IsEnabled="{Binding HasPicture}" />
                     <Border Classes="passage" IsVisible="{Binding LeavesOut}">
                         <TextBlock Text="Only the link to the paper is kept." Classes="muted" TextWrapping="Wrap" />
                     </Border>

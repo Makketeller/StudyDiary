@@ -89,6 +89,7 @@ public abstract class SessionViewModel : ViewModelBase
             OnPropertyChanged(nameof(WrittenOn));
             OnPropertyChanged(nameof(Prompt));
             OnPropertyChanged(nameof(Answer));
+            OnPropertyChanged(nameof(HiddenFigures));
             OnPropertyChanged(nameof(Tags));
             OnPropertyChanged(nameof(Source));
             AnnounceWhatCanBeDone();
@@ -102,7 +103,33 @@ public abstract class SessionViewModel : ViewModelBase
         ? null
         : $"You wrote this on {TimeText.Day(CurrentEntry.CreatedOn)}";
 
-    public string Prompt => CurrentEntry?.Title ?? "";
+    /// <summary>
+    /// The title. Figures with parts hidden and no words beside them ask for
+    /// those (DESIGN §9).
+    /// </summary>
+    public string Prompt => CurrentEntry is not { Title: var title } ? ""
+        : MarkdownReader.HasOnlyHiddenParts(title) ? $"What is hidden here?\n\n{title}"
+        : title;
+
+    // Figures with parts hidden. Those in the answer are part of the question,
+    // covered, and in their own place once the answer shows (DESIGN §9).
+
+    /// <summary>
+    /// The figures of the answer that show with the question, as a text to
+    /// draw, or empty.
+    /// </summary>
+    public string HiddenFigures => string.Join("\n\n", MarkdownReader.FiguresWithHiddenParts(Answer)
+        .Select(figure => Formatting.ImageReference(figure.Label, figure.Name, figure.Hidden)));
+
+    /// <summary>True while a figure on screen has parts covered.</summary>
+    public bool HasCoveredParts => CanReveal
+        && (HiddenFigures != "" || MarkdownReader.FiguresWithHiddenParts(CurrentEntry!.Title).Any());
+
+    /// <summary>
+    /// Whether to say that the answer is covered: not when all of it is under
+    /// the covers on the figure.
+    /// </summary>
+    public bool HasCoveredAnswer => CanReveal && !(HasCoveredParts && !MarkdownReader.HasMoreThanHiddenParts(Answer));
 
     public IAttachments Attachments => Store.Attachments;
 
@@ -165,6 +192,8 @@ public abstract class SessionViewModel : ViewModelBase
     private void AnnounceWhatCanBeDone()
     {
         OnPropertyChanged(nameof(CanReveal));
+        OnPropertyChanged(nameof(HasCoveredParts));
+        OnPropertyChanged(nameof(HasCoveredAnswer));
         OnPropertyChanged(nameof(CanAnswer));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanFinish));

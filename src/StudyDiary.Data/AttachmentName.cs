@@ -23,7 +23,7 @@ public static partial class AttachmentName
     private static partial Regex Pattern();
 
     // A "]" in a label is written "\]", so it does not end it.
-    [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)\)")]
+    [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?: ""[^""]*"")?\)")]
     private static partial Regex Reference();
 
     public static bool IsOne(string? text) =>

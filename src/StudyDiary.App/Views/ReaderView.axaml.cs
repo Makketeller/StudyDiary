@@ -343,7 +343,8 @@ public partial class ReaderView : UserControl
 
     private void OnKeyDownFirst(object? sender, KeyEventArgs e)
     {
-        if (_reader is { Document: not null } reader && !e.Handled)
+        // A figure whose parts are being hidden lies over all of it.
+        if (_reader is { Document: not null, Writing.Hiding: null } reader && !e.Handled)
             e.Handled = DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
     }
 

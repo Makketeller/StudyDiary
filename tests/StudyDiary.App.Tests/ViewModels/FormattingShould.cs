@@ -194,4 +194,36 @@ public class FormattingShould
         var end = marked.IndexOf(']') - 1;
         return new(marked.Replace("[", "").Replace("]", ""), start, end);
     }
+
+    // Hidden parts of a figure
+
+    private const string Image = "a3f2c9d1b07e.png";
+
+    [Theory]
+    [InlineData($"See ![a [b] c]({Image}) here", $"See ![a [b] c]({Image} \"hidden: 1 2 3 4\") here")]
+    [InlineData($"![p]({Image} \"hidden: 9 9 9 9\")", $"![p]({Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](  {Image}  )", $"![p](  {Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](<{Image}>)", $"![p](<{Image}> \"hidden: 1 2 3 4\")")]
+    [InlineData($"- ![p]({Image})\r\n- ![q]({Image})", $"- ![p]({Image} \"hidden: 1 2 3 4\")\r\n- ![q]({Image} \"hidden: 1 2 3 4\")")]
+    [InlineData($"![p](000000000000.png) `![p]({Image})`", $"![p](000000000000.png) `![p]({Image})`")]
+    [InlineData($"![p][1]\n\n[1]: {Image}", $"![p][1]\n\n[1]: {Image}")]
+    public void HidePartsOfOneImageAndChangeNothingElse(string text, string expected) =>
+        Assert.Equal(expected, Formatting.HideParts(text, Image, [new HiddenPart(1, 2, 3, 4)]));
+
+    [Theory]
+    [InlineData("Which?", $"![p]({Image})", $"Which?\n\n![p]({Image})", "")]
+    [InlineData("", $"One.\n\n![p]({Image})\n\nTwo.", $"![p]({Image})", "One.\n\nTwo.")]
+    [InlineData("Which?\n", $"![p]({Image})\nTwo.", $"Which?\n\n![p]({Image})", "Two.")]
+    [InlineData("Which?", $"One.\r\n\r\n![p]({Image})\r\n", $"Which?\n\n![p]({Image})", "One.")]
+    [InlineData("Which?", $"See ![p]({Image}) here.", $"Which?\n\n![p]({Image})", "See  here.")]
+    [InlineData("Which?", $"![p]({Image})\n\n![q]({Image})", $"Which?\n\n![p]({Image})", "")]
+    [InlineData($"Which? ![p]({Image})", $"![p]({Image})", $"Which? ![p]({Image})", $"![p]({Image})")]
+    [InlineData("Which?", "![p](000000000000.png)", "Which?", "![p](000000000000.png)")]
+    public void MoveAnImageFromTheAnswerToTheQuestion(
+        string question, string answer, string expectedQuestion, string expectedAnswer) =>
+        Assert.Equal((expectedQuestion, expectedAnswer), Formatting.MoveToQuestion(question, answer, Image));
+
+    [Fact]
+    public void LeaveNoTraceOfPartsThatAreHiddenNoMore() =>
+        Assert.Equal($"![p]({Image})", Formatting.HideParts($"![p]({Image} \"hidden: 9 9 9 9\")", Image, []));
 }

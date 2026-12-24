@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -140,6 +141,65 @@ public static partial class Formatting
     /// <summary>What stands in a body for an attachment.</summary>
     public static string ImageReference(string label, string name) =>
         $"![{MarksInALabel().Replace(label.ReplaceLineEndings(" "), @"\$0")}]({name})";
+
+    /// <summary>What stands in a body for an attachment of which parts are hidden.</summary>
+    public static string ImageReference(string label, string name, ImmutableArray<HiddenPart> hidden) =>
+        ImageReference(label, name) is var plain && hidden.Length == 0
+            ? plain
+            : $"{plain[..^1]} \"{HiddenPartsText.Write(hidden)}\")";
+
+    /// <summary>
+    /// The text with these parts of one of its images hidden, and no others.
+    /// Everything else in it stays as it was typed.
+    /// </summary>
+    public static string HideParts(string text, string name, ImmutableArray<HiddenPart> hidden)
+    {
+        // From the last to the first, so the places of the others hold.
+        foreach (var image in MarkdownReader.ImagesIn(text).Where(image => image.Name == name).Reverse())
+        {
+            var written = hidden.Length == 0 ? "" : $" \"{HiddenPartsText.Write(hidden)}\"";
+            text = text[..image.AfterName] + written + text[image.Close..];
+        }
+
+        return text;
+    }
+
+    /// <summary>
+    /// Takes an image out of the answer and puts it below the question. One
+    /// that is in the question already stays where it is, in both.
+    /// </summary>
+    public static (string Question, string Answer) MoveToQuestion(string question, string answer, string name)
+    {
+        var places = MarkdownReader.ImagesIn(answer).Where(image => image.Name == name).ToList();
+        if (places.Count == 0 || MarkdownReader.ImagesIn(question).Any(image => image.Name == name))
+            return (question, answer);
+
+        var figure = answer[places[0].Open..(places[0].Close + 1)];
+        // From the last to the first, so the places of the others hold.
+        foreach (var image in Enumerable.Reverse(places))
+            answer = WithoutImage(answer, image);
+
+        return (BelowIt(question, figure), answer);
+    }
+
+    /// <summary>The figure below the question, or alone when there is none.</summary>
+    public static string BelowIt(string question, string figure) =>
+        string.IsNullOrWhiteSpace(question) ? figure : $"{question.TrimEnd()}\n\n{figure}";
+
+    // One that had its lines to itself leaves a single gap behind it.
+    private static string WithoutImage(string text, ImagePlace image)
+    {
+        var (before, after) = (text[..image.Open], text[(image.Close + 1)..]);
+        var (start, end) = (before.TrimEnd(), after.TrimStart());
+        var isAlone = (start == "" || before[start.Length..].Contains('\n'))
+            && (end == "" || after[..^end.Length].Contains('\n'));
+        if (!isAlone)
+            return before + after;
+
+        return start == "" ? end
+            : end == "" ? start
+            : $"{start}\n\n{end}";
+    }
 
     /// <summary>Puts words where the selection was, and the cursor after them.</summary>
     public static SelectedText Insert(SelectedText from, string words) => new(
