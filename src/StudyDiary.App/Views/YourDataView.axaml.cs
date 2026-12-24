@@ -34,6 +34,18 @@ public partial class YourDataView : UserControl
             _yourData.PropertyChanged += OnYourDataChanged;
     }
 
+    // Not IsCancel on the way back, which hears the key from the whole window:
+    // the settings may lie over the page, and the key is for them then.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.Escape || _yourData is not { ShowsOverview: false })
+            return;
+
+        _yourData.ShowOverview();
+        e.Handled = true;
+    }
+
     // Each part is read from its top. The button that opened it goes out of
     // sight and would take the keyboard with it, so that goes to the way back,
     // and from there to the same button again.
