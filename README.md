@@ -68,8 +68,8 @@ found by name or put together by clicking. Graphs are drawn from a formula, and 
 constants can be looked up and written with their units. The daily log can be read back
 as one text, day after day. Puff, a small bird, keeps you company, and never says
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
-back what you lost. Next come more advanced graphs, then
-a tutorial.
+back what you lost. Next come more advanced graphs,
+the last settings and polish, then a tutorial.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download

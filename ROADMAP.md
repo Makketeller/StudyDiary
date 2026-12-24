@@ -299,8 +299,8 @@ arrive after this, so styling every screen in detail now would mean doing much o
 - **Focus lands where the next action is:** the title box when adding an entry, the reveal
   button in review.
 
-*Not here:* fuller search (0.15.0), first-run empty states, the rest of the shortcuts, and testing on
-someone who is not the author (all 0.26.0).
+*Not here:* fuller search (0.15.0), first-run empty states and the rest of the shortcuts (both 0.26.0),
+and testing on someone who is not the author (0.27.0).
 
 *Done when:* a full review session runs without touching the mouse. Press Fail by mistake, undo it,
 and the entry is back with its answer showing; pass it instead, and only the pass is in the file.
@@ -584,7 +584,7 @@ about an app that has stopped changing. Five of them were planned for after 1.0.
 measured against the four questions under "Beyond 1.0".
 
 **The order is a working order,** and each can trade places with its neighbour. Two things are fixed:
-the data page is made calmer before the tutorial, and the tutorial comes last.
+the data page is made calmer before the tutorial, and the tutorial comes last, after the polish.
 
 "Settled while building" says what a release turned out to do where the plan had left it open. Its rules
 join DESIGN together with the release itself.
@@ -921,12 +921,11 @@ it is settled which of the candidates are in.
 
 ## Finishing
 
-### 0.26.0 — Tutorial, last settings and polish.
+### 0.26.0 — Last settings and polish.
 
-The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, the
-tutorial, and the final polish over the foundations 0.5.0 laid. Surfaces the settings that have
-accumulated hardcoded defaults — session cap, which "keep going" follows, and the ladder if it is
-exposed at all.
+The rest of the keyboard shortcuts (review got its keys at 0.5.0), first-run empty states, and the
+final polish over the foundations 0.5.0 laid. Surfaces the settings that have accumulated hardcoded
+defaults — session cap, which "keep going" follows, and the ladder if it is exposed at all.
 
 **The two are not the same kind of setting, and the difference decides where validation lives.**
 The ladder is a domain value: DESIGN §3 already validates it at construction — non-empty, every
@@ -938,36 +937,79 @@ acquire one. Whatever bounds it is a UI concern and belongs here.
 **Recovery depth** (DESIGN §7) surfaces here too, with a floor: a setting that can reach zero
 switches recovery off and brings back the lockout it exists to prevent.
 
+**Before the tutorial,** which points at buttons and pages by name and place. Polishing afterwards would
+mean writing parts of it twice.
+
+*Done when:* each new setting is changed, and still holds after a restart. Every page of a new, empty
+diary says in a line what it is for. A day's use, writing, reviewing and searching, runs from the keyboard.
+
+### 0.27.0 — Tutorial and guides.
+
+The plan used to be one tutorial of a minute. By now the app also captures from other programs, reads
+papers, searches, looks back, and draws molecules and graphs, which no minute can hold. So the first
+minute stays short, and the rest is there for whoever wants it.
+
 This is where "intuitive like a new video game, not like default Anki" gets tested on someone who
-is not the author.
+is not the author. Required before 1.0, because 1.0 is the version handed to a stranger.
 
-**The first-run tutorial.** Under sixty seconds, skippable at every step, re-openable from Help,
-never blocking. Required before 1.0 because 1.0 is the version handed to a stranger.
+**The first start offers three ways in:** the quick start, the full guide, or looking around alone. None
+is pressed on anyone, and both guides can be started again from Help.
 
-*Build it as a guided first run over the real UI, not a slideshow.* A carousel of screenshots is
-dead weight that goes stale every release and teaches nothing; walking the user through writing
-**one real entry that they keep** teaches by doing and leaves no fake data to clean up. No
-tutorial framework — an overlay hint panel over the existing controls is enough.
+**The quick start, about a minute.** Four steps: write an entry → see it in the diary → practise it →
+meet the daily log.
 
-Four beats: write an entry → see it in the diary → practise it → meet the DayLog.
+- **The user writes one real entry, and keeps it.** That teaches by doing and leaves no made-up data to
+  clean up.
+- **The third step is free practice, not a scheduled review.** The entry is not ready until tomorrow, and
+  nothing should fake that. Free practice moves no boxes, so the real gesture — recall, reveal, grade
+  yourself — has no consequence. It ends with one honest sentence: *tomorrow it comes back on its own.*
+- **The daily log is the pitch, and it cannot be demonstrated.** Seeing the day you learned something come
+  back with it takes months. One sentence states the promise; no year of history is faked. Being the only
+  tool that does this is the reason a stranger picks it, so it earns the last step.
 
-*The third beat is free practice, not a scheduled review.* The entry the user just wrote is not
-ready until tomorrow, and nothing should fake that. Free practice drills a not-yet-ready item
-without moving boxes, so the tutorial teaches the real gesture — recall, reveal, self-grade — on
-the user's own entry, with no consequence and no seeded demo card. Say the one honest sentence
-out loud: *tomorrow it comes back on its own.*
+**The full guide, in chapters.** Each is a minute or two and can be read in any order, stopped, and picked
+up later. The whole takes as long as it takes, and its real length is measured before it is printed.
 
-*The DayLog is the pitch and it cannot be demonstrated.* Its payoff — reviewing a fact months
-later and having the day you learned it come back with it — takes months to arrive by definition.
-Show that the toggle exists and state the promise in one sentence; do not fake a year of history.
-Being the only tool that does this is the reason a stranger picks it over the Obsidian plugin, so
-it earns the final beat rather than a settings checkbox.
+1. Writing: the toolbar, tags, a picture.
+2. Science: formulas and symbols, graphs, constants, molecules.
+3. Reviewing: ready, Pass and Fail, why it comes back later each time, hiding parts of a figure.
+4. The daily log, and looking back.
+5. Papers, and entries made from them.
+6. Finding things: tags, the filter, search.
+7. Quick capture.
+8. Your data: where it is, backups, getting something back.
 
-*Papers get no beat of their own.* They matter to some people and not to others, and the tutorial has
-sixty seconds. The empty Papers screen says in one line what it is for.
+**A tip the first time a page is opened,** one or two sentences long, such as "Draw a symbol to find it".
+Each shows once. One switch turns all of them off.
+
+**A Help page** in the menu: both guides, and a list of everything the app can do that can be searched. Each
+line says how, and has a button that goes there. The keyboard shortcuts are here too.
+
+**Rules for all four:**
+
+- **Over the real app, never a slideshow.** Pictures of screens go stale with every release and teach
+  nothing. A small panel beside the real buttons is enough, so no tutorial framework is added.
+- **Nothing is blocked.** Every step can be skipped, and the app works as usual beside the panel.
+- **Nothing counts what is left.** A finished chapter has a check mark. There is no bar at 25 percent, no
+  reminder of an unfinished guide, and no mark on the menu (DESIGN §5).
+- **Puff stands on the panel, but the words are the app's.** DESIGN §10 has Puff say nothing and leave while
+  a question waits. Both hold: no speech bubble, and the panel is without a bird during practice.
+- **One text, one place.** The tips and the Help page share their sentences, so they cannot disagree.
+- **It all works without the network,** as the app does.
+
+**Not in it:** videos, a sample diary, and badges for finishing.
+
+**Open until the drawings are settled:** the wording and order of the chapters, and whether the full guide
+follows the quick start at once or waits in Help.
+
+**Mockups come first,** and no code before them.
+
+**Last before 1.0,** so that it is written once, about an app that has stopped changing.
 
 *Done when:* someone who has never seen the app writes an entry, practises it and finds the daily log,
-with nobody helping, in about a minute.
+with nobody helping, in about a minute. They do one chapter of the full guide, close the app in the middle
+of another, and pick it up again from Help. They find in Help how to hide part of a figure. A tip that was
+closed does not come back, and with tips off none show.
 
 ### Gate: storage decision point — before 1.0.0.
 
