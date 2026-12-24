@@ -28,6 +28,12 @@ public interface ICaptureShortcut
     /// <summary>Whether something else on the computer has these keys.</summary>
     Task<bool> IsTakenAsync(ShortcutKeys keys);
 
+    /// <summary>
+    /// Whether it opens quick capture for a diary that this one should not take
+    /// it from unasked: this is a copy opened to try something out.
+    /// </summary>
+    Task<bool> IsAnotherDiarysAsync();
+
     /// <summary>Sets the shortcut, in place of the one there was.</summary>
     Task SetAsync(ShortcutKeys keys);
 

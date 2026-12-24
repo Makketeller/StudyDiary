@@ -134,6 +134,29 @@ public sealed class AppSettings
     }
 
     /// <summary>
+    /// The old days "Look back" has shown, each with the day it was last shown
+    /// on. Not in the diary: reading changes nothing in it (DESIGN §7).
+    /// </summary>
+    public IReadOnlyDictionary<DateOnly, DateOnly> ShownDays =>
+        _settings.ShownDays ?? new Dictionary<DateOnly, DateOnly>();
+
+    /// <summary>
+    /// Replaces the days shown. The app does this by itself too, so it leaves
+    /// a file that cannot be read alone.
+    /// </summary>
+    public Task RememberShownDaysAsync(IReadOnlyDictionary<DateOnly, DateOnly> shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+
+        if (CouldNotBeRead)
+            return Task.CompletedTask;
+
+        // A copy: the caller's own goes on changing while this is saved.
+        _settings.ShownDays = new Dictionary<DateOnly, DateOnly>(shown);
+        return SaveAsync();
+    }
+
+    /// <summary>
     /// Whether the app has given quick capture its keys. It does so once: keys
     /// that were taken away stay away (DESIGN §9).
     /// </summary>

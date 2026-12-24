@@ -27,6 +27,10 @@ internal sealed class FakeCaptureShortcut : ICaptureShortcut
 
     public Task<bool> IsTakenAsync(ShortcutKeys keys) => Answer(Taken.Contains(keys));
 
+    public bool IsAnotherDiarys { get; init; }
+
+    public Task<bool> IsAnotherDiarysAsync() => Answer(IsAnotherDiarys);
+
     public Task SetAsync(ShortcutKeys keys) => Answer(Failure is null ? Keys = keys : null);
 
     public Task RemoveAsync() => Answer(Failure is null ? Keys = null : Keys);

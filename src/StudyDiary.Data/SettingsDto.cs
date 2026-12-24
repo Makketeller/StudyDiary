@@ -27,6 +27,12 @@ internal sealed class SettingsDto
     /// <summary>Where each paper was left, by its id.</summary>
     public Dictionary<Guid, ReadingPlaceDto>? ReadingPlaces { get; set; }
 
+    /// <summary>
+    /// The old days "Look back" has shown, each with the day it was last shown
+    /// on.
+    /// </summary>
+    public Dictionary<DateOnly, DateOnly>? ShownDays { get; set; }
+
     /// <summary>True once the app has given quick capture its keys.</summary>
     public bool? HasSetCaptureKeys { get; set; }
 

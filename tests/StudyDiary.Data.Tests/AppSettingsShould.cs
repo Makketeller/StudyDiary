@@ -189,6 +189,38 @@ public class AppSettingsShould : IDisposable
         Assert.Equal("not json", File.ReadAllText(SettingsPath));
     }
 
+    // Which old days were shown
+
+    [Fact]
+    public async Task RememberTheOldDaysShown()
+    {
+        var settings = await LoadAsync();
+        Assert.Empty(settings.ShownDays);
+        var shown = new Dictionary<DateOnly, DateOnly>
+        {
+            [new(2025, 12, 22)] = new(2026, 12, 23),
+            [new(2026, 3, 14)] = new(2026, 12, 20),
+        };
+
+        await settings.RememberShownDaysAsync(shown);
+        shown.Clear();
+
+        var loaded = await LoadAsync();
+        Assert.Equal(2, loaded.ShownDays.Count);
+        Assert.Equal(new DateOnly(2026, 12, 23), loaded.ShownDays[new(2025, 12, 22)]);
+        Assert.Contains("\"2025-12-22\": \"2026-12-23\"", File.ReadAllText(SettingsPath));
+    }
+
+    [Fact]
+    public async Task LeaveAnUnreadableFileAloneWhenADayIsShown()
+    {
+        File.WriteAllText(SettingsPath, "not json");
+
+        await (await LoadAsync()).RememberShownDaysAsync(new Dictionary<DateOnly, DateOnly>());
+
+        Assert.Equal("not json", File.ReadAllText(SettingsPath));
+    }
+
     [Fact]
     public async Task EndOnTheLastThemeWhenManyAreTriedAtOnce()
     {

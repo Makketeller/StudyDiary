@@ -295,6 +295,9 @@ public sealed class JsonEntryStore : IProfileStore
         });
     }
 
+    public Task<int> CountReviewsAsync() => Task.FromResult(
+        _payload.Entries.Sum(entry => entry.ReviewHistory.Count(review => !review.IsPractice)));
+
     public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
         Task.FromResult(DayLogMapping.ToDayLogs(_payload.DayLogs));
 

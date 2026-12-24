@@ -46,6 +46,8 @@ internal sealed class QuickCapture(ICaptureShortcut shortcut, AppSettings settin
         {
             if (await shortcut.FindAsync() is not null)
                 await shortcut.FollowProgramAsync();
+            else if (await shortcut.IsAnotherDiarysAsync())
+                return;
             else if (!settings.HasSetCaptureKeys && !await shortcut.IsTakenAsync(ShortcutKeys.Suggested))
                 await shortcut.SetAsync(ShortcutKeys.Suggested);
 

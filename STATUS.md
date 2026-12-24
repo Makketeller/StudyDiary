@@ -1,9 +1,10 @@
-**Last updated:** 2026-12-24 · **Version:** 0.15.0 released · **Tests:** 2097 green · **Repo:** 576 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.15.0 released, 0.16.0 built · **Tests:** 2178 green · **Repo:** 603 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the search (0.15.0) in ROADMAP.
-- 0.17.0's golden profile. It needs nothing special: a captured thought is an ordinary entry.
+- Everything after quick capture (0.17.0) in ROADMAP.
+- The golden profiles of 0.16.0 and 0.17.0. They need nothing special: looking back adds nothing to the
+  diary's files, and a captured thought is an ordinary entry.
 
 ## Known defects in committed code
 
@@ -88,25 +89,37 @@ Inside papers formulas are scattered signs.
 **A captured thought shows in an open diary once its window is used,** not while it only stands beside
 another one.
 
-**Quick capture's shortcut is set by hand on Linux desktops not built on GNOME,** such as KDE. The menu gives
-the command.
+**Quick capture's shortcut is set by hand on Linux desktops not built on GNOME,** such as KDE. Its
+window gives the command.
 
-**Turning quick capture on for a second diary moves the shortcut there.** There is one for all the copies of
-the app that a user has.
+**Choosing quick capture's keys in a second diary moves the shortcut there.** There is one for all the copies
+of the app that a user has.
 
 ## Decided this session
 
-**0.17.0** (2026-12-23, built on 0.15.0 and released after 0.16.0) adds quick capture. The rules are in
-DESIGN §9, and how it is built is in ARCHITECTURE §5 and §6:
+**0.17.0** (2026-12-24, built on 0.16.0) adds quick capture. The rules are in DESIGN §9, and how it is built
+is in ARCHITECTURE §5 and §6:
 
-- **The menu turns it on,** since nobody should have to be technical to use the app. The app writes the shortcut
-  into the system, which starts it with `--capture`. The app listens for no keys.
+- **It works from the first start,** since "turning on" made no sense to its first user. The app writes the
+  shortcut into the system, which starts it with `--capture`. The app listens for no keys.
+- **The menu opens it too,** and the window has a button that takes a screenshot.
 - **A thought is a file in `captured/`** until the diary makes an entry of it, so the window never needs the lock.
 - **No inbox and no mark:** what is saved is an ordinary entry without a title.
 - **`schemaVersion` is 17,** 16 being for the release before it.
-- **Tried in a whole GNOME desktop,** version 46: turned on in the menu, pressed in another program, where the
-  window gets the keyboard at once, and back in that program after saving. On Windows only the tests have
-  run, and they don't press the keys.
+- **Tried in a whole GNOME desktop,** version 46: the keys pressed in another program, where the window gets
+  the keyboard at once, a screenshot taken there, and back in that program after saving. On Windows only
+  the tests have run, and they press no keys and mark no part of a screen.
+
+**0.16.0** (2026-12-23, built on 0.15.0 and released after it) adds "Look back", a page that shows an old
+day. It was planned for after 1.0 and moved forward. The rules are in DESIGN §5, and how it is built is in
+ARCHITECTURE §6:
+
+- **One page, settled on mockups,** always in the navigation and never with a badge.
+- **"Still known" is a pass after a month or longer.**
+- **It opens on a day not shown in the last half year,** so it needs no daily visit.
+- **Which days were shown is kept in `settings.json`,** on this computer only.
+- **`schemaVersion` is 16** with no key changed, since every minor raises it.
+- **Tried on Linux,** in every theme. On Windows only the tests have run.
 
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:

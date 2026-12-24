@@ -72,6 +72,10 @@ internal sealed partial class GnomeCaptureShortcut(
         return false;
     }
 
+    public async Task<bool> IsAnotherDiarysAsync() =>
+        dataHome is not null && (await PathsAsync()).Contains(Path)
+        && !IsOfThisDiary(await ReadAsync(Path, "command"));
+
     public async Task SetAsync(ShortcutKeys keys)
     {
         await WriteAsync("name", "StudyDiary quick capture");

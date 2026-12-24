@@ -26,6 +26,10 @@ internal static class TagText
             .Distinct()
             .ToArray();
 
+    /// <summary>As the diary shows them, such as "#lab #solid-state".</summary>
+    public static string Show(IEnumerable<Tag> tags) =>
+        string.Join(' ', tags.Select(tag => $"#{tag.Name}"));
+
     public static string Write(IEnumerable<Tag> tags) =>
         string.Join(' ', tags.Select(tag => tag.Name));
 }

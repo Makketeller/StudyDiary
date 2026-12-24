@@ -76,9 +76,10 @@ AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`
 get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
 the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
-**Quick capture** (from 0.17.0) opens a small window from anywhere, for a thought or a screenshot. Click
-*Quick capture* in the menu and *Turn on*, and Ctrl + Alt + N opens it, or any keys you choose there. This
-works on Windows and on GNOME. Other Linux desktops get a command to add in their keyboard settings.
+**Quick capture** (from 0.17.0) opens a small window from anywhere, for a thought or a screenshot. Press
+Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that window takes other
+keys. The keys work on Windows and on GNOME. Other Linux desktops get a command to add in their
+keyboard settings.
 
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on
 Linux. Copy that whole folder and you have copied everything. The JSON files alone leave your images

@@ -387,6 +387,33 @@ What may ship instead is **retrospect, not scoreboard**
 it, not a figure telling you how you're doing. "A year
 ago today you wrote this, and here's what you journaled that day."
 
+### Looking back (DECIDED)
+
+A page called "Look back", in the navigation like any other. It is never opened for you, has no badge,
+and never shows on the review page. It reads the diary and changes nothing in it.
+
+- **It opens on one day, with everything written on it:** the log's posts, then the entries, each as a
+  line that unfolds in place.
+- **It does not depend on coming on the right date.** Of the seven days around the date a year ago it
+  takes the one with most on it, since the day itself may have been empty or the app closed. With none
+  there it goes on to two years ago and further, then to half a year, three months, a month and a week,
+  and then to any old day.
+- **A day comes back only after half a year,** as long as there are others. So the page is new each time,
+  whether someone comes daily or twice a year. Which days were shown is a setting of this computer (§7).
+- **Opening an entry from it is not leaving.** The entry has a small "Back to Look back" button, which leads
+  to the page as it was left: the same day, what was unfolded, and the place on the page. "Look back" in
+  the navigation does the same while that entry shows. From anywhere else it is a new visit.
+- **From the day two cards lead on,** to the written days before and after it. Each shows the first line
+  written there, so that going on is a choice and not scrolling. "Another day" jumps to any other.
+- **Nothing younger than a week is an old day.** In the first week the page says what will come.
+- **"Still with you" names a few entries that are still known,** others each time. *Still known* means that
+  the latest scheduled answer was a pass, after a wait of a month or longer. This is the only claim about
+  memory the app makes. An entry that is failed leaves the list and nothing is said about it. How many
+  are known is never shown, because that number can go down.
+- **Under it stand the first day and how many entries and reviews there are since.** They fall only when
+  someone deletes an entry or undoes an answer. Practice is not counted as a review. Days studied is
+  left out, though it only grows: beside the first day it tells how many days were missed.
+
 **This is a bet, not a finding**. The evidence on
 loss-framing and extrinsic motivation supports the
 direction, but it is drawn from classrooms and
@@ -651,7 +678,8 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them, and where each paper was left, because turning a page is no change to a diary (§9). If it cannot be read the app starts with none set, says so, and leaves the file alone until
+them, where each paper was left, because turning a page is no change to a diary (§9), and which old days
+"Look back" has shown (§5). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
 ### One window per diary
@@ -1064,12 +1092,22 @@ same one again takes the block away. Its key does what fits the text without ask
 ### Quick capture (DECIDED)
 
 Most notes are lost between having the thought and getting to where it is written down. A shortcut
-opens a small window over whatever is on screen, with one box in it, for a thought or a pasted
-screenshot. Ctrl+Enter saves it and the window is gone.
+opens a small window over whatever is on screen, with one box in it, for a thought or a screenshot.
+Ctrl+Enter saves it and the window is gone.
 
-- **Turning it on is one click.** *Quick capture* in the menu suggests Ctrl + Alt + N, and *Change keys*
-  takes the next keys pressed. Nobody has to know what a command is to use the app. It is off until
-  then: an app doesn't take keys from every other program without being asked.
+- **It works from the first start.** The app sets Ctrl + Alt + N by itself, once, and leaves it when
+  something else has those keys. It was first off until turned on, since an app shouldn't take keys
+  unasked, but nobody saw the point of turning on what they had just installed. Keys that are removed
+  stay away.
+- **It is in the menu too,** where a click opens the window and the keys stand below the name. So it is found
+  before the keys are known.
+- **The window says which keys open it,** and *Change* there takes the next keys pressed. Nobody has to
+  know what a command is to use the app.
+- **A screenshot is one button in the window.** The window goes out of the way, the user marks a part of
+  the screen, and it comes back with the picture. On Linux it is the desktop's own tool that opens, so
+  it works as people know it. A picture can be pasted as well.
+- **A picture shows as a picture,** below the words, with a button to remove it. The line of markdown that
+  stands for it appears only once it is an entry.
 - **The shortcut is the system's own,** which starts the app with `--capture`. An app that listens for keys
   itself has to run all the time, and on Linux under Wayland it may not listen at all. This works
   whether the diary is open or not, and nothing runs in between.
@@ -1190,6 +1228,7 @@ Settled on mockups before any of it was built. Which release brings which part i
   from a paper is listed there in the order of its pages.
 - **The search over everything is a place too,** with what it found grouped by where it is: entries, papers,
   daily log.
+- **Looking back is a place too,** one page wide enough to read (§5).
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 

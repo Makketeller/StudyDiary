@@ -21,7 +21,7 @@ public sealed class LogEntryRow
     internal LogEntryRow(Entry entry, Action open)
     {
         Headline = new EntryRow(entry, dayHeading: null).Headline;
-        Tags = string.Join(' ', entry.Tags.Select(tag => $"#{tag.Name}"));
+        Tags = TagText.Show(entry.Tags);
         _open = open;
     }
 

@@ -1133,6 +1133,16 @@ file for each PDF with the PDF's size in it, which tells when another program ch
 through again. Such a file breaks neither rule of §5: it holds what the PDF beside the payload holds, and
 nothing of the payload.
 
+**`OldDays` decides which day "Look back" shows,** from three plain things: how much was written on each
+day, when each was last shown, and today. It knows no entry and no clock, so each rule of DESIGN §5 is a
+short test. Chance comes in as a `Random` it is handed. `LookBackViewModel` holds the day and the lines
+under it. It changes nothing in the diary, and tells `IShownDays` which days it showed, which keeps them
+in `settings.json`.
+
+**`StillKnown` is in Domain, beside the ladder it reads.** It asks how long the box before this one waits,
+so it holds for any ladder. `ReviewState` is enough for it: only a pass leads up from a box, so the box
+tells what the last answer was. The scheduler does not know it.
+
 **Tagging has a view model of its own too,** `TaggingViewModel`, because it is offered in two places:
 on the diary's page, and mid-review once the answer shows. Each holds it as `Tagging`, and until it
 is saved or cancelled the other buttons are gone, so a pass or fail cannot throw away a half-typed
@@ -1175,7 +1185,8 @@ still goes to the last-resort handler (§5), whatever caused it, and so does any
 restore that fails has already closed the store, so the diary is opened afresh.
 
 **`--capture` opens `CaptureWindow` in place of the main one.** `App` branches before it takes the lock, so
-no `DiaryKeeper` exists in that process. In the main one, `DiaryKeeper` takes in what is waiting when
+no `DiaryKeeper` exists in that process. From the menu the same window opens in the diary's own
+process, and still hands its thought over as a file: one way in is enough. In the main process, `DiaryKeeper` takes in what is waiting when
 the diary opens, whenever the window becomes the active one, and before the last backup. It does not
 watch the folder: looking then is enough, and a watcher reports on another thread and can miss a file.
 
@@ -1191,9 +1202,20 @@ watch the folder: looking then is enough, and a watcher reports on another threa
 - `CaptureShortcutByHand` only knows the command, for every other desktop. KDE has no program for it like
   `gsettings`, and shortcuts written into its files are reported as ignored (KDE bugs 488997, 511924).
 
-Nothing about the shortcut is in `settings.json`: it can be changed in the system too, so the system is
-asked each time. A release build points it at itself when it opens, since a new version is often a new
+**`QuickCapture` sets the keys the first time.** `settings.json` only says that this was done, so that keys
+the user removed don't come back. Which keys they are can be changed in the system too, so the system
+is asked each time. A copy of the app with a data home of its own, opened to try something out,
+doesn't take the shortcut from the diary that has it. A release build points it at itself when it opens, since a new version is often a new
 file somewhere else. A Debug build does not, or it would take it from the diary in daily use.
+
+**Screenshots are behind `IScreenshots`,** and the window hides while one is taken (`OutOfTheWay`):
+
+- `PortalScreenshots` asks the desktop's portal over D-Bus, with `Tmds.DBus.Protocol`, which Avalonia
+  brings along. Wayland lets no app read the screen itself. GNOME 46 can answer that nothing was taken
+  when it was, because its window closes before the picture is written, so the clipboard is looked at
+  as well: GNOME puts every screenshot there.
+- `WindowsScreenshots` copies each screen with GDI and has the user mark a part of the copy in
+  `ScreenPartWindow`. Windows' own tool gives its pictures only to packaged apps.
 
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A

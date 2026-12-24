@@ -71,6 +71,17 @@ public sealed class QuickCaptureShould : IDisposable
     }
 
     [Fact]
+    public async Task LeaveTheShortcutWithTheDiaryThatHasIt()
+    {
+        var system = new FakeCaptureShortcut { IsAnotherDiarys = true };
+
+        await new QuickCapture(
+            system, await AppSettings.LoadAsync(ProfileFolder), open: () => { }).SetUpKeysAsync();
+
+        Assert.Null(system.Keys);
+    }
+
+    [Fact]
     public async Task TakeNoKeysFromAnotherProgram()
     {
         _system.Taken.Add(Suggested);

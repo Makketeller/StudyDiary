@@ -168,6 +168,21 @@ public class GnomeCaptureShortcutShould
         Assert.Null(await AShortcut(dataHome: "/try").FindAsync());
     }
 
+    [Fact]
+    public async Task SayWhenACopyToTryOutWouldTakeItFromTheRealDiary()
+    {
+        Assert.False(await AShortcut(dataHome: "/try").IsAnotherDiarysAsync());
+
+        await AShortcut().SetAsync(ShortcutKeys.Suggested);
+        Assert.True(await AShortcut(dataHome: "/try").IsAnotherDiarysAsync());
+        Assert.False(await AShortcut().IsAnotherDiarysAsync());
+
+        // The other way round the real diary may have it.
+        await AShortcut(dataHome: "/try").SetAsync(ShortcutKeys.Suggested);
+        Assert.False(await AShortcut().IsAnotherDiarysAsync());
+        Assert.False(await AShortcut(dataHome: "/try").IsAnotherDiarysAsync());
+    }
+
     private GnomeCaptureShortcut AShortcut(string program = Program, string? dataHome = null) =>
         new(_gsettings.RunAsync, program, dataHome);
 

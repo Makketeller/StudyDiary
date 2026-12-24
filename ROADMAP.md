@@ -634,20 +634,22 @@ notes die.
 
 - **Write or paste, save, and be back** in the program you came from, without the diary coming up.
 - **What is saved is an ordinary entry,** of the day it was written. There is no inbox to empty.
-- **A screenshot is pasted,** and becomes an image in the entry (0.11.0).
+- **A screenshot is one click away,** or pasted, and becomes an image in the entry (0.11.0).
 
 **Settled while building:**
 
-- *Quick capture* in the menu turns the shortcut on with one click, or with other keys that are pressed
-  there. The app sets it in the system, which starts the app with `--capture`. An app that listens for
-  keys itself has to run all the time, and on Linux under Wayland it may not listen at all.
+- It works from the first start: the app sets Ctrl + Alt + N in the system, which starts the app with
+  `--capture`. An app that listens for keys itself has to run all the time, and on Linux under Wayland
+  it may not listen at all. Other keys are chosen in the window, by pressing them.
+- *Quick capture* in the menu opens the window too, and shows the keys.
+- *Screenshot* in the window lets a part of the screen be marked, and shows the picture below the words.
 - That is for Windows and GNOME. Other desktops get a command to put in their keyboard settings.
 - The app does not have to be running. The window never opens the diary: an open diary takes the thought in
   when its window is next used, and a closed one when it opens.
 - The window has one box. A question, tags and a source are added later, with *Edit*.
 - Closing the window keeps the words for the next time.
 
-*Done when:* turn it on in the menu. With another program in front, press it, type a line, paste a screenshot
+*Done when:* open the app once. With another program in front, press the keys, type a line, take a screenshot
 and save, and you are back in that program. Both are in the diary under today, whether it was open or
 closed. Close the window without saving, and nothing is in the diary, but the words are there the next
 time. Do it on Linux and on Windows.

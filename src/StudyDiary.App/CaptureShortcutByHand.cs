@@ -22,6 +22,8 @@ internal sealed class CaptureShortcutByHand(string program) : ICaptureShortcut
 
     public Task<bool> IsTakenAsync(ShortcutKeys keys) => throw NotFromHere();
 
+    public Task<bool> IsAnotherDiarysAsync() => throw NotFromHere();
+
     public Task SetAsync(ShortcutKeys keys) => throw NotFromHere();
 
     public Task RemoveAsync() => throw NotFromHere();

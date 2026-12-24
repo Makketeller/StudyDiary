@@ -55,6 +55,9 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         return true;
     });
 
+    // Every copy of the app has the same diary on Windows.
+    public Task<bool> IsAnotherDiarysAsync() => Task.FromResult(false);
+
     public Task RemoveAsync() => TryAsync(() =>
     {
         File.Delete(LinkFile);
