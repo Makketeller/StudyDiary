@@ -27,6 +27,7 @@ public abstract class WritingViewModel : ViewModelBase
     private string? _imageProblem;
     private bool _isAddingImages;
     private HidingViewModel? _hiding;
+    private MoleculeViewModel? _molecule;
 
     private protected WritingViewModel(
         IAttachments attachments, IFilePicker files, string title, string body, string tags,
@@ -195,7 +196,11 @@ public abstract class WritingViewModel : ViewModelBase
     public HidingViewModel? Hiding
     {
         get => _hiding;
-        private protected set => SetField(ref _hiding, value);
+        private protected set
+        {
+            if (SetField(ref _hiding, value))
+                OnPropertyChanged(nameof(IsCoveredBySheet));
+        }
     }
 
     /// <summary>Only an entry is reviewed, so a log post has nothing to hide.</summary>
@@ -221,6 +226,53 @@ public abstract class WritingViewModel : ViewModelBase
                 Hiding = null;
             },
             cancelled: () => Hiding = null);
+    }
+
+    // Drawn molecules (DESIGN §9)
+
+    /// <summary>The molecule being looked for or put together, over the sheet, or null.</summary>
+    public MoleculeViewModel? Molecule
+    {
+        get => _molecule;
+        private set
+        {
+            if (SetField(ref _molecule, value))
+                OnPropertyChanged(nameof(IsCoveredBySheet));
+        }
+    }
+
+    /// <summary>Whether another sheet lies over this one, which then gets the keys.</summary>
+    public bool IsCoveredBySheet => Hiding is not null || Molecule is not null;
+
+    /// <param name="write">Puts what stands for the molecule where the cursor is, which the view knows.</param>
+    public void StartMolecule(Action<string> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+
+        Molecule = new MoleculeViewModel(
+            done: (name, code) =>
+            {
+                Molecule = null;
+                write(Formatting.MoleculeReference(name, code));
+            },
+            cancelled: () => Molecule = null);
+    }
+
+    /// <summary>The same for one that is there already. The new one takes its place.</summary>
+    public void ChangeMolecule(MoleculePart part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+
+        Molecule = new MoleculeViewModel(
+            part,
+            done: (name, code) =>
+            {
+                Molecule = null;
+                var reference = Formatting.MoleculeReference(name, code);
+                Title = Formatting.ChangeMolecule(Title, part.Code, reference);
+                Body = Formatting.ChangeMolecule(Body, part.Code, reference);
+            },
+            cancelled: () => Molecule = null);
     }
 
     // On another thread: a photo from a slow stick must not freeze the window.

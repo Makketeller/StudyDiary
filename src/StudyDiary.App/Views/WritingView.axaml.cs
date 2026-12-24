@@ -53,6 +53,8 @@ public partial class WritingView : UserControl
         CodeButton.Click += (_, _) => ShowCodeMenu();
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
 
+        Offer(MoleculeButton, "Molecule", Key.M, KeyModifiers.Control | KeyModifiers.Shift, StartMolecule);
+
         ImagePasting.AddTo(TitleBox);
         ImagePasting.AddTo(BodyBox);
 
@@ -97,6 +99,7 @@ public partial class WritingView : UserControl
         // Asked for with each entry, before its images are drawn.
         PreviewTitle.HideParts = PreviewText.HideParts =
             DataContext is WritingViewModel { CanHideParts: true } writing ? writing.StartHiding : null;
+        PreviewTitle.ChangeMolecule = PreviewText.ChangeMolecule = DataContext is WritingViewModel sheet ? sheet.ChangeMolecule : null;
         // What is hidden is asked for, so parts are hidden in the question.
         PreviewText.OnlyChangesHiddenParts = true;
     }
@@ -149,7 +152,7 @@ public partial class WritingView : UserControl
     // Opens the panel ready to search, and closes it from the search.
     private void OnSheetKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols, Hiding: null })
+        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols, IsCoveredBySheet: false })
             return;
 
         e.Handled = true;
@@ -204,6 +207,21 @@ public partial class WritingView : UserControl
     {
         if (DataContext is WritingViewModel writing)
             ImagePasting.Insert(box, await writing.ChooseImagesAsync(), writing);
+    }
+
+    // Molecules
+
+    // The cursor is where it was, but no selection is typed over.
+    private void StartMolecule(TextBox box)
+    {
+        if (DataContext is not WritingViewModel writing)
+            return;
+
+        writing.StartMolecule(words =>
+        {
+            if (box.DataContext == writing)
+                TextEditing.Apply(box, text => Formatting.Insert(text with { Start = text.End }, words));
+        });
     }
 
     // Buttons

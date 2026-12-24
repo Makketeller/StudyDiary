@@ -26,6 +26,11 @@ public static partial class AttachmentName
     [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\([0-9a-f]{12}\.(?:png|jpg|gif|webp|bmp)(?: ""[^""]*"")?\)")]
     private static partial Regex Reference();
 
+    // A drawn molecule, with its code where an image has its name (FORMAT.md).
+    // A code has brackets of its own, and as many that close as that open.
+    [GeneratedRegex(@"!\[(?<label>(?:\\.|[^\]\\])*)\]\(smiles:(?:[^()\s]|(?<open>\()|(?<-open>\)))+(?(open)(?!))\)")]
+    private static partial Regex Molecule();
+
     public static bool IsOne(string? text) =>
         text is not null && Pattern().Match(text) is { Success: true } match && match.Length == text.Length;
 
@@ -44,6 +49,7 @@ public static partial class AttachmentName
     public static string Replace(string text, IReadOnlyDictionary<string, string> newNames) =>
         Pattern().Replace(text, match => newNames.GetValueOrDefault(match.Value, match.Value));
 
-    /// <summary>The text with only the label left of every image.</summary>
-    public static string WithoutReferences(string text) => Reference().Replace(text, "${label}");
+    /// <summary>The text with only the label left of every image and every drawn molecule.</summary>
+    public static string WithoutReferences(string text) =>
+        Molecule().Replace(Reference().Replace(text, "${label}"), "${label}");
 }

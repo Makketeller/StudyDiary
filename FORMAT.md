@@ -1,7 +1,7 @@
 # File format
 
 > Every file StudyDiary writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 22. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 23. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -57,6 +57,14 @@ there is not looked up, and appears as typed. Before `schemaVersion` 11 every im
 that review covers until the answer shows. Each is left, top, width and height, in percent of the
 image's width and height, counted from its top left corner. From `schemaVersion` 18 on; before that,
 and with any other words there, the quotes held a caption the app does not show.
+
+### A drawn molecule in `title` or `body`
+
+`![Toluene](smiles:Cc1ccccc1)` is a molecule, drawn from its SMILES code. The code is what follows
+`smiles:` up to the round bracket that closes, and each backslash in it is written twice, as markdown
+needs it. In the square brackets is its name, or its formula when the app knows none, which review
+never shows. SMILES is an open standard (opensmiles.org), so any chemistry program can draw the code
+again. From `schemaVersion` 23 on; before that, it appeared as typed.
 
 ### `source`
 
