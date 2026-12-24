@@ -313,6 +313,8 @@ entries match.
 - **An entry does not vanish while you work on it.** One that stops matching because it was edited or
   tagged stays in the list until the filter changes. A new entry that does not match turns the
   filter off, because what was just written must be in sight.
+- **A tag is listed while an entry has it.** One that is asked for stays after its last entry lost it, until
+  the filter lets go of it.
 - **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
   number (§5).
 - **It is serving logic in the UI layer.** The domain never learns that filtering exists.
