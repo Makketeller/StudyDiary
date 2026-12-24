@@ -1,10 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.18.0 released, 0.19.0 and 0.20.0 built · **Tests:** 4472 green · **Repo:** 709 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.19.0 released, 0.20.0 built · **Tests:** 4477 green · **Repo:** 711 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after reading back through the log (0.20.0) in ROADMAP.
 - 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
-- 0.19.0's golden profile.
 
 ## Known defects in committed code
 
@@ -109,6 +108,17 @@ text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:
 - **The days run from the chosen one towards now,** with each day's entries under it.
 - **`schemaVersion` is 20** with no key changed, since every minor raises it.
 - **Tried on Linux** with a made-up log of three years. On Windows only the tests have run.
+
+**0.19.0** (2026-12-24, built on 0.18.0 and released after it) finds symbols by drawing or by asking in words.
+The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **No model and no new package.** A drawing is compared with example drawings, which are in a file of their
+  own under the ODbL.
+- **Six suggestions and not eight,** so that the line under them, which leads to the search, is seen. The right
+  symbol is among them for 96 of 100 drawings, against 97.
+- **The panel holds about all that RaTeX can draw,** chemistry included, and opens with the everyday symbols.
+- **`schemaVersion` is 19,** 18 being for the release before it.
+- **The published Linux file is tried on screen.** On Windows only the tests have run.
 
 **0.18.0** (2026-12-24, built on 0.17.0 and released after it) hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
