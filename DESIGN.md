@@ -103,9 +103,17 @@ returns it to box 1. The app records when the words last changed and never reads
 scheduling; an entry without it has never been edited.
 
 Until review shapes are explicit, review reads the entry itself: a title is a Card's prompt,
-with the body hidden until revealed, and an entry with no title is a Note, whose prompt is the
-day it was written and whose gist is recalled before the body is revealed. A title with no body
-reveals nothing; the grade is whether the title's question could be answered.
+with the body hidden until revealed. A title with no body reveals nothing; the grade is whether the
+title's question could be answered.
+
+**An entry without a question is kept, not asked (DECIDED).** With no title there is nothing to ask,
+so neither review nor free practice serves it until it has one. It was first asked by its day, "What
+did you write on 9 October?", which in use was a test of the calendar and not of the subject. The
+entry is in the diary as before, the filter finds these (§4), and its page says in one line why it isn't
+asked. No count of them is shown anywhere (§5).
+
+- **This is serving, not scheduling (§4).** Such an entry has its box like any other, and the scheduler
+  never learns that it wasn't asked. Once it has a question it is ready by the same rule as the rest.
 
 Capture and browsing feel diary-like (dated entries you can flip back through). Review is
 active-recall by default, because the stated goal is to actually learn.
@@ -305,8 +313,8 @@ ready session when asked for, and the readable export (§7). Search is the same 
 entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
-  entry was written, the day its words last changed, the paper it came from (§9), and words in its title
-  or body. Of an image that is its label, never its file name. The date reads the entry's
+  entry was written, the day its words last changed, the paper it came from (§9), whether it lacks a
+  question (§2), and words in its title or body. Of an image that is its label, never its file name. The date reads the entry's
   created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
@@ -1092,8 +1100,16 @@ same one again takes the block away. Its key does what fits the text without ask
 ### Quick capture (DECIDED)
 
 Most notes are lost between having the thought and getting to where it is written down. A shortcut
-opens a small window over whatever is on screen, with one box in it, for a thought or a screenshot.
-Ctrl+Enter saves it and the window is gone.
+opens a small window over whatever is on screen, for an entry or a post in the daily log. Ctrl+Enter
+saves it and the window is gone.
+
+- **It has two tabs, *Entry* and *Daily log*.** An entry has a question, tags and an answer, in the order
+  of the writing sheet, and the cursor starts in the question. A first version had one box and left the
+  rest for later. In use that gave entries that could not be asked, and a second round of work on each.
+- **Any of it may stay empty,** as long as there is a question, some text or a picture. Nothing marks an entry as
+  lacking something (§5). A source is added in the diary.
+- **What is in one tab stays when the other is saved,** for the next time the window opens. A post belongs to
+  the day the window was opened (§8).
 
 - **It works from the first start.** The app sets Ctrl + Alt + N by itself, once, and leaves it when
   something else has those keys. It was first off until turned on, since an app shouldn't take keys
@@ -1106,7 +1122,7 @@ Ctrl+Enter saves it and the window is gone.
 - **A screenshot is one button in the window.** The window goes out of the way, the user marks a part of
   the screen, and it comes back with the picture. On Linux it is the desktop's own tool that opens, so
   it works as people know it. A picture can be pasted as well.
-- **A picture shows as a picture,** below the words, with a button to remove it. The line of markdown that
+- **A picture shows as a picture,** below the words of either tab, with a button to remove it. The line of markdown that
   stands for it appears only once it is an entry.
 - **The shortcut is the system's own,** which starts the app with `--capture`. An app that listens for keys
   itself has to run all the time, and on Linux under Wayland it may not listen at all. This works
@@ -1115,10 +1131,8 @@ Ctrl+Enter saves it and the window is gone.
   down, which programs need for themselves.
 - **A desktop the app can't set it on** gets the command to copy into its keyboard settings. That is every
   Linux desktop but GNOME and those built on it.
-- **It asks for nothing but the thought.** No question, tags or source: those are given later, with
-  *Edit*, and nothing marks an entry as lacking them (§5).
-- **What is saved is an ordinary entry,** of the day it was written, in box 1. There is no inbox to
-  empty, which would be one more pile (§5). Until it is given a question it is reviewed as a note.
+- **What is saved is an ordinary entry,** of the day it was written, in box 1, or an ordinary post. There
+  is no inbox to empty, which would be one more pile (§5).
 - **An open diary shows it when its window is next used,** and a closed one when it opens. What is on the
   page then stays there.
 - **Closing the window keeps the words.** They are there the next time, since a slip must not cost them.
@@ -1208,6 +1222,10 @@ Settled on mockups before any of it was built. Which release brings which part i
   entries, where one long page or a wall of cards does not. The line between the list and the entry
   can be dragged, for longer titles or for more room to read. While there is nothing to list, the page
   has the room to itself and says how to begin.
+- **The navigation is in three groups (DECIDED).** On top is writing: *New entry*, the one coloured button, with
+  *Quick capture* below it. *Remember* has review and free practice. *Read* has the diary, the daily log,
+  papers, looking back and search. As one list, things to do and places to go stood mixed, and each release made
+  it harder to read. Writing has the colour because every entry starts there.
 - **Writing is a sheet over the diary.** The text is on the left with its preview beside it, and
   the symbols (§9) in a panel at the side. The question is as high as its text, up to five lines,
   and a dashed line sets it apart from the tags, which are easily taken for it. The line between

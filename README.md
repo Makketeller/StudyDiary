@@ -77,9 +77,9 @@ AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`
 get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
 the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
-**Quick capture** (from 0.17.0) opens a small window from anywhere, for a thought or a screenshot. Press
-Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that window takes other
-keys. The keys work on Windows and on GNOME. Other Linux desktops get a command to add in their
+**Quick capture** (from 0.17.0) opens a small window from anywhere, for an entry, a line in the daily log or a
+screenshot. Press Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that
+window takes other keys. The keys work on Windows and on GNOME. Other Linux desktops get a command to add in their
 keyboard settings.
 
 Your diary is kept in `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on

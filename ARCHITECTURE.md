@@ -857,7 +857,7 @@ anything reads the diary and holds it until it exits.
 
 **Quick capture hands its thoughts over as files.** Its window is a process of its own that takes no
 lock, never reads the diary, and writes one file per thought into `captured/`. The process that has
-the diary makes entries of them, saves once, and only then deletes the files. An entry gets the id in
+the diary makes entries and posts of them, saves once, and only then deletes the files. Each gets the id in
 its file, so a crash in between cannot bring it twice. Files need no connection between the two
 processes, and wait as long as they have to for a diary that is closed, damaged or not yet made. The
 images are the exception: they go straight into `attachments/`, where every file has a new name and
@@ -1186,9 +1186,14 @@ restore that fails has already closed the store, so the diary is opened afresh.
 
 **`--capture` opens `CaptureWindow` in place of the main one.** `App` branches before it takes the lock, so
 no `DiaryKeeper` exists in that process. From the menu the same window opens in the diary's own
-process, and still hands its thought over as a file: one way in is enough. In the main process, `DiaryKeeper` takes in what is waiting when
-the diary opens, whenever the window becomes the active one, and before the last backup. It does not
-watch the folder: looking then is enough, and a watcher reports on another thread and can miss a file.
+process, and still hands its thought over as a file: one way in is enough. In the main process,
+`DiaryKeeper` takes in what is waiting when the diary opens, whenever the window becomes the active one,
+and before the last backup. It does not watch the folder: looking then is enough, and a watcher reports on
+another thread and can miss a file.
+
+**Its two tabs are two `CaptureSheetViewModel`s,** each a `WritingViewModel` with pictures beside its text.
+`CaptureViewModel` holds both, says which one is on screen, and keeps the words of the other when one is
+saved.
 
 **The system keeps the shortcut, and `ICaptureShortcut` is how the app sets it.** `App` picks one of three:
 
