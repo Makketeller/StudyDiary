@@ -83,7 +83,8 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         link.GiveArguments(Program.CaptureArgument);
         link.Describe("Write down a thought in Fledge");
         // Before the new one: Windows gives the same keys to one link only.
-        File.Delete(FormerLinkFile);
+        if (File.Exists(FormerLinkFile))
+            File.Delete(FormerLinkFile);
         link.Save(NewLinkFile);
     }
 
