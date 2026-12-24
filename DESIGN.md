@@ -398,12 +398,16 @@ and never shows on the review page. It reads the diary and changes nothing in it
   takes the one with most on it, since the day itself may have been empty or the app closed. With none
   there it goes on to two years ago and further, then to half a year, three months, a month and a week,
   and then to any old day.
-- **A day comes back only after half a year,** as long as there are others. So the page is new each time,
-  whether someone comes daily or twice a year. Which days were shown is a setting of this computer (§7).
+- **A day comes back only after half a year,** as long as there are others. So the page is new each
+  day someone comes, whether that is daily or twice a year. Which days were shown is a setting of this
+  computer (§7).
+- **It stays as it was left for the rest of the day,** until the app closes: the same day, what was
+  unfolded, and the place on the page. Someone who opens an entry in the diary, or looks at the log, can go
+  back to where they were reading. "Another day" is how to ask for something new.
 - **From the day two cards lead on,** to the written days before and after it. Each shows the first line
   written there, so that going on is a choice and not scrolling. "Another day" jumps to any other.
 - **Nothing younger than a week is an old day.** In the first week the page says what will come.
-- **"Still with you" names a few entries that are still known,** others each time. *Still known* means that
+- **"Still with you" names a few entries that are still known,** others each day. *Still known* means that
   the latest scheduled answer was a pass, after a wait of a month or longer. This is the only claim about
   memory the app makes. An entry that is failed leaves the list and nothing is said about it. How many
   are known is never shown, because that number can go down.
