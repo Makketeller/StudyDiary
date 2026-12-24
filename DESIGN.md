@@ -1089,9 +1089,9 @@ same one again takes the block away. Its key does what fits the text without ask
 - **It has as many symbols as the app can draw,** and opens with the everyday ones. The search looks
   through all of them, and a button under the everyday ones shows the rest. Chemistry is there by name
   too: arrows, states, bonds, constants and units. Drawn structures are not (§11).
-- **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the eight
+- **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the six
   that look most like the drawing, and a click writes one. Single symbols only, never a whole equation:
-  that needs a large model, and a small one gives wrong code with confidence. Under the eight stands how
+  that needs a large model, and a small one gives wrong code with confidence. Under the six stands how
   many of the symbols drawing knows, with a way back to the search, which knows them all.
 - **A drawing is compared with example drawings,** and nothing learns from it, keeps it or sends it. The
   examples come from Detexify and Hand TeX under the Open Database License, so they are a file of their

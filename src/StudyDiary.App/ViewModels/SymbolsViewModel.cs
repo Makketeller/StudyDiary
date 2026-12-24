@@ -32,7 +32,7 @@ public sealed class SymbolsViewModel : ViewModelBase
     private const int MostFound = 40;
 
     // Enough for the right one to be there nearly always, and few enough to see at once.
-    private const int MostAlike = 8;
+    private const int MostAlike = 6;
 
     // Smaller than this part of the place to draw in, a drawing is a dot.
     private const double SmallMark = 0.05;

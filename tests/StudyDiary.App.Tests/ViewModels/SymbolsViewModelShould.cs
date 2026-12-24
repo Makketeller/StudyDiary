@@ -143,7 +143,7 @@ public class SymbolsViewModelShould
         _symbols.AddStroke([new(0.3, 0.8), new(0.7, 0.8)]);
 
         var found = _symbols.Groups.Single().Symbols;
-        Assert.Equal(8, found.Count);
+        Assert.Equal(6, found.Count);
         Assert.Equal(@"\pm", found[0].Latex);
         Assert.False(_symbols.ShowsMoreButton);
     }

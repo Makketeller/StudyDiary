@@ -19,13 +19,13 @@ public class SymbolDrawingsShould
             .Select(line => line.Split('\t'))
             .Select(parts => (parts[0], SymbolDrawings.ReadDrawing(parts[1])))];
 
-    // 97 of 100 when this was written. Fewer means that something in the
+    // 96 of 100 when this was written. Fewer means that something in the
     // matching has gone wrong, which no single drawing would show.
     [Fact]
     public void HaveTheRightSymbolAmongTheClosestNearlyAlways()
     {
         var found = Unseen.AsParallel().Count(drawing =>
-            SymbolDrawings.All.ClosestTo(drawing.Strokes, 8).Any(symbol => symbol.Latex == drawing.Latex));
+            SymbolDrawings.All.ClosestTo(drawing.Strokes, 6).Any(symbol => symbol.Latex == drawing.Latex));
 
         Assert.InRange(found / (double)Unseen.Count, 0.95, 1);
     }
@@ -35,7 +35,7 @@ public class SymbolDrawingsShould
     {
         IReadOnlyList<IReadOnlyList<InkPoint>> mark = [[new(0.5, 0.5), new(0.51, 0.5), new(0.5, 0.51)]];
 
-        Assert.Equal(@"\cdot", SymbolDrawings.All.ClosestTo(mark, 8, isSmallMark: true)[0].Latex);
+        Assert.Equal(@"\cdot", SymbolDrawings.All.ClosestTo(mark, 6, isSmallMark: true)[0].Latex);
     }
 
     [Fact]
