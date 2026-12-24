@@ -37,10 +37,13 @@ public sealed record Symbol(string Name, string Latex, string? Example = null, s
 /// False for single signs, which are known by their looks: they stand closer
 /// together, with the name only under the pointer.
 /// </param>
-public sealed record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Symbol> Symbols)
+public sealed partial record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Symbol> Symbols)
 {
     /// <summary>Every symbol, in the order of the panel.</summary>
-    public static IReadOnlyList<SymbolGroup> All { get; } =
+    public static IReadOnlyList<SymbolGroup> All => [.. Everyday, .. Wider];
+
+    /// <summary>What is asked for most, and what the panel opens with.</summary>
+    public static IReadOnlyList<SymbolGroup> Everyday { get; } =
     [
         new("Building blocks", ShowsNames: true,
         [
@@ -142,17 +145,17 @@ public sealed record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Sym
         ]),
         new("Signs", ShowsNames: false,
         [
-            new("dot product", @"\cdot", AlsoKnownAs: "times multiply multiplication scalar"),
+            new("dot product", @"\cdot", AlsoKnownAs: "times multiply multiplication scalar sdot"),
             new("times", @"\times", AlsoKnownAs: "multiply cross product multiplication cross"),
             new("plus or minus", @"\pm", AlsoKnownAs: "plusminus uncertainty error"),
             new("minus or plus", @"\mp"),
-            new("not equal", @"\neq", AlsoKnownAs: "unequal different"),
+            new("not equal", @"\neq", AlsoKnownAs: "unequal different ne"),
             new("approximately", @"\approx", AlsoKnownAs: "about almost equal roughly"),
             new("identical", @"\equiv", AlsoKnownAs: "equivalent defined"),
             new("proportional to", @"\propto"),
             new("of the order of", @"\sim", AlsoKnownAs: "similar tilde about"),
-            new("less than or equal", @"\leq", AlsoKnownAs: "smaller at most"),
-            new("greater than or equal", @"\geq", AlsoKnownAs: "larger at least"),
+            new("less than or equal", @"\leq", AlsoKnownAs: "smaller at most le"),
+            new("greater than or equal", @"\geq", AlsoKnownAs: "larger at least ge"),
             new("much less than", @"\ll", AlsoKnownAs: "smaller"),
             new("much greater than", @"\gg", AlsoKnownAs: "larger"),
             new("infinity", @"\infty", AlsoKnownAs: "infinite endless"),
@@ -160,13 +163,13 @@ public sealed record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Sym
             new("nabla", @"\nabla", AlsoKnownAs: "gradient divergence curl del grad triangle"),
             new("h-bar", @"\hbar", AlsoKnownAs: "planck hbar reduced"),
             new("script l", @"\ell", AlsoKnownAs: "ell length"),
-            new("degrees", @"^\circ", @"90^\circ", "angle temperature"),
-            new("dagger", @"^\dagger", @"A^\dagger", "adjoint conjugate transpose"),
+            new("degrees", @"^\circ", @"90^\circ", "angle temperature degree"),
+            new("dagger", @"^\dagger", @"A^\dagger", "adjoint conjugate transpose dag"),
             new("tensor product", @"\otimes", AlsoKnownAs: "circle times"),
             new("direct sum", @"\oplus", AlsoKnownAs: "circle plus"),
-            new("perpendicular", @"\perp", AlsoKnownAs: "orthogonal normal right angle"),
+            new("perpendicular", @"\perp", AlsoKnownAs: "orthogonal normal right angle bot"),
             new("parallel", @"\parallel"),
-            new("and so on", @"\dots", AlsoKnownAs: "dots ellipsis"),
+            new("and so on", @"\dots", AlsoKnownAs: "dots ellipsis ldots"),
             new("division sign", @"\div", AlsoKnownAs: "divided divide"),
             new("star", @"\ast", AlsoKnownAs: "asterisk convolution conjugate"),
             new("small circle", @"\circ", AlsoKnownAs: "composition composed after ring"),
@@ -195,33 +198,33 @@ public sealed record SymbolGroup(string Name, bool ShowsNames, IReadOnlyList<Sym
             new("empty set", @"\emptyset"),
             new("for all", @"\forall", AlsoKnownAs: "every any each"),
             new("there exists", @"\exists", AlsoKnownAs: "some"),
-            new("real numbers", @"\mathbb{R}", AlsoKnownAs: "set"),
-            new("complex numbers", @"\mathbb{C}", AlsoKnownAs: "set"),
-            new("whole numbers", @"\mathbb{Z}", AlsoKnownAs: "integers set"),
-            new("natural numbers", @"\mathbb{N}", AlsoKnownAs: "set"),
-            new("rational numbers", @"\mathbb{Q}", AlsoKnownAs: "fractions set"),
+            new("real numbers", @"\mathbb{R}", AlsoKnownAs: "set double-struck blackboard bold capital R"),
+            new("complex numbers", @"\mathbb{C}", AlsoKnownAs: "set double-struck blackboard bold capital C"),
+            new("whole numbers", @"\mathbb{Z}", AlsoKnownAs: "integers set double-struck blackboard bold capital Z"),
+            new("natural numbers", @"\mathbb{N}", AlsoKnownAs: "set double-struck blackboard bold capital N"),
+            new("rational numbers", @"\mathbb{Q}", AlsoKnownAs: "fractions set double-struck blackboard bold capital Q"),
             new("subset or equal", @"\subseteq", AlsoKnownAs: "contained inside set"),
             new("superset", @"\supset", AlsoKnownAs: "contains set"),
             new("superset or equal", @"\supseteq", AlsoKnownAs: "contains set"),
             new("set difference", @"\setminus", AlsoKnownAs: "without except minus backslash"),
             new("logical and", @"\land", AlsoKnownAs: "wedge both conjunction"),
             new("logical or", @"\lor", AlsoKnownAs: "vee either disjunction"),
-            new("logical not", @"\neg", AlsoKnownAs: "negation"),
+            new("logical not", @"\neg", AlsoKnownAs: "negation lnot"),
             new("does not exist", @"\nexists", AlsoKnownAs: "there no none"),
             new("therefore", @"\therefore", AlsoKnownAs: "so hence three dots"),
             new("because", @"\because", AlsoKnownAs: "since three dots"),
         ]),
         new("Arrows", ShowsNames: false,
         [
-            new("arrow", @"\to", AlsoKnownAs: "right approaches goes tends limit"),
+            new("arrow", @"\to", AlsoKnownAs: "right approaches goes tends limit rightarrow"),
             new("implies", @"\Rightarrow", AlsoKnownAs: "arrow follows"),
-            new("if and only if", @"\Leftrightarrow", AlsoKnownAs: "arrow equivalent"),
+            new("if and only if", @"\Leftrightarrow", AlsoKnownAs: "arrow equivalent iff"),
             new("maps to", @"\mapsto", AlsoKnownAs: "arrow function"),
-            new("left arrow", @"\leftarrow", AlsoKnownAs: "back"),
+            new("left arrow", @"\leftarrow", AlsoKnownAs: "back gets"),
             new("arrow both ways", @"\leftrightarrow", AlsoKnownAs: "left right double"),
             new("up arrow", @"\uparrow", AlsoKnownAs: "increases spin"),
             new("down arrow", @"\downarrow", AlsoKnownAs: "decreases spin"),
-            new("implied by", @"\Leftarrow", AlsoKnownAs: "left arrow double"),
+            new("implied by", @"\Leftarrow", AlsoKnownAs: "left arrow double impliedby"),
             new("long arrow", @"\longrightarrow", AlsoKnownAs: "right"),
             new("hooked arrow", @"\hookrightarrow", AlsoKnownAs: "right inclusion embedding"),
             new("back and forth", @"\rightleftharpoons", AlsoKnownAs: "arrow equilibrium reversible harpoons"),

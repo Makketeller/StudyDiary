@@ -17,49 +17,54 @@
         <Panel>
             <TextBlock Text="No symbol by that name." Classes="muted" TextWrapping="Wrap" Margin="16,4"
                        IsVisible="{Binding FindsNothing}" />
-            <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding Groups}" Margin="16,0,16,12">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SymbolGroup">
-                            <StackPanel Margin="0,0,0,12">
-                                <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" Margin="0,0,0,4" />
-                                <!-- Not focusable, like the formatting buttons: the
-                                     search box is how the keyboard gets here. -->
-                                <ItemsControl ItemsSource="{Binding Symbols}" Margin="-3,0" IsVisible="{Binding ShowsNames}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:Symbol">
-                                            <Button Classes="symbol" Height="66" Click="OnSymbolClick" Focusable="False"
-                                                    ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
-                                                <DockPanel>
-                                                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Name}" Classes="muted name" />
-                                                    <!-- Smaller where it would not fit. -->
-                                                    <Viewbox StretchDirection="DownOnly">
-                                                        <ContentControl Content="{Binding Converter={x:Static views:SymbolsView.Drawing}}" />
-                                                    </Viewbox>
-                                                </DockPanel>
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <ItemsControl ItemsSource="{Binding Symbols}" Margin="-3,0" IsVisible="{Binding !ShowsNames}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:Symbol">
-                                            <Button Classes="symbol" Height="38" Click="OnSymbolClick" Focusable="False"
-                                                    Content="{Binding Converter={x:Static views:SymbolsView.Drawing}}"
-                                                    ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+            <ScrollViewer x:Name="Scroller">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Groups}" Margin="16,0,16,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SymbolGroup">
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" Margin="0,0,0,4" />
+                                    <!-- Not focusable, like the formatting buttons: the
+                                         search box is how the keyboard gets here. -->
+                                    <ItemsControl ItemsSource="{Binding Symbols}" Margin="-3,0" IsVisible="{Binding ShowsNames}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:Symbol">
+                                                <Button Classes="symbol" Height="66" Click="OnSymbolClick" Focusable="False"
+                                                        ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Name}" Classes="muted name" />
+                                                        <!-- Smaller where it would not fit. The margin is for
+                                                             low letters, whose edges the Viewbox would cut off. -->
+                                                        <Viewbox StretchDirection="DownOnly">
+                                                            <ContentControl Margin="2" Content="{Binding Converter={x:Static views:SymbolsView.Drawing}}" />
+                                                        </Viewbox>
+                                                    </DockPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Symbols}" Margin="-3,0" IsVisible="{Binding !ShowsNames}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:Symbol">
+                                                <Button Classes="symbol" Height="38" Click="OnSymbolClick" Focusable="False"
+                                                        Content="{Binding Converter={x:Static views:SymbolsView.Drawing}}"
+                                                        ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding ShowsAllText}" Click="OnShowsAllClick" Focusable="False"
+                            IsVisible="{Binding !IsSearching}" HorizontalAlignment="Stretch" Margin="16,0,16,16" />
+                </StackPanel>
             </ScrollViewer>
         </Panel>
     </DockPanel>

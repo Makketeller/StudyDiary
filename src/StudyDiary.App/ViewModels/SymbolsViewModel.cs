@@ -25,9 +25,16 @@ public sealed class SymbolsViewModel : ViewModelBase
 
     private static readonly IReadOnlyList<Symbol> EverySymbol = [.. SymbolGroup.All.SelectMany(group => group.Symbols)];
 
+    private static readonly HashSet<Symbol> WiderSymbols = [.. SymbolGroup.Wider.SelectMany(group => group.Symbols)];
+
+    // One letter begins hundreds of names. Drawing them all would hold up the
+    // next letter, and nobody looks through that many.
+    private const int MostFound = 40;
+
     private bool _isOpen;
     private string _words = "";
-    private IReadOnlyList<SymbolGroup> _groups = SymbolGroup.All;
+    private bool _showsAll;
+    private IReadOnlyList<SymbolGroup> _groups = SymbolGroup.Everyday;
 
     public bool IsOpen
     {
@@ -48,12 +55,36 @@ public sealed class SymbolsViewModel : ViewModelBase
             if (!SetField(ref _words, value ?? ""))
                 return;
 
-            Groups = Find(_words.Split([' ', '?', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            Look();
             OnPropertyChanged(nameof(FindsNothing));
+            OnPropertyChanged(nameof(IsSearching));
         }
     }
 
-    /// <summary>All of them under their headings, or one group of what was found.</summary>
+    public bool IsSearching => !string.IsNullOrWhiteSpace(Words);
+
+    /// <summary>
+    /// Whether the panel goes on after the everyday symbols. The search finds
+    /// the rest either way.
+    /// </summary>
+    public bool ShowsAll
+    {
+        get => _showsAll;
+        set
+        {
+            if (!SetField(ref _showsAll, value))
+                return;
+
+            Look();
+            OnPropertyChanged(nameof(ShowsAllText));
+        }
+    }
+
+    public string ShowsAllText => ShowsAll
+        ? "Show only the everyday symbols"
+        : $"Show {SymbolGroup.Wider.Sum(group => group.Symbols.Count)} more symbols";
+
+    /// <summary>The symbols under their headings, or one group of what was found.</summary>
     public IReadOnlyList<SymbolGroup> Groups
     {
         get => _groups;
@@ -63,13 +94,17 @@ public sealed class SymbolsViewModel : ViewModelBase
     public bool FindsNothing => Groups.Count == 0;
 
     /// <summary>What the Enter key takes: the best match, once something is looked for.</summary>
-    public Symbol? BestMatch => string.IsNullOrWhiteSpace(Words) ? null : Groups.FirstOrDefault()?.Symbols[0];
+    public Symbol? BestMatch => !IsSearching ? null : Groups.FirstOrDefault()?.Symbols[0];
+
+    private void Look()
+    {
+        var words = Words.Split([' ', '?', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        Groups = words.Length > 0 ? Find(words) : ShowsAll ? SymbolGroup.All : SymbolGroup.Everyday;
+    }
 
     private static IReadOnlyList<SymbolGroup> Find(string[] words)
     {
-        if (words.Length == 0)
-            return SymbolGroup.All;
-
         var found = WithAll(words);
 
         // A question, such as "how do I write a system of equations?"
@@ -82,13 +117,20 @@ public sealed class SymbolsViewModel : ViewModelBase
         if (found.Count == 0 && words.Length > 1)
             found = WithMost(words);
 
-        return found.Count == 0 ? [] : [new("Found", ShowsNames: true, found)];
+        return found.Count == 0 ? []
+            : found.Count <= MostFound ? [new("Found", ShowsNames: true, found)]
+            : [new($"The {MostFound} closest of {found.Count}", ShowsNames: true, found[..MostFound])];
     }
 
-    // OrderBy keeps the panel's order among those that match equally well.
+    // The exact name or command comes first, then the everyday symbols. OrderBy
+    // keeps the panel's order among those that match equally well.
     private static List<Symbol> WithAll(string[] words) =>
         [.. EverySymbol.Where(symbol => words.All(word => IsIn(symbol, word)))
-            .OrderBy(symbol => Distance(symbol, string.Join(' ', words)))];
+            .Select(symbol => (Symbol: symbol, Distance: Distance(symbol, string.Join(' ', words))))
+            .OrderBy(found => found.Distance < 2 ? found.Distance : 2)
+            .ThenBy(found => WiderSymbols.Contains(found.Symbol))
+            .ThenBy(found => found.Distance)
+            .Select(found => found.Symbol)];
 
     private static List<Symbol> WithMost(string[] words)
     {
@@ -103,7 +145,7 @@ public sealed class SymbolsViewModel : ViewModelBase
     private static bool IsIn(Symbol symbol, string word) =>
         symbol.Latex.Contains(@"\" + word.TrimStart('\\'), StringComparison.OrdinalIgnoreCase)
         || $"{symbol.Name} {symbol.AlsoKnownAs}".Split(' ', '-')
-            .Any(known => known.StartsWith(word, StringComparison.OrdinalIgnoreCase)
+            .Any(known => known.StartsWith(word.TrimStart('\\'), StringComparison.OrdinalIgnoreCase)
                 // "equations" finds "equation".
                 || word.Length > 3 && word.Equals(known + "s", StringComparison.OrdinalIgnoreCase));
 

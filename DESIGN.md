@@ -1046,6 +1046,8 @@ same one again takes the block away. Its key does what fits the text without ask
 - **A question finds them too,** such as "how do I write an equation system?". It is still a search
   and not a chatbot: it can only answer with symbols that are in the panel, so never with code that is
   wrong.
+- **It has as many symbols as the app can draw,** and opens with the everyday ones. The search looks
+  through all of them, and a button under the everyday ones shows the rest.
 - **Something with rows, such as a matrix, gets a line of its own** when the cursor is on an empty one.
 - **It is closed until asked for,** then stays as it was left until the app closes.
 

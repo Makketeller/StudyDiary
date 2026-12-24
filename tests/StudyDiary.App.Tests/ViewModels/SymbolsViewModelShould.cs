@@ -15,9 +15,9 @@ public class SymbolsViewModelShould
     private readonly SymbolsViewModel _symbols = new();
 
     [Fact]
-    public void ShowEverythingUntilSomethingIsLookedFor()
+    public void ShowTheEverydayOnesUntilSomethingIsLookedFor()
     {
-        Assert.Equal(SymbolGroup.All, _symbols.Groups);
+        Assert.Equal(SymbolGroup.Everyday, _symbols.Groups);
         Assert.Null(_symbols.BestMatch);
     }
 
@@ -62,7 +62,7 @@ public class SymbolsViewModelShould
     {
         _symbols.Words = "psi";
 
-        Assert.Equal(["psi", "capital psi"], _symbols.Groups.Single().Symbols.Select(symbol => symbol.Name));
+        Assert.Equal(["psi", "capital psi", "slanted capital psi"], _symbols.Groups.Single().Symbols.Select(symbol => symbol.Name));
     }
 
     [Fact]
@@ -82,6 +82,41 @@ public class SymbolsViewModelShould
     }
 
     [Fact]
+    public void ShowTheRestWhenAsked()
+    {
+        _symbols.ShowsAll = true;
+        Assert.Equal(SymbolGroup.All, _symbols.Groups);
+
+        _symbols.ShowsAll = false;
+        Assert.Equal(SymbolGroup.Everyday, _symbols.Groups);
+    }
+
+    [Theory]
+    [InlineData("precedes", @"\prec")]
+    [InlineData(@"\iff", @"\Leftrightarrow")]
+    [InlineData("feynman slash", @"\slashed{□}")]
+    [InlineData("script capital L", @"\mathcal{L}")]
+    [InlineData("fraktur small g", @"\mathfrak{g}")]
+    [InlineData("augmented matrix", @"\left( \begin{array}{cc|c} □ & □ & □ \\ □ & □ & □ \end{array} \right)")]
+    public void FindTheRestWithoutShowingThem(string words, string latex)
+    {
+        _symbols.Words = words;
+
+        Assert.False(_symbols.ShowsAll);
+        Assert.Equal(latex, _symbols.BestMatch?.Latex);
+    }
+
+    [Fact]
+    public void ShowOnlyTheClosestOfVeryMany()
+    {
+        _symbols.Words = "a";
+
+        var found = _symbols.Groups.Single();
+        Assert.Equal(40, found.Symbols.Count);
+        Assert.StartsWith("The 40 closest of ", found.Name, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SayWhenNothingIsFound()
     {
         _symbols.Words = "zebra";
@@ -91,12 +126,12 @@ public class SymbolsViewModelShould
     }
 
     [Fact]
-    public void ShowEverythingAgainWhenTheSearchIsEmptied()
+    public void ShowTheEverydayOnesAgainWhenTheSearchIsEmptied()
     {
         _symbols.Words = "zebra";
         _symbols.Words = " ";
 
-        Assert.Equal(SymbolGroup.All, _symbols.Groups);
+        Assert.Equal(SymbolGroup.Everyday, _symbols.Groups);
         Assert.False(_symbols.FindsNothing);
     }
 }

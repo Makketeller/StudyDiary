@@ -30,6 +30,8 @@ public partial class SymbolsView : UserControl
     {
         InitializeComponent();
         SearchBox.KeyDown += OnSearchKeyDown;
+        // The best match is at the top, wherever the panel was scrolled to.
+        SearchBox.TextChanged += (_, _) => Scroller.ScrollToHome();
     }
 
     public event Action<Symbol>? Picked;
@@ -52,6 +54,12 @@ public partial class SymbolsView : UserControl
     {
         if (sender is Button { DataContext: Symbol symbol })
             Picked?.Invoke(symbol);
+    }
+
+    private void OnShowsAllClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is SymbolsViewModel symbols)
+            symbols.ShowsAll = !symbols.ShowsAll;
     }
 
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)
