@@ -87,9 +87,11 @@ Inside papers formulas are scattered signs.
 **0.15.0** (2026-12-23, built on 0.14.0 and released after it) adds the search over everything. The rules
 are in DESIGN §4 and §9, and how it is built is in ARCHITECTURE §6:
 
-- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers.
+- **No index.** Everything is read at each search, in under 0.2 seconds for 300 papers, or half a
+  second when nothing is found.
 - **The text of papers is kept in `paper-text/`,** outside the diary and its backups.
-- **A slip in spelling is forgiven from five letters on,** and comes after the word itself.
+- **A slip in spelling is forgiven from five letters on,** also in a word not finished yet, and comes after
+  the word itself.
 - **An accent set apart from its letter is joined to it** when a page is read ("K¨onig"), which also mends
   passages taken into entries.
 - **`schemaVersion` is 15** with no key changed, since every minor raises it.
