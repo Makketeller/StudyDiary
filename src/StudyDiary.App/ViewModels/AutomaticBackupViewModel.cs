@@ -21,6 +21,7 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
 
     private DateTime? _newest;
     private string? _problem;
+    private string? _lastTryFailure;
 
     public AutomaticBackupViewModel(IDiaryKeeper keeper, IFilePicker files, TimeProvider clock)
     {
@@ -35,15 +36,43 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
 
     public bool IsOn => _keeper.BackupFolder is not null;
 
+    /// <summary>Where backups are kept, or null for nowhere.</summary>
+    public string? Folder => _keeper.BackupFolder;
+
+    /// <summary>True while they are on and nothing has gone wrong.</summary>
+    public bool IsWell => IsOn && Problem is null;
+
+    public bool HasProblem => Problem is not null;
+
+    /// <summary>How backups are doing, in a few words.</summary>
+    public string Headline =>
+        !IsOn ? "Automatic backups are off"
+        : _lastTryFailure is not null ? "The last backup didn't work"
+        : HasProblem ? "The folder wasn't changed"
+        : _newest is null ? "Automatic backups are on"
+        : "Backups are working";
+
     /// <summary>
-    /// Where backups are kept and when the newest was taken, as statements.
-    /// Never how long ago: that number only grows (DESIGN §5).
+    /// What there is to know beside the headline, as statements. Never how
+    /// long ago a backup was: that number only grows (DESIGN §5).
     /// </summary>
-    public string Status => _keeper.BackupFolder is not { } folder
-        ? "Off. Choose a folder, and StudyDiary keeps backups of your diary there by itself."
-        : _newest is { } newest
-            ? $"Backups are kept in {folder}. The newest is from {TimeText.When(newest, _clock)}."
-            : $"Backups are kept in {folder}. There is none of this diary yet.";
+    public string Detail
+    {
+        get
+        {
+            var newest = _newest is { } takenAt
+                ? $"The newest is from {TimeText.When(takenAt, _clock)}."
+                : null;
+
+            if (_lastTryFailure is not null)
+                return newest is null ? _lastTryFailure : $"{_lastTryFailure} {newest}";
+
+            return Problem
+                ?? (!IsOn
+                    ? "Choose a folder, and StudyDiary keeps backups there by itself."
+                    : newest ?? "There is no backup of this diary yet.");
+        }
+    }
 
     /// <summary>
     /// What went wrong, in whole sentences, or null while all is well.
@@ -60,12 +89,14 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
     /// </summary>
     public async Task RunAsync()
     {
+        _lastTryFailure = null;
         if (!IsOn)
         {
             Problem = _keeper.SettingsAreUnreadable
                 ? "StudyDiary's settings can't be read, so automatic backups are off. "
                   + "Choose the folder again to turn them on. Your diary is not affected."
                 : null;
+            AnnounceStatus();
             return;
         }
 
@@ -77,11 +108,21 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
-            Problem = $"The automatic backup didn't work. {e.Message} "
-                + "Your diary itself is saved as usual.";
+            _lastTryFailure = $"{e.Message} Your diary itself is saved as usual.";
+            Problem = $"The automatic backup didn't work. {_lastTryFailure}";
         }
 
-        OnPropertyChanged(nameof(Status));
+        AnnounceStatus();
+    }
+
+    private void AnnounceStatus()
+    {
+        OnPropertyChanged(nameof(IsOn));
+        OnPropertyChanged(nameof(IsWell));
+        OnPropertyChanged(nameof(HasProblem));
+        OnPropertyChanged(nameof(Folder));
+        OnPropertyChanged(nameof(Headline));
+        OnPropertyChanged(nameof(Detail));
     }
 
     /// <summary>
@@ -116,13 +157,13 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
         }
         catch (Exception e) when (OutsideFailure.Is(e))
         {
+            _lastTryFailure = null;
             Problem = $"The folder couldn't be remembered. {e.Message}";
+            AnnounceStatus();
             return;
         }
 
         _newest = null;
-        OnPropertyChanged(nameof(IsOn));
-        OnPropertyChanged(nameof(Status));
         await RunAsync();
     }
 }

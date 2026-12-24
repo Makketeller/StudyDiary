@@ -45,6 +45,18 @@ public class CopiesViewModelShould
             (await CopiesAsync()).Rows.Select(row => row.When));
 
     [Fact]
+    public async Task ListTheCopiesAsTheyAreNowWhenOpenedAgain()
+    {
+        var copies = await CopiesWithTheFirstSelectedAsync();
+        _keeper.Copies.RemoveAt(0);
+
+        await copies.LoadAsync();
+
+        Assert.Equal("2026-10-01 at 09:05", Assert.Single(copies.Rows).When);
+        Assert.False(copies.CanUseSelected);
+    }
+
+    [Fact]
     public async Task AskBeforeRestoringAndNameTheDiary()
     {
         var copies = await CopiesWithTheFirstSelectedAsync();

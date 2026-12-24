@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.YourDataView"
+             x:DataType="vm:YourDataViewModel">
+    <ScrollViewer x:Name="Page">
+        <StackPanel MaxWidth="660" Margin="40,28,40,48" Spacing="20">
+            <TextBlock Text="Your data" Classes="title" IsVisible="{Binding ShowsOverview}" />
+            <StackPanel IsVisible="{Binding !ShowsOverview}" Spacing="8">
+                <Button x:Name="BackButton" Command="{Binding ShowOverview}" Classes="quiet" IsCancel="True"
+                        HorizontalAlignment="Left" Padding="12,0" Margin="-12,-8,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IconBack}" />
+                        <TextBlock Text="Your data" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding Heading}" Classes="title" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- The overview: is it safe, and the way to the rest -->
+            <Border Classes="card" IsVisible="{Binding ShowsOverview}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="14">
+                    <Panel VerticalAlignment="Top" Margin="0,2,0,0">
+                        <Path Classes="icon accent" Data="{StaticResource IconCheck}" IsVisible="{Binding AutomaticBackup.IsWell}" />
+                        <Path Classes="icon accent" Data="{StaticResource IconWarning}" IsVisible="{Binding AutomaticBackup.HasProblem}" />
+                        <Path Classes="icon muted" Data="{StaticResource IconShield}">
+                            <Path.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="!AutomaticBackup.IsWell" />
+                                    <Binding Path="!AutomaticBackup.HasProblem" />
+                                </MultiBinding>
+                            </Path.IsVisible>
+                        </Path>
+                    </Panel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{Binding AutomaticBackup.Headline}" Classes="heading" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding AutomaticBackup.Detail}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="8" LineSpacing="8">
+                        <Button Content="Try again" Command="{Binding AutomaticBackup.TryAgain}" Classes="accent">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="AutomaticBackup.IsOn" />
+                                    <Binding Path="AutomaticBackup.HasProblem" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+                        <Button Content="Choose a folder…" Command="{Binding ChooseBackupFolder}" Classes="accent"
+                                IsVisible="{Binding !AutomaticBackup.IsOn}" />
+                        <Button Content="Back up now…" Command="{Binding BackUp}" Classes.accent="{Binding AutomaticBackup.IsWell}"
+                                IsEnabled="{Binding CanAct}"
+                                ToolTip.Tip="One file with everything in it, to put where you like" />
+                        <Button Content="Settings" Command="{Binding OpenBackupSettings}"
+                                IsVisible="{Binding AutomaticBackup.IsOn}" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <StackPanel IsVisible="{Binding ShowsCopies}" Spacing="16">
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Choose a copy, and your whole diary becomes as it was then. What you have now is kept as a copy first, so you can always change your mind." />
+                <ContentControl Content="{Binding Copies}" />
+            </StackPanel>
+
+            <ContentControl Content="{Binding LostEntries}" IsVisible="{Binding ShowsLostEntries}" />
+
+            <StackPanel IsVisible="{Binding ShowsTextFiles}" Spacing="12">
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="For reading in any program, with your images beside the text. They can't be brought back into StudyDiary, so they don't replace a backup." />
+                <StackPanel>
+                    <Border Classes="line">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Save…" Command="{Binding Export}" VerticalAlignment="Center" IsEnabled="{Binding CanAct}" />
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="All your entries" FontWeight="SemiBold" />
+                                <TextBlock Text="Everything in the diary" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="line" IsVisible="{Binding Filter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Save…" Command="{Binding ExportShown}" VerticalAlignment="Center" IsEnabled="{Binding CanAct}" />
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Only what the diary shows" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Filter}" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="line" IsVisible="{Binding HasLog}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Save…" Command="{Binding ExportLog}" VerticalAlignment="Center" IsEnabled="{Binding CanAct}" />
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Your daily log" FontWeight="SemiBold" />
+                                <TextBlock Text="Kept apart, so that your log is never among the entries" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding ShowsFolders}" Spacing="20">
+                <Border Classes="card">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Open the folder" Command="{Binding RevealFolder}" VerticalAlignment="Center" />
+                        <SelectableTextBlock Text="{Binding Folder}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    </DockPanel>
+                </Border>
+                <StackPanel IsVisible="{Binding !!KeptFolders.Count}" Spacing="4">
+                    <TextBlock Text="StudyDiary never deletes these" Classes="heading" />
+                    <ItemsControl ItemsSource="{Binding KeptFolders}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:KeptFolder">
+                                <Border Classes="line">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Open" Classes="quiet" Padding="12,0" Margin="8,0,-12,0"
+                                                Command="{Binding $parent[UserControl].((vm:YourDataViewModel)DataContext).RevealKeptFolder}"
+                                                CommandParameter="{Binding}" ToolTip.Tip="{Binding Folder}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Classes="muted" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Holds}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Text="You can, if they grow large. But an entry can't show an image you have deleted, and a paper can't open without its PDF." />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding ShowsBackupSettings}" Spacing="12">
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="When your diary has changed, StudyDiary makes a backup as you close it. It keeps the newest ten, and one for each of the last twelve months." />
+                <StackPanel>
+                    <Border Classes="line">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding ChooseBackupFolder}" VerticalAlignment="Center" />
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Folder" FontWeight="SemiBold" />
+                                <SelectableTextBlock Text="{Binding AutomaticBackup.Folder, TargetNullValue=None}" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Classes="line" IsVisible="{Binding AutomaticBackup.IsOn}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Turn off" Command="{Binding TurnOffBackups}" VerticalAlignment="Center" />
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Stop making backups" FontWeight="SemiBold" />
+                                <TextBlock Text="Those you have stay where they are" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="A folder on another disk or a USB stick helps even if this computer breaks." />
+                <SelectableTextBlock Text="{Binding AutomaticBackup.Problem}" TextWrapping="Wrap"
+                                     IsVisible="{Binding AutomaticBackup.HasProblem}" />
+            </StackPanel>
+
+            <!-- How the last thing done here went, on whichever part it was. -->
+            <Border Classes="said" IsVisible="{Binding OutMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <SelectableTextBlock Text="{Binding OutMessage}" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel IsVisible="{Binding ShowsOverview}">
+                <Button Command="{Binding OpenCopies}" Classes="line">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Path Classes="icon muted" Data="{StaticResource IconLookBack}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Go back to an earlier copy" FontWeight="SemiBold" />
+                            <TextBlock Text="If something went wrong with the whole diary" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+                <Button Command="{Binding OpenLostEntries}" Classes="line">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Path Classes="icon muted" Data="{StaticResource IconUndo}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Bring back a deleted entry" FontWeight="SemiBold" />
+                            <TextBlock Text="With its review history" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+                <Button Command="{Binding OpenTextFiles}" Classes="line">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Path Classes="icon muted" Data="{StaticResource IconPaper}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Save as text files" FontWeight="SemiBold" />
+                            <TextBlock Text="To read or print outside StudyDiary" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+                <Button Command="{Binding OpenFolders}" Classes="line">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <Path Classes="icon muted" Data="{StaticResource IconData}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="See where it is all kept" FontWeight="SemiBold" />
+                            <TextBlock Text="The folder on this computer, and what takes up room" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -15,8 +15,14 @@
                     <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
                 </DockPanel>
             </Border>
-            <Border DockPanel.Dock="Top" Classes="notice"
-                    IsVisible="{Binding AutomaticBackup.Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <!-- "Your data" says the same, with more to do about it. -->
+            <Border DockPanel.Dock="Top" Classes="notice">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="AutomaticBackup.HasProblem" />
+                        <Binding Path="!ShowsYourData" />
+                    </MultiBinding>
+                </Border.IsVisible>
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Try again" Command="{Binding AutomaticBackup.TryAgain}"
                             IsVisible="{Binding AutomaticBackup.IsOn}" />
@@ -97,7 +103,7 @@
                                 <TextBlock Text="Theme" />
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding OpenYourData}">
+                        <Button Classes.here="{Binding ShowsYourData}" Command="{Binding OpenYourData}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconData}" />
                                 <TextBlock Text="Your data" />
@@ -128,6 +134,7 @@
                 <ContentControl Content="{Binding Papers}" IsVisible="{Binding ShowsPapers}" />
                 <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
                 <ContentControl Content="{Binding LookBack}" IsVisible="{Binding ShowsLookBack}" />
+                <ContentControl Content="{Binding YourData}" IsVisible="{Binding ShowsYourData}" />
                 <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !Entries.Count}" IsVisible="{Binding ShowsEntries}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="320" MinWidth="240" />
@@ -246,6 +253,5 @@
         <ContentControl Content="{Binding Reader}" />
         <!-- Over the paper too: a figure whose parts are being hidden needs the room. -->
         <ContentControl Content="{Binding Reader.Writing.Hiding}" />
-        <ContentControl Content="{Binding YourData}" />
     </Panel>
 </UserControl>

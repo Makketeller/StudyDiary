@@ -247,12 +247,13 @@ public class DiaryViewModelFilterShould
     {
         var keeper = new FakeDiaryKeeper();
         var diary = await ADiary(keeper);
-        await diary.OpenYourDataAsync();
-        Assert.Null(diary.YourData!.Filter);
-        diary.YourData.Finish();
+        diary.OpenYourData();
+        diary.YourData!.OpenTextFiles();
+        Assert.Null(diary.YourData.Filter);
         diary.ShowTag(new Tag("physics"));
 
-        await diary.OpenYourDataAsync();
+        diary.OpenYourData();
+        diary.YourData!.OpenTextFiles();
         await diary.YourData.ExportShownAsync();
 
         Assert.Equal("Filter: #physics", diary.YourData.Filter);
@@ -270,13 +271,10 @@ public class DiaryViewModelFilterShould
         keeper.LostEntries.Add(new LostEntryOffer(back, Paper: null, () => Task.CompletedTask));
         var diary = await ADiary(keeper);
         diary.ShowTag(new Tag("physics"));
-        await diary.OpenYourDataAsync();
-        var yourData = diary.YourData!;
-        yourData.Copies.Selected = yourData.Copies.Rows[0];
-        await yourData.FindLostEntriesAsync();
-        yourData.SelectedLostEntry = yourData.LostEntries[0];
+        diary.OpenYourData();
+        await diary.YourData!.OpenLostEntriesAsync();
 
-        await yourData.BringBackAsync();
+        await diary.YourData.LostEntries!.Rows[0].BringBackAsync();
 
         Assert.Equal(["A", "Back", "C"], TitlesOf(diary));
     }

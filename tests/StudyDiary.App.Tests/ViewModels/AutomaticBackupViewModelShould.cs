@@ -31,7 +31,8 @@ public class AutomaticBackupViewModelShould
         Assert.Empty(_keeper.Calls);
         Assert.False(backup.IsOn);
         Assert.Null(backup.Problem);
-        Assert.StartsWith("Off.", backup.Status);
+        Assert.Equal("Automatic backups are off", backup.Headline);
+        Assert.StartsWith("Choose a folder", backup.Detail);
     }
 
     [Fact]
@@ -42,8 +43,55 @@ public class AutomaticBackupViewModelShould
 
         await backup.RunAsync();
 
+        Assert.True(backup.IsWell);
+        Assert.Equal("/stick", backup.Folder);
+        Assert.Equal("Backups are working", backup.Headline);
+        Assert.Equal("The newest is from yesterday at 09:05.", backup.Detail);
+    }
+
+    [Fact]
+    public async Task NotCallItWorkingBeforeThereIsABackup()
+    {
+        var backup = ABackup();
+
+        await backup.RunAsync();
+
+        Assert.Equal("Automatic backups are on", backup.Headline);
+        Assert.Equal("There is no backup of this diary yet.", backup.Detail);
+    }
+
+    // The date is how much would be lost with this disk.
+    [Fact]
+    public async Task SayWhenTheNewestWasTakenAfterAFailureToo()
+    {
+        _keeper.NewestBackup = new DateTime(2026, 12, 21, 9, 5, 0);
+        var backup = ABackup();
+        await backup.RunAsync();
+        _keeper.Failure = new IOException("Full.");
+
+        await backup.RunAsync();
+
+        Assert.False(backup.IsWell);
+        Assert.Equal("The last backup didn't work", backup.Headline);
         Assert.Equal(
-            "Backups are kept in /stick. The newest is from yesterday at 09:05.", backup.Status);
+            "Full. Your diary itself is saved as usual. The newest is from yesterday at 09:05.",
+            backup.Detail);
+    }
+
+    // The old folder still gets its backups.
+    [Fact]
+    public async Task SayThatTheFolderStaysWhenItCannotBeChanged()
+    {
+        _files.Choice = "/synced";
+        var backup = ABackup();
+        await backup.RunAsync();
+        _keeper.Failure = new IOException("Full.");
+
+        await backup.ChooseFolderAsync();
+
+        Assert.Equal("The folder wasn't changed", backup.Headline);
+        Assert.Equal("The folder couldn't be remembered. Full.", backup.Detail);
+        Assert.Equal("/stick", backup.Folder);
     }
 
     [Fact]

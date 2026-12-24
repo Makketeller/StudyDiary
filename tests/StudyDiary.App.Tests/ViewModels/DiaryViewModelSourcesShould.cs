@@ -352,13 +352,10 @@ public class DiaryViewModelSourcesShould : PaperTests
         Keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
         Keeper.LostEntries.Add(new LostEntryOffer(entry, _talk, () => Task.CompletedTask));
         var diary = await ADiary([], _edge);
-        await diary.OpenYourDataAsync();
-        var yourData = diary.YourData!;
-        yourData.Copies.Selected = yourData.Copies.Rows[0];
-        await yourData.FindLostEntriesAsync();
-        yourData.SelectedLostEntry = yourData.LostEntries[0];
+        diary.OpenYourData();
+        await diary.YourData!.OpenLostEntriesAsync();
 
-        await yourData.BringBackAsync();
+        await diary.YourData.LostEntries!.Rows[0].BringBackAsync();
 
         Assert.Equal([_edge, _talk], diary.Papers.All);
         Assert.Equal("A talk", diary.Papers.NoteOf(entry)?.Text);

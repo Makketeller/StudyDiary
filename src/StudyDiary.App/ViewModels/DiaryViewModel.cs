@@ -55,6 +55,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private TaggingViewModel? _tagging;
     private SourcingViewModel? _sourcing;
     private YourDataViewModel? _yourData;
+    private bool _isOutOfUse;
     private ThemePickerViewModel? _themePicker;
     private string? _captureKeys;
     private string? _notice;
@@ -583,7 +584,7 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     // What stands beside the navigation: the entries, the daily log, the
-    // papers, the search or an old day
+    // papers, the search, an old day or "Your data"
 
     private enum Place
     {
@@ -592,6 +593,7 @@ public sealed class DiaryViewModel : ViewModelBase
         Papers,
         Search,
         LookBack,
+        YourData,
     }
 
     public DailyLogViewModel DailyLog { get; }
@@ -611,6 +613,8 @@ public sealed class DiaryViewModel : ViewModelBase
     public bool ShowsSearch => _place == Place.Search;
 
     public bool ShowsLookBack => _place == Place.LookBack;
+
+    public bool ShowsYourData => _place == Place.YourData;
 
     public void OpenDailyLog() => LeaveTheEntriesFor(Place.DailyLog);
 
@@ -685,6 +689,12 @@ public sealed class DiaryViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsPapers));
         OnPropertyChanged(nameof(ShowsSearch));
         OnPropertyChanged(nameof(ShowsLookBack));
+        OnPropertyChanged(nameof(ShowsYourData));
+
+        // Begun afresh the next time. One still at work, such as on a long
+        // backup, is kept, to say how it went to whoever comes back.
+        if (!ShowsYourData && YourData is { CanAct: true })
+            YourData = null;
     }
 
     // What a search found (DESIGN §4)
@@ -856,14 +866,15 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>
     /// True while the diary itself is in use: not in a session, writing, about
-    /// to practise or on "Your data".
+    /// to practise or being replaced by a copy.
     /// </summary>
-    public bool IsBrowsing => ShowsDiary && Writing is null && PaperSheet is null && PracticeStart is null;
+    public bool IsBrowsing =>
+        ShowsDiary && !_isOutOfUse && Writing is null && PaperSheet is null && PracticeStart is null;
 
     /// <summary>
     /// True while the diary is on screen, in use or behind a sheet.
     /// </summary>
-    public bool ShowsDiary => Session is null && YourData is null && Reader is null;
+    public bool ShowsDiary => Session is null && Reader is null;
 
     /// <summary>
     /// True while a session is on screen, and not behind a paper opened from it.
@@ -956,42 +967,44 @@ public sealed class DiaryViewModel : ViewModelBase
 
     public void DismissNotice() => Notice = null;
 
-    /// <summary>
-    /// The "Your data" screen, or null: another of the diary's alternatives,
-    /// held like <see cref="Session"/> (ARCHITECTURE).
-    /// </summary>
+    /// <summary>The "Your data" page, or null until it is opened.</summary>
     public YourDataViewModel? YourData
     {
         get => _yourData;
-        private set
-        {
-            if (!SetField(ref _yourData, value))
-                return;
-
-            OnPropertyChanged(nameof(IsBrowsing));
-            OnPropertyChanged(nameof(ShowsDiary));
-        }
+        private set => SetField(ref _yourData, value);
     }
 
-    // Bound to the Your data button: it only awaits (ARCHITECTURE).
-    public async void OpenYourData() => await OpenYourDataAsync();
-
-    public async Task OpenYourDataAsync()
+    /// <summary>
+    /// Shows whether the diary is backed up, and the way to the rest. From a
+    /// part of the page it goes back to that overview.
+    /// </summary>
+    public void OpenYourData()
     {
-        var yourData = new YourDataViewModel(
+        if (ShowsYourData)
+        {
+            ThemePicker = null;
+            YourData!.ShowOverview();
+            return;
+        }
+
+        YourData ??= new YourDataViewModel(
             _keeper, _files, _clock, AutomaticBackup,
-            shown: Filter.Description is { } filter
+            shown: () => Filter.Description is { } filter
                 ? new ShownEntries(filter, EntriesShown().Select(entry => entry.Id).ToHashSet())
                 : null,
-            hasLog: DailyLog.HasPosts,
-            broughtBack: Show,
-            finished: () => YourData = null);
+            hasLog: () => DailyLog.HasPosts,
+            broughtBack: Show);
+        LeaveTheEntriesFor(Place.YourData);
+    }
 
-        ThemePicker = null;
-
-        // Shown at once, and filled in as the copies are found.
-        YourData = yourData;
-        await yourData.LoadAsync();
+    /// <summary>
+    /// Called before a copy replaces this diary. What was written into it from
+    /// then on would be lost, so nothing on it can be used any more.
+    /// </summary>
+    internal void PutOutOfUse()
+    {
+        _isOutOfUse = true;
+        OnPropertyChanged(nameof(IsBrowsing));
     }
 
     // Puts an entry that came back where it would have been all along, and

@@ -165,6 +165,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     public async Task RestoreAsync(DiaryCopy copy)
     {
         _isInUse = false;
+        _diary?.PutOutOfUse();
 
         // The open store would write its own entries over the restored ones.
         if (_store is not null)
@@ -238,11 +239,10 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         try
         {
             return DiaryCopies.AutomaticBackups(folder)
-                .Select(copy => new KeptCopy(
-                    copy,
-                    _store is null || _store.IsOwnAutomaticBackup(copy, folder)
-                        ? "Automatic backup"
-                        : "Automatic backup of an earlier or other diary"))
+                .Select(copy => _store is null || _store.IsOwnAutomaticBackup(copy, folder)
+                    ? new KeptCopy(copy, "Automatic backup")
+                    : new KeptCopy(
+                        copy, "Automatic backup of an earlier or other diary", IsOfThisDiary: false))
                 .ToList();
         }
         catch (Exception e) when (OutsideFailure.Is(e))

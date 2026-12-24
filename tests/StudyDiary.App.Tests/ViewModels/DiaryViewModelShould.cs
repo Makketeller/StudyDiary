@@ -30,13 +30,10 @@ public class DiaryWindowViewModelShould
         keeper.Copies.Add(new KeptCopy(BackupFile.At("/2026-10-02_10-00-00+0000.zip"), "Backup"));
         keeper.LostEntries.Add(new LostEntryOffer(middle, Paper: null, () => Task.CompletedTask));
         var diary = await ADiary(new InMemoryEntryStore([newest, oldest]), keeper);
-        await diary.OpenYourDataAsync();
-        var yourData = diary.YourData!;
-        yourData.Copies.Selected = yourData.Copies.Rows[0];
-        await yourData.FindLostEntriesAsync();
-        yourData.SelectedLostEntry = yourData.LostEntries[0];
+        diary.OpenYourData();
+        await diary.YourData!.OpenLostEntriesAsync();
 
-        await yourData.BringBackAsync();
+        await diary.YourData.LostEntries!.Rows[0].BringBackAsync();
 
         Assert.Equal(
             new[] { "Newest", "Middle", "Oldest" },
@@ -64,16 +61,66 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
-    public async Task ShowYourDataInPlaceOfTheListUntilItIsFinished()
+    public async Task ShowYourDataBesideTheMenuAndBeginItAfreshEachTime()
     {
         var diary = await AnEmptyDiary();
 
-        await diary.OpenYourDataAsync();
-        Assert.False(diary.IsBrowsing);
-
-        diary.YourData!.Finish();
+        diary.OpenYourData();
+        var first = diary.YourData;
+        Assert.True(diary.ShowsYourData);
         Assert.True(diary.IsBrowsing);
+
+        diary.OpenDailyLog();
+        Assert.False(diary.ShowsYourData);
         Assert.Null(diary.YourData);
+
+        diary.OpenYourData();
+        Assert.NotSame(first, diary.YourData);
+    }
+
+    [Fact]
+    public async Task GoBackToTheOverviewFromAPartOfYourData()
+    {
+        var diary = await AnEmptyDiary();
+        diary.OpenYourData();
+        diary.YourData!.OpenTextFiles();
+
+        diary.OpenYourData();
+
+        Assert.True(diary.YourData.ShowsOverview);
+    }
+
+    // A long backup must be able to say how it went to someone who left.
+    [Fact]
+    public async Task KeepYourDataWhileABackupIsBeingMade()
+    {
+        var backup = new TaskCompletionSource();
+        var keeper = new FakeDiaryKeeper { BackingUp = backup.Task };
+        var diary = await ADiary(
+            new InMemoryEntryStore([]), keeper, files: new FakeFilePicker { Choice = "/chosen.zip" });
+        diary.OpenYourData();
+        var yourData = diary.YourData!;
+        var backingUp = yourData.BackUpAsync();
+
+        diary.OpenDailyLog();
+        backup.SetResult();
+        await backingUp;
+        diary.OpenYourData();
+
+        Assert.Same(yourData, diary.YourData);
+        Assert.StartsWith("Your diary is backed up", diary.YourData!.OutMessage);
+    }
+
+    // Words written while a copy takes the diary's place would be lost.
+    [Fact]
+    public async Task TakeNothingMoreOnceItIsBeingReplaced()
+    {
+        var diary = await AnEmptyDiary();
+        diary.OpenYourData();
+
+        diary.PutOutOfUse();
+
+        Assert.False(diary.IsBrowsing);
     }
 
     [Fact]
@@ -530,10 +577,10 @@ public class DiaryWindowViewModelShould
 
     private static Task<DiaryViewModel> ADiary(
         InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null,
-        FakeQuickCapture? quickCapture = null) =>
+        FakeQuickCapture? quickCapture = null, FakeFilePicker? files = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(),
+            new Random(1), keeper ?? new FakeDiaryKeeper(), files ?? new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(),
             quickCapture ?? new FakeQuickCapture());
 
     private static Task<DiaryViewModel> AnEmptyDiary(FakeQuickCapture? quickCapture = null) =>

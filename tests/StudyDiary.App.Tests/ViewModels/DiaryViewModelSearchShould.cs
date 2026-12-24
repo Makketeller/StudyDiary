@@ -269,13 +269,12 @@ public class DiaryViewModelSearchShould : PaperTests
         Keeper.LostEntries.Add(new LostEntryOffer(AnEntry("Lenses"), Paper: null, () => Task.CompletedTask));
         var diary = await ADiary([AnEntry("Films")]);
         await SearchFor(diary, "lenses");
-        await diary.OpenYourDataAsync();
-        var yourData = diary.YourData!;
-        yourData.Copies.Selected = yourData.Copies.Rows[0];
-        await yourData.FindLostEntriesAsync();
-        yourData.SelectedLostEntry = yourData.LostEntries[0];
-        await yourData.BringBackAsync();
+        diary.OpenYourData();
+        await diary.YourData!.OpenLostEntriesAsync();
 
+        await diary.YourData.LostEntries!.Rows[0].BringBackAsync();
+
+        diary.OpenSearch();
         await diary.Search.SearchAsync();
 
         Assert.StartsWith("[Lenses]", Rows(diary, 0).Single());
