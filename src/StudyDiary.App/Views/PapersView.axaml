@@ -23,7 +23,7 @@
                     <Button Command="{Binding Add}" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
-                            <TextBlock Text="Add a paper" />
+                            <TextBlock Text="Add a paper or PDF" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -51,7 +51,7 @@
                     <Button Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
-                            <TextBlock Text="Add a paper" />
+                            <TextBlock Text="Add a paper or PDF" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -78,12 +78,17 @@
                                                IsVisible="{Binding SelectedRow.Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
-                                    <Button Command="{Binding OpenPdf}" Classes="accent">
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <Path Classes="icon" Data="{StaticResource IconPaper}" />
-                                            <TextBlock Text="Open the PDF" />
-                                        </StackPanel>
-                                    </Button>
+                                    <WrapPanel>
+                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Path Classes="icon" Data="{StaticResource IconPaper}" />
+                                                <TextBlock Text="Read" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Content="Open in another program" Command="{Binding OpenPdfElsewhere}" Classes="quiet" />
+                                        <TextBlock Text="{Binding PlaceText}" Classes="muted" VerticalAlignment="Center" Margin="8,0"
+                                                   IsVisible="{Binding PlaceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    </WrapPanel>
                                     <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
                                                          IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </StackPanel>

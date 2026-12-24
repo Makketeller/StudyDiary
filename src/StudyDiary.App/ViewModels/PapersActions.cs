@@ -18,10 +18,12 @@ namespace StudyDiary.App.ViewModels;
 /// Opens a new entry from a paper. True for one that answers its question.
 /// </param>
 /// <param name="ShowEntriesFrom">Shows the diary filtered to one paper.</param>
+/// <param name="ReadAsync">Opens a paper's PDF, a file, at a page or where it was left.</param>
 /// <param name="PapersChanged">Told after a paper came, changed or went.</param>
 internal sealed record PapersActions(
     Action<PaperSheetViewModel?> ShowSheet,
     Action<Entry> OpenEntry,
     Action<Paper, bool> Write,
     Action<Paper> ShowEntriesFrom,
+    Func<Paper, string, int?, Task> ReadAsync,
     Action PapersChanged);

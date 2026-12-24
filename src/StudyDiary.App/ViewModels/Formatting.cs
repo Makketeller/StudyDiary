@@ -147,6 +147,27 @@ public static partial class Formatting
         from.Start + words.Length,
         from.Start + words.Length);
 
+    // Passages
+
+    // What makes a line of its own kind when it begins one. A number needs its
+    // full stop marked, and the rest their first letter.
+    [GeneratedRegex(@"\A(?:(?=[-+#=>|:])|\d{1,9}(?=[.)](?:\s|\z)))")]
+    private static partial Regex MarkAtTheStart();
+
+    /// <summary>
+    /// Words from somewhere else as a quote, which reads exactly as they did:
+    /// whatever markdown would take for a mark is written as a plain sign.
+    /// </summary>
+    public static string Quote(string words)
+    {
+        var paragraphs = words.ReplaceLineEndings("\n")
+            .Split("\n\n", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(paragraph => paragraph.Replace('\n', ' '))
+            .Select(paragraph => MarksInALabel().Replace(paragraph, @"\$0"))
+            .Select(paragraph => MarkAtTheStart().Replace(paragraph, @"$0\"));
+        return "> " + string.Join("\n>\n> ", paragraphs);
+    }
+
     // Whole lines
 
     /// <summary>One size smaller at each press, and after the smallest, none.</summary>

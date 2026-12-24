@@ -37,6 +37,14 @@
   entry is promised, so a new version that breaks it fails a test. Before it was taken in, 150,000
   random formulas and ones nested 10,000 deep were tried: each was drawn or refused, none ended the
   app. Neither library imports a network function.
+- **PDFs: PDFium** — the engine Chrome draws PDF pages with, a native library in C++. Google publishes no
+  builds, so the app takes those of `bblanchon.PDFium.Linux` and `.Win32`, packages with the library and
+  no code, and calls the functions it needs itself (§6). BSD-3-Clause and Apache-2.0. The
+  builds are the ones without JavaScript, so a script in a PDF never runs. DESIGN §13 has the choice and
+  its costs. **Its version goes up at every release.** Then check that it still needs nothing installed
+  and imports no network function: `objdump -p pdfium.dll | grep "DLL Name"` gives only `KERNEL32`,
+  `ADVAPI32`, `GDI32` and `USER32`, and `nm -D --undefined-only libpdfium.so` has no `socket`, `connect`
+  or `getaddrinfo` (checked 2026-12, 162.0.8230).
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects and namespace root. The *product* name
@@ -1004,9 +1012,10 @@ list and a test. It knows no grammar, and so cannot tell a type from a variable.
 together are always the code itself, which a test holds it to with long and broken input.
 
 **`ImageReader` decodes images with SkiaSharp,** the library Avalonia draws with and brings along, and
-is the only class that names it. Avalonia's own reader ignores how the camera was held, so phone
-photos would lie on their side. It also puts paper under a figure with a clear background, choosing
-white or dark by what is drawn on it and not by the theme. `AttachedImage` reads its file on another thread each time it comes on
+is the only class that names it but `PngPicture`, which writes the pictures cut out of papers. Avalonia's
+own reader ignores how the camera was held, so phone photos would lie on their side. It also puts paper
+under a figure with a clear background, choosing white or dark by what is drawn on it and not by the
+theme. `AttachedImage` reads its file on another thread each time it comes on
 screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
 to.
 
@@ -1056,9 +1065,43 @@ what tells the sheet to show a day in place of a title and tags.
 
 **Papers are a third place beside the navigation,** and `DiaryViewModel` holds which one shows as a single
 private value, so no two can. `PapersViewModel` is built like the daily log's. It reaches the diary
-through `PapersActions`, a record of named functions: C#'s way of handing over five callbacks without
-five parameters in a row. A session is handed `ISources`, which can say where an entry came from and open
+through `PapersActions`, a record of named functions: C#'s way of handing over six callbacks without
+six parameters in a row. A session is handed `ISources`, which can say where an entry came from and open
 the PDF, and cannot change a paper.
+
+**`PdfiumDocument` is the only class that calls the PDF engine.** `Pdfium` declares its functions with
+`LibraryImport`: .NET writes the code that calls a C function when the project is compiled, which is
+P/Invoke without the work at run time. Those calls take pointers, so these two files alone have `unsafe`
+methods. PDFium does one thing at a time for the whole process, so everything waits its turn, on another
+thread, and a page scrolled past before its turn is never drawn. The file is read whole when it opens,
+so nothing holds it while a paper is read. View models see `IPdfDocument`, and count pages from 1.
+
+**What a page says is worked out from where its letters are.** A PDF has no paragraphs, only placed
+letters. `PageText` gets those and finds the lines, and a paragraph as lines of one size under each other,
+up to one that is pushed in or follows one that ended early. It is geometry and calls nothing, so it is
+tested on pages made of a few lines. The tests of the engine write their own small PDFs, and so also show
+that the library works on each system they run on.
+
+**Four small classes stand around `PageText`.** `TexLetters` puts back the "ff" and "fi" that a PDF made
+with TeX may give only as a number, by the font's name in `PdfiumDocument`, or by the letters beside it
+where the font has none. `LineNumbers` takes a manuscript's numbers out of the letters before any line is
+made of them. `WholeParagraph` follows a paragraph to the next column or page
+and is handed a function that reads a page, so it needs no PDF in its tests. `OutlineViewModel` is the
+table of contents, which knows the place being read and marks its section. What is picked is a `Passage`
+with parts on one page or more, and `CutOutAsync` puts their pictures under each other.
+
+**The reader is one view model over the diary or a session.** `ReaderViewModel` holds the place, the zoom,
+what is looked for and what is picked. `DiaryViewModel` holds it as `Reader`, over what was there, which
+is why a review waits as it was. `PageLayout` is where every page lies at a zoom, and `PaperPages` is one
+control that draws only the pages in the window, first from what it has and then sharply. A place is a
+page and a part of its height, so it holds at any size of the window. `IPaperOpener` opens a file and
+keeps the places, which are in `settings.json` and so not the diary's store to keep.
+
+**`PassageEntryViewModel` is a third sheet over the writing base.** It makes the body from the user's own
+words and the passage. The picture is a function it is handed, called once and only if a picture is
+wanted. `Formatting.Quote` writes text from a page as markdown that reads the same, and a test holds it to
+that by reading it back. A cut-out PNG states its density, and `ImageReader` shows any PNG that does at
+the size it means.
 
 **`SourcePickerViewModel` is choosing a source,** used by the writing sheet and by `SourcingViewModel`,
 which is to sources what `TaggingViewModel` is to tags. A source is worked out from it only on saving, so

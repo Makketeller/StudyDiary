@@ -17,7 +17,7 @@ namespace StudyDiary.App;
 /// Reads an image file for the screen: turned the way the camera was held, no
 /// wider than it is shown, and on paper where it is transparent. Avalonia's own
 /// reader does none of it, so this asks SkiaSharp, the library Avalonia draws
-/// with. The only class that names it.
+/// with. Only this class and <see cref="PngPicture"/> name it.
 /// </summary>
 internal static class ImageReader
 {
@@ -28,14 +28,22 @@ internal static class ImageReader
     private static readonly SKColor DarkPaper = new(0x1E, 0x1E, 0x1E);
 
     /// <summary>Null when it is no image that can be read.</summary>
-    public static Bitmap? Read(Stream file, int greatestWidth)
+    public static ShownImage? Read(Stream file, int greatestWidth)
     {
-        using var pixels = ReadPixels(file, greatestWidth);
-        return pixels is null
-            ? null
-            : new Bitmap(
-                PixelFormat.Bgra8888, AlphaFormat.Premul, pixels.GetPixels(),
-                new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), pixels.RowBytes);
+        var content = new MemoryStream();
+        file.CopyTo(content);
+        content.Position = 0;
+        using var pixels = ReadPixels(content, greatestWidth);
+        if (pixels is null)
+            return null;
+
+        var bitmap = new Bitmap(
+            PixelFormat.Bgra8888, AlphaFormat.Premul, pixels.GetPixels(),
+            new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), pixels.RowBytes);
+        // A picture that says it is finer than a screen is shown at the size it
+        // means, with all its pixels for a screen that has them. One that says
+        // it is coarser is not blown up.
+        return new(bitmap, Math.Min(pixels.Width, PngPicture.WidthOf(content.ToArray()) ?? pixels.Width));
     }
 
     internal static SKBitmap? ReadPixels(Stream file, int greatestWidth)
@@ -115,3 +123,9 @@ internal static class ImageReader
         _ => SKMatrix.Identity,
     };
 }
+
+/// <summary>An image for the screen.</summary>
+/// <param name="Width">
+/// How wide it is meant to be shown at most. The bitmap can have more pixels.
+/// </param>
+internal sealed record ShownImage(Bitmap Bitmap, double Width);

@@ -107,6 +107,32 @@ public sealed class AppSettings
         return SaveAsync();
     }
 
+    /// <summary>
+    /// Where a paper was left, or null when it was never opened here. Not in
+    /// the diary: turning a page changes nothing in it (DESIGN §9).
+    /// </summary>
+    public ReadingPlace? PlaceIn(Guid paperId) =>
+        _settings.ReadingPlaces?.GetValueOrDefault(paperId) is { } place
+            ? new ReadingPlace(place.Page, place.Down, place.Zoom)
+            : null;
+
+    /// <summary>
+    /// Remembers where a paper was left. The app does this by itself too, so
+    /// it leaves a file that cannot be read alone.
+    /// </summary>
+    public Task RememberPlaceAsync(Guid paperId, ReadingPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+
+        if (CouldNotBeRead)
+            return Task.CompletedTask;
+
+        _settings.ReadingPlaces ??= [];
+        _settings.ReadingPlaces[paperId] =
+            new ReadingPlaceDto { Page = place.Page, Down = place.Down, Zoom = place.Zoom };
+        return SaveAsync();
+    }
+
     private async Task SaveAsync()
     {
         await _turn.WaitAsync();

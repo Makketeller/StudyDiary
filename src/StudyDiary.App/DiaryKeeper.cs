@@ -28,6 +28,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private readonly TimeProvider _clock;
     private readonly AppSettings _settings;
     private readonly IThemeKeeper _themes;
+    private readonly IPaperOpener _opener;
 
     private IProfileStore? _store;
     private DiaryViewModel? _diary;
@@ -41,6 +42,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _clock = clock;
         _settings = settings;
         _themes = themes;
+        _opener = new PaperOpener(settings);
         DiaryFolder = diaryFolder;
     }
 
@@ -105,6 +107,8 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         if (_diary is null)
             return;
 
+        if (_diary.Reader is { } reader)
+            await reader.RememberPlaceAsync();
         await _diary.AutomaticBackup.RunAsync();
         await Store.CloseAsync();
     }
@@ -220,7 +224,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _store = store;
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, _themes, notice);
+            keeper: this, _files, _themes, _opener, notice);
         _window.ShowDiary(_diary);
 
         // After the diary shows: what closing did not manage is made good

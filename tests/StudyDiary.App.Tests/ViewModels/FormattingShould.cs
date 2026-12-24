@@ -118,6 +118,39 @@ public class FormattingShould
     public void FenceWholeLinesAsCodeAndBack(string before, string after) =>
         AssertMakes(before, after, Formatting.Code);
 
+    [Fact]
+    public void QuoteEachParagraph() =>
+        Assert.Equal("> One.\n>\n> Two.", Formatting.Quote("One.\n\nTwo."));
+
+    // A paper is full of signs that markdown would take for its own.
+    [Theory]
+    [InlineData("a * b * c, x_1 and x_2")]
+    [InlineData("**bold** and `code` and [a](b) and ![a](b.png)")]
+    [InlineData("# 4 samples")]
+    [InlineData("- 40 to + 85 degrees")]
+    [InlineData("+ 85 degrees")]
+    [InlineData("1. The first")]
+    [InlineData("2024) was the year")]
+    [InlineData("> 5 percent")]
+    [InlineData("= 3")]
+    [InlineData("--- and ***")]
+    [InlineData("| a | b |")]
+    [InlineData("costs $5 and $6")]
+    [InlineData("$x^2$ and $$y$$ and \\(z\\)")]
+    [InlineData("a\\b and \\* and &amp; and <b>")]
+    [InlineData("http://example.org/a_b_c")]
+    [InlineData("~~~")]
+    [InlineData("```")]
+    [InlineData("a line that ends in a backslash\\")]
+    public void QuoteWordsSoThatTheyReadAsTheyDid(string words)
+    {
+        var quote = Assert.IsType<QuotePart>(Assert.Single(MarkdownReader.Read(Formatting.Quote(words))));
+
+        var prose = Assert.IsType<ProsePart>(Assert.Single(quote.Parts));
+        Assert.Equal(words, string.Concat(prose.Pieces.Select(piece => piece.Text)));
+        Assert.All(prose.Pieces, piece => Assert.Equal((TextStyle.Plain, null), (piece.Style, piece.Latex)));
+    }
+
     [Theory]
     [InlineData("|", "```python\n|\n```")]
     [InlineData("a\n[b\nc]", "a\n```python\n[b\nc]\n```")]

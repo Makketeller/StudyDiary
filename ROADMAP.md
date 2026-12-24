@@ -78,6 +78,11 @@ version, kept for the test 0.2.0 builds. Saved at the tag it costs a minute; col
 means rebuilding old tags. Like the `schemaVersion` bump from 0.2.0, it is part of cutting a
 release.
 
+**Raise PDFium's version at every release from 0.14.0 on,** patches included: take the newest
+`bblanchon.PDFium` packages, both of them, and check again that they need nothing installed and
+import no network functions (ARCHITECTURE has the commands). It is the one part of the app that
+opens files written by strangers, and it regularly has memory bugs fixed (DESIGN §13).
+
 *Windows caveat:* the extra binary is one more `dotnet publish` line, but a Windows build that has
 never been launched on Windows is a claim, not a release. Either smoke-test it in a VM before
 tagging or mark it explicitly untested. Path handling must use `Path.Combine` throughout —
@@ -528,23 +533,25 @@ without leaving the page (DESIGN §9).
   reopens where it was left: the same page, the same place, the same zoom. The place is kept in
   `settings.json` rather than the diary, because turning a page is not a change to a diary and must
   not set off a backup.
-- **Pick a paragraph** with a click, any run of text by dragging, or a figure or an equation by
-  drawing a box around it. The entry opens beside the page, so the paper stays in view.
+- **Pick a paragraph or an equation** with a click, any run of text by dragging, or a figure by drawing a
+  box around it. The entry opens beside the page, so the paper stays in view.
 - **The entry asks for the question and your own words first.** What was picked is included below
   them, as text or as a picture, or left out, chosen each time. Paper and page are filled in.
 - **The source opens the paper at its page,** from the diary and from review.
 
 **The engine is PDFium,** the part of Chrome that draws PDF pages, called directly with no wrapper
-package. A trial in December 2026 settled the choice: DESIGN §13 has the reasons and the costs. What
-the trial leaves for this release:
+package. A trial in December 2026 settled the choice: DESIGN §13 has the reasons and the costs.
 
 - **Equations do not survive as text,** in any engine, because a page holds only placed letters. An
   equation is kept as a picture, and so can a paragraph that contains one be.
-- **Not tried yet:** Windows, scanned papers, which have no text to pick, and real published papers.
-  Try a dozen real ones before building the rest.
-- **Its version is raised at every release,** patches included, since it is the one part of the app
-  that opens files written by strangers. Add that to the release steps here.
-- **README names its dependencies.** PDFium joins them in this release.
+- **A scanned paper has no text to pick.** It is read like any other, and a box around a part of it is
+  kept as a picture.
+- **Its version is raised at every release,** patches included, as 0.1.0's release steps now say.
+
+- **Links and the table of contents work,** and so does typing a page number. Each jump has a way back.
+- **A click takes the whole of what was clicked:** a paragraph that goes on in the next column or on the
+  next page, or an equation on its own line, as a picture. A manuscript's line numbers are left out.
+- **A PDF locked with a password** asks for it, and the app never keeps it.
 
 *Done when:* open a two-column paper, click a paragraph, and that paragraph is in the new entry with
 its hyphenated words whole. Draw a box around a figure, and it is there as a picture, sharp. Choose

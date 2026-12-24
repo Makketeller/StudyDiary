@@ -625,7 +625,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them. If it cannot be read the app starts with none set, says so, and leaves the file alone until
+them, and where each paper was left, because turning a page is no change to a diary (§9). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
 ### One window per diary
@@ -1038,18 +1038,22 @@ same one again takes the block away. Its key does what fits the text without ask
 Reading papers is where much of what a researcher learns comes from, so the diary knows about them.
 Settled on mockups before any of it was built.
 
+- **The place is called Papers and takes any PDF,** books and lecture slides too. The name says at once
+  what it is for, and the page says the rest.
 - **A paper is a PDF, its BibTeX, or both,** with a title. The PDF is copied into the profile's folder,
   so a source keeps working when the downloads folder is emptied. BibTeX is pasted in and read by the
-  app; nothing is ever looked up online.
+  app; nothing is ever looked up online. The empty box says where to find it, since not everyone who
+  reads papers knows.
 - **BibTeX is kept as it was pasted,** and authors, journal and year are read from it each time, so what
   is shown and what "Copy BibTeX" gives cannot disagree. Text the app cannot read is kept too, and says
   so. Only the title is the user's own to change.
 - **An entry can name its source,** a paper and a page. **In review it appears with the answer, never
-  before,** for the reason tags do (§10): where something comes from is a hint. A click on it there
-  opens the PDF beside the session, which stays where it is.
+  before,** for the reason tags do (§10): where something comes from is a hint.
+- **A click on a source opens the PDF at its page,** from the diary and from review, where the session
+  waits as it was. A paper without a PDF has only its own page to show.
 - **A source is set like a tag.** It is chosen while writing or added later, it is not an edit, and
-  nothing asks for one. A diary without papers never mentions it. The page is counted from 1, as a PDF
-  viewer counts, not as the journal printed it.
+  nothing asks for one. A diary without papers never mentions it. The page is counted from 1, as the
+  reader and other PDF viewers count, not as the journal printed it.
 - **Deleting a paper takes nothing that was written from it.** Those entries keep the paper's name and
   the page as plain words, and lose only the link.
 - **Your own words come first.** An entry made from a page asks for the question and an answer in your
@@ -1057,9 +1061,27 @@ Settled on mockups before any of it was built.
   that turned a paragraph into an entry with one click would have taken that part away.
 - **The passage is the user's choice each time:** included as text, included as a picture, or left out,
   with only the source kept. It is included unless they say otherwise.
+- **An entry from a page needs a question or some words of the user's own,** like any other entry. A
+  passage alone cannot be saved.
+- **Text is kept as a quote, and reads as it did on the page.** Words broken at the end of a line are
+  made whole, and signs that markdown would take for its own are written as plain ones.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
-  fraction comes out as scattered symbols.
-- **A paper reopens where it was left.**
+  fraction comes out as scattered symbols. A click on one that has its own line picks the whole of it.
+- **A click picks the whole paragraph,** also when it goes on in the next column or on the next page. The
+  entry names the page the paragraph begins on. A manuscript's line numbers are left out of the text.
+- **A picture from a page is a little larger than in print,** so that its letters are as large as the
+  diary's own, and has the detail for a screen of twice the usual sharpness.
+- **Words begun beside a page are kept** when another passage is picked, and until the app closes when
+  the paper is closed.
+- **A paper takes the whole window, and its pages stay white in every theme.** Figures are made for
+  white paper, and turning their colours round changes what they say.
+- **A paper reopens where it was left:** the page, the place on it and the zoom. Looking up a source
+  does not move that place, until another page is turned to from there.
+- **Links and the table of contents in a PDF work,** and after a jump there is a way back. An address on
+  the web opens in the browser, only on a click, and only web and mail addresses are links: a PDF comes
+  from others, and must not start a file or a program on the computer.
+- **A PDF locked with a password asks for it every time.** The password is used to open the file and is
+  never saved.
 - **A paper can have one summary entry,** and never has to. A button on its page starts an ordinary
   entry with the question already written: *What did "…" show, and do I believe it?* It names the
   paper, because in review the source is out of sight until the answer. The page only has the button

@@ -24,6 +24,9 @@ internal sealed class SettingsDto
 
     public WindowPlacementDto? Window { get; set; }
 
+    /// <summary>Where each paper was left, by its id.</summary>
+    public Dictionary<Guid, ReadingPlaceDto>? ReadingPlaces { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
 }

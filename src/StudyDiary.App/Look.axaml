@@ -26,6 +26,12 @@
         <StreamGeometry x:Key="IconSearch">M17,11 A6,6 0 1 1 5,11 A6,6 0 1 1 17,11 Z M20,20 L15.5,15.5</StreamGeometry>
         <StreamGeometry x:Key="IconFilter">M4,7 H20 M7,12 H17 M10,17 H14</StreamGeometry>
         <StreamGeometry x:Key="IconNew">M12,5 V19 M5,12 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconMinus">M5,12 H19</StreamGeometry>
+        <StreamGeometry x:Key="IconBack">M14,6 L8,12 L14,18</StreamGeometry>
+        <StreamGeometry x:Key="IconForward">M10,6 L16,12 L10,18</StreamGeometry>
+        <StreamGeometry x:Key="IconUp">M6,15 L12,9 L18,15</StreamGeometry>
+        <StreamGeometry x:Key="IconDown">M6,9 L12,15 L18,9</StreamGeometry>
+        <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
         <StreamGeometry x:Key="IconTheme">F0 M12,3.2 A8.8,8.8 0 1 1 12,20.8 A8.8,8.8 0 1 1 12,3.2 Z M12,4.8 A7.2,7.2 0 0 0 12,19.2 Z</StreamGeometry>
         <StreamGeometry x:Key="IconData">M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z</StreamGeometry>
         <StreamGeometry x:Key="IconBullets">M9,6 H20 M9,12 H20 M9,18 H20 M4,6 H4.01 M4,12 H4.01 M4,18 H4.01</StreamGeometry>
@@ -34,7 +40,7 @@
         <StreamGeometry x:Key="IconCode">M8,7 L3,12 L8,17 M16,7 L21,12 L16,17 M13.5,5 L10.5,19</StreamGeometry>
         <StreamGeometry x:Key="IconImage">M5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 V6 A2,2 0 0 1 5,4 Z M3,17 L9,11 L14,16 M12.5,14.5 L16,11 L21,16 M8.5,8 H8.51</StreamGeometry>
         <!-- There is a list under this button. -->
-        <StreamGeometry x:Key="IconDown">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
+        <StreamGeometry x:Key="IconDownSmall">M8,10.5 L12,14.5 L16,10.5</StreamGeometry>
     </Styles.Resources>
 
     <!-- Plain controls -->
@@ -240,6 +246,32 @@
         <Setter Property="Background" Value="{DynamicResource Side}" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="20,16" />
+    </Style>
+    <!-- What was picked from a paper. A picture of it is on white, as paper is. -->
+    <Style Selector="Border.passage">
+        <Setter Property="Background" Value="{DynamicResource Side}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.passage.paper">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- One of a few small buttons side by side, of which one is on. -->
+    <Style Selector="Button.choice">
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.choice /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="Button.choice.on /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
     </Style>
     <!-- Where an image should be and is not. -->
     <Style Selector="Border.missing">
@@ -482,6 +514,24 @@
     </Style>
     <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- A line of a table of contents, and the arrow before it. -->
+    <Style Selector="Button.section">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.section.here /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Button.arrow">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
     <!-- A key that does the same as the button it is on. -->

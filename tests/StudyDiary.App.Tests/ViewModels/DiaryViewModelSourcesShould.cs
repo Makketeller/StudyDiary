@@ -177,15 +177,48 @@ public class DiaryViewModelSourcesShould : PaperTests
     }
 
     [Fact]
-    public async Task GoToThePageOfThePaper()
+    public async Task GoToThePageOfAPaperWithoutAPdf()
     {
         var diary = await ADiary([AnEntry("Why?", From(_talk))], _edge, _talk);
         diary.Papers.Words = "edge";
 
-        diary.OpenSource();
+        await diary.OpenSourceAsync();
 
         Assert.True(diary.ShowsPapers);
         Assert.Same(_talk, diary.Papers.SelectedRow?.Paper);
+    }
+
+    [Fact]
+    public async Task OpenThePdfAtThePageOfTheEntry()
+    {
+        var paper = APaper("Edge", Edge, new PdfFile("one.pdf", "edge.pdf"));
+        var store = new InMemoryEntryStore([AnEntry("Why?", From(paper, 3))], papers: [paper]);
+        store.PaperFiles.Kept.Add("one.pdf");
+        var diary = await ADiary(store);
+
+        await diary.OpenSourceAsync();
+
+        Assert.Equal(3, diary.Reader?.Page);
+        Assert.Equal("Diary", diary.Reader?.BackText);
+        Assert.False(diary.IsBrowsing);
+
+        await diary.Reader!.CloseAsync();
+
+        Assert.True(diary.ShowsEntries);
+        Assert.True(diary.IsBrowsing);
+    }
+
+    [Fact]
+    public async Task GoToThePageOfAPaperWhosePdfIsMissing()
+    {
+        var paper = APaper("Edge", Edge, new PdfFile("gone.pdf", "edge.pdf"));
+        var diary = await ADiary([AnEntry("Why?", From(paper, 3))], _talk, paper);
+
+        await diary.OpenSourceAsync();
+
+        Assert.True(diary.ShowsPapers);
+        Assert.Same(paper, diary.Papers.SelectedRow?.Paper);
+        Assert.Contains("edge.pdf is missing", diary.Papers.Problem);
     }
 
     [Fact]
@@ -277,14 +310,21 @@ public class DiaryViewModelSourcesShould : PaperTests
         var session = diary.Session!;
 
         await session.OpenSourceAsync();
-        Assert.Null(Files.OpenedFile);
+        Assert.Null(diary.Reader);
 
         session.Reveal();
         Assert.Equal("Author 2024, p. 3", session.Source?.Text);
         await session.OpenSourceAsync();
 
-        Assert.Equal("/diary/papers/one.pdf", Files.OpenedFile);
-        Assert.NotNull(diary.Session?.CurrentEntry);
+        Assert.Equal(3, diary.Reader?.Page);
+        Assert.False(diary.ShowsSession);
+        Assert.False(diary.Reader!.CanOpenEntries);
+
+        await diary.Reader.CloseAsync();
+
+        Assert.True(diary.ShowsSession);
+        Assert.False(diary.ShowsDiary);
+        Assert.True(diary.Session?.IsRevealed);
     }
 
     [Fact]

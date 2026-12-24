@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.PassageEntryView"
+             x:DataType="vm:PassageEntryViewModel">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="24,12,24,20">
+            <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
+            <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
+        </StackPanel>
+        <ScrollViewer>
+            <StackPanel Margin="24,20,24,8" Spacing="16">
+                <TextBlock Text="New entry" Classes="heading" />
+                <!-- The question and one's own words come before the paper's (DESIGN §9). -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Question" Classes="muted" FontSize="13" />
+                    <TextBox x:Name="QuestionBox" Text="{Binding Title}" PlaceholderText="What should this ask you?" FontFeatures="-calt"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="62" MaxHeight="140" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                    <TextBlock Text="In your own words" Classes="muted" FontSize="13" />
+                    <TextBox Text="{Binding Body}" PlaceholderText="What does it say?" FontFeatures="-calt"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="260" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                            <Button Content="Text" Command="{Binding UseText}" Classes="choice" Classes.on="{Binding UsesText}"
+                                    IsVisible="{Binding CanUseText}" />
+                            <Button Content="Picture" Command="{Binding UsePicture}" Classes="choice" Classes.on="{Binding UsesPicture}" />
+                            <Button Content="Leave out" Command="{Binding LeaveOut}" Classes="choice" Classes.on="{Binding LeavesOut}" />
+                        </StackPanel>
+                        <TextBlock Text="From the paper" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Border Classes="passage" IsVisible="{Binding UsesText}">
+                        <SelectableTextBlock Text="{Binding Passage.Text}" FontSize="14" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Classes="passage paper" IsVisible="{Binding UsesPicture}">
+                        <Image x:Name="Picture" MaxHeight="320" MinHeight="24" Stretch="Uniform" StretchDirection="DownOnly" />
+                    </Border>
+                    <Border Classes="passage" IsVisible="{Binding LeavesOut}">
+                        <TextBlock Text="Only the link to the paper is kept." Classes="muted" TextWrapping="Wrap" />
+                    </Border>
+                    <SelectableTextBlock Text="{Binding ImageProblem}" TextWrapping="Wrap"
+                                         IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <DockPanel>
+                    <Path DockPanel.Dock="Left" Classes="icon" Data="{StaticResource IconPaper}" Stroke="{DynamicResource Muted}"
+                          VerticalAlignment="Top" Margin="-3,-1,7,-3" />
+                    <TextBlock Text="{Binding SourceText}" Classes="muted" TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBox Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

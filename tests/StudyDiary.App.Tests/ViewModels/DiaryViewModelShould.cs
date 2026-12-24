@@ -487,7 +487,7 @@ public class DiaryWindowViewModelShould
         InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper());
+            new Random(1), keeper ?? new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener());
 
     private static Task<DiaryViewModel> AnEmptyDiary() => ADiary(new InMemoryEntryStore([]));
 }

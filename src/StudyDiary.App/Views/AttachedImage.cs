@@ -30,7 +30,7 @@ public sealed class AttachedImage : Decorator
 
     private readonly IAttachments _attachments;
     private ImagePart _part;
-    private Bitmap? _bitmap;
+    private ShownImage? _image;
     private string _problem = "";
     private bool _isOnScreen;
     private Window? _window;
@@ -60,13 +60,13 @@ public sealed class AttachedImage : Decorator
         _window = TopLevel.GetTopLevel(this) as Window;
         if (_window is not null)
             _window.Activated += LookAgain;
-        if (_bitmap is null)
+        if (_image is null)
             Load();
     }
 
     private void LookAgain(object? sender, EventArgs e)
     {
-        if (_bitmap is null)
+        if (_image is null)
             Load();
     }
 
@@ -74,19 +74,19 @@ public sealed class AttachedImage : Decorator
     private async void Load()
     {
         // A large photo takes a while to read, and the window must not wait.
-        var (bitmap, problem) = await Task.Run(() => Read(_attachments, Part.Name));
-        if (!_isOnScreen || _bitmap is not null)
+        var (image, problem) = await Task.Run(() => Read(_attachments, Part.Name));
+        if (!_isOnScreen || _image is not null)
         {
-            bitmap?.Dispose();
+            image?.Bitmap.Dispose();
             return;
         }
 
-        _bitmap = bitmap;
+        _image = image;
         _problem = problem;
         Show();
     }
 
-    private void Show() => Child = _bitmap is null ? Note() : Picture(_bitmap);
+    private void Show() => Child = _image is null ? Note() : Picture(_image);
 
     // A picture on screen takes megabytes, so it goes by itself and does not
     // wait for the garbage collector, which can't see how large it is. Only not
@@ -104,12 +104,12 @@ public sealed class AttachedImage : Decorator
                 return;
 
             Child = null;
-            _bitmap?.Dispose();
-            _bitmap = null;
+            _image?.Bitmap.Dispose();
+            _image = null;
         });
     }
 
-    private static (Bitmap? Bitmap, string Problem) Read(IAttachments attachments, string name)
+    private static (ShownImage? Image, string Problem) Read(IAttachments attachments, string name)
     {
         try
         {
@@ -124,12 +124,13 @@ public sealed class AttachedImage : Decorator
         }
     }
 
-    private Image Picture(Bitmap bitmap)
+    private Image Picture(ShownImage image)
     {
         // Never larger than it is, which would only blur it.
         var picture = new Image
         {
-            Source = bitmap,
+            Source = image.Bitmap,
+            MaxWidth = image.Width,
             Stretch = Stretch.Uniform,
             StretchDirection = StretchDirection.DownOnly,
             HorizontalAlignment = HorizontalAlignment.Left,

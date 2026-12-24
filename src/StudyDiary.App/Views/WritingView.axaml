@@ -33,7 +33,7 @@
                     <Button x:Name="CodeButton" Classes="format">
                         <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
                             <Path Classes="icon" Data="{StaticResource IconCode}" />
-                            <Path Classes="icon" Data="{StaticResource IconDown}" />
+                            <Path Classes="icon" Data="{StaticResource IconDownSmall}" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>

@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.13.0 released · **Tests:** 1758 green · **Repo:** 484 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.13.0 released, 0.14.0 built · **Tests:** 1970 green · **Repo:** 522 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after papers (0.13.0) in ROADMAP.
+- Everything after the reader (0.14.0) in ROADMAP.
+- 0.14.0's golden profile, holding an entry made from a page.
 
 ## Known defects in committed code
 
@@ -61,7 +62,33 @@ for posts.
 
 **A paper's title shows its LaTeX where a source is named or chosen,** which takes plain words only.
 
+**A passage chosen by dragging stays on one page.** Only a click follows a paragraph to the next.
+
+**What is an equation is a guess from the letters,** since a PDF does not say. One with many words in it is
+picked as text, and numbers in a table or a figure can be picked as an equation. A box works for all of them.
+
+**Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
+manuscript's line numbers.
+
+**Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
+Greek letter. "ff" and "fi" within a word are put back.
+
 ## Decided this session
+
+**0.14.0** (2026-12-23, built on 0.13.0 and released after it) adds the reader and entries made from a
+page. The rules are in DESIGN §7 and §9, and how it is built is in ARCHITECTURE §1 and §6:
+
+- **PDFium reads and draws,** called without a wrapper. Its version goes up at every release (ROADMAP).
+- **A paper takes the whole window,** with the entry being written beside the page.
+- **A click on a source opens the PDF at its page,** from the diary too, which went to the paper's page.
+- **Looking up a source does not move where the paper was left.**
+- **Links, the table of contents and a typed page number work,** each with a way back to where it was.
+- **A click picks a whole paragraph over columns and pages,** and an equation as a picture.
+- **A locked PDF asks for its password each time,** since the app keeps none.
+- **A picture that says how large it is meant to be is shown at that size,** wherever it came from.
+- **`schemaVersion` is 14** with no key changed, since every minor raises it.
+- **Tried on 13 papers from arxiv.org and 60 PDFs made with journals' templates,** on Linux. On Windows only
+  the tests have run.
 
 **0.13.0** (2026-12-23, built on 0.7.0 to 0.12.0, brought together on its branch, and released
 after them) adds papers and sources. The rules are in DESIGN §7 and §9, and how it is built is in

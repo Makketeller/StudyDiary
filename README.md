@@ -103,7 +103,8 @@ What the app promises hasn't changed: no telemetry, no cloud, no login. I used t
 telemetry promise by saying I had read every line. Now it rests on something you can check for
 yourself: the source is public, and nothing in StudyDiary's own code connects to a network. A
 link in an entry opens in your own browser, and only when you click it. The dependencies are few
-and open source: .NET, Avalonia, Markdig, which reads the Markdown, and RaTeX, which draws the formulas.
+and open source: .NET, Avalonia, Markdig, which reads the Markdown, RaTeX, which draws the formulas,
+and PDFium, which reads and draws the pages of papers.
 The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
 send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
 off.
