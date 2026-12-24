@@ -75,6 +75,9 @@ public sealed class EntryText : Decorator
     /// <summary>What the button on each image does, or null for none (<see cref="AttachedImage"/>).</summary>
     internal Action<ImagePart>? HideParts { get; set; }
 
+    /// <summary>Whether that button is only on images that have hidden parts already.</summary>
+    internal bool OnlyChangesHiddenParts { get; set; }
+
     /// <summary>Lifts the first cover still on. False when none is.</summary>
     internal bool LiftNext() => Images.Any(image => image.LiftNext());
 
@@ -155,7 +158,7 @@ public sealed class EntryText : Decorator
     private AttachedImage Image(ImagePart part, IAttachments attachments)
     {
         if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
-            return new AttachedImage(part, attachments) { AreCovered = AreCovered, HideParts = HideParts };
+            return new AttachedImage(part, attachments) { AreCovered = AreCovered, HideParts = HideParts, OnlyChangesHiddenParts = OnlyChangesHiddenParts };
 
         _imagesTakenOff.Remove(shown);
         (shown.Parent as Panel)?.Children.Remove(shown);

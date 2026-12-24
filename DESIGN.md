@@ -1093,12 +1093,13 @@ same one again takes the block away. Its key does what fits the text without ask
 Labels on a phase diagram or the parts of a setup are best recalled where they stand. So any part of
 a figure can be hidden, and review covers it until it has been recalled.
 
-- **The user draws a box over each part,** on a figure in the entry being written or on one just picked
+- **The user draws a box over each part,** on a figure in the question being written or on one just picked
   from a paper. The figure's file is never changed.
-- **A figure with parts hidden is part of the question,** so hiding a part moves it there from the answer.
+- **A figure with parts hidden is part of the question,** so only a figure there offers to hide some.
   The upper box is then always what is asked and the lower one what is recalled, nobody has to work out
   where a figure "belongs", and it stays in its place on screen when the answer shows. One that is put
-  back into the answer by hand is still asked, covered, below the question.
+  into the answer by hand is still asked, covered, below the question, and goes to the question when its
+  parts are changed.
 - **Covers come off one at a time or all together.** A click lifts a cover or puts it back, a key lifts
   the next, and revealing the answer lifts them all. Which were lifted is not recorded.
 - **There is one Pass or Fail for the entry,** however many parts are hidden (§2). A figure that keeps

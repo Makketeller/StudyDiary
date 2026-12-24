@@ -70,6 +70,9 @@ public sealed class AttachedImage : Decorator
     /// </summary>
     public Action<ImagePart>? HideParts { get; init; }
 
+    /// <summary>Whether that button is only there when parts are hidden already.</summary>
+    public bool OnlyChangesHiddenParts { get; init; }
+
     /// <summary>Lifts the first cover still on. False when none is.</summary>
     public bool LiftNext() => Shown?.LiftNext() ?? false;
 
@@ -150,7 +153,7 @@ public sealed class AttachedImage : Decorator
     {
         var picture = new CoveredPicture { Hidden = Part.Hidden, AreCovered = AreCovered };
         picture.Show(image, Part.Label);
-        if (HideParts is not { } hideParts)
+        if (HideParts is not { } hideParts || (OnlyChangesHiddenParts && Part.Hidden.Length == 0))
             return picture;
 
         var button = new Button

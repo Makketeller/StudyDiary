@@ -104,6 +104,8 @@ public partial class WritingView : UserControl
         // Asked for with each entry, before its images are drawn.
         PreviewTitle.HideParts = PreviewText.HideParts =
             DataContext is WritingViewModel { CanHideParts: true } writing ? writing.StartHiding : null;
+        // What is hidden is asked for, so parts are hidden in the question.
+        PreviewText.OnlyChangesHiddenParts = true;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

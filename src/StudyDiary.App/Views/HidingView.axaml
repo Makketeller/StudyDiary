@@ -12,7 +12,7 @@
                 <StackPanel DockPanel.Dock="Top" Margin="28,20,28,12" Spacing="4">
                     <TextBlock Text="Hide parts of this figure" Classes="heading" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="Drag a box over each part you want to recall. The figure goes with the question, and review covers them until you reveal the answer." />
+                               Text="Drag a box over each part you want to recall. Review covers them until you reveal the answer." />
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Padding="28,14"
                         BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
