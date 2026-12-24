@@ -1,0 +1,512 @@
+# Example drawings of symbols, for finding a symbol by drawing it.
+#
+# From the training data of Detexify by Daniel Kirsch (https://github.com/kirel/detexify-data),
+# as extended by Hand TeX (https://github.com/VoxelCubes/Hand-TeX/releases/tag/database).
+# Changed for StudyDiary: a selection, with fewer and rounded points.
+#
+# This database is made available under the Open Database License (ODbL) 1.0, and not under
+# the GPL: https://opendatacommons.org/licenses/odbl/1-0/
+#
+# The same as symbol-drawings.txt, with drawings that are not in it. One symbol on a line: its LaTeX as in the symbol panel, a tab, and one drawing.
+# In it there is a space between strokes, and each point is two letters, its
+# place across and down, from A to Z, a to z, 0 to 9, - and _.
+\sqrt{□}	GBKXNfOvR5S_S2QrQBRAZAdClCsA5A5E
+\sqrt{□}	AoN1ML_K
+\sqrt{□}	AjChFuLdRT_R_X
+\sqrt{□}	AtBzE4GsPHRJ_N
+\sum_{□}^{□}	8J8FsFqGBGRTWagggiekZlKxC2A4h5y6_4_z
+\sum_{□}^{□}	wFAKBMMRtbqeQsMwVz-6_r xF0P
+\sum_{□}^{□}	6JBLEOSSeYmaseWhPmItAwf1_2
+\sum_{□}^{□}	wAsAdDIDIIUPnXtavdOyE8P8b_7_71
+\prod_{□}^{□}	OAPbOeP8 zA0jx6y_ EA7A
+\prod_{□}^{□}	BEPBaB9B PCQCQgVwV- qBrBwkw1u_
+\prod_{□}^{□}	AAVC_C 1DyYyw0_ HBAqB3
+\prod_{□}^{□}	KLJqI1 uMw1 AKZKyN_N
+\int_{□}^{□}	zDxAvAnKicdpZuX4V8S-O_M6
+\int_{□}^{□}	vFvDsApAoDjmf0b7W_R-Q2
+\int_{□}^{□}	gAbCXEWNaYgenvp4k_
+\int_{□}^{□}	sBlAfCaJWPWVTZXfflisiue4a-X_
+\oint_{□}	wApDlIjLg0d7b-Y_P_ hZcdbjflmmnkngkdhdha
+\oint_{□}	tGpAjBhGhMg1c8Y_W_T8S5 hZbZYcViVpZwmxpwrurqodfa
+\oint_{□}	lDhAfAbEbJhah0e7b-S_ gWbdajmisftarYkYbb
+\oint_{□}	rAnAkCgRgoh6g9b_U- jVcSUcUfVkbphqmpqmrgpYkV
+\iint_{□}	U9b7e2fBlA f_m7ntoroGrA
+\iint_{□}	mFmDeEZMZkasZ6W9U9R3Su uGtEoAmBiGhai3c_b_b5
+\iint_{□}	pAgCbFYJXOXuS5O-M- zAuCrHmbmuj5g9e-
+\iint_{□}	oCoAlAgLdnZzW2S4L4L3 0BwDvGtQe_a-
+\iiint_{□}	LALKQdQrLxIx gCfye0a1 3B2F1tx8u_t_
+\iiint_{□}	L4M9Q9S7TUWJbBbG X5X9Z_a-dYfVgLiEjClClF g4g8j7ovrhrDvAwA0D
+\iiint_{□}	cAaJZeWrUtOtJr nBkCjGjji0g3U2U1 2EtEsGpKpVunt3k-b_
+\iiint_{□}	VANCHHHPNaSqSuQ4O7F_ nCdCZEYLaRiclknrl4b9 6CwBrFrTxnyu2417s_
+\alpha	qRqmlrhsOrCpBnAiDgRd6l7o_r_u
+\alpha	_F1WgwZ2R2GtAkAdDWNKTJfSyt96
+\alpha	4C1IatVtIjEfAUBLEHJEUDeLeOiXlqr0s7v9_7
+\alpha	5A4Qykswk6e9Z_V_Q8HyFoFWJLPGXCoAtEvHwPxvy3386_
+\beta	Z_XgbBcAfAjFkNeSlWncognjklak
+\beta	m_exWlTbSPVFbBiAlClNhSdVgUnUtathopdmcjce
+\beta	B_C8F5HzRlbRfNiImEvA5A9D-M4QlXdYSY0d0kymmqVrRsJt
+\beta	VkUmV_VcXSeGkBnArJqOkUdUkXpbrcrgokinbm
+\gamma	JARLTMUUZdcyb7a-W_T9T8T3VvfmrOxK2B
+\gamma	ANGHTAbAgGiThvg4e9c_b9iu_G
+\gamma	KAPLptp8n_j_e8Z4WuUWVQZMbIcHeJeMiNvN1K
+\gamma	PJSJVNfhg3e9d_iUoIwA
+\delta	lkkjYkRnNsN3P6V9b_h_p8u6y0yuwpnkfebZYQYKbEfBjAjDgF
+\delta	eAaBWFVRYYegijrpsssyq7j_e_Z9V5T2Uwaqgmkmkq
+\delta	9R9K8IxCmAdAZCUGTPWVbbniuqvuv5r9f_P-H6E2CxCsGjJhPfde
+\delta	mljkZkPoKrL0Q5U7h_p_y6031vzqmWVEVBqAtDvI
+\varepsilon	xRwMsIkCcAVASCNMMYOcTfZfcccbabQhLoLvS5c-o_0908
+\varepsilon	_O9L1GrFgFSHJLHOGVGcKgXmjnlllkHkDlAqAuCyJ3V6w6
+\varepsilon	rCbAVAODLSOVRXZbddjdZdRhNnNwS7Z-j_04
+\varepsilon	pEYASAQDPOTaYengcjZmTvT2V6Z8w_
+\zeta	ZAZGiGhFbDXDWFRYQmRpXvgymyv3v7t_o_l9
+\zeta	VScSsP2K5H5GvDjEMJFLAPAUCYLiSnaqps3z_z04d8
+\zeta	UCiFoDrBmAdDYIWLVgWnjxl3l8j-h_
+\zeta	OAQDUGdIQLHPCXCfHlKnvt5y94987-v_s-q8
+\eta	YFaAZjZRdCfAiBlEnJnSifd0e9k_
+\eta	LBMoMcOYOTTFXCeArAtC0R0ewolwi7p_v_x8
+\eta	QPPWPnUfZSbRfAkBoJpPqPnrn6s_w-
+\eta	SASeSSUPVPVLbJcGfGfDiEjdlel8q8r_t_
+\theta	YGSKJXGgGmJwO5V9Z_i_m9r53m5g5X2NxFtCmAdBaDXK Ib4b
+\theta	ZDVKSTSfUtY3f-l_v8z3zuvWrLkAfAWF MeQbuT
+\theta	fBbCVLReRzT5W8j_n9q5rvsnrcpRiA QjYkojvj
+\theta	JCCKBPAmF4I8M_W9k4wx6m_a_P-K4GoBaAIJHL Dbke5f
+\iota	SAMQMxN1U8c_o9z1
+\iota	bAapc0g8l_
+\iota	VAVQTXSnWxX6c8e_h_o8t4
+\iota	YAX6Z-h_o4
+\kappa	XDeDgEjLkdilZ3N-K-G6Ey zAzGxJoekkvu7-
+\kappa	KANIQlQ7O_ QbUWcRtKwKzN QbWnl0q8u8z711
+\kappa	HBKEURWXWhUsPzJ5A-C- 0GxKlUcYUane8u_0
+\kappa	R_SA XXdTiSuJ WeWhnyu9
+\lambda	jcVsG6E- NLMAZJiRulvl7_
+\lambda	SAorx519 jhZpN9K_
+\lambda	IAWQ3_ fdVsL2J2
+\lambda	H5Xp GAIAMDYUadatq15_
+\mu	L_dAdXgclcsVwMwFwQxQ0b
+\mu	E_EAesiyqguWta78
+\mu	A_C9NtbMdAbXeejhohrgzW4M6C6G0T0e4j8n_o
+\mu	A_JxKrPjUTYEYAUSUZVbeepaxRzGya0i3n_o
+\nu	QSUSVVguk_m8r4u1vtuUqKgA
+\nu	AdLVSVWaZtb1f3s5019o_h_c9W_L-H8G3GvQ
+\nu	GLGZA9R4czvm0h6Y-K_C
+\nu	ARCSDXFYFbHbIfMiMkNkPpTrUwWwXtbqbodklP_P
+\xi	cAYDVJWOYScViWnWqSqPlMdNXSWaahflkmmljifiYmW3Y8k_
+\xi	UCSDRHcHfEhAYJYMcOnOaQUVPfQpSvXzg2t3v5w9s_m_
+\xi	HCLFUHlHpGqBpAlAZEXFTMWRbTsTiUbXabccheldQfMmPoZqippqyv2z4-z_o_j7
+\xi	lBlAjChGhHjGhGdKYVYaaddeiefeaiXmXpcsgtozn5j-h_
+\pi	YCYUUdUgRjQuL6 gEgVmuq11_ KAjDsDvB
+\pi	SJLrK2 gNhberezg6e6 ARBPJKXJcLiRoUsUwS6L_F
+\pi	ALPJsO_P ZOamZwW1 sSshpyo2
+\pi	KbLpJw Zdby EjBgAVCQJNdNoQ1W_Z
+\rho	b_UzPiNaMNQHUDZBhAmDsKwRxSzgxmttWuTr
+\rho	kRoTyT1S3N2HwBjAhCfIfkb_U-L7J4Iu
+\rho	fPqJtHtFqAeAaCSOSXVfftl4s_
+\rho	L_LyMrMkPeXSfIhHkDnAtAwCzH0OzbyclcaZWV
+\sigma	_GgJOMCSAXAcFqIvO1U5Y5c1frhhhJ
+\sigma	fLQLMODWAdAmCqHvR0Y0ZzbzjqlllhmgmUgRZOYOZNgNmL6L-N_P
+\sigma	XcQcJdDfAjAmFvKwPtToVjVa6W_T_Q9P
+\sigma	PRISEUEhHnRvWyeygxiujkcZTTBPAOHN_N
+\tau	AZBTJONNUNfUmWvW4R_M dWdaZmZvdzjznt
+\tau	ASOKWHfGkG0O8N_K cLXmV3X5b5i2q1
+\tau	APKMZIgI2O8P_N jKYOSVOiOvS0g3lxoponll
+\tau	AeITSNVNeViXuZ0W8Q_L fWfvk0p0sw
+\upsilon	AIEGJGNIQOR9V9Z8m2su0e7R_C
+\upsilon	KKSBcAiGiOYdVjUjTpSpSuW0W2Y4Y5a6c9e9f_j_p5q2t0tywxwv0r1m1TyMyHwGvDrA
+\upsilon	GANtLvJ3E_I_S8i0ur1j4e6X7M6JzFzDwC
+\upsilon	AUDOGNNNQPQdSiXrpx0y4x7t_e-T
+\phi	iOVNSQPYPeRkXpdsjsrqwlueqXkRfN oAjPb_
+\phi	tPaOVQOTKZKgNnVsotzn1f0RwNlM pAfddhW_
+\phi	xRmPXPRSOVMbNqTvgvspyizYwVrT dAlwl_
+\phi	nOdLXMTSSWSaXhcljlokrhtbsQpJkG nAc0b_
+\varphi	VAPOQZTgUhcimevXwQqFnChAfEjnn_
+\varphi	PAHHEPEUIaShZkri2d4a6V7H6C0BvEmNbaRsE_
+\varphi	bAVBQEKPKXLbPgSjWlalokvg0W1S1MwErDoElHhSgkb2a_
+\varphi	fAYDTHNSMdNhSlbmhluezKyHwEtEqGkLcnY_
+\epsilon	9AfHTNHZCkCuDxH1S9c_n_w7 Cmimqk
+\epsilon	vAlEeKVVScRgRtUvY3b6h9q_ thQh
+\epsilon	2AyAsDYKLTIYIaPiPsZ3d6p_s_ Rh3i
+\epsilon	0CyBhAMKJLFTEcEkFtIxS6X8c-7_ FgIiTj2k
+\vartheta	BMAgDsK0R2Y2hypnsSrJnJkLjTlXsZyZ3X9S_M
+\vartheta	AKEfJ2N6S7d7i6qzwryaxTsLlEhEfR0S7Q_N
+\vartheta	HdCiBnAsCxE1H2O3V1jwvlxexTwPvPoUmXmapctd0Y-M_I
+\vartheta	AYFSJTOoOvP0S2qrxh0WzPxMsJmJiLgNeSfXjaobtb7U_N
+\varrho	OSNSNbOcSdfdrUuNuEsCmAWANFKIJUIVIgHgGlFlEqDqD6E7O_1_88
+\varrho	efqdxb3S3LuCkAeAQFJKHQHVObedrlwry2r9n_g_V5
+\varrho	TScXhXoWwOzJzDoAhBWJUPWYYbfdsdwgxpx0u4g-O_L-
+\varrho	QNSdUhXjqj2g7d9a9X7SzLkCeASAOCJJFPCXCiGkWqpruvwxw_
+\varsigma	jAcASFNKMPXYjgpmvuz5z9u_q_k9i7l2
+\varsigma	kAXCQHKSIbMkSqWtcusp0r3x08x_u-u8
+\varsigma	vCoAfAaCRJNULYLeQnarks0swtu5q-n_a_
+\varsigma	vAsBoEoFtGsGhMZSRjRqVxc0p0r2s5r6i_
+\varpi	DQBcBkHpWvcvjrlnlhjeikpqtqzn5h5d1WuR AQETSVqW_W
+\varpi	ASAgDmGrKvRxVxZsZefskxqxvw4p8g9S2S AOCOKRfUuU1S_S
+\varpi	PXKhJmKrPrRqYjZeZkbmhprrumuepZjV AUNY_X
+\varpi	SYPZMcMhNkWoaocmfeeYfejooqrquoxjxdqZ AVGX_X
+\chi	HHIBKAOAWHfWmkt5w8093935 1BwKrVflO_
+\chi	6A6CzKlYZmF7 LFMDPBXBcGgPgtj2n7q9x_5_
+\chi	EAGAMEQFdTeXgYfagahjjlkvm1l2p-r_167x L7bqgnjisb1Q7F
+\chi	AOCHPIXKhUzr_1 0IvTrXV4
+\psi	JFLCVAgNeUfYyR1P2N tEmrl_
+\psi	MSKaKnNqTtZugurowj0d1S hAbaY1W_
+\psi	IZKMQCSBWIddffgfoYvF0B3A lElhj_
+\psi	LMSMQVQiRlVpbtmutr0Z uArEkVd_
+\omega	BNAYBfJoSuWtaqckaSrwyy3u_f-Z6V1S
+\omega	JSEVAdAnGtOtWnegecdpfsktyt3s8p-m_d7a2Z
+\omega	OSGXCdAhAnDrGsVtbrgngjlrptys9m_j_Z-V7S
+\omega	KPHQAZApCsKxfxktmponpemededpfsnx4x8s9m_i_U6Q1O
+\Gamma	UCUeQ9 IA2C1M
+\Gamma	4DIAHcK_
+\Gamma	LALtM_ MA0B
+\Gamma	vAQBQfS_
+\Delta	P5WmXfZdiAjGqcvxx1y_u_j8N7
+\Delta	D5_3vlgQbGYQNnA4
+\Delta	hBYQUaOkLxE_K9v97-1pznzliA
+\Delta	SFRRGoD1A8O82676_8-44tuhscjQUD
+\Theta	oAVIPNLUJaJsL3P9U_a_m8s6yv2i2bwJsFoE OXPZYgfjpm0l
+\Theta	qEgDPJKPEZAjAsK7R-l-048u_j_X8J1CxBmC Kgqf4e3Z2kzh KcJgJl
+\Theta	gDUDEOAVAhClIuOyc5p8w8257z_o_d8U1NvLfD PTPh Pdrc vWwdyhylxn
+\Theta	kDdASAODIKEUCdCoGvN3V8d_r_x7235y9o9Y8S5O2KvFpCgB SOSm Rcmc pSngnq
+\Lambda	eAdFUVPiMmE_ dAhMlQoZrdrhvqzx6474
+\Lambda	dAdFaSE9 fAfJoiwt037_
+\Lambda	D2OxZnfcoDsA1g8_
+\Lambda	A1W1 M0NqeJlS22 r2_2
+\Xi	AKgK3I Mili D3N3zv_u
+\Xi	GJxA Zfhd M_k8w452
+\Xi	BOCGHBMAcCxC2H6O Qipi CyH8J-1_-s
+\Xi	AZCPIPnPzQzZ Ifiiuj AhBw-w_u8o
+\Pi	RARGKmI_ GFQHrI1K5M 0MyT0l0_
+\Pi	VQUw wUww APYT_V
+\Pi	VQUx sQsjqy ANrN_P
+\Pi	H4KgKH AJ_I tJrZs1
+\Sigma	6AgCFCXLoQnWdnI_z-
+\Sigma	0BmAQBQCcMsVuaZuN3L6T9j9n_s-
+\Sigma	_M5KoICIDLbWkdqgbnEqBrAtHvSwp1q223
+\Sigma	6M9EKGMGbWifYgLnAwGxY4_7817t
+\Phi	mOhObPSTLbKnMrRvZ0h0nytwwrwjucrXkSeQbO fAfRclcuZ7Z_ R9T-i_ UBtB1C
+\Phi	mUlShRSQLXKdKiPoWrctitorwiwctWjP dAfMfeiqj- X-1_z7 UBiDuD
+\Phi	kRXSVURbRhUnfssrupuluYtUoRgR hAj- e_n_ fAjA
+\Phi	pTcRSRQSLXLgRoYrkssqukwhweuYqViU cBhWg5f8e8 R6Y8k80_ VAxB
+\Psi	fAeMfRg_ PQVbchhimfrbwP
+\Psi	MB3B cCeOetg5g8 I7T-s- QXcjjnoorntlxfzY
+\Psi	FFJGKMOSWYYaecmc2U4P6H5A fFgJgwi_
+\Psi	ACFXJcReaeddpQwJ4G_H SCR0S9
+\Omega	AqGpPpMmKhKVMUYTfbfiboaqar_s
+\Omega	AuXvShTbaShQpStVwbvkou_v
+\Omega	A2R2L2J1HyGgIZNQZKhJkJnNqXqgolhvgz1v_v
+\Omega	AwQvShWVZTlPoQxXwfnu_u
+\times	_AyQflKzC- AHNZUkw_
+\times	CCORsp_9 A7QwbkianXwN5H
+\times	AFCFZecesuswy2y414166- _B7F7HsRgcNmEuA2
+\times	LbZsr- I3oP3A
+\pm	JTvR dAcMfd Q-2_
+\pm	bAc2 Ga7a E-M_5-
+\pm	eDfPev AVPW3X C8_7
+\pm	ZAZy MXmXxW M_g-z6
+\mp	AG_F Ek7j eKe6
+\mp	AFZIuI9F Dj_i e6hihU
+\mp	LDjA0A eZe_ Pwzw
+\mp	LA0A ede_ Ntzu
+\neq	IRmS3U HiWg4e wAfVWiL4J_
+\neq	AW2X Cn4o _BkmYxM-
+\neq	FVOU5U FiMiXk_j 3FuOnTdgVlLzA6
+\neq	BTLR9S An6m_l pFkQYnWtQ6
+\approx	AUFMILIKQITMVTaZwY2X5U6Q6K5K G3PrUpWpbucwi0019r_n
+\approx	BcCWHSQSWWlawa2V EpKkXjckhphqktwt8p_m
+\approx	AYHVNQSTcefgpiwi6c-X BtHlUlYmgtkv0v_l
+\approx	AdAbEXUWaYjdwe2Y3S HtHpInPlglpo0o7k_d
+\equiv	GS3X Hb_k Ak_t
+\equiv	_ZmXAX 5fEh 3nFo
+\equiv	FTMV_Z AiRhpd7d Br-s
+\equiv	AVLWjWtU6U_T EgOiliyf8f Esespq7p
+\propto	8M5LyLsNmVfoSyN0J0CwAqAhEYHWeVoXtb1t5u_r
+\propto	zQsXcgHgCeBbAUBTOTUUvixm1o9v_v
+\propto	_Q_P6OyOtPkYZqWsPsFoAiAbEXHWTWZaflnvux4x
+\propto	8Y5bzfljYlHlDhAbAXBVFTKUWY2p_s
+\sim	ApAlCgGdPcjiwi4f_Y_W
+\sim	AlAZCWEVUWZZootq5q9p-m_b
+\sim	AnBdFYMUTUZXfekqmrur2n7j_c
+\sim	AkAiBfFbKZQZVgdjtm5m9g-a
+\leq	-AoThWbdByGzfzt181 D_6_
+\leq	sJPTEWAYDWNVcVpYtZze8h Gz_2
+\leq	1RXVAe7o Fp_u
+\leq	oRoTkTNeAjWj6o Gu_u
+\geq	BC0Y3b4gxouqYrSsPvAv F7X9_9
+\geq	PL_iskaqQqAu Bwbvzy1z1030
+\geq	AEEFmb7hvkOtCv B3u497
+\geq	NGsY1cmcThGrDtEv A3W5j262_0
+\ll	kTaaLiAnMqhqws 1TtbnfUnpl_o
+\ll	WOTRGYAeNkgxfu wOYdzn6r_w
+\ll	lRcSVVKcAfAhVlcrlu 7VwYrbpdpf3q_s
+\ll	fATQJgLfRlg- pEZgbgehoqvz2_
+\gg	MANFmlS1Q2 WAhRzqztmzV_
+\gg	AWbdHoAq PRyb_i4ovtnu
+\gg	RBdSkfYwR_ bAiIpStauglqX_
+\gg	C4C2EyXnicXTFKEIEBDA VAeFjHpMuNxR2T9d8n1ut2h3e_
+\infty	oPFXAiAuD1F1GzQWYSkPtKxM4X_m_p9qxrtqihdcSW
+\infty	pSjfVxM1E1ByBmIgMbPaXaYbbhjmqmyr1r7k-X_M7KsKqR
+\infty	qYobleSqHrBqAnAfDZOVWVbWkg0n7n_j_b6V2UwUrXqZna
+\infty	JVLVVbkpur3s-m_h9X6T0SvTlbXrRtHsFrAlAaCYLW
+\partial	MIXBcAjBqFtJ0X2j3s2xy4u7o-c_T8N5JyItIoMkaeqe1k
+\partial	bhUhLkKwI2K3N7Y8b_w_w-06023v3h1gvNsIoHeAbAVDSGNGIE
+\partial	DAQCYEsQ5e8m8z44x9p_S_Q-P6QzUsbkui6i
+\partial	KRRHYDgAiAqFwN0c0wv5r7d_Y2YwanegkZqYvbzh
+\nabla	UEWJbcitl_wLwAYEPE
+\nabla	AHBNFPFRLaLcRiVpWpWrXrd0i4i6k6k4m3m0qwrqupulvlwhyg0b3a3X5W9P_FKFJGCG
+\nabla	MEbcv2z_zL0E2AtCdCRAJA
+\nabla	FCLMZpf_osuh3L6F-ABB
+\hbar	OjadhZjWlLjDgAZATEQNQdQ2QzUuYrfrj2i- HPTN4N
+\hbar	dAZga-alfgkfpksqu_ RMZKoK
+\hbar	aAWSOgNrC_D8JzNvTsWtZzb5e8t622819z7y CUmT
+\hbar	S_YyeZdAbHb5bzgyj0k5 VYtY
+\ell	X_hwkllTkAiBgHeVerj7k9o_
+\ell	crdrhklYnRmAjBfHaVYdYlc2g9i_k_
+\ell	Z_htlXmElBiAfIfyh5k9
+\ell	D1NyOwSuUsVshjjjlgvc2V4V4U8Q8I5G3G3EuApBnGnYtpvqvuxvz0112_
+^\dagger	fAggf_ QWvW
+^\dagger	hSYPQPMQGUGWUXZWhSlWrY2Z5X5SzQnQiSiVlbmmm4i_h_f9exejiRiA
+^\dagger	bAcIceZzb_ JPhT2S
+^\dagger	h_gA QNvN
+\otimes	mEhGZNSWNiNrRyeznxstxn0b1SxNsKpDlB sJVqK_ VUqs
+\otimes	yGiBWBHNBVAcApBuL4W-o-087w-p_b9W1MuFrE QJQMcZqqyy12 K2SwjbyM
+\otimes	XASBIIGRGcJlQ3W-b_f8lx0e5U5L3JpDfDdC pEpLlOYkToRtPt JQLSLWOYqj
+\otimes	OFcFvJ4M_X_r5zz2K2GzGvEuEqEhJOPGRG ALANCPFPIRVVYYgcqgvj1p8v -F-JzWqkitX0K6
+\oplus	iCiVmkmujz LdkY_Y 5NwFqDWBIPBSBgKoS2b9f-0-46718r-k-T6OvM
+\oplus	sCoBfBTDOHIRFeFvO8X_d-o3ww2j4Q2JyGnC lAiZjwf2e8c7 HYHaRapV6W
+\oplus	cAZARDJLDfDwH1W6d-m_u_x-437t8d8T4OvImGdC dFe7 FhGgaf3i5i5k
+\oplus	jIgXfgftg4 Cghcscze9e hHPPHXAjAtDyP2g2u03v9o_gzNrLhLcI
+\perp	iAjBjcifiohoh6 F_G_G-2-6_
+\perp	fBfKdUdfg1g7 A7r-_8
+\perp	cEbva3 A5k3s417_5
+\perp	XBZHR6 A8N7_-
+\parallel	XHZOX6 lAnDoUmklkmzl_
+\parallel	aAa_ jBk_
+\parallel	eAe- hAh_
+\parallel	XAYQbhc_ fBhHkcouo_
+\dots	Ae gh _h_h
+\dots	Ag cgcg _g
+\dots	Ag fgfg _f
+\dots	Af ae _h
+\div	Adtd_e mT ls
+\div	hB Ag_h g-
+\div	ZS at AjNgng_j
+\div	AfHgigqiwk_k fT Zs
+\ast	bArr yFG- FTWUta6a
+\ast	APPYifzn_x EwJqldzU_Q eEhrjxk7
+\ast	Agwh_f 4GpZXtO1M5 QOcYmkw0z3
+\ast	RAWOjktvvvz0 K_N3UuperbuVwKxJ Fhlhvj6j
+\circ	tBZAQEIXEoFvN6R9X_j_n-w5104w7m7O6J4GsEqC
+\circ	hHXHUIOLJPGVCgAvG2U9a-i_u-52-s_S7J4D1DxAiAeDWH
+\circ	xCWCDJAPArGwb92983_a5MxJ
+\circ	16231YuFqBhATFPIJTJfKkPpZ_e_e-h-h9n7u3x3x10y0tzs
+\odot	qHpASAGICSBoHyK2N5g_z_2-8s-X6N4JwFmB adcfhggYeYbeeedacehegbdZ
+\odot	VGPGIKDTDZBZAaBpCrDuEwFzL5m5q2t2wzyzzx7t7r9p_g_U8U8R4P4MzMzJxJuGgGgHZIZJPJ dd
+\odot	1RoKhISIJNFRBYAmBpPyZ1m3w33z9p_i_d9XwP hdfefghghfggigjfjdie
+\odot	fLdLbMHZChAlBsFzP3X3o12t_e_Z7ToIgIXM eeefdfedfcfgeffeefde
+\triangleq	hAeJUbPngnvkvfmF O0Tynv Q_x7
+\triangleq	Aw-w C4_6 XFXITNKipfpdaI
+\triangleq	eAeDQVNdLgxfxcqVlNiD Mw0w N_n_s-0-
+\triangleq	Aj7k D776_4 VX0XzVtSoNiKgEdOXX
+\cong	By_y Gk_k AVCQINLNbXsZzV0N
+\cong	Ay_x Bkckelsmtn_n GaIYLXMVfVhWjYjaland0d2a5N
+\cong	BkAj5j Fzrzsxzu_u FVaTeZnZqVqPpMoM
+\cong	AhBbEWMTYTjarc2c7Z-V_S_K CnQnhp7p Izizo1-0
+\simeq	Bvhu3x_w AeFSMOTOYRbTeYodtdwb3X9Q
+\simeq	8s8rnrTuAu BhCeGaMXURXQcQkWmYuc0c_S
+\simeq	AqHr7s BgDbGYOUdTiYjfoivi6b_W
+\simeq	AVKRTRXThglirixh0f7W8R FuWt3t5q_q
+\lesssim	vAhLRcMfUkhoyy N9P9U6Y6j_o_r-x4y4z6
+\lesssim	uCoEVSKYHaCiAkWm6n A2JySxm7v919_4
+\lesssim	oAYQKXFbIcOgblmnvn K5J3L1SxYwj3n9v_z7116u
+\lesssim	2AXKNOITBULWWamdwi-j9j H_GyKuQsXsevfyhyf2j7p-w-y9302w1v
+\gtrsim	QAzT4XlgeiNr _j6hyhwjsok6h8K_A-
+\gtrsim	MAYHtQzVraUuRz N-R7Y4i4o-s_z4
+\gtrsim	PAZGwWuZqcpehjXtPx Q_V5c4i-p_t8uy
+\gtrsim	LA3WucVlNq H9O4V2b3p_y945
+\angle	rNdcViJnAv_y
+\angle	pGnHhPXXGxA4X5z262_4
+\angle	WAWFLfIoC5t_9-
+\angle	sAkMfXOoA5Y_m_x9_-
+\prime	uAuQkhircvY7R_
+\prime	gAg_
+\prime	ZAaIjmm_
+\prime	uAuLoje0R_
+\Re	NASDWHWcUjTyQ8J- YNYMdGmCtMvZpZhdXebhe5o_u6zy2v
+\Re	OWQWRTSGTDVAZAcDhWgve2b5W6O6K1Ju iSiKlIuIzOzTyUoZgannn8q_w_z8142x
+\Re	NUL- HWNNVFfBkApCrFsOrVmeZnQrMrRnbjkisjzm4y 4y
+\Re	dCXQKvD_E5 eApA4H7Q2UxWZWTYef059_
+\Im	_J_O9QxUqUgQbJVFGEBJAUDbNh 5g1avZscnol1h7a7X6R0NtLr
+\Im	HWFVCPCEGANALAlO2S7R9O vVpVnYnaph1y2306u-g_e-a9T5L2J0
+\Im	FdAZARIMUNcViX5X7W_Q 2iydtdqemimnoqoudzYzVwTr
+\Im	DQIELAQBaKnSyS8K_Q5R1Xtfr0l7f-b_W9IxCxAy
+\aleph	AFBPFULXYbliur33 up6c_S_K9H5G XcQfHlEoE0H6
+\aleph	BAECIGPUkrs3z9-_ dEsSsUuWuXsW L5LuIpCkQlVh oTor
+\aleph	A6D6K1PyQvRqSO MFUUhepwx3 rxsbtVxM3H6H_K
+\aleph	AGIGNIbUlgx6z849 3M0OrXhkdtZ7 xCxG0P_e RvTwX0Z4Y8
+\cdots	AgBg af _f
+\cdots	Ag gf _g_f
+\cdots	Ae gh _f
+\cdots	BeAe gh _h
+\vdots	fA gj f_
+\vdots	gAaAjAgAeC hfkgeg l-d-k_
+\vdots	fA fi g_
+\vdots	gA ff f_
+\ddots	GA dc 5_
+\ddots	AFAE gg _7
+\ddots	AO hZ _x
+\ddots	AC gf _9
+\in	4AuBSKOOKUHaHhHuJ0a-h_x_37 Hcic3e
+\in	yCZDSGMKDWCaAmBsExL2Q4r9_9 CeIdTbtbxc6c
+\in	pAaBORNhKsK9V_s_u9 OeXe1i
+\in	_D5ByAlAfBTHNKDUAZAkCqJ2S8a_k_x724 Cf8h
+\notin	3CtClFaMRXNlNqUuky0x IbKcTcza zAbiUzS_
+\notin	xIqIgKYOSTPZPlTvb1n444 Pggh yAYoPyI7H_
+\notin	yMuLkLVNQPLTFaDmHrRtut8q Dcjcua lATqK6J_
+\notin	vYhYUeNmNtTzd4r5x7 Opgpmrwq U_yA
+\subset	4G0EmETKCWAcAhDqIyO2W5e7r7_1
+\subset	6ReRSTGYBdAkLtSu_t
+\subset	9NoOYSMZDiAmAoDrLvSx_y
+\subset	4-j_KzHwFqFbFYLRbDjB6A
+\cup	DFByF7J-g_n8s2-F-A
+\cup	NARcT0X8c_l9tzyeyD
+\cup	NANRPdd_i-n6twwmyaxF
+\cup	BAFnJza8k_p_u8043z6k7K8H-F-D
+\cap	L_OlXGbChAmBrGvNze05z_
+\cap	B_BxFjIbNUPOeFvAzA2C5F7L-s9-
+\cap	A4DwIpObYIcFiFsJvM1T3U8c94_6
+\cap	A4CsIdOVUPaMnHvH0J9U_g_1
+\emptyset	vOfTSTNgNxQ3e8p5r2urugramXjW 1ApPR5K_
+\emptyset	iSeSbUXVNiLmMqOuf2n2q0t02r3o2ivbnYnWiV 3AtJrMiWZnUtR0M3I_
+\emptyset	sEkAaBXDNYNtW7g_k_s7x1yzxeyayUrD wBQ4
+\emptyset	mQgQUUQeQmTqZtctltqrulvauXpT vArJlQfibpavV_
+\forall	EAHEQjd5i_j_k1qpuive3U6Q7Q Hl3m
+\forall	AHANDSZ-op_B Ej7j
+\forall	TKTaWnWyZ_b8gilQsAsE gnVn
+\forall	MAMPYpe_nqvOzF RWrW
+\exists	MCyAz_ Miyi N-y-
+\exists	CCdAsA7C9g8_h8F8D7 FePf7e
+\exists	QBwBuHwVulu_U-P_ jgug
+\exists	OAiCxCx_h_X9Q- Tgxh
+\mathbb{R}	CAFRLgMpM_M5 LDMNThVuW-X5 AAiAqDwKxNxVuZndTgPixw_7
+\mathbb{R}	TDT_ ZEZ4 MGNERBaAmFsKsPmVfYcYcbssz6
+\mathbb{R}	HEJhI4J-J7 SDSUV8 GEcAxB2D4J5O2TyXpbadWfafw5y6
+\mathbb{R}	TCUQU9 TBXAfAoFrJuRtXigfhUhnmtvtyw3w_ PBP-
+\mathbb{C}	2EzBwAoAbFWJNSFfDjCwE2I7M9Z9r43x9r aIVTRgPsO_
+\mathbb{C}	5B0ApAfGMbGmFsKzT4u_z_67 eHbgb4
+\mathbb{C}	0EvAeAZCSKNUKeKrMzP7W_n9v41y UGW_
+\mathbb{C}	2JjISLLOHSGaJjMoazjz5u VAV_
+\mathbb{Z}	EGpGyHbkL0K0F-X8v8 M_la7A
+\mathbb{Z}	QNYMsM8O3RxZPvPx 1NsTiXcbKkGtAv CwVxrz_y
+\mathbb{Z}	AGxHJoA1 0JrVN0H4B4I2V1_3
+\mathbb{Z}	ATyTramhct pSgjgldp_o
+\mathbb{N}	S_VkVBghu3w-zmzD QANMMZN9
+\mathbb{N}	GAGeIpI2 WEW0 NAgVkbw05_5L
+\mathbb{N}	E_G8HmGXEQELHB N7RpRMPJPA JBPBUDhRqdtowu323p7S6D
+\mathbb{N}	K3LeQNQD Q5ZdgA RDRHVUdmi0o_qrsd1C
+\mathbb{Q}	kFcFRKLQCbAgBmEsS1e5j6t4y24v5izVrKlFkF twvz13_6 RNNbPx
+\mathbb{Q}	u6e6W5KzDuAiAbCXHPMNTHZHgFtF1H8R-Z_g9r32z5s6 PJOz 2x4296
+\mathbb{Q}	uEqCdCXETGOMJbHqJyP6g7ry0m3d1OuAtE qsqwx94_ bDXNP3
+\mathbb{Q}	1RvFoBYARDKIDVDgHpRyg6p8v6113x8k8Z1R QDOeOz nr5_
+\subseteq	lBUAHHCTDpHtUxrw0u6r F_8_9-
+\subseteq	6QxOSOOPIWBaAlGpOpgpsn_n Exkxmw4w6u8u
+\subseteq	5JyHiHIMBSAYAgDjUrhs_s _4C3
+\subseteq	xGaFPICVAfAmCoSwcwxr-p D6L4i3u3_5
+\supset	ATQOVMlMlOsO4V9c9e_e_j7o4o2tyvyxCxCz
+\supset	APHLRJhJ4U7X_e_l8qxxe2M1
+\supset	AOOM1M8P9R_U_f2orubyAz
+\supset	EROPnPvR1U7b_h_m7r2s0uvvBw
+\supseteq	GMRLoL1N7P-T-W8c5g0kunmodoQmCh Au_0
+\supseteq	BOGPwO7T-W_e8inqVqVpOpMnEmAk FuUvVw9x
+\supseteq	AEWCpGvK1S3Z2cmlgrZuQvCv C2o4_9
+\supseteq	AHUHWJXNTQJSBSHVZU _4_4
+\setminus	VAWLYUm0q_
+\setminus	UAr_
+\setminus	RAXJnrt6u_
+\setminus	SAlmt_
+\land	A8OpVcfOkDtb1n8494_7
+\land	E0XOgDkAmQsn267_
+\land	A3B3EzIsLrVbaXdQjHpQufwgxk4p8w_1_4
+\land	AxDsQeaLiVpZuf5u_0
+\lor	GCQUf_mp5A
+\lor	AOFONTepiylvyZ_N
+\lor	ALCLHRLeQlUxZyZ0bwevtgwfyZ1Y1U6Q-O_M
+\lor	AKCLOhTrV0Y3Y5Z5nsqmslug0a4T8P_G
+\neg	AT_T-s
+\neg	AbSb_Y_n
+\neg	AWbU-W_o-r
+\neg	AU-W_r
+\nexists	TOiMrNrzq1o2Z3P5 sfPh xAlUgjYtS6O_
+\nexists	VFkFkyPu meNd yAvHeiatQ_
+\nexists	RLqMsctxJy Vdndse 2AnZYtO_
+\nexists	SNtPtct6k3W3T5 Sngsmssq cAefh0h_
+\therefore	cE A7 _7
+\therefore	XD A8 _7
+\therefore	dD A8 _8
+\therefore	bA C_ 9393
+\because	EODSASBPDO _P7Q-P-U9U8S-R hwgxexevhv
+\because	AM _M cz
+\because	AK -L_L d1
+\because	AG _G f5
+\to	Akaijg-ezXwW _c3iyp
+\to	Aecemfshzh oM4Z_g_i _iuupypz
+\to	Aeze wWyVzX2Y-m_m4mtq
+\to	Aeherg9g xV4Z_g8k1myq
+\Rightarrow	AaMZtc Dn2o xN5Y6d_jyopumy ud6c
+\Rightarrow	AaRbzb1a Ej7k uN_e_h9kuy
+\Rightarrow	Ea1a Al4l vQ3a_gvv
+\Rightarrow	FVUYrY Afdmtm mIyY5k_ouxo3
+\Leftrightarrow	Mbpb OgZhmhsg uT_b6kzr OTHXAdWs
+\Leftrightarrow	TTJXAf AfHmRs HaRalc2b -g6euS _h2nxt Hm1n
+\Leftrightarrow	PNNRIXAdAfGnQtUy LVyY Jnzn qOsO5a8c_gzqly
+\Leftrightarrow	Qgkf Sbicjd hVnY9e_gzjgr PUFYAbTr
+\mapsto	DEEvD2B3A7 Fctc_b9WwPuKrJ _e
+\mapsto	Cf_j5f2X _j0p CWCaAhBn
+\mapsto	AdJcYe5f5g xTyT2W7h_j5l0pzs AVBcDk
+\mapsto	AKA1 Bf-f zV2W8e_g0x
+\leftarrow	UILTAcAeW3 Cd_d
+\leftarrow	PMEYAfYz BfZioixg_h
+\leftarrow	UTJYAeKkgs Ce_e
+\leftarrow	BdSfvf_h BdgR AdWu
+\leftrightarrow	TTSWOZAkFoXrYs Whzh za0e2h_j5o4s
+\leftrightarrow	TSPXAfCfJjVs FeLh9i uY1c9f_jzmtp
+\leftrightarrow	LXHZAhJpMq CgPgif-f 3V6a_h3o
+\leftrightarrow	Fhigof3e9c 1T4V8c_evs MYBhAkOr
+\uparrow	PVWPeAnOwW eDeZe_
+\uparrow	gAeTd_ gBYGUL iBsK
+\uparrow	OQRPgAoJxM hChbjvj_
+\uparrow	eBfGgde_ eAeCbGZNbIgBmM
+\downarrow	iAjEjPhgg9 a2c7g_l1
+\downarrow	cAe9f-ux f_Rz
+\downarrow	YAY1 RrTve7m_o9quun
+\downarrow	dAeOe_ Qtd_ vuh-e_
+\Leftarrow	_X4YSZ _kzlSk ZSAeVoct
+\Leftarrow	QZfb5b_d NlWn0n9o aTIdAjGnXs
+\Leftarrow	NPAgDiIqPw Ga_b GmSmUmWolp0p-n
+\Leftarrow	_WeX 3f0gTg aOMVAaAbex
+\longrightarrow	Ac0d uQxS4e_n_owv
+\longrightarrow	Afvg9hzbmXjWnY_gjp
+\longrightarrow	uO_gtx -fAg
+\longrightarrow	AhBiGiZf_f 6Z-e9i6m
+\hookrightarrow	VSGRFSCWBdAjCk3l zf2i_l7nxu
+\hookrightarrow	GaCbAeBhFibilg8g3dxduc1e8h_h7hxl
+\hookrightarrow	cRWSHZAfBiGkan5n 0i_r1u
+\hookrightarrow	IVGVAaAdCfHh8h wa_h6l3q
+\rightleftharpoons	HZOZccqcva_Z-X2S MtAitl-k
+\rightleftharpoons	AW-X_WyRfK Dj4j FjEjElJpVve1
+\rightleftharpoons	AZLZud_d4auU -jffTfHgCfNpUr
+\rightleftharpoons	BYma8a6WyQ _eAgCkRv
+\nearrow	A5Vngfpa4N vK9G_L_U
+\nearrow	E_N3WrfjnU0G2AuFnIaRaQ 1A1G3N6U7b
+\nearrow	A5oU2K3I 2G0HbI 4H6R-Y_f
+\nearrow	E_dkic0M5F6A sG3E6C7U
+\searrow	AEKOfc62 6m8x_1_6p7
+\searrow	ABBBFIJOvr_- _9-v _-y-
+\searrow	EA5- 7v6_r-
+\searrow	HAVKgWmhnl04 0l2t4_k-
+\mathbb{E}	KBKNOkN_ L-4- GChC5A Oghg HCI_M-
+\mathbb{E}	3BOAO9j9z_ ygOe I8 P9 P9I8
+\mathbb{E}	LALHIbIrL5S8e-t_ NfMe HeVdzf OBTC4C SCMSMvR3R8
+\mathbb{E}	MAN_x- Miof OAzA XBZTa9
+\mathcal{L}	mEhAeAbJWPU7Q_P9P7Q6a-r_w7
+\mathcal{L}	vJvHtDpAnBgNekcuZ4T_Q_L4N1X1p8v906
+\mathcal{L}	cGcFZCRANALDKDKQNaOpI5F8C8R8q_6_96
+\mathcal{L}	6J5EzApAlChHYbRlMxD_K4P1l1y74783

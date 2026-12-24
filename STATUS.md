@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.18.0 released, 0.22.0 built · **Tests:** 2435 green · **Repo:** 691 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.18.0 released, 0.19.0 and 0.22.0 built · **Tests:** 4465 green · **Repo:** 691 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after hiding parts of a figure (0.18.0) in ROADMAP, except the calmer data page (0.22.0).
-  0.19.0 to 0.21.0 are released before it.
+- Everything after finding symbols (0.19.0) in ROADMAP, except the calmer data page (0.22.0).
+  0.20.0 and 0.21.0 are released before it.
 - 0.22.0's golden profile. It needs nothing special: the page adds nothing to the diary's files.
 
 ## Known defects in committed code
