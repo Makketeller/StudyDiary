@@ -748,8 +748,8 @@ app can do anything for itself, and GNOME's file manager does not start a progra
 Look for a download that opens without a terminal, and weigh it against needing admin rights and one more
 thing to maintain. Also whether Windows should offer the same for its Start menu.
 
-**Settled on drawings,** the bird 5% smaller than first drawn. The logo so far is a notebook whose elastic
-band is the stripe over the bird's eye.
+**Settled on drawings:** the bird is Puff, made up rather than a real kind. The logo so far is Puff as a
+notebook.
 
 **After the releases before it,** because it changes the menu that all of them share, **and before the
 tutorial,** which introduces the app by its name.
