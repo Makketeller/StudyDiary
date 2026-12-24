@@ -730,10 +730,10 @@ a list. Formulas and images show as they do in the log. Nothing asks for an answ
 same entries are ready as before. Review an entry, and the log from its day is still offered with the
 answer.
 
-### 0.21.0 — Fledge: the name, the logo and the bird.
+### 0.21.0 — Inse: the name, the logo and the bird.
 
-The app is called **Fledge**, after what a young bird does when it learns to fly. It gets a logo, and a
-small bird that lives in the app.
+The app is called **Inse**, Swedish for realizing something. It gets a logo, and a small bird that lives in
+the app.
 
 - **The name and the logo** are wherever a user meets the app: the window, the side menu, the app menu,
   the downloads and the README. Until this release it is StudyDiary everywhere.
@@ -771,10 +771,11 @@ picked stays.
 **After the releases before it,** because it changes the menu that all of them share, **and before the
 tutorial,** which introduces the app by its name.
 
-**Before it is published:** look the name up in the European and Swedish trademark registers. The known
-uses are in other fields, and none found is a study or notes app.
+**The name may still change.** It was first Fledge, which another study app already has. Inse is also a brand
+of vacuum cleaners and a trademark for security software in the United States, but no study or notes app
+was found with it (2026-12). The European and Swedish trademark registers have not been searched.
 
-*Done when:* the window, the app menu and the downloaded file say Fledge, and the diary opens with
+*Done when:* the window, the app menu and the downloaded file say Inse, and the diary opens with
 everything in it. Every page has the bird, in a dark and in a light theme. Start a review, and it is gone
 until the session is over. Fail every entry in one session and pass every one in another, and the bird is
 the same after both. Turn it off, and it is gone from every page, also after a restart. On Linux, click once

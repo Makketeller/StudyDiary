@@ -15,19 +15,19 @@ public class AppMenuViewModelShould
     private readonly FakeAppMenu _menu = new();
 
     [Fact]
-    public void OfferToAddFledgeAndNotDoItUnasked()
+    public void OfferToAddTheAppAndNotDoItUnasked()
     {
         var appMenu = new AppMenuViewModel(_menu);
 
         Assert.True(appMenu.IsOffered);
         Assert.Contains("app menu", appMenu.Message);
-        Assert.False(_menu.HasFledge);
+        Assert.False(_menu.HasApp);
     }
 
     [Fact]
-    public void SayNothingWhenFledgeIsAlreadyIn()
+    public void SayNothingWhenTheAppIsAlreadyIn()
     {
-        _menu.HasFledge = true;
+        _menu.HasApp = true;
 
         var appMenu = new AppMenuViewModel(_menu);
 
@@ -37,13 +37,13 @@ public class AppMenuViewModelShould
     }
 
     [Fact]
-    public async Task AddFledgeWhenTheOfferIsAccepted()
+    public async Task AddTheAppWhenTheOfferIsAccepted()
     {
         var appMenu = new AppMenuViewModel(_menu);
 
         await appMenu.AcceptAsync();
 
-        Assert.True(_menu.HasFledge);
+        Assert.True(_menu.HasApp);
         Assert.True(appMenu.IsIn);
         Assert.False(appMenu.IsOffered);
         Assert.Contains("Settings", appMenu.Message);
@@ -59,7 +59,7 @@ public class AppMenuViewModelShould
 
         await appMenu.DeclineAsync();
 
-        Assert.False(_menu.HasFledge);
+        Assert.False(_menu.HasApp);
         Assert.Null(appMenu.Message);
         Assert.Null(new AppMenuViewModel(_menu).Message);
     }
@@ -72,19 +72,19 @@ public class AppMenuViewModelShould
 
         await appMenu.SetAsync(false);
 
-        Assert.False(_menu.HasFledge);
+        Assert.False(_menu.HasApp);
         Assert.False(new AppMenuViewModel(_menu).IsOffered);
     }
 
     [Fact]
-    public async Task SayWhyFledgeCouldNotBeAddedAndLetTheUserTryAgain()
+    public async Task SayWhyTheAppCouldNotBeAddedAndLetTheUserTryAgain()
     {
         _menu.Failure = new UnauthorizedAccessException("Access is denied.");
         var appMenu = new AppMenuViewModel(_menu);
 
         await appMenu.AcceptAsync();
 
-        Assert.Equal("Fledge couldn't be added to your app menu. Access is denied.", appMenu.Message);
+        Assert.Equal("Inse couldn't be added to your app menu. Access is denied.", appMenu.Message);
         Assert.True(appMenu.IsOffered);
 
         _menu.Failure = null;
@@ -94,9 +94,9 @@ public class AppMenuViewModelShould
     }
 
     [Fact]
-    public async Task PutTheCheckBoxBackWhenFledgeCouldNotBeTakenOut()
+    public async Task PutTheCheckBoxBackWhenTheAppCouldNotBeTakenOut()
     {
-        _menu.HasFledge = true;
+        _menu.HasApp = true;
         _menu.Failure = new IOException("The disk is read-only.");
         var appMenu = new AppMenuViewModel(_menu);
         var announced = new List<string?>();
@@ -112,11 +112,11 @@ public class AppMenuViewModelShould
 
         Assert.True(appMenu.IsIn);
         Assert.Contains(nameof(AppMenuViewModel.IsIn), announced);
-        Assert.Equal("Fledge couldn't be taken out of your app menu. The disk is read-only.", appMenu.Problem);
+        Assert.Equal("Inse couldn't be taken out of your app menu. The disk is read-only.", appMenu.Problem);
     }
 
     [Fact]
-    public async Task AddFledgeAlsoWhenTheAnswerCannotBeRemembered()
+    public async Task AddTheAppAlsoWhenTheAnswerCannotBeRemembered()
     {
         _menu.MemoryFailure = new IOException("The disk is full.");
         var appMenu = new AppMenuViewModel(_menu);

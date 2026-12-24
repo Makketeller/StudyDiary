@@ -34,9 +34,9 @@ public sealed class DamagedViewModel : ViewModelBase
         Copies = copies;
 
         Message = offer is null
-            ? "Your diary couldn't be opened, so nothing has been changed. Fledge keeps its "
+            ? "Your diary couldn't be opened, so nothing has been changed. Inse keeps its "
               + "own copies, but none of them could be opened either."
-            : "Your diary couldn't be opened, so nothing has been changed. Fledge keeps its "
+            : "Your diary couldn't be opened, so nothing has been changed. Inse keeps its "
               + $"own copies, and the most recent one is from {TimeText.When(offer.TakenAt, clock)}. "
               + "Open that copy instead?";
 

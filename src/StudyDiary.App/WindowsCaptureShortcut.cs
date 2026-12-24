@@ -17,7 +17,7 @@ namespace StudyDiary.App;
 /// for such keys there, and starts the program when they are pressed.
 /// </summary>
 /// <param name="startMenu">The folder of the user's own Start menu.</param>
-/// <param name="program">The full path of Fledge.</param>
+/// <param name="program">The full path of Inse.</param>
 [SupportedOSPlatform("windows")]
 internal sealed partial class WindowsCaptureShortcut(string startMenu, string program)
     : ICaptureShortcut
@@ -35,9 +35,9 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
     private const uint HeldControl = 0x2;
     private const uint HeldShift = 0x4;
 
-    private string NewLinkFile => Path.Combine(startMenu, "Fledge quick capture.lnk");
+    private string NewLinkFile => Path.Combine(startMenu, "Inse quick capture.lnk");
 
-    // From before the app was called Fledge.
+    // From before the app was called Inse.
     private string FormerLinkFile => Path.Combine(startMenu, "StudyDiary quick capture.lnk");
 
     private string LinkFile => File.Exists(FormerLinkFile) ? FormerLinkFile : NewLinkFile;
@@ -81,7 +81,7 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
     {
         var link = new WindowsLink(program) { Keys = code };
         link.GiveArguments(Program.CaptureArgument);
-        link.Describe("Write down a thought in Fledge");
+        link.Describe("Write down a thought in Inse");
         // Before the new one: Windows gives the same keys to one link only.
         if (File.Exists(FormerLinkFile))
             File.Delete(FormerLinkFile);

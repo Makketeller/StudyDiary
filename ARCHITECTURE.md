@@ -48,7 +48,7 @@
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects, namespace root and the data folder. The
-  *product* is called Fledge (DESIGN §10), and so is the file people download: `AssemblyName` in App's
+  *product* is called Inse (DESIGN §10), and so is the file people download: `AssemblyName` in App's
   project. Deliberately allowed to differ: renaming namespaces is tedious, and moving diaries is a risk.
 
 Not locked forever: challenge every heavy dependency against the standard library and long-term
@@ -1210,7 +1210,7 @@ other wings, eyes and things to hold, so a change to the body is made once. View
 `DiaryViewModel.MenuPuff` follows the place, and `SessionViewModel.EndPose` only asks whether anything was
 answered. `ThemeKeeper` turns all of them off through one resource, `ShowsPuff`, which their style in
 `Look.axaml` reads. A page with a condition of its own puts that on a panel around the bird. The logo is
-`packaging/fledge.svg`, and the `.ico` and `.png` in App are made from it.
+`packaging/logo.svg`, and the `.ico` and `.png` in App are made from it.
 
 **The view decides which key, the view model whether.** `SessionView` listens on the window, so the
 keys work wherever the last click was, and turns each into the method its button calls. A key can

@@ -152,7 +152,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         IEnumerable<KeptCopy> copies =
         [
             .. DiaryCopies.Recovery(DiaryFolder)
-                .Select(copy => new KeptCopy(copy, "Fledge's own copy")),
+                .Select(copy => new KeptCopy(copy, "Inse's own copy")),
             .. DiaryCopies.BeforeRestores(DiaryFolder)
                 .Select(copy => new KeptCopy(copy, "What a restore replaced")),
             .. FindAutomaticBackups(),
@@ -304,7 +304,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
             .. Differences(change.Papers, "paper", "papers"),
         ];
 
-        return "Your diary file is not as Fledge last saved it: "
+        return "Your diary file is not as Inse last saved it: "
             + string.Join(", ", parts)
             + ". If you changed it yourself, all is well. If not, \"Your data\" can bring back "
             + "an entry or a whole copy.";

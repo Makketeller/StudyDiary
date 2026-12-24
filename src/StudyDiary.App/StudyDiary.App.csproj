@@ -6,8 +6,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- The product's name, which the downloaded file has. The code keeps its own (ARCHITECTURE). -->
-    <AssemblyName>Fledge</AssemblyName>
-    <ApplicationIcon>fledge.ico</ApplicationIcon>
+    <AssemblyName>Inse</AssemblyName>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
     <Version>0.22.0</Version>
     <!-- For Pdfium.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -24,9 +24,9 @@
     <PackageReference Include="RaTeX.Avalonia" Version="1.0.0" />
   </ItemGroup>
 
-  <!-- The logo, made from packaging/fledge.svg. -->
+  <!-- The logo, made from packaging/logo.svg. -->
   <ItemGroup>
-    <AvaloniaResource Include="fledge.ico;fledge.png" />
+    <AvaloniaResource Include="logo.ico;logo.png" />
   </ItemGroup>
 
   <!-- Data under a licence of its own, which stands at its top. -->

@@ -124,7 +124,7 @@ internal static class AutomaticBackups
             DiskSteps.DeleteOutdated(backup.FilePath);
     }
 
-    // Backups begun before the app was called Fledge go on where they are: in
+    // Backups begun before the app was called Inse go on where they are: in
     // two folders, the older ones would look lost.
     private static string OursIn(string chosenFolder)
     {

@@ -9,7 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Fledge's place among the computer's other apps (DESIGN §10). An interface,
+/// Inse's place among the computer's other apps (DESIGN §10). An interface,
 /// so view models stay free of the system's own way of keeping one.
 /// </summary>
 public interface IAppMenu
@@ -17,10 +17,10 @@ public interface IAppMenu
     /// <summary>What this system calls it, such as "app menu".</summary>
     string Name { get; }
 
-    bool HasFledge { get; }
+    bool HasApp { get; }
 
     /// <summary>
-    /// False once it was offered and answered, and while Fledge is in it.
+    /// False once it was offered and answered, and while Inse is in it.
     /// </summary>
     bool IsToBeOffered { get; }
 

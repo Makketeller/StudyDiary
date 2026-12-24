@@ -144,7 +144,7 @@ public abstract class WritingViewModel : ViewModelBase
                     if (await KeepAsync(content) is { } name)
                         references.Add(Formatting.ImageReference(image.Label, name, image.Hidden));
                     else
-                        problems.Add($"{image.Label} is not an image Fledge can show. "
+                        problems.Add($"{image.Label} is not an image Inse can show. "
                             + "It shows PNG, JPEG, GIF, WebP and BMP.");
                 }
                 catch (Exception e) when (OutsideFailure.Is(e))

@@ -69,7 +69,7 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
 
             return Problem
                 ?? (!IsOn
-                    ? "Choose a folder, and Fledge keeps backups there by itself."
+                    ? "Choose a folder, and Inse keeps backups there by itself."
                     : newest ?? "There is no backup of this diary yet.");
         }
     }
@@ -93,7 +93,7 @@ public sealed class AutomaticBackupViewModel : ViewModelBase
         if (!IsOn)
         {
             Problem = _keeper.SettingsAreUnreadable
-                ? "Fledge's settings can't be read, so automatic backups are off. "
+                ? "Inse's settings can't be read, so automatic backups are off. "
                   + "Choose the folder again to turn them on. Your diary is not affected."
                 : null;
             AnnounceStatus();

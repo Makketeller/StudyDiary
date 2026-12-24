@@ -155,7 +155,7 @@ public partial class App : Application
         IAppMenuEntry? entry =
             OperatingSystem.IsWindows() ? new WindowsAppMenuEntry(StartMenu, ThisProgram)
             : OperatingSystem.IsLinux() ? new LinuxAppMenuEntry(
-                ThisProgram, () => AssetLoader.Open(new Uri("avares://Fledge/fledge.png")),
+                ThisProgram, () => AssetLoader.Open(new Uri("avares://Inse/logo.png")),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"),
                 DataHome)
             : null;

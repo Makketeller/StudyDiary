@@ -171,9 +171,9 @@ public sealed class LostEntriesViewModel : ViewModelBase
 
     private string WhenOf(DiaryCopy copy) => TimeText.When(copy.TakenAt, _clock);
 
-    // Such as "automatic backup" after a comma, but "Fledge's own copy".
+    // Such as "automatic backup" after a comma, but "Inse's own copy".
     private static string Lower(string kind) =>
-        kind.StartsWith("Fledge", StringComparison.Ordinal)
+        kind.StartsWith("Inse", StringComparison.Ordinal)
             ? kind
             : char.ToLowerInvariant(kind[0]) + kind[1..];
 }
