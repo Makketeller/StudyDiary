@@ -672,8 +672,9 @@ needs no new review shape.
 
 **Settled while building:**
 
-- A figure with parts hidden belongs to the question, also when it stands in the answer, so it is always
-  in sight, covered, before the answer is. With no question written, review asks "What is hidden here?".
+- Parts are hidden on a figure in the question, so it is in sight, covered, before the answer is. With no
+  words beside it, review asks "What is hidden here?".
+- While writing, an image is a small tag with its name and not a line of markdown.
 - Covers come off one at a time or all together, and there is one Pass or Fail for the entry.
 - The hidden parts are written in the entry's text beside the image, so the picture is never changed.
 

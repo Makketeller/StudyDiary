@@ -1,10 +1,11 @@
-**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.20.0 built · **Tests:** 2351 green · **Repo:** 650 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.18.0 and 0.20.0 built · **Tests:** 2437 green · **Repo:** 687 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after quick capture (0.17.0) in ROADMAP, except reading back through the log (0.20.0). 0.18.0
-  and 0.19.0 are on branches of their own and are released before it.
+- Everything after hiding parts of a figure (0.18.0) in ROADMAP, except reading back through the log
+  (0.20.0). 0.19.0 is on a branch of its own and is released before it.
 - 0.20.0's golden profile. It needs nothing special: reading back adds nothing to the diary's files.
+- 0.18.0's golden profile, holding a figure with parts hidden.
 
 ## Known defects in committed code
 
@@ -60,6 +61,11 @@ the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
+**The parts of a figure can only be hidden with the mouse.** With the keyboard alone, the numbers can be
+typed after the image's name.
+
+**An image whose name stands elsewhere in the text,** as `![label][1]`, has its parts hidden by hand too.
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
@@ -104,6 +110,17 @@ text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:
 - **The days run from the chosen one towards now,** with each day's entries under it.
 - **`schemaVersion` is 20** with no key changed, since every minor raises it.
 - **Tried on Linux** with a made-up log of three years. On Windows only the tests have run.
+
+**0.18.0** (2026-12-23, built on 0.17.0)
+hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
+  written in the entry's text.
+- **One entry, one ladder** (DESIGN §2) holds as it was written.
+- **A figure with parts hidden is a question by itself,** also from a paper. Only a figure
+  in the question offers to hide parts, since MB found it unclear which box it belonged in.
+- **`schemaVersion` is 18,** 17 being for the release before it.
+- **Tried on screen on Linux.** On Windows only the tests have run.
 
 **0.17.0** (2026-12-24, built on 0.16.0 and released after it) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
 is built is in ARCHITECTURE §5 and §6:
