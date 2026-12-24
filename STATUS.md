@@ -74,9 +74,6 @@ manuscript's line numbers.
 **Old PDFs whose fonts have no names can give a wrong sign outside words,** such as a quotation mark or a
 Greek letter. "ff" and "fi" within a word are put back.
 
-**The search finds only what a PDF says its letters are.** Some older ones lack a letter throughout: in one
-review from 2008 every "c" is missing, in other programs too. The page looks right, and the word is not found.
-
 **A paper locked with a password is not searched inside,** since the password is kept nowhere. The search
 names it.
 
