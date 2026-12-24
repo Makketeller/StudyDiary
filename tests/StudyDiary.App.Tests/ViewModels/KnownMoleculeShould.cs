@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Text.RegularExpressions;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Tests.ViewModels;
@@ -29,8 +30,21 @@ public class KnownMoleculeShould
         Assert.Empty(KnownMolecule.All.GroupBy(known => known.Name.ToLowerInvariant()).Where(same => same.Count() > 1).Select(same => same.Key));
     }
 
+    // The list the names come from had hexane one hydrogen short, and three more like it. Such an atom
+    // stands in square brackets without a charge or a turn. Only TEMPO is meant to have one.
+    [Fact]
+    public void LackNoHydrogen()
+    {
+        Assert.Equal(["TEMPO"], KnownMolecule.All.Where(known => Regex.IsMatch(known.Code, @"\[[CNOS]H?\d?\]")).Select(known => known.Name));
+    }
+
     [Theory]
     [InlineData("Water", "H2O")]
+    [InlineData("Butane", "C4H10")]
+    [InlineData("Hexane", "C6H14")]
+    [InlineData("D-Fructose", "C6H12O6")]
+    [InlineData("Guanosine", "C10H13N5O5")]
+    [InlineData("Trypan blue", "C34H24N6Na4O14S4")]
     [InlineData("Benzene", "C6H6")]
     [InlineData("Caffeine", "C8H10N4O2")]
     [InlineData("Aspirin", "C9H8O4")]
@@ -62,6 +76,14 @@ public class KnownMoleculeShould
     [InlineData("dmso", "Dimethyl sulfoxide")]
     [InlineData("adrenaline", "Epinephrine")]
     public void BeFoundByItsNameOrAnother(string words, string name) => Assert.Contains(name, Find(words));
+
+    // Names the list gave to the wrong molecule: isoborneol is the mirror of borneol at one atom, and kantrex is kanamycin.
+    [Theory]
+    [InlineData("isoborneol", "Borneol")]
+    [InlineData("kantrex", "Streptomycin")]
+    [InlineData("polyethylene", "Ethylene")]
+    [InlineData("diazirine", "Diazomethane")]
+    public void NotBeFoundByTheNameOfAnother(string words, string name) => Assert.DoesNotContain(name, Find(words));
 
     [Fact]
     public void ComeFirstByItsVeryName()

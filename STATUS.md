@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.20.0 released, 0.21.0 and 0.22.0 merged, 0.23.0 and 0.24.0 built · **Tests:** 4928 green · **Repo:** 783 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.21.0 released, 0.22.0 merged, 0.23.0 and 0.24.0 built · **Tests:** 4954 green · **Repo:** 803 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after graphs and constants (0.24.0) in ROADMAP.
-- The golden profiles of 0.22.0, 0.23.0 and 0.24.0. They need nothing special: no key of the diary changed.
+- The golden profiles of 0.22.0, 0.23.0 and 0.24.0. They need nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -131,7 +131,7 @@ how it is built is in ARCHITECTURE §6:
 - **Nothing it could do is gone.** Folders that hold nothing are no longer listed.
 - **`schemaVersion` is 22** with no key changed, since every minor raises it.
 - **Tried on Linux,** with a real backup, a restore and a folder that was gone. On Windows only the tests
-  have run.
+  have run. A diary from the published 0.21.0 opens in it, and is copied first.
 
 **0.21.0** (2026-12-24) is Inse: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §3 and §6:
@@ -141,8 +141,9 @@ built is in ARCHITECTURE §3 and §6:
 - **The bird can't tell a Pass from a Fail,** and is not there while a question is.
 - **The Linux download is a `.tar.gz`,** and the app makes its own menu entry when asked to.
 - **`schemaVersion` is 21** with no key of the diary changed. `settings.json` has two new ones.
-- **Tried on Linux,** the menu entry in GNOME 46, with a diary and a menu entry from 0.20.0. On Windows only the
-  tests have run. The Linux download is not tried on KDE.
+- **The name may still change** (ROADMAP). In the side menu it is an outline, which a search for it does not find.
+- **The published Linux file is tried on screen,** with diaries from 0.1.1 and 0.20.0, and the menu entry in
+  GNOME 46 before that. On Windows only the tests have run. The Linux download is not tried on KDE.
 
 **0.20.0** (2026-12-24, built on 0.16.0 and released after 0.19.0) reads back through the daily log as one
 text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:

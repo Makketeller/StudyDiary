@@ -20,27 +20,22 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageReference Include="bblanchon.PDFium.Linux" Version="162.0.8230" />
     <PackageReference Include="bblanchon.PDFium.Win32" Version="162.0.8230" />
-    <!-- Only for the one library below: its .NET part needs System.Drawing.Common, which is for Windows. -->
-    <PackageReference Include="Indigo.Net" Version="1.49.0" ExcludeAssets="all" GeneratePathProperty="true" />
+    <!-- Without its .NET part, which needs System.Drawing.Common, and that is for Windows. -->
+    <PackageReference Include="Indigo.Net" Version="1.49.0" IncludeAssets="native" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <PackageReference Include="RaTeX.Avalonia" Version="1.0.0" />
   </ItemGroup>
 
-  <!-- What draws molecules, for the system the app is built for, or else for this one. The package has
-       three more libraries, for pictures, InChI and databases, which the app has no use for.
-       The file is named in full, because then the build fails when it is not there. With a * it goes on
-       without it, which is what happens when the same command has just downloaded the package. -->
-  <PropertyGroup>
-    <IndigoSystem>$(RuntimeIdentifier)</IndigoSystem>
-    <IndigoSystem Condition="'$(IndigoSystem)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</IndigoSystem>
-    <IndigoFile>libindigo.so</IndigoFile>
-    <IndigoFile Condition="$(IndigoSystem.StartsWith('win'))">indigo.dll</IndigoFile>
-    <IndigoFile Condition="$(IndigoSystem.StartsWith('osx'))">libindigo.dylib</IndigoFile>
-  </PropertyGroup>
-  <ItemGroup>
-    <None Include="$(PkgIndigo_Net)/runtimes/$(IndigoSystem)/native/$(IndigoFile)"
-          Link="$(IndigoFile)" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <!-- What draws molecules. The package has three more libraries, for pictures, InChI and databases,
+       and Microsoft's C++ runtime. The app has no use for them, and they would double the download. -->
+  <Target Name="TakeOnlyWhatDrawsMolecules" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)"
+                            Condition="'%(NuGetPackageId)' == 'Indigo.Net' and '%(Filename)' != 'libindigo' and '%(Filename)' != 'indigo'" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(NuGetPackageId)' == 'Indigo.Net' and '%(Filename)' != 'libindigo' and '%(Filename)' != 'indigo'" />
+    </ItemGroup>
+  </Target>
 
   <!-- The logo, made from packaging/logo.svg. -->
   <ItemGroup>
