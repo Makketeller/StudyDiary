@@ -39,7 +39,7 @@
   app. Neither library imports a network function.
 - **PDFs: PDFium** — the engine Chrome draws PDF pages with, a native library in C++. Google publishes no
   builds, so the app takes those of `bblanchon.PDFium.Linux` and `.Win32`, packages with the library and
-  no code, and calls the twenty or so functions it needs itself (§6). BSD-3-Clause and Apache-2.0. The
+  no code, and calls the functions it needs itself (§6). BSD-3-Clause and Apache-2.0. The
   builds are the ones without JavaScript, so a script in a PDF never runs. DESIGN §13 has the choice and
   its costs. **Its version goes up at every release.** Then check that it still needs nothing installed
   and imports no network function: `objdump -p pdfium.dll | grep "DLL Name"` gives only `KERNEL32`,
