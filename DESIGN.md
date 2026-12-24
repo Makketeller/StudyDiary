@@ -84,8 +84,8 @@ invariant forbids.
 the DayLog is: no box, never reviewed. An Entry may name the paper it came from and a page, which is
 a plain attribute like a tag and never reaches the scheduler.
 
-**One entry, one ladder — always (DECIDED).** A future review shape that generates several
-prompts from one body (cloze deletion, image occlusion) still rides exactly one Leitner
+**One entry, one ladder — always (DECIDED).** An entry that asks several things at once, such as
+a figure with several parts hidden (§9) or a future cloze deletion, still rides exactly one Leitner
 state. Per-prompt scheduling would mean choosing a review shape changed the *granularity* of
 scheduling — a violation of the invariant that is easy to miss, because nothing about it
 looks like changing how often an item is shown. The cost is real: failing one blank returns
@@ -1101,6 +1101,9 @@ same one again takes the block away. Its key does what fits the text without ask
 ### Images (DECIDED)
 
 - **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **While writing, an image is a small tag with its name,** and how many of its parts are hidden, never the
+  line of markdown it is saved as. In the text it is one thing: the cursor steps over it, and deleting
+  takes all of it.
 - **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
   both sides of it end up above and below.
 - **A photo is shown the way the camera was held.**
@@ -1108,6 +1111,30 @@ same one again takes the block away. Its key does what fits the text without ask
   theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
   answer, like the rest of the question.
+
+### Hidden parts of a figure (DECIDED)
+
+Labels on a phase diagram or the parts of a setup are best recalled where they stand. So any part of
+a figure can be hidden, and review covers it until it has been recalled.
+
+- **The user draws a box over each part,** on a figure in the question being written or on one just picked
+  from a paper. The figure's file is never changed.
+- **A figure with parts hidden is part of the question,** so only a figure there offers to hide some.
+  The upper box is then always what is asked and the lower one what is recalled, nobody has to work out
+  where a figure "belongs", and it stays in its place on screen when the answer shows. One that is put
+  into the answer by hand is shown covered below the question, and goes to the question when its parts
+  are changed. Without a question such an entry is not asked (§2).
+- **Covers come off one at a time or all together.** A click lifts a cover or puts it back, a key lifts
+  the next, and revealing the answer lifts them all. Which were lifted is not recorded.
+- **There is one Pass or Fail for the entry,** however many parts are hidden (§2). A figure that keeps
+  failing for one label is better split.
+- **Where nothing is asked, the parts are only outlined:** on the diary's page and once the answer shows.
+- **It is no review shape of its own and nothing new to choose.** A figure with parts hidden and no words
+  to ask for them asks "What is hidden here?". For that reason it can be saved from a paper without a word typed:
+  choosing what to hide is the thinking that the question box is there for.
+- **The parts are written in the text, after the image's name,** in percent of its size, in the place
+  markdown has for a caption. So they are copied, undone and exported with the image, hold at any size,
+  and can be read without the app. Other markdown programs show the whole figure.
 
 ### Quick capture (DECIDED)
 
@@ -1179,7 +1206,7 @@ Settled on mockups before any of it was built.
 - **The passage is the user's choice each time:** included as text, included as a picture, or left out,
   with only the source kept. It is included unless they say otherwise.
 - **An entry from a page needs a question or some words of the user's own,** like any other entry. A
-  passage alone cannot be saved.
+  passage alone cannot be saved, except a figure with parts hidden, which is a question.
 - **Text is kept as a quote, and reads as it did on the page.** Words broken at the end of a line are
   made whole, and signs that markdown would take for its own are written as plain ones.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
@@ -1249,7 +1276,7 @@ Settled on mockups before any of it was built. Which release brings which part i
   is the same size for every entry: its height must not hint at the answer. Tags come below the
   answer and only with it, because the subject is a hint too. The buttons sit in one small bar at
   the bottom, "done for now" among them. Pass is key 1 and Fail is key 2. Space reveals and keeps
-  going, U undoes, and Escape is "done for now". Each key is shown on its button.
+  going, U undoes, C lifts one cover off a figure, and Escape is "done for now". Each key is shown on its button.
 - **The filter sits where its result is.** Search is above the list, with the rest of the filter
   folded away behind a button beside it. The navigation names every tag, and a click there or on an
   entry's own tag shows that tag alone. In review a tag is not a button, since a click would leave

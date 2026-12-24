@@ -8,7 +8,6 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
-using Avalonia.Media.Imaging;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -20,6 +19,7 @@ public partial class PassageEntryView : UserControl
     private const int GreatestWidth = 640;
 
     private PassageEntryViewModel? _writing;
+    private ShownImage? _shown;
 
     public PassageEntryView()
     {
@@ -45,16 +45,25 @@ public partial class PassageEntryView : UserControl
     {
         if (e.PropertyName is nameof(PassageEntryViewModel.Picture))
             ShowPicture();
+        else if (e.PropertyName is nameof(PassageEntryViewModel.Hidden))
+            ShowHidden();
+    }
+
+    private void ShowHidden()
+    {
+        Picture.Hidden = _writing?.Hidden ?? [];
+        HideButton.Content = Picture.Hidden.Length == 0 ? "Hide parts" : "Change hidden parts";
     }
 
     private void ShowPicture()
     {
-        var old = Picture.Source as Bitmap;
+        var old = _shown;
         var image = _writing?.Picture is { } picture
             ? ImageReader.Read(new MemoryStream(picture), GreatestWidth)
             : null;
-        Picture.Source = image?.Bitmap;
-        Picture.MaxWidth = image?.Width ?? double.PositiveInfinity;
-        old?.Dispose();
+        Picture.Show(image, _writing?.SourceText ?? "");
+        ShowHidden();
+        _shown = image;
+        old?.Bitmap.Dispose();
     }
 }

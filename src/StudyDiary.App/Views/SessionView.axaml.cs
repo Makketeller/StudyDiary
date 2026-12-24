@@ -27,6 +27,11 @@ public partial class SessionView : UserControl
     public SessionView()
     {
         InitializeComponent();
+        LiftButton.Click += (_, _) =>
+        {
+            LiftNext();
+            FocusOnce.Shown(NextAction);
+        };
     }
 
     // The keys are listened for on the window, so they work wherever the last
@@ -64,12 +69,16 @@ public partial class SessionView : UserControl
 
     // By the key's place as well as its letter: on a French keyboard the key
     // marked 1 types "&".
-    private static bool Do(KeyEventArgs pressed, SessionViewModel session)
+    private bool Do(KeyEventArgs pressed, SessionViewModel session)
     {
         switch (pressed)
         {
             case { Key: Key.Space } when session.CanReveal:
                 session.Reveal();
+                return true;
+
+            case { Key: Key.C } when session.HasCoveredParts:
+                LiftNext();
                 return true;
 
             case { Key: Key.D1 or Key.NumPad1 } or { PhysicalKey: PhysicalKey.Digit1 }
@@ -102,6 +111,10 @@ public partial class SessionView : UserControl
                 return false;
         }
     }
+
+    // Which covers are up is nothing the session knows or keeps: only Reveal
+    // counts, and a cover is a paper laid over the figure.
+    private void LiftNext() => _ = Question.LiftNext() || Figures.LiftNext();
 
     // The focus goes where the next action is
 

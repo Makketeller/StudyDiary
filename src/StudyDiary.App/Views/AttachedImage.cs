@@ -7,11 +7,9 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
@@ -34,6 +32,7 @@ public sealed class AttachedImage : Decorator
     private string _problem = "";
     private bool _isOnScreen;
     private Window? _window;
+    private bool _areCovered;
 
     public AttachedImage(ImagePart part, IAttachments attachments)
     {
@@ -52,6 +51,32 @@ public sealed class AttachedImage : Decorator
                 Show();
         }
     }
+
+    /// <summary>Whether its hidden parts are covered (<see cref="CoveredPicture"/>).</summary>
+    public bool AreCovered
+    {
+        get => _areCovered;
+        set
+        {
+            _areCovered = value;
+            if (Shown is { } picture)
+                picture.AreCovered = value;
+        }
+    }
+
+    /// <summary>
+    /// What a button on the image does, to say which of its parts to hide, or
+    /// null for no such button.
+    /// </summary>
+    public Action<ImagePart>? HideParts { get; init; }
+
+    /// <summary>Whether that button is only there when parts are hidden already.</summary>
+    public bool OnlyChangesHiddenParts { get; init; }
+
+    /// <summary>Lifts the first cover still on. False when none is.</summary>
+    public bool LiftNext() => Shown?.LiftNext() ?? false;
+
+    private CoveredPicture? Shown => Child as CoveredPicture ?? (Child as Panel)?.Children.OfType<CoveredPicture>().Single();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -124,20 +149,21 @@ public sealed class AttachedImage : Decorator
         }
     }
 
-    private Image Picture(ShownImage image)
+    private Panel Picture(ShownImage image)
     {
-        // Never larger than it is, which would only blur it.
-        var picture = new Image
+        var picture = new CoveredPicture { Hidden = Part.Hidden, AreCovered = AreCovered };
+        picture.Show(image, Part.Label);
+        if (HideParts is not { } hideParts || (OnlyChangesHiddenParts && Part.Hidden.Length == 0))
+            return picture;
+
+        var button = new Button
         {
-            Source = image.Bitmap,
-            MaxWidth = image.Width,
-            Stretch = Stretch.Uniform,
-            StretchDirection = StretchDirection.DownOnly,
-            HorizontalAlignment = HorizontalAlignment.Left,
+            Classes = { "onPicture" },
+            Content = Part.Hidden.Length == 0 ? "Hide parts" : "Change hidden parts",
         };
-        RenderOptions.SetBitmapInterpolationMode(picture, BitmapInterpolationMode.HighQuality);
-        AutomationProperties.SetName(picture, Part.Label);
-        return picture;
+        button.Click += (_, _) => hideParts(Part);
+        ToolTip.SetTip(button, "Cover labels or other parts of this figure, to recall them in review");
+        return new Panel { HorizontalAlignment = HorizontalAlignment.Left, Children = { picture, button } };
     }
 
     // The name the user knows it by comes first (DESIGN §7).

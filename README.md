@@ -3,7 +3,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.16.0 is out for Linux and Windows.
+Status: early development. Version 0.17.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -58,13 +58,14 @@ rest of a day, and shows it again beside what you learned that day. Papers are k
 and BibTeX, and an entry can say which one it came from. Papers, books and slides open inside the
 app, where a click on a paragraph or an equation, or a box around a figure, begins an entry. One
 search goes through the entries, the daily log and the text inside the papers. A page
-called Look back shows an old day again, from about a year ago or from the last months. Next comes a
-quick way to write something down while another program is open.
+called Look back shows an old day again, from about a year ago or from the last months. A small window opens
+from any program, to write something down or keep part of the screen. Next comes hiding parts of a
+figure, to recall what is under them.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.16.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.17.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `StudyDiary.exe` and double-click it. The file isn't signed, so Windows
@@ -77,7 +78,7 @@ AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`
 get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
 the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
 
-**Quick capture** (from 0.17.0) opens a small window from anywhere, for an entry, a line in the daily log or a
+**Quick capture** opens a small window from anywhere, for an entry, a line in the daily log or a
 screenshot. Press Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that
 window takes other keys. The keys work on Windows and on GNOME. Other Linux desktops get a command to add in their
 keyboard settings.

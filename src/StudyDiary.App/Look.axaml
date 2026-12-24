@@ -682,6 +682,49 @@
         </Setter>
     </Style>
 
+    <!-- What hides a part of a figure in review. Nothing shows through it, and
+         its edge can be told from white paper and from a dark photo. Lifted,
+         and wherever nothing is asked, only the edge is left. -->
+    <Style Selector="Button.partCover">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="Cover" CornerRadius="3" Background="{DynamicResource Soft}"
+                        BorderBrush="{DynamicResource Accent}" BorderThickness="1.5">
+                    <!-- So that a cover is not taken for a box in the figure. -->
+                    <Viewbox x:Name="Mark" StretchDirection="DownOnly">
+                        <TextBlock Text="?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+                    </Viewbox>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.partCover:pointerover /template/ Border#Cover">
+        <Setter Property="BorderThickness" Value="2.5" />
+    </Style>
+    <Style Selector="Button.partCover.lifted /template/ Border#Cover">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.partCover.lifted /template/ Viewbox#Mark">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- A small button lying on a picture, whatever the picture's colours are. -->
+    <Style Selector="Button.onPicture">
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Margin" Value="8" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Button.onPicture /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Card}" />
+    </Style>
+
     <!-- A box on a sheet is the sheet itself, without a frame. -->
     <Style Selector="Border.sheet TextBox">
         <Setter Property="BorderThickness" Value="0" />

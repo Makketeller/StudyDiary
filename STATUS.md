@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.16.0 released, 0.17.0 built · **Tests:** 2323 green · **Repo:** 647 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.17.0 released, 0.18.0 built · **Tests:** 2414 green · **Repo:** 687 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after quick capture (0.17.0) in ROADMAP.
-- 0.17.0's golden profile. It needs nothing special: what is captured is an ordinary entry or post.
+- Everything after hiding parts of a figure (0.18.0) in ROADMAP.
+- 0.18.0's golden profile, holding a figure with parts hidden.
 
 ## Known defects in committed code
 
@@ -59,6 +59,11 @@ the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
+**The parts of a figure can only be hidden with the mouse.** With the keyboard alone, the numbers can be
+typed after the image's name.
+
+**An image whose name stands elsewhere in the text,** as `![label][1]`, has its parts hidden by hand too.
+
 **A deleted log post comes back only with a whole copy.** "Your data" looks for deleted entries, not
 for posts.
 
@@ -96,7 +101,18 @@ of the app that a user has.
 
 ## Decided this session
 
-**0.17.0** (2026-12-24, built on 0.16.0) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
+**0.18.0** (2026-12-23, built on 0.17.0)
+hides parts of a figure in review. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **It does not need cloze or explicit review shapes,** which ROADMAP had it wait for. What is hidden is
+  written in the entry's text.
+- **One entry, one ladder** (DESIGN §2) holds as it was written.
+- **A figure with parts hidden is a question by itself,** also from a paper. Only a figure
+  in the question offers to hide parts, since MB found it unclear which box it belonged in.
+- **`schemaVersion` is 18,** 17 being for the release before it.
+- **Tried on screen on Linux.** On Windows only the tests have run.
+
+**0.17.0** (2026-12-24, built on 0.16.0 and released after it) adds quick capture. The rules are in DESIGN §2, §9 and §10, and how it
 is built is in ARCHITECTURE §5 and §6:
 
 - **It works from the first start,** since "turning on" made no sense to its first user. The app writes the
@@ -232,7 +248,7 @@ in ARCHITECTURE §6:
 (ROADMAP), then the features added on 2026-12-23, 0.16.0 to 0.22.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
-0.17.0, 0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
+0.18.0 and 0.20.0 are built and on branches, to be tried and published one at a time, in order.
 
 **0.5.0** (2026-12-22) gives the app its look. The rules are in DESIGN §4 and §10, and how it is built
 is in ARCHITECTURE §5 and §6:

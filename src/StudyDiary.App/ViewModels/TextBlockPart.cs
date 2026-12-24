@@ -28,6 +28,7 @@ public abstract record TextBlockPart
         (QuotePart a, QuotePart b) => AreSame(a.Parts, b.Parts),
         (ListPart a, ListPart b) => a.Items.Length == b.Items.Length
             && a.Items.Zip(b.Items).All(pair => pair.First.Mark == pair.Second.Mark && AreSame(pair.First.Parts, pair.Second.Parts)),
+        (ImagePart a, ImagePart b) => a.Name == b.Name && a.Label == b.Label && a.Hidden.SequenceEqual(b.Hidden),
         _ => Equals(other),
     };
 
@@ -60,7 +61,11 @@ public sealed record FormulaPart(string Latex, string Typed) : TextBlockPart;
 
 /// <param name="Name">The attachment's name (<see cref="Data.AttachmentName"/>).</param>
 /// <param name="Label">What the user knows the image by.</param>
-public sealed record ImagePart(string Name, string Label) : TextBlockPart;
+public sealed record ImagePart(string Name, string Label) : TextBlockPart
+{
+    /// <summary>What of it review covers. Usually nothing.</summary>
+    public ImmutableArray<HiddenPart> Hidden { get; init; } = [];
+}
 
 /// <summary>A line across the page.</summary>
 public sealed record RulePart : TextBlockPart;
