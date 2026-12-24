@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>StudyDiary</AssemblyName>
     <Version>0.17.0</Version>
-    <!-- For Pdfium.cs and WindowsCaptureShortcut.cs, which call libraries that are not .NET. -->
+    <!-- For Pdfium.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
