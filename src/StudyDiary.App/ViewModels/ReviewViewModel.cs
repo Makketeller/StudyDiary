@@ -95,7 +95,7 @@ public sealed class ReviewViewModel : SessionViewModel
     public override string KeepGoingText => "Keep going";
 
     public override bool OffersPractice =>
-        IsSessionOver && !CanKeepGoing && _entries.Count > 0;
+        IsSessionOver && !CanKeepGoing && _entries.Any(entry => entry.HasQuestion);
 
     public override void Practise() => _practise();
 
@@ -124,6 +124,7 @@ public sealed class ReviewViewModel : SessionViewModel
     private IEnumerable<Entry> ReadyEntries()
     {
         var today = Today();
-        return _entries.Where(entry => _scheduler.IsReady(entry.ReviewState, today, _ladder));
+        return _entries.Where(entry =>
+            entry.HasQuestion && _scheduler.IsReady(entry.ReviewState, today, _ladder));
     }
 }

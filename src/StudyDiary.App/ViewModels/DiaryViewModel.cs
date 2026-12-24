@@ -910,7 +910,7 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         PutAsideForASession();
         PracticeStart = new PracticeStartViewModel(
-            Filter.Description, hasEntries: Rows.Count > 0,
+            Filter.Description, canStart: EntriesShown().Any(entry => entry.HasQuestion),
             start: StartPractice,
             cancel: () => PracticeStart = null);
         Session = null;

@@ -97,32 +97,12 @@ public abstract class SessionViewModel : ViewModelBase
 
     public bool IsSessionOver => CurrentEntry is null;
 
-    /// <summary>
-    /// The day over the question, as the diary's page has it. Null when the
-    /// day is the question.
-    /// </summary>
-    public string? WrittenOn => CurrentEntry is null || !HasTitle(CurrentEntry)
+    /// <summary>The day over the question, as the diary's page has it.</summary>
+    public string? WrittenOn => CurrentEntry is null
         ? null
         : $"You wrote this on {TimeText.Day(CurrentEntry.CreatedOn)}";
 
-    /// <summary>
-    /// The title, or for an entry without one the day it was written: it is
-    /// then a Note, recalled as a gist (DESIGN §2).
-    /// </summary>
-    public string Prompt
-    {
-        get
-        {
-            if (CurrentEntry is null)
-                return "";
-
-            return HasTitle(CurrentEntry)
-                ? CurrentEntry.Title
-                : $"What did you write on {TimeText.Day(CurrentEntry.CreatedOn)}?";
-        }
-    }
-
-    private static bool HasTitle(Entry entry) => !string.IsNullOrWhiteSpace(entry.Title);
+    public string Prompt => CurrentEntry?.Title ?? "";
 
     public IAttachments Attachments => Store.Attachments;
 

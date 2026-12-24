@@ -254,5 +254,17 @@ public class EntryShould
 
         Assert.NotEqual(a, b);
     }
+
+    [Theory]
+    [InlineData("Why does the gap close?", true)]
+    [InlineData("", false)]
+    [InlineData("  ", false)]
+    public void HaveAQuestionOnlyWithATitle(string title, bool expected)
+    {
+        var entry = Entry.Create(
+            title, "Pairs break.", new DateOnly(2026, 10, 9), new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero));
+
+        Assert.Equal(expected, entry.HasQuestion);
+    }
 }
 
