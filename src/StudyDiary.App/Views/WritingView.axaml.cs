@@ -362,6 +362,12 @@ public partial class WritingView : UserControl
         while (after < shorter - before && old[^(after + 1)] == made.Text[^(after + 1)])
             after++;
 
+        // Two images can begin or end alike, and a selection takes in the whole
+        // of one or nothing.
+        var images = MarkdownReader.ImagesIn(old).ToList();
+        before = ImagePlace.Outside(images, before, from: old.Length);
+        after = old.Length - ImagePlace.Outside(images, old.Length - after, from: 0);
+
         box.Focus();
         box.SelectionStart = before;
         box.SelectionEnd = old.Length - after;

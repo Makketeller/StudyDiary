@@ -111,7 +111,9 @@ public static class MarkdownReader
             .Where(link => link.IsImage && AttachmentName.IsOne(link.Url)
                 && link.Reference is null && text[link.Span.End] == ')')
             .OrderBy(link => link.Span.Start)
-            .Select(link => new ImagePlace(link.Url!, link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
+            .Select(link => new ImagePlace(
+                link.Url!, Reading.LabelOf(link), HiddenPartsText.Read(link.Title),
+                link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
     }
 
     /// <summary>The images of which review covers a part, wherever they stand in the text.</summary>
@@ -381,7 +383,7 @@ public static class MarkdownReader
             }
         }
 
-        private static string LabelOf(LinkInline image)
+        public static string LabelOf(LinkInline image)
         {
             var label = string.Concat(image.Descendants().Select(part => part switch
             {
