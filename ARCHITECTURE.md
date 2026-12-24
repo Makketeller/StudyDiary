@@ -47,9 +47,9 @@
   or `getaddrinfo` (checked 2026-12, 162.0.8230).
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
-- **Internal/code name: `StudyDiary`** — solution, projects and namespace root. The *product* name
-  is still open (DESIGN §12). Deliberately allowed to differ: renaming namespaces later is tedious,
-  renaming a product is not.
+- **Internal/code name: `StudyDiary`** — solution, projects, namespace root and the data folder. The
+  *product* is called Fledge (DESIGN §10), and so is the file people download: `AssemblyName` in App's
+  project. Deliberately allowed to differ: renaming namespaces is tedious, and moving diaries is a risk.
 
 Not locked forever: challenge every heavy dependency against the standard library and long-term
 maintenance cost — and against licence compatibility, since GPLv3-or-later (DESIGN §1) rules out
@@ -135,9 +135,11 @@ bypass SmartScreen on first download, so paying does not remove the warning anyw
 forever, to soften one click on a free app, is the wrong trade — and it stays the wrong trade unless
 signing starts actually removing the prompt. Document the click in the README instead.
 
-Linux is the *harder* double-click case: GNOME Files will not execute a binary on click, so ship a
-`.desktop` entry alongside the executable. Ten lines of text, not a packaging system. Flatpak or
-`.rpm` remain options if the app ever has non-technical Linux users.
+On Linux a browser never keeps the permission to run, so a bare file needs a terminal before its first
+start. **The Linux file is therefore packed in a `.tar.gz`,** which keeps the permission. GNOME's file
+manager unpacks it on a double click and starts the program on another (tried in GNOME 46, 2026-12).
+The app then makes its own menu entry (§6). Flatpak and `.rpm` would do both as well, and each is one more
+thing to maintain.
 
 **macOS is the exception.** A `.dmg`/`.pkg` needs Apple notarization, which requires a Mac, so
 cross-compiling from Fedora is not enough. Expected approach: GitHub Actions with a macOS runner
@@ -1193,6 +1195,13 @@ more that fall back on one of those. `ThemeColours` makes one for each theme at 
 role names and under the names Avalonia's own controls look for, so changing theme is setting one
 property and nothing is rebuilt. View models see `IThemeKeeper` and stay free of Avalonia.
 
+**The bird is drawn in code.** `Puff` is one control with a `PuffPose`, and every pose is the same body with
+other wings, eyes and things to hold, so a change to the body is made once. View models say which pose:
+`DiaryViewModel.MenuPuff` follows the place, and `SessionViewModel.EndPose` only asks whether anything was
+answered. `ThemeKeeper` turns all of them off through one resource, `ShowsPuff`, which their style in
+`Look.axaml` reads. A page with a condition of its own puts that on a panel around the bird. The logo is
+`packaging/fledge.svg`, and the `.ico` and `.png` in App are made from it.
+
 **The view decides which key, the view model whether.** `SessionView` listens on the window, so the
 keys work wherever the last click was, and turns each into the method its button calls. A key can
 arrive when its button is not on screen, so the view model says what may be done now: `CanReveal`,
@@ -1246,6 +1255,19 @@ the user removed don't come back. Which keys they are can be changed in the syst
 is asked each time. A copy of the app with a data home of its own, opened to try something out,
 doesn't take the shortcut from the diary that has it. A release build points it at itself when it opens, since a new version is often a new
 file somewhere else. A Debug build does not, or it would take it from the diary in daily use.
+
+**The app menu is behind `IAppMenu`.** `AppMenu` joins the system's entry to the setting that says the
+offer was answered, and `App` picks the entry:
+
+- `LinuxAppMenuEntry` writes a desktop entry and the logo into the user's data folder, where every
+  desktop looks (freedesktop.org's Desktop Entry Specification). Its file is `studydiary.desktop`, the name people were told to use when they made
+  it by hand, so that theirs is taken over. A copy of the app with an `XDG_DATA_HOME` of its own gets
+  an entry of its own, whose command carries it. `StartupWMClass` is what Avalonia calls its windows, and
+  is how a desktop gives them the logo.
+- `WindowsAppMenuEntry` writes a link into the Start menu, through `WindowsLink` as quick capture does.
+
+An entry that starts another file than the one running is written again when the diary opens. A Debug build
+does none of this, for the same reason as with the shortcut.
 
 **Screenshots are behind `IScreenshots`,** and the window hides while one is taken (`OutOfTheWay`):
 

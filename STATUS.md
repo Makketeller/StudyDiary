@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.20.0 released · **Tests:** 4482 green · **Repo:** 749 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.20.0 released, 0.21.0 built · **Tests:** 4524 green · **Repo:** 761 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after reading back through the log (0.20.0) in ROADMAP.
+- Everything after Fledge (0.21.0) in ROADMAP.
+- 0.21.0's golden profile. It needs nothing special: no key of the diary changed.
 
 ## Known defects in committed code
 
@@ -98,7 +99,21 @@ window gives the command.
 **Choosing quick capture's keys in a second diary moves the shortcut there.** There is one for all the copies
 of the app that a user has.
 
+**The app menu follows the copy that was started last.** Trying another copy of the app once, with the same
+diary, makes the menu open that one until the usual one is started again.
+
 ## Decided this session
+
+**0.21.0** (2026-12-24) is Fledge: the name, the logo and Puff, the bird. The rules are in DESIGN §10, and how it is
+built is in ARCHITECTURE §3 and §6:
+
+- **The data folder and the code keep their names,** so no diary moves.
+- **The light themes come first and Sage is the standard.** A diary where none was ever picked changes to it.
+- **The bird can't tell a Pass from a Fail,** and is not there while a question is.
+- **The Linux download is a `.tar.gz`,** and the app makes its own menu entry when asked to.
+- **`schemaVersion` is 21** with no key of the diary changed. `settings.json` has two new ones.
+- **Tried on Linux,** the menu entry in GNOME 46, with a diary and a menu entry from 0.20.0. On Windows only the
+  tests have run. The Linux download is not tried on KDE.
 
 **0.20.0** (2026-12-24, built on 0.16.0 and released after 0.19.0) reads back through the daily log as one
 text. The rules are in DESIGN §8, and how it is built is in ARCHITECTURE §6:

@@ -1,13 +1,15 @@
-# StudyDiary
+<img src="src/StudyDiary.App/fledge.png" alt="Fledge's logo: a small blue bird that is also a notebook" width="112">
+
+# Fledge
 
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.20.0 is out for Linux and Windows.
+Status: early development. Version 0.21.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
-StudyDiary is a diary for the things you learn. Write an entry, a question with its answer or
+Fledge is a diary for the things you learn. Write an entry, a question with its answer or
 just a note, and it comes back for review when it is ready: the next day, then a week later,
 then a month, then half a year, the gaps growing each time you remember it. Each review asks you
 to recall before it shows you the answer, because recalling is what makes knowledge stay.
@@ -20,7 +22,7 @@ and still reviewable long after the course has ended.
 Most spaced-repetition apps count what you owe them. Miss a week and a number turns red, a
 streak breaks, and the backlog becomes the reason you stop.
 
-StudyDiary never counts what you haven't done. An entry is *ready*, never *due* or *overdue*.
+Fledge never counts what you haven't done. An entry is *ready*, never *due* or *overdue*.
 You review in short sessions of up to ten, *done for now* is always one click away, and
 stopping is never held against you. Half of each session goes to what has waited longest, so
 nothing is lost in a pile, and nothing is thrown in your face either.
@@ -34,11 +36,11 @@ network.
 Every save is written to the side, read back and checked, and only then swapped in, so a crash
 or a power cut cannot leave you with a half-written diary. After every save the app keeps a
 recovery copy of its own. If a file is ever damaged, by a disk, a sync tool or a hand edit gone
-wrong, StudyDiary keeps the damaged files as it found them, tells you plainly what happened, and
+wrong, Fledge keeps the damaged files as it found them, tells you plainly what happened, and
 offers the newest copy that opens. It never quietly starts you over with an empty diary.
 
 Those copies sit on the same disk as the diary, so choose a second place too, such as a USB stick
-or another disk. StudyDiary then keeps backups there by itself, and restoring one brings your
+or another disk. Fledge then keeps backups there by itself, and restoring one brings your
 diary back after a lost disk. You can also back up by hand, bring back entries you deleted, and
 export everything as plain text files. [FORMAT.md](FORMAT.md) describes every key in the files, so
 your diary can be read without the app.
@@ -62,23 +64,28 @@ called Look back shows an old day again, from about a year ago or from the last 
 from any program, to write something down or keep part of the screen. Parts of a
 figure can be hidden, to recall what is under them. A symbol for a
 formula can be found by drawing it or asking in words. The daily log can be read back
-as one text, day after day. Next come a new name, Fledge, and a small bird that lives in the app.
+as one text, day after day. Puff, a small bird, keeps you company, and never says
+a word about the days you missed. Next comes a calmer page for your data and its backups.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.20.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.21.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
-**Windows:** download `StudyDiary.exe` and double-click it. The file isn't signed, so Windows
+**Windows:** download `Fledge.exe` and double-click it. The file isn't signed, so Windows
 shows "Windows protected your PC" the first time: choose *More info*, then *Run anyway*. A
 computer managed by an employer or school may not offer *Run anyway* at all; that is its
 owner's policy, and only they can allow it.
 
 **Linux:** any distribution from about 2022 on (Ubuntu 22.04, Debian 12 or Fedora 35), on a 64-bit Intel or
-AMD computer. Download `StudyDiary`, make it runnable with `chmod +x StudyDiary`, and start it. To
-get it in your app menu, download `studydiary.desktop` too, change the path in its `Exec=` lines to
-the full path of `StudyDiary`, and copy it to `~/.local/share/applications/`.
+AMD computer. Download `Fledge-linux.tar.gz` and double-click it, which puts a file called `Fledge` beside it.
+Double-click that. If your file manager doesn't start programs, run `./Fledge` in a terminal.
+
+The first time, Fledge offers to add itself to your app menu, or to the Start menu on Windows. One click does it,
+and *Settings* takes it out again. A newer version is a new download: open it once, and the menu follows.
+
+**Fledge was called StudyDiary until 0.21.0.** It is the same app, and it finds your diary where it is.
 
 **Quick capture** opens a small window from anywhere, for an entry, a line in the daily log or a
 screenshot. Press Ctrl + Alt + N in any program, or click *Quick capture* in the menu. *Change* in that
@@ -91,7 +98,7 @@ behind.
 
 ## Why this exists
 
-I'm a physics PhD student, and before that I was an optical engineer. I built StudyDiary because
+I'm a physics PhD student, and before that I was an optical engineer. I built Fledge because
 I needed it: one place to keep what I learn, and to still know it five years from now. That's
 why it's designed for a five-year horizon rather than a demo. I intend to be the user with the
 oldest data in it.
@@ -113,7 +120,7 @@ come first, and I would rather have a study diary I can use than one I never hav
 
 What the app promises hasn't changed: no telemetry, no cloud, no login. I used to back the
 telemetry promise by saying I had read every line. Now it rests on something you can check for
-yourself: the source is public, and nothing in StudyDiary's own code connects to a network. A
+yourself: the source is public, and nothing in Fledge's own code connects to a network. A
 link in an entry opens in your own browser, and only when you click it. The dependencies are few
 and open source: .NET, Avalonia, Markdig, which reads the Markdown, RaTeX, which draws the formulas,
 and PDFium, which reads and draws the pages of papers.
