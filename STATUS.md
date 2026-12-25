@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.22.0 released, 0.23.0 and 0.24.0 built · **Tests:** 4967 green · **Repo:** 815 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 built · **Tests:** 4972 green · **Repo:** 821 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after graphs and constants (0.24.0) in ROADMAP.
-- The golden profiles of 0.23.0 and 0.24.0. They need nothing special: no key of the diary's files changed.
+- 0.24.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -121,7 +121,8 @@ how it is built is in ARCHITECTURE §6:
   first, then what to add.
 - **One new dependency, Indigo,** of which only the main library goes into the app.
 - **`schemaVersion` is 23.** A molecule stands in an entry's text, and an older version shows it as typed.
-- **Tried on Linux** in a light and a dark theme, and in review. On Windows only the tests have run.
+- **The published Linux file is tried on screen:** it opens a diary from 0.22.0, copies it first, and puts a
+  molecule in a question and an answer. On Windows only the tests have run.
 
 **0.22.0** (2026-12-24, built on 0.18.0 and released after 0.21.0) sorts "Your data". The rules are in DESIGN
 §7, and how it is built is in ARCHITECTURE §6:
