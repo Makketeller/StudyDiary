@@ -140,7 +140,7 @@ them moving.)* Certificates run a few hundred dollars a year and are capped at s
 lifespans, so it is a permanent subscription rather than a purchase; and EV certificates no longer
 bypass SmartScreen on first download, so paying does not remove the warning anyway. A recurring cost
 forever, to soften one click on a free app, is the wrong trade — and it stays the wrong trade unless
-signing starts actually removing the prompt. Document the click in the README instead.
+signing starts actually removing the prompt. The README explains the click instead.
 
 On Linux a browser never keeps the permission to run, so a bare file needs a terminal before its first
 start. **The Linux file is therefore packed in a `.tar.gz`,** which keeps the permission. GNOME's file
@@ -1025,7 +1025,8 @@ every theme. Paragraphs after each other are one part, because a selection canno
 `LinkedText` is Avalonia's selectable text with links in it, found by where their words are drawn.
 
 **`FormulaReader` is the only class that calls the formula engine.** It gives back a layout or the reason
-there is none, and catches what a library outside .NET can do wrong, such as not being there at all.
+there is none, and catches what a library outside .NET can do wrong, such as not being there at all. It also
+mends a matrix before it is drawn: RaTeX 1.0.0 drops the last row when its last place is empty.
 `Formula` draws the layout in the colour around it. A drawn formula takes one place in a line of text,
 so `LinkedText` remembers what was typed there, for copying. `ListLine` draws the same pieces in the
 diary's list, where a click chooses the entry, so nothing in it can be selected or followed.
