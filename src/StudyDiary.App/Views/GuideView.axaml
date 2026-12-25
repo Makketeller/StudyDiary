@@ -24,6 +24,8 @@
                 <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,6,0,0">
                     <Button x:Name="StopButton" Content="{Binding StopText}" Command="{Binding Stop}" Classes="guide quiet"
                             IsVisible="{Binding StopText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <!-- Only where what it asks for is out of sight. -->
+                    <Button x:Name="WayOnButton" Content="Next" Command="{Binding Next}" Classes="guide quiet" IsVisible="False" />
                     <Button x:Name="NextButton" Content="{Binding Line.Button, FallbackValue={x:Null}}" Command="{Binding Next}" Classes="guide"
                             IsVisible="{Binding Line.Button, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                 </StackPanel>

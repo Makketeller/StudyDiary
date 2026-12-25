@@ -41,6 +41,7 @@ public sealed class GuideVeil : Control, ICustomHitTest
     private IReadOnlyList<Rect> _open = [];
     private IReadOnlyList<Rect> _clear = [];
     private bool _isDown;
+    private bool _isLost;
     private GuideTarget? _broughtIntoView;
 
     static GuideVeil() => AffectsRender<GuideVeil>(FillProperty);
@@ -69,9 +70,19 @@ public sealed class GuideVeil : Control, ICustomHitTest
     public event Action? Refused;
 
     /// <summary>
-    /// True while it holds something back. Not where the line asks for something
-    /// that is nowhere to be seen: a guide may be wrong, but never a trap.
+    /// Someone clicked what the line points at, but does not ask to be used. That
+    /// is as good as its button.
     /// </summary>
+    public event Action? Taken;
+
+    /// <summary>
+    /// The line asks for something that is nowhere to be seen, such as a tag in a
+    /// window too low to show any. Then nothing is held back, and there has to be
+    /// another way on: a guide may be wrong, but never a trap.
+    /// </summary>
+    public event Action<bool>? Lost;
+
+    /// <summary>True while it holds something back.</summary>
     internal bool IsDown => _isDown;
 
     /// <summary>Whether this can be used now.</summary>
@@ -109,7 +120,10 @@ public sealed class GuideVeil : Control, ICustomHitTest
     {
         base.OnPointerPressed(e);
         e.Handled = true;
-        Refused?.Invoke();
+        if (Line is { Button: not null } && _clear.Any(place => place.Contains(e.GetPosition(this))))
+            Taken?.Invoke();
+        else
+            Refused?.Invoke();
     }
 
     // To look is no way to get lost, so everything can still be scrolled. The
@@ -136,6 +150,12 @@ public sealed class GuideVeil : Control, ICustomHitTest
             open = [.. line.InUse.SelectMany(target => GuidePlaces.Of(target, diary, seenFrom: this))];
             clear = line.Target is { } target ? [.. open, .. GuidePlaces.Of(target, diary, seenFrom: this)] : open;
             isDown = open.Count > 0 || line.Button is not null;
+        }
+
+        if (_isLost != (Holds && !isDown))
+        {
+            _isLost = !_isLost;
+            Lost?.Invoke(_isLost);
         }
 
         if (isDown == _isDown && open.SequenceEqual(_open) && clear.SequenceEqual(_clear))

@@ -39,6 +39,9 @@ public partial class GuidedDiaryView : UserControl
     {
         InitializeComponent();
         SizeChanged += (_, _) => PlaceTheBox();
+        // Later, because showing a button changes the layout that this is found in.
+        Veil.Lost += isLost => Dispatcher.UIThread.Post(() => Box.OffersAWayOn = isLost);
+        Veil.Taken += () => _diary?.Guide.Next();
         Veil.Refused += () => CallAttention(true);
         _calling.Tick += (_, _) => CallAttention(false);
     }
@@ -105,17 +108,19 @@ public partial class GuidedDiaryView : UserControl
 
     private void HoldBack(object? sender, TextInputEventArgs e)
     {
-        if (Veil.IsDown && PlaceOf(e.Source) is KeyboardPlace.Elsewhere)
+        if (Veil.IsDown && PlaceOf(e.Source) is KeyboardPlace.Held)
             e.Handled = true;
     }
 
     // Null for what lies over the whole window, such as an open menu.
     private KeyboardPlace? PlaceOf(object? source) => source switch
     {
-        Window => KeyboardPlace.Elsewhere,
-        Visual visual when Box.IsVisualAncestorOf(visual) => KeyboardPlace.Box,
+        Window => KeyboardPlace.Held,
+        Visual visual when Box.IsVisualAncestorOf(visual) => KeyboardPlace.Button,
         Visual visual when this.IsVisualAncestorOf(visual) =>
-            Veil.LetsUse(visual) ? KeyboardPlace.InUse : KeyboardPlace.Elsewhere,
+            !Veil.LetsUse(visual) ? KeyboardPlace.Held
+            : visual.FindAncestorOfType<TextBox>(includeSelf: true) is null ? KeyboardPlace.Button
+            : KeyboardPlace.Text,
         _ => null,
     };
 

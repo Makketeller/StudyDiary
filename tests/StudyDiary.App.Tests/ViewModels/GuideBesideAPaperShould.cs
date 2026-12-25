@@ -74,12 +74,19 @@ public class GuideBesideAPaperShould : PaperTests
 
         PickText(diary);
 
-        Assert.Equal(HelpTopic.KeepAPassageAsAPicture.How, diary.Guide.Line.Text);
+        Assert.StartsWith(HelpTopic.KeepAPassageAsAPicture.How, diary.Guide.Line.Text);
         Assert.Equal(GuideTarget.PassagePicture, diary.Guide.Line.Target);
 
         // Pressing it goes on: to the entry, and then out of the paper.
         diary.Reader!.Writing.UsePicture();
         Assert.Equal(GuideTarget.Save, diary.Guide.Line.Target);
+        Assert.True(diary.Guide.Holds);
+        // Hiding parts of it is a sheet of its own, over all of this.
+        diary.Reader.PickArea(2, Figure);
+        diary.Reader.Writing.StartHidingInPicture();
+        Assert.False(diary.Guide.Holds);
+        diary.Reader.Writing.Hiding!.Cancel();
+        Assert.True(diary.Guide.Holds);
         diary.Reader.Writing.Cancel();
         Assert.Equal([GuideTarget.LeaveReader], diary.Guide.Line.InUse);
         diary.Reader.Close();

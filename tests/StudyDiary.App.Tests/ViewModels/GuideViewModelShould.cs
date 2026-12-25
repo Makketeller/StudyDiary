@@ -108,8 +108,11 @@ public class GuideViewModelShould
 
         guide.Next();
         Assert.Null(diary.Session);
-        Assert.True(diary.ShowsDailyLog);
         Assert.Equal("Quick start, step 4 of 4", guide.Heading);
+        Assert.Equal(GuideTarget.DailyLog, guide.Line.Target);
+
+        diary.OpenDailyLog();
+        Assert.Equal("Done", guide.Line.Button);
         Assert.True(guide.HasPuff);
 
         guide.Next();
@@ -268,6 +271,7 @@ public class GuideViewModelShould
             case GuideTarget.AddPaper: diary.Papers.Add(); break;
             case GuideTarget.Diary: diary.ShowWholeDiary(); break;
             case GuideTarget.Tags: diary.Filter.Tags[0].ToggleAlone(); break;
+            case GuideTarget.FilterMenu: diary.Filter.IsUnfolded = true; break;
             case GuideTarget.Search: diary.OpenSearch(); break;
             case GuideTarget.YourData: diary.OpenYourData(); break;
             case var other: Assert.Fail($"{other}: {line.Text}"); break;
@@ -366,7 +370,9 @@ public class GuideViewModelShould
         Assert.StartsWith("Now only its entries show.", diary.Guide.Line.Text);
         diary.Filter.Tags[0].ToggleAlone();
 
-        Assert.Equal(HelpTopic.NarrowTheList.How, diary.Guide.Line.Text);
+        Assert.Equal([GuideTarget.FilterMenu], diary.Guide.Line.InUse);
+        diary.Filter.IsUnfolded = true;
+        Assert.StartsWith("What the list shows", diary.Guide.Line.Text);
     }
 
     [Fact]

@@ -105,11 +105,13 @@ internal static class QuickStart
     private static Func<GuideLine?> MeetTheLog(DiaryViewModel diary)
     {
         diary.Session?.Finish();
-        diary.OpenDailyLog();
 
-        return () => new GuideLine(
-            "This is the daily log. When you review what you learned today, this day can come back with it, even "
-                + "years from now.",
-            Button: "Done");
+        return () => diary.ShowsDailyLog
+            ? new GuideLine(
+                "This is the daily log. When you review what you learned today, this day can come back with it, "
+                    + "even years from now.",
+                Button: "Done")
+            : GuideSteps.WayToTheMenu(diary)
+                ?? new GuideLine("One more thing. Press Daily log.", GuideTarget.DailyLog);
     }
 }

@@ -126,8 +126,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         new("finding", "Finding things", "Tags, the filter, search",
         [
             new(TryATag),
-            GuideSteps.TellOn("Diary", GuideTarget.Diary, diary => diary.ShowsEntries, _ =>
-                new GuideLine(HelpTopic.NarrowTheList.How, GuideTarget.FilterMenu)),
+            new(UnfoldTheFilter),
             GuideSteps.TellOn("Diary", GuideTarget.Diary, diary => diary.ShowsEntries, _ => new GuideLine(
                 "What the list shows is also what Free practice asks. So one tag is one subject to practise.",
                 GuideTarget.FreePractice)),
@@ -243,10 +242,10 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         var hasOpened = false;
         return () =>
         {
-            if (diary.Writing is { LogDay: not null })
+            if (diary.Writing is { LogDay: not null } writing)
             {
                 hasOpened = true;
-                return GuideSteps.SaveOrCancelLine("Write a line about today and press Save, or cancel it.");
+                return GuideSteps.SaveOrCancelLine(writing, "Write a line about today and press Save, or cancel it.");
             }
 
             return hasOpened ? null
@@ -303,14 +302,20 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
     private static Func<GuideLine?> KeepItAsAPicture(DiaryViewModel diary) => () =>
         diary.Reader?.Writing is { CanUseText: true } writing
             ? writing.UsesText
-                ? new GuideLine(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture) { Uses = GuideSteps.TheText }
+                ? new GuideLine(HelpTopic.KeepAPassageAsAPicture.How + " Try it.", GuideTarget.PassagePicture) { Uses = GuideSteps.TheText }
                 : null
             : new GuideLine(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture, "Next");
 
     private static Func<GuideLine?> KeepThePassage(DiaryViewModel diary) => () =>
-        diary.Reader?.Writing.HasPassage == true
-            ? GuideSteps.SaveOrCancelLine("Write what it should ask you and press Save, or cancel it.")
+        diary.Reader?.Writing is { HasPassage: true } writing
+            ? GuideSteps.SaveOrCancelLine(writing, "Write what it should ask you and press Save, or cancel it.")
             : null;
+
+    private static Func<GuideLine?> UnfoldTheFilter(DiaryViewModel diary) => () =>
+        GuideSteps.WayToTheMenu(diary)
+        ?? (!diary.ShowsEntries ? new GuideLine("Press Diary to go on.", GuideTarget.Diary)
+            : diary.Filter.IsUnfolded ? null
+            : new GuideLine(HelpTopic.NarrowTheList.How + " Press it.", GuideTarget.FilterMenu));
 
     private static Func<GuideLine?> TryATag(DiaryViewModel diary)
     {

@@ -23,11 +23,17 @@ public partial class GuideView : UserControl
         set => Frame.Classes.Set("called", value);
     }
 
+    /// <summary>A button to go on by, where the diary can't show what the step asks for.</summary>
+    internal bool OffersAWayOn
+    {
+        set => WayOnButton.IsVisible = value;
+    }
+
     /// <summary>
     /// Takes the keyboard to the button that goes on. Only when asked: the box
     /// never takes it from where someone is writing.
     /// </summary>
     public void TakeFocus() =>
-        new[] { NextButton, StopButton }.FirstOrDefault(button => button.IsEffectivelyVisible)?.Focus(
+        new[] { NextButton, WayOnButton, StopButton }.FirstOrDefault(button => button.IsEffectivelyVisible)?.Focus(
             Avalonia.Input.NavigationMethod.Tab);
 }

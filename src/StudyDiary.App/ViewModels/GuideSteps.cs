@@ -100,10 +100,11 @@ internal static class GuideSteps
 
     /// <summary>The end of a chapter that was about an entry.</summary>
     public static GuideStep SaveOrCancel(string text) =>
-        new(diary => () => diary.Writing is null ? null : SaveOrCancelLine(text));
+        new(diary => () => diary.Writing is { } writing ? SaveOrCancelLine(writing, text) : null);
 
-    public static GuideLine SaveOrCancelLine(string text) =>
-        new(text, GuideTarget.Save) { Uses = TheTextAndCancel };
+    /// <summary>The same for any sheet that is written in.</summary>
+    public static GuideLine SaveOrCancelLine(WritingViewModel writing, string text) =>
+        writing.IsCoveredBySheet ? FinishThis : new(text, GuideTarget.Save) { Uses = TheTextAndCancel };
 
     /// <summary>
     /// Something to know on a page. Elsewhere it says how to get back there.
