@@ -941,7 +941,7 @@ switches recovery off and brings back the lockout it exists to prevent.
 
 - A session holds 5, 10, 20 or 30 entries. Four choices need no rule for what may be typed.
 - The newest 25, 50 or 100 recovery copies are kept, and 25 is the floor.
-- The ladder is not shown. Whether it ever is stays open in DESIGN §12.
+- The ladder is not a setting (DESIGN §3), settled on drawings.
 - Every key is on its button's tooltip. Help lists them all in 0.27.0.
 
 **Before the tutorial,** which points at buttons and pages by name and place. Polishing afterwards would

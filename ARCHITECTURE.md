@@ -380,7 +380,7 @@ either forbids a legal value or lets an illegal one through, and both look like 
 they are not. The `default` check is not paperwork either: without it, an uninitialised ladder throws
 somewhere far from where it was constructed.
 
-Enforced at construction **now**, not when a settings UI exists, because the ladder is being
+Enforced at construction, though no setting changes the ladder (DESIGN §3), because the ladder is being
 constructed now and so the invalid states are reachable now. A settings screen then has only to
 surface the resulting error, not invent the rule.
 

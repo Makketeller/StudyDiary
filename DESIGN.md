@@ -203,8 +203,10 @@ knows nothing about scheduling.
 - `LeitnerLadder`'s constructor validates `BoxIntervals`: non-`default`, non-empty, and every
   interval `Count > 0`.
 
-Enforced at construction *now*, not when a settings UI exists, because the ladder is being
-constructed now and so the invalid states are reachable now.
+Enforced at construction, because that is where an invalid ladder can come to be.
+
+**The ladder is not a setting (DECIDED).** It works without anyone thinking about it. Readiness is derived
+(§4), so shorter times would make many entries ready at once, which is the pile this app avoids (§5).
 
 ---
 
@@ -1482,8 +1484,6 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 Genuinely open. Items settled elsewhere have been removed rather than left here looking
 undecided — if it appears below, no decision exists yet.
 
-- **Is the ladder ever the user's to change?** It is data (§3), and nothing in the app shows it. A ladder of
-  one's own needs an answer to the next question first, and to what happens to entries above a shorter one.
 - **What happens to review history when the ladder changes.** `boxBefore`/`boxAfter` are stored
   precisely so the log stays true under a changed ladder, but nothing records *which* ladder was
   in effect. Probably fine — FSRS cares about outcomes and dates, not intervals — but unexamined

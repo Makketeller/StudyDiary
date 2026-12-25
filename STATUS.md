@@ -108,7 +108,7 @@ diary, makes the menu open that one until the usual one is started again.
 keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in ARCHITECTURE §5 and §6:
 
 - **Two settings:** how many entries a review holds, and how many recovery copies are kept, never under 25.
-- **The ladder is not shown.** DESIGN §12 keeps the question.
+- **The ladder is not a setting,** settled on drawings.
 - **Every key is on its button's tooltip,** and Ctrl+N, Ctrl+F and Ctrl+S mean what they mean elsewhere.
 - **Enter opens a paper from the list.** Esc does not close the reader, since words begun beside it would go out of sight.
 - **An entry saved beside a paper without a question is no longer said to come back.**
