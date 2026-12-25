@@ -51,7 +51,7 @@ tests check that every one of them still opens.
 ## Where it's going
 
 The app covers the basics: write, tag, search, edit, delete, review, back up and restore, in any
-of sixteen colour themes, with the whole review on the keyboard if you like. Free practice goes
+of sixteen colour themes, with writing, reviewing and searching all on the keyboard if you like. Free practice goes
 through any part of the diary without touching the schedule. Questions and answers are Markdown,
 with buttons for headings, lists, links and code, and LaTeX and chemistry notation are drawn as you
 type. A panel of symbols writes the formulas for anyone who does not know LaTeX, code is coloured for

@@ -937,6 +937,13 @@ acquire one. Whatever bounds it is a UI concern and belongs here.
 **Recovery depth** (DESIGN §7) surfaces here too, with a floor: a setting that can reach zero
 switches recovery off and brings back the lockout it exists to prevent.
 
+**Settled while building:**
+
+- A session holds 5, 10, 20 or 30 entries. Four choices need no rule for what may be typed.
+- The newest 25, 50 or 100 recovery copies are kept, and 25 is the floor.
+- The ladder is not shown. Whether it ever is stays open in DESIGN §12.
+- Every key is on its button's tooltip. Help lists them all in 0.27.0.
+
 **Before the tutorial,** which points at buttons and pages by name and place. Polishing afterwards would
 mean writing parts of it twice.
 
