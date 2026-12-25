@@ -155,10 +155,17 @@ internal abstract class GraphPainter(DrawingContext context, GraphInk ink, Rect 
             DrawUpwards(names.Up, area.Left - Gap - widest - Gap / 2 - Line, area);
     }
 
-    // Beside the graph, to be read from its foot upwards.
+    // Beside the graph, to be read from its foot upwards. A name as short as
+    // one letter stands upright: a V on its side is a ">".
     private void DrawUpwards(string name, double left, Rect beside)
     {
         var text = ink.Words(name, ink.Text, room.Height);
+        if (text.Width <= Line)
+        {
+            context.DrawText(text, new(left + (Line - text.Width) / 2, beside.Center.Y - text.Height / 2));
+            return;
+        }
+
         var foot = Math.Clamp(beside.Center.Y + text.Width / 2, room.Top + text.Width, Math.Max(room.Top + text.Width, room.Bottom));
         using (context.PushTransform(Matrix.CreateRotation(-Math.PI / 2) * Matrix.CreateTranslation(left, foot)))
             context.DrawText(text, default);
