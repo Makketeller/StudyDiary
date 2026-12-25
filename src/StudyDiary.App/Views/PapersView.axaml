@@ -20,7 +20,7 @@
                                   Stroke="{DynamicResource Muted}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
-                    <Button Command="{Binding Add}" HorizontalAlignment="Stretch">
+                    <Button x:Name="AddButton" Command="{Binding Add}" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
@@ -49,7 +49,7 @@
                     <Panel IsVisible="{Binding !HasPapers}"><views:Puff Classes="large" Pose="Reading" /></Panel>
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
                     <!-- The one above the list, while there is no list. -->
-                    <Button Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
+                    <Button x:Name="AddFirstButton" Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
@@ -63,11 +63,11 @@
                         <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right"
                                     IsVisible="{Binding !IsConfirmingDelete}">
                             <Button x:Name="CopyButton" MinWidth="124" Click="CopyBibTeX" Classes="quiet" IsVisible="{Binding SelectedRow.HasBibTeX}" />
-                            <Button Content="Edit" Command="{Binding Edit}" Classes="quiet" />
-                            <Button Content="Delete" Command="{Binding AskToDelete}" Classes="quiet" />
+                            <Button x:Name="EditButton" Content="Edit" Command="{Binding Edit}" Classes="quiet" />
+                            <Button x:Name="DeleteButton" Content="Delete" Command="{Binding AskToDelete}" Classes="quiet" />
                         </StackPanel>
                     </Panel>
-                    <ScrollViewer>
+                    <ScrollViewer x:Name="PaperPage" Classes="text" Focusable="True" FocusAdorner="{x:Null}">
                         <Grid Margin="40,12,40,104">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" MaxWidth="640" />
@@ -80,13 +80,13 @@
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
                                     <WrapPanel>
-                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0" ToolTip.Tip="Enter, in the list">
+                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0" ToolTip.Tip="Read (Enter, in the list)">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                                 <TextBlock Text="Read" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Content="Open in another program" Command="{Binding OpenPdfElsewhere}" Classes="quiet" />
+                                        <Button x:Name="OpenElsewhereButton" Content="Open in another program" Command="{Binding OpenPdfElsewhere}" Classes="quiet" />
                                         <TextBlock Text="{Binding PlaceText}" Classes="muted" VerticalAlignment="Center" Margin="8,0"
                                                    IsVisible="{Binding PlaceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </WrapPanel>
@@ -111,10 +111,10 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <WrapPanel ItemSpacing="4" LineSpacing="4" Margin="0,12,0,0">
-                                        <Button Content="Write an entry" Command="{Binding WriteFromIt}" />
+                                        <Button x:Name="WriteButton" Content="Write an entry" Command="{Binding WriteFromIt}" />
                                         <Button Content="Write a summary entry" Command="{Binding WriteSummary}" Classes="quiet"
                                                 IsVisible="{Binding OffersSummary}" />
-                                        <Button Content="Filter the diary by this paper" Command="{Binding ShowInDiary}" Classes="quiet"
+                                        <Button x:Name="FilterButton" Content="Filter the diary by this paper" Command="{Binding ShowInDiary}" Classes="quiet"
                                                 IsVisible="{Binding HasEntries}" />
                                     </WrapPanel>
                                 </StackPanel>
@@ -126,11 +126,11 @@
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
         </Grid>
 
-        <Border Classes="bar" IsVisible="{Binding IsConfirmingDelete}">
+        <Border x:Name="Question" Classes="bar" IsVisible="{Binding IsConfirmingDelete}">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="Delete this paper? What you wrote from it stays." VerticalAlignment="Center" Margin="12,0" />
                 <Button Content="Delete" Command="{Binding Delete}" />
-                <Button Content="Keep it" Command="{Binding CancelDelete}" Classes="accent" IsCancel="True" />
+                <Button x:Name="KeepButton" Content="Keep it" Command="{Binding CancelDelete}" Classes="accent" IsCancel="True" />
             </StackPanel>
         </Border>
     </Panel>

@@ -8,7 +8,7 @@
         <StackPanel MaxWidth="660" Margin="40,28,40,48" Spacing="20">
             <TextBlock Text="Your data" Classes="title" IsVisible="{Binding ShowsOverview}" />
             <StackPanel IsVisible="{Binding !ShowsOverview}" Spacing="8">
-                <Button x:Name="BackButton" Command="{Binding ShowOverview}" Classes="quiet"
+                <Button x:Name="BackButton" Command="{Binding ShowOverview}" Classes="quiet" ToolTip.Tip="Your data (Esc)"
                         HorizontalAlignment="Left" Padding="12,0" Margin="-12,-8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Path Classes="icon" Data="{StaticResource IconBack}" />

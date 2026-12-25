@@ -92,7 +92,7 @@
     </Style>
 
     <!-- Where the keyboard is: a ring, in the shape of the control. -->
-    <Style Selector="Button, ListBoxItem, views|GraphPicture">
+    <Style Selector="Button, ToggleButton, CheckBox, RadioButton, ListBoxItem, views|GraphPicture">
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
                 <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" />
@@ -107,7 +107,35 @@
         </Setter>
     </Style>
 
+    <!-- The arrow keys go from button to button, within one part of the window. -->
+    <Style Selector="Border.navigation, Border.sheet, Border.popup, Border.bar, Border.notice, :is(Control).arrows,
+                     Grid.panes > :is(Control).list, Grid.panes > :is(Control).page, ScrollViewer.start">
+        <Setter Property="XYFocus.NavigationModes" Value="Keyboard" />
+    </Style>
+    <!-- A panel beside a text. Clicked from the text, its buttons leave the
+         cursor there. Once its search box has the keyboard, the arrow keys go
+         to them too. They are too many to pass with Tab. -->
+    <Style Selector=":is(UserControl).panel :is(Button)">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+    </Style>
+    <Style Selector=":is(UserControl).panel:focus-within :is(Button)">
+        <Setter Property="Focusable" Value="True" />
+    </Style>
+    <!-- They stay in it, and don't run on into the sheet. -->
+    <Style Selector=":is(UserControl).panel">
+        <Setter Property="XYFocus.NavigationModes" Value="Disabled" />
+    </Style>
+    <Style Selector=":is(UserControl).panel > DockPanel">
+        <Setter Property="XYFocus.NavigationModes" Value="Keyboard" />
+    </Style>
+    <!-- Past a text that can only be copied from. -->
+    <Style Selector="SelectableTextBlock">
+        <Setter Property="XYFocus.NavigationModes" Value="Disabled" />
+    </Style>
+    <!-- In a box they move the cursor, and stop at its end. -->
     <Style Selector="TextBox">
+        <Setter Property="XYFocus.NavigationModes" Value="Disabled" />
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="FontSize" Value="15" />

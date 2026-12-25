@@ -37,6 +37,18 @@ public partial class SearchView : UserControl
         e.Handled = true;
     }
 
+    // And back to them, from the buttons right under them or from anywhere.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var isBack = e.Key == Key.Escape || (e.Key == Key.Up && e.Source is Button button && button.Classes.Contains("chip"));
+        if (e is not { Handled: false, KeyModifiers: KeyModifiers.None } || !isBack || WordsBox.IsFocused)
+            return;
+
+        TakeTheKeyboard();
+        e.Handled = true;
+    }
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
