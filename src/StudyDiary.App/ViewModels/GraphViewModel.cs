@@ -8,6 +8,7 @@
 
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace StudyDiary.App.ViewModels;
@@ -38,6 +39,7 @@ public sealed class GraphViewModel : ViewModelBase
     private string _up = "";
     private string _third = "";
     private bool _isLogAcross;
+    private (string Before, string After)? _movedFrom;
     private bool _isLogUp;
     private bool _hasContours = true;
     private double _turn = Graph.FirstTurn;
@@ -188,9 +190,7 @@ public sealed class GraphViewModel : ViewModelBase
         set => Set(ref _third, value ?? "");
     }
 
-    /// <summary>What the last two of these are called in their boxes while they are empty.</summary>
-    public string UpHint => IsSurface ? "Along" : "Up";
-
+    /// <summary>What the last of these is called in its box while it is empty.</summary>
     public string ThirdHint => IsSurface ? "Height" : "Colour";
 
     /// <summary>An angle and a distance need no name.</summary>
@@ -201,7 +201,31 @@ public sealed class GraphViewModel : ViewModelBase
     public bool IsLogAcross
     {
         get => _isLogAcross;
-        set => Set(ref _isLogAcross, value);
+        set
+        {
+            if (!SetField(ref _isLogAcross, value))
+                return;
+
+            MoveFrom();
+            Draw();
+        }
+    }
+
+    // A logarithmic axis has no place for 0 or less, where most graphs begin,
+    // so without this the box would seem to do nothing. Three powers of ten
+    // are shown, and what was there before comes back with the ordinary axis.
+    private void MoveFrom()
+    {
+        if (IsLogAcross && GraphFormula.ReadNumber(From) <= 0 && GraphFormula.ReadNumber(To) is > 0 and var to)
+        {
+            var from = Math.Pow(10, Math.Floor(Math.Log10(to)) - 3).ToString("0.###############", CultureInfo.InvariantCulture);
+            _movedFrom = (From, from);
+            SetField(ref _from, from, nameof(From));
+        }
+        else if (!IsLogAcross && _movedFrom is var (before, after) && From == after)
+        {
+            SetField(ref _from, before, nameof(From));
+        }
     }
 
     public bool IsLogUp

@@ -895,7 +895,7 @@ the toolbar can be reached in the smallest window.
 0.24.0 draws y as a function of x. Much of physics needs more than that. The graph window now has six kinds of
 graph, all in one release:
 
-- **Curve,** as before, now with logarithmic axes across, up or both.
+- **Curve,** as before, now with logarithmic axes.
 - **Polar:** r as a function of the angle, such as what an antenna sends in each direction.
 - **Path:** x and y as functions of time, such as an orbit or a Lissajous figure. Small arrowheads say which way.
 - **2D map:** a function of x and y in colours, with or without contour lines, such as a potential.
