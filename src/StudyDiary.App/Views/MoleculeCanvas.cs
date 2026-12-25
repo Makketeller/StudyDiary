@@ -185,4 +185,21 @@ public sealed class MoleculeCanvas : Control
         var place = e.GetPosition(this);
         return sheet.Molecule.NearestTo((place.X - origin.X) / scale, (place.Y - origin.Y) / scale, AtomReach, BondReach);
     }
+
+    // Off the edge of the molecule the key goes on, to what can be added.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || _sheet is null || e.KeyModifiers != KeyModifiers.None)
+            return;
+
+        e.Handled = e.Key switch
+        {
+            Key.Left => _sheet.ChooseBeside(-1, 0),
+            Key.Right => _sheet.ChooseBeside(1, 0),
+            Key.Up => _sheet.ChooseBeside(0, -1),
+            Key.Down => _sheet.ChooseBeside(0, 1),
+            _ => false,
+        };
+    }
 }
