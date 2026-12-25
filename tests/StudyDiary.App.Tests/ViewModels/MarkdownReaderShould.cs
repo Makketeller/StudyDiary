@@ -215,6 +215,24 @@ public class MarkdownReaderShould
         Assert.Equal([new(body)], Prose(body));
     }
 
+    // On a thread with a small stack, as a window's is on Windows. A full one
+    // would end the whole test run, not only this test.
+    [Theory]
+    [InlineData("*a ", "b*")]
+    [InlineData("**a ", "b**")]
+    [InlineData("*a **b ", "c** d*")]
+    public void StillShowWordsStyledTooDeepToRead(string open, string close)
+    {
+        var body = string.Concat(Enumerable.Repeat(open, 2_000)) + "deep " + string.Concat(Enumerable.Repeat(close, 2_000));
+        var shown = "";
+
+        var small = new Thread(() => shown = string.Concat(MarkdownReader.AllWords(body).Select(piece => piece.Text)), 512 * 1024);
+        small.Start();
+        small.Join();
+
+        Assert.Contains("deep", shown);
+    }
+
     [Fact]
     public void GiveTheLinesWithoutTheirMarks()
     {
