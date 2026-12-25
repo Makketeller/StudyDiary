@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.24.0 released, 0.24.1 built · **Tests:** 5012 green · **Repo:** 838 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.24.1 released, 0.25.0 built · **Tests:** 5191 green · **Repo:** 851 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after graphs and constants (0.24.0) in ROADMAP.
+- Everything after the advanced graphs (0.25.0) in ROADMAP.
+- 0.25.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -106,6 +107,16 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
 
+**0.25.0** (2026-12-25, built on 0.24.0 and released after 0.24.1) draws five more kinds of graph: polar, path, 2D
+map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **All six kinds are in one window,** settled on mockups, with sliders for letters and logarithmic axes.
+- **No new dependency.** The app draws the surfaces itself, quickly enough to turn them.
+- **Measured points, error bars and fits are left out.** MATLAB and the like do them better.
+- **`schemaVersion` is 25.** The new graphs stand in an entry's text like the old ones, whose text is unchanged.
+- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
+  have run.
+
 **0.24.1** (2026-12-25, built on 0.24.0 and released after it) mends the text that is picked from a paper. The rules
 are in DESIGN §9, and how it is built is in ARCHITECTURE:
 
@@ -115,6 +126,7 @@ are in DESIGN §9, and how it is built is in ARCHITECTURE:
   still says "m2".
 - **A tall root no longer cuts its paragraph,** so all of it is picked and marked.
 - **Nothing in the diary's files changed,** so 0.24.0 opens a diary that 0.24.1 has saved.
+- **The published Linux file is tried on screen,** with a paper that Firefox saved. On Windows only the tests have run.
 
 **0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
 the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:

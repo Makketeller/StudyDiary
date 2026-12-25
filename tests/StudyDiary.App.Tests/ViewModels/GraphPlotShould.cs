@@ -66,6 +66,11 @@ public class GraphPlotShould
     public void ShowAHighTopWhole(string formula, double top) =>
         Assert.InRange(Plot("-5", "5", formula).Top, top, top * 1.1);
 
+    // It is many times higher than its neighbours in one way: they are almost 0 too.
+    [Fact]
+    public void ShowATopThatIsNearlyZeroWhole() =>
+        Assert.InRange(Plot("-3", "3", "exp(-((x-0.0001)/0.01)²) - 1").Top, 0, 0.1);
+
     // With fewer points than turns it would look like a slow one.
     [Fact]
     public void ShowAFastWaveAsFast()
@@ -146,11 +151,81 @@ public class GraphPlotShould
     public void NotEndWithoutEndFarFromZero() =>
         Assert.InRange(Plot("1e17", "1e17+100", "x").MarksAcross(5).Length, 0, 15);
 
-    private static GraphPlot Plot(string from, string to, params string[] formulas)
+    // Axes that go by powers of ten
+
+    [Fact]
+    public void MakeALineOfAPowerOnLogarithmicAxes()
+    {
+        var plot = Logarithmic("x^-2", "0.1", "1000");
+
+        Assert.Equal((-1, 3), (plot.Left, plot.Right));
+        Assert.All(plot.Curves[0].Lines.Single(), point => Assert.Equal(-2 * point.X, point.Y, 1e-9));
+        Assert.False(plot.HasZeroAcross || plot.HasZeroUp);
+    }
+
+    [Theory]
+    [InlineData("0.1", "1000", 10, "0.1 1 10 100 10³")]
+    [InlineData("1", "100", 10, "1 2 5 10 20 50 100")]
+    [InlineData("1", "1e12", 5, "1 10³ 10⁶ 10⁹ 10¹²")]
+    [InlineData("2", "4", 4, "2.0 2.5 3.0 3.5 4.0")]
+    public void PutPowersOfTenAtTheEdge(string from, string to, int about, string marks) =>
+        Assert.Equal(marks, string.Join(' ', Logarithmic("x", from, to).MarksAcross(about).Select(mark => mark.Text)));
+
+    [Theory]
+    [InlineData("x", "0", "A logarithmic axis has no place for 0. Let x begin a little above it.")]
+    [InlineData("-x", "1", "-x is never above 0, and a logarithmic axis has only that.")]
+    [InlineData("ln(-x)", "1", "ln(-x) has no value for these x.")]
+    public void SayWhatALogarithmicAxisCanNotShow(string formula, string from, string problem)
+    {
+        Assert.Null(GraphPlot.Of(new([formula], from, "10") { IsLogAcross = true, IsLogUp = true }, out var said));
+        Assert.Equal(problem, said);
+    }
+
+    [Fact]
+    public void LeaveOutWhatIsNotAboveZeroOnALogarithmicAxis() =>
+        Assert.True(Logarithmic("sin(x)", "0.1", "20").Curves[0].Lines.Length >= 3);
+
+    [Fact]
+    public void ReadTheNumbersAtAPlace()
+    {
+        Assert.Equal("x = 2.00    y = 4.00", Plot("-3", "3", "x²").ReadingAt(2, 0));
+        // Which of the two, nobody can say.
+        Assert.Equal("x = 2.00", Plot("-3", "3", "x²", "x").ReadingAt(2, 0));
+        Assert.Equal("x = 100    y = 10000", Logarithmic("x²", "1", "1000").ReadingAt(2, 0));
+        Assert.Equal("x = −1.00", Plot("-3", "3", "√x").ReadingAt(-1, 0));
+    }
+
+    [Fact]
+    public void CountWithTheNumbersOfItsLetters()
+    {
+        var graph = new Graph(["a x"], "0", "1") { Letters = [new('a', "2π")] };
+
+        var plot = Assert.IsType<PlanePlot>(GraphPlot.Of(graph, out _));
+        Assert.Equal(2 * Math.PI, plot.Curves[0].Lines[0][^1].Y, 1e-9);
+        Assert.Null(GraphPlot.Of(graph with { Letters = [new('a', "two")] }, out var problem));
+        Assert.Equal("“a” has to be a number.", problem);
+    }
+
+    [Fact]
+    public void SayThatItIsTooOldForAKindFromLater()
+    {
+        Assert.Null(GraphPlot.Of(GraphText.Read("kind=globe;y=x"), out var problem));
+        Assert.Equal("This kind of graph needs a newer version of the app.", problem);
+    }
+
+    private static PlanePlot Logarithmic(string formula, string from, string to)
+    {
+        var plot = GraphPlot.Of(new([formula], from, to) { IsLogAcross = true, IsLogUp = true }, out var problem);
+
+        Assert.Null(problem);
+        return Assert.IsType<PlanePlot>(plot);
+    }
+
+    private static PlanePlot Plot(string from, string to, params string[] formulas)
     {
         var plot = GraphPlot.Of(new([.. formulas], from, to), out var problem);
 
         Assert.Null(problem);
-        return plot!;
+        return Assert.IsType<PlanePlot>(plot);
     }
 }

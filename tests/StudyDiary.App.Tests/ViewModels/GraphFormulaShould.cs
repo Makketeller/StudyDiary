@@ -93,16 +93,77 @@ public class GraphFormulaShould
     [InlineData("()", "There is nothing in the brackets.")]
     [InlineData("x)", "There is a bracket too many.")]
     [InlineData("|x", "The second | is missing.")]
-    [InlineData("x + a", "“a” has no value here. The graph runs over x.")]
     [InlineData("y", "“y” has no value here. The graph runs over x.")]
     [InlineData("x = 2", "“=” can't be used in a formula.")]
     [InlineData("1.2.3x", "“1.2.3” is not a number.")]
+    [InlineData("ab x", "“ab” is not known. Two letters times each other are written a·b.")]
+    [InlineData("sen(x)", "“sen” is not known. Two letters times each other are written s·n.")]
     public void SayWhatIsWrong(string formula, string problem)
     {
         var reading = GraphFormula.Read(formula);
 
         Assert.Null(reading.Function);
         Assert.Equal(problem, reading.Problem);
+    }
+
+    // Letters that stand for a number
+
+    [Theory]
+    [InlineData("exp(-a x)", "a")]
+    [InlineData("a sin(b x) + a", "ab")]
+    [InlineData("ax", "a")]
+    [InlineData("a·b", "ab")]
+    [InlineData("A x", "a")]
+    [InlineData("sin(ω x)", "ω")]
+    [InlineData("sin(x - t)", "t")]
+    [InlineData("e^x + 2πx", "")]
+    // Unfinished, and its slider should not come and go meanwhile.
+    [InlineData("a x +", "a")]
+    public void KnowTheLettersThatNeedANumber(string formula, string letters) =>
+        Assert.Equal(letters, string.Concat(GraphFormula.Read(formula).Letters!.Value));
+
+    [Fact]
+    public void NotKnowTheLettersOfWhatCanNotBeTakenApart() => Assert.Null(GraphFormula.Read("a x + si").Letters);
+
+    [Fact]
+    public void CountWithTheNumbersThatLettersStandFor()
+    {
+        var reading = GraphFormula.Read("a x + b", GraphVariables.X, new Dictionary<char, double> { ['a'] = 3 });
+
+        // 1 for the one nobody has said anything about.
+        Assert.Equal(7, reading.Function!(2));
+    }
+
+    // Other things to run over
+
+    [Theory]
+    [InlineData("x² - y²", 5)]
+    [InlineData("xy", 6)]
+    [InlineData("√(x²+y²)²", 13)]
+    [InlineData("y", 2)]
+    public void ReadAFormulaOfTwoVariables(string formula, double value) =>
+        Assert.Equal(value, GraphFormula.Read(formula, GraphVariables.XAndY).OfTwo!(3, 2), 1e-9);
+
+    // Few keyboards have a θ.
+    [Theory]
+    [InlineData("cos(3θ)")]
+    [InlineData("cos 3θ")]
+    [InlineData("cos(3t)")]
+    [InlineData("cos(3 theta)")]
+    [InlineData("cos(3φ)")]
+    public void ReadAnAngleHoweverItIsTyped(string formula)
+    {
+        var reading = GraphFormula.Read(formula, GraphVariables.Angle);
+
+        Assert.Equal(Math.Cos(1.5), reading.Function!(0.5), 1e-9);
+        Assert.Empty(reading.Letters!.Value);
+    }
+
+    [Fact]
+    public void SayWhatTheGraphRunsOver()
+    {
+        Assert.Equal("“x” has no value here. The graph runs over θ.", GraphFormula.Read("x", GraphVariables.Angle).Problem);
+        Assert.Equal("“y” has no value here. The graph runs over t.", GraphFormula.Read("2y", GraphVariables.Time).Problem);
     }
 
     // From a damaged file, which must not stop the app.
@@ -124,6 +185,8 @@ public class GraphFormulaShould
     [InlineData("", null)]
     [InlineData("1/0", null)]
     [InlineData("ten", null)]
+    [InlineData("a", null)]
+    [InlineData("y", null)]
     public void ReadANumber(string text, double? number)
     {
         if (number is { } expected)

@@ -892,32 +892,33 @@ the toolbar can be reached in the smallest window.
 
 ### 0.25.0 — More advanced graphs.
 
-0.24.0 draws y as a function of x. Much of physics needs more than that.
+0.24.0 draws y as a function of x. Much of physics needs more than that. The graph window now has six kinds of
+graph, all in one release:
 
-- **Two variables, seen from above:** a function of x and y as a colour map or as contour lines, such as a
-  potential or a diffraction pattern.
-- **Two variables in 3D:** the same function as a surface, which can be turned with the mouse.
-- **More advanced things.** Which ones is open. Candidates: polar and parametric curves, logarithmic axes, vector
-  fields, points with error bars from measured data, a curve fitted to them, and constants in a formula that can
-  be moved with a slider.
+- **Curve,** as before, now with logarithmic axes.
+- **Polar:** r as a function of the angle, such as what an antenna sends in each direction.
+- **Path:** x and y as functions of time, such as an orbit or a Lissajous figure. Small arrowheads say which way.
+- **2D map:** a function of x and y in colours, with or without contour lines, such as a potential.
+- **3D surface:** the same function as a surface, which is turned with the mouse, in the diary and in review too.
+- **Vectors:** a field such as that around a charge. The colour says how strong it is.
+
+**Sliders** in every kind: a letter in a formula, such as the `a` in `sin(a x)`, gets one.
 
 What 0.24.0 settled still holds: the entry keeps the formula and not a picture, the app draws it in the colours of
-the theme, everything works without the network, and an ordinary curve stays as easy as it is now.
+the theme, everything works without the network, and an ordinary curve is as easy as it was. The rules are in
+DESIGN §9.
 
-**Open until it is planned:**
+**No library draws the surfaces.** Measured before it was chosen: the app can draw one itself well within the time
+between two pictures on a screen, also without a graphics card.
 
-- Which of the candidates to build, and whether they fit in one release or need two.
-- How a surface shows in review and in the diary: turning there too, or as it was left while writing.
-- Whether the app can draw surfaces itself, fast enough to turn, or needs a library. Measured before it is chosen.
-- How measured points are kept, since a formula says nothing of them.
-
-**Mockups come first,** as for 0.24.0, and no code before them.
+**Settled on mockups.** Measured points, error bars and fits were on the list and are left out: MATLAB and the
+like do them better, and a figure from there goes in as an image.
 
 **After the simple graphs,** which it builds on, **and before the tutorial** like the rest.
 
-*Done when:* with the network off, draw a function of x and y as a colour map and as a surface, turn the surface,
-and find both in the diary and in review, in a light theme and a dark one. The rest of the check is written once
-it is settled which of the candidates are in.
+*Done when:* with the network off, make one graph of each kind, move a slider, turn the surface, and find all six in
+the diary and in review, where the surface turns too, in a light theme and a dark one. An entry with a graph from
+0.24.0 looks as it did.
 
 ## Finishing
 

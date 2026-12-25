@@ -1058,16 +1058,31 @@ back. It knows places on the page in bond lengths and never pixels, which `Molec
 **In the text a molecule is an image with `smiles:` for its address** (`MoleculeText`), so the tag in the writing
 box, the cursor that steps over it and the label come from what images have already.
 
-**A graph goes from text to a picture in four steps,** each a class of its own. `GraphText` reads and writes the
-code in the entry. `GraphFormula` reads a formula of x with one method for each strength of sign, and gives back
-a C# function: a `Func<double, double>` made of the functions of its parts, so nothing is read again for each
-point. `GraphPlot` works out where the curves go, and `GraphPicture` draws them in the size there is. Only the
-last one knows of pixels, so everything else is tested without a window.
+**A graph goes from text to a picture in four steps.** `GraphText` reads and writes the code in the entry.
+`GraphFormula` reads a formula with one method for each strength of sign, and gives back a C# function: a
+`Func<double, double>`, or one of two numbers, made of the functions of its parts, so nothing is read again for each
+point. A `GraphPlot` works out what there is to draw, and `GraphPicture` draws it in the size there is. Only the last
+one knows of pixels, so nearly everything is tested without a window.
 
-**`GraphPlot` looks at 20 000 points and draws far fewer.** With as few as a screen has dots, a fast wave would
+**Each kind of graph has a plot and a painter.** `PlanePlot` does curves and paths, `PolarPlot`, `VectorPlot` and
+`FieldPlot` the others; a map and a surface are the same numbers drawn in two ways. What the window has to know about a
+kind, such as its name, its formulas and the graphs to begin with, is data in `GraphKindFacts` and `GraphStart`, so
+`GraphView` has no part that belongs to one kind.
+
+**`PlanePlot` looks at 20 000 points and draws far fewer.** With as few as a screen has dots, a fast wave would
 come out as a slow one that is not there. Of each group it keeps the first, the lowest, the highest and the last,
 which look the same. A closer look at the highest point tells a real top from a place where the curve goes to
-infinity. All of it takes about 10 ms, so it is done at every key.
+infinity. It is quick enough to be done at every key.
+
+**A logarithmic axis holds powers of ten.** The plot gives 2 as the place of 100, and only the text of the mark says
+100. So the painters draw every axis in the same way.
+
+**Maps and surfaces are drawn dot by dot.** `MapDrawing` and `SurfaceDrawing` fill an array of colours, which
+`PixelPicture` puts on the screen as one picture. For a surface each dot remembers how near it is, so what is behind
+stays hidden however the surface is turned. It is cut in strips that several cores draw at once, and takes about
+17 ms in a large window.
+
+**`GraphColours` makes the colours from the theme's,** in OKLab, where equal steps look equally large.
 
 **Constants are data.** `constants.txt` has them, with where the values are from at its top, and `Constant` makes
 the LaTeX. In an entry a constant is that formula and nothing more, and it is a tag in the writing box for as long

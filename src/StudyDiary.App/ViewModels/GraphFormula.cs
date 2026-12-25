@@ -6,14 +6,15 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.Collections.Immutable;
 using System.Globalization;
 
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// Reads a formula of x as people write one, such as "2x", "sin 2x", "x²" or
-/// "e^(-x/2)", and makes a function of it. It is small enough to need no
-/// library: numbers, the usual signs and <see cref="Functions"/>.
+/// Reads a formula as people write one, such as "2x", "sin 2x", "x² - y²" or
+/// "e^(-a x)", and makes a function of it. It is small enough to need no
+/// library: numbers, letters, the usual signs and <see cref="Functions"/>.
 /// </summary>
 public static class GraphFormula
 {
@@ -31,50 +32,59 @@ public static class GraphFormula
         ["sqrt"] = Math.Sqrt, ["abs"] = Math.Abs,
     };
 
-    // The longest first: "sinh" begins with "sin", and "exp" with "e".
-    private static readonly string[] Names =
-        [.. Functions.Keys.Concat(["pi", "e", "x"]).OrderByDescending(name => name.Length)];
+    // The longest first: "sinh" begins with "sin".
+    private static readonly string[] Names = [.. Functions.Keys.Append("pi").OrderByDescending(name => name.Length)];
 
-    /// <summary>The formula as a function, or why it is none.</summary>
-    public static GraphFormulaReading Read(string text)
+    /// <summary>The formula as a function of x, or why it is none.</summary>
+    public static GraphFormulaReading Read(string text) => Read(text, GraphVariables.X);
+
+    /// <param name="over">What the function is of.</param>
+    /// <param name="values">What the other letters stand for. One that is not in it is 1.</param>
+    public static GraphFormulaReading Read(string text, GraphVariables over, IReadOnlyDictionary<char, double>? values = null)
     {
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(over);
 
         if (text.Length > LongestText)
             return new(null, "This formula is too long.");
 
+        ImmutableArray<char>? letters = null;
         try
         {
-            var parser = new Parser(Signs(text));
-            var function = parser.Whole();
-            return new(function, null) { HasX = parser.HasX };
+            var signs = Signs(text, over);
+            letters = [.. signs.Where(sign => sign.IsLetter).Select(sign => sign.Text[0]).Distinct().Order()];
+            return new(new Parser(signs, over, values).Whole(), null) { Letters = letters };
         }
         // Thrown only here below, and never seen outside.
         catch (NotAFormulaException e)
         {
-            return new(null, e.Message);
+            return new(null, e.Message) { Letters = letters };
         }
     }
 
     /// <summary>A number, which may be written as "2π" or "1/3", or null.</summary>
     public static double? ReadNumber(string text) =>
-        Read(text) is { Function: { } function, HasX: false } && function(0) is var number && double.IsFinite(number) ? number : null;
+        Read(text, GraphVariables.None) is { OfTwo: { } function, Letters: [] }
+            && function(0, 0) is var number && double.IsFinite(number) ? number : null;
 
     private sealed class NotAFormulaException(string message) : Exception(message);
 
     /// <summary>A number, a name or a sign of its own.</summary>
-    private readonly record struct Sign(string Text, double? Number = null)
+    /// <param name="IsLetter">Whether it is a name that stands for a number the user chooses.</param>
+    private readonly record struct Sign(string Text, double? Number = null, bool IsLetter = false)
     {
-        public bool IsName => Number is null && char.IsAsciiLetter(Text[0]);
+        public bool IsName => Number is null && char.IsLetter(Text[0]);
     }
 
-    private static List<Sign> Signs(string typed)
+    private static List<Sign> Signs(string typed, GraphVariables over)
     {
         // Other ways to type the same.
         var text = typed.ToLowerInvariant()
             .Replace("²", "^2").Replace("³", "^3").Replace("**", "^").Replace('−', '-').Replace('–', '-')
             .Replace('·', '*').Replace('×', '*').Replace('÷', '/').Replace("√", "sqrt").Replace("π", "pi")
             .Replace('[', '(').Replace(']', ')').Replace(',', '.');
+        if (over == GraphVariables.Angle)
+            text = text.Replace("theta", "θ").Replace("phi", "φ");
         var signs = new List<Sign>();
 
         for (var i = 0; i < text.Length;)
@@ -110,34 +120,55 @@ public static class GraphFormula
                 signs.Add(new(text[i].ToString()));
                 i++;
             }
-            else if (Names.FirstOrDefault(name => string.CompareOrdinal(text, i, name, 0, name.Length) == 0) is { } known)
+            else if (NameAt(text, i) is { } known)
             {
                 signs.Add(new(known));
                 i += known.Length;
             }
+            else if (char.IsLetter(text[i]))
+            {
+                var end = i + 1;
+                while (end < text.Length && char.IsLetter(text[end]) && NameAt(text, end) is null)
+                    end++;
+                signs.AddRange(Letters(text[i..end], over));
+                i = end;
+            }
             else
             {
-                throw new NotAFormulaException(char.IsLetter(text[i])
-                    ? $"“{text[i]}” has no value here. The graph runs over x."
-                    : $"“{text[i]}” can't be used in a formula.");
+                throw new NotAFormulaException($"“{text[i]}” can't be used in a formula.");
             }
         }
 
         return signs;
     }
 
+    private static string? NameAt(string text, int at) =>
+        Names.FirstOrDefault(name => string.CompareOrdinal(text, at, name, 0, name.Length) == 0);
+
+    // Letters with nothing between them, such as "ax" or "xy".
+    private static IEnumerable<Sign> Letters(string together, GraphVariables over)
+    {
+        // A misspelt name would come out as a product, with a slider for each letter.
+        if (together.Where(IsFree).Take(2).ToArray() is [var first, var second])
+            throw new NotAFormulaException($"“{together}” is not known. Two letters times each other are written {first}·{second}.");
+        if (together.FirstOrDefault(letter => letter is 'x' or 'y' && over.IndexOf(letter) < 0) is var astray and not '\0')
+            throw new NotAFormulaException($"“{astray}” has no value here. The graph runs over {over.Name}.");
+
+        return together.Select(letter => new Sign(letter.ToString(), IsLetter: IsFree(letter)));
+
+        bool IsFree(char letter) => letter is not ('e' or 'x' or 'y') && over.IndexOf(letter) < 0;
+    }
+
     // One method for each strength of sign, from the weakest to the strongest.
     // Each gives a function made of the functions of its parts.
-    private sealed class Parser(List<Sign> signs)
+    private sealed class Parser(List<Sign> signs, GraphVariables over, IReadOnlyDictionary<char, double>? values)
     {
         private const string Unfinished = "The formula is not finished.";
 
         private int _at;
         private bool _isInBars;
 
-        public bool HasX { get; private set; }
-
-        public Func<double, double> Whole()
+        public Func<double, double, double> Whole()
         {
             var sum = Sum();
             return _at < signs.Count ? throw new NotAFormulaException("There is a bracket too many.") : sum;
@@ -154,7 +185,7 @@ public static class GraphFormula
             return true;
         }
 
-        private Func<double, double> Sum()
+        private Func<double, double, double> Sum()
         {
             var sum = Product();
             while (true)
@@ -163,12 +194,12 @@ public static class GraphFormula
                 if (Take("+"))
                 {
                     var right = Product();
-                    sum = x => left(x) + right(x);
+                    sum = (x, y) => left(x, y) + right(x, y);
                 }
                 else if (Take("-"))
                 {
                     var right = Product();
-                    sum = x => left(x) - right(x);
+                    sum = (x, y) => left(x, y) - right(x, y);
                 }
                 else
                 {
@@ -177,7 +208,7 @@ public static class GraphFormula
             }
         }
 
-        private Func<double, double> Product()
+        private Func<double, double, double> Product()
         {
             var product = Signed();
             while (true)
@@ -186,18 +217,18 @@ public static class GraphFormula
                 if (Take("*"))
                 {
                     var right = Signed();
-                    product = x => left(x) * right(x);
+                    product = (x, y) => left(x, y) * right(x, y);
                 }
                 else if (Take("/"))
                 {
                     var right = Signed();
-                    product = x => left(x) / right(x);
+                    product = (x, y) => left(x, y) / right(x, y);
                 }
                 // "2x" and "x sin(x)", with no sign between.
                 else if (BeginsAFactor())
                 {
                     var right = Power();
-                    product = x => left(x) * right(x);
+                    product = (x, y) => left(x, y) * right(x, y);
                 }
                 else
                 {
@@ -210,46 +241,43 @@ public static class GraphFormula
             _at < signs.Count && (signs[_at].Number is not null || signs[_at].IsName || Is("(") || Is("|") && !_isInBars);
 
         // Weaker than a power, so that -x² is -(x²).
-        private Func<double, double> Signed()
+        private Func<double, double, double> Signed()
         {
             if (Take("-"))
             {
                 var of = Signed();
-                return x => -of(x);
+                return (x, y) => -of(x, y);
             }
 
             return Take("+") ? Signed() : Power();
         }
 
         // From the right: 2^3^2 is 2^(3^2).
-        private Func<double, double> Power()
+        private Func<double, double, double> Power()
         {
             var number = Factor();
             if (!Take("^"))
                 return number;
 
             var power = Signed();
-            return x => Math.Pow(number(x), power(x));
+            return (x, y) => Math.Pow(number(x, y), power(x, y));
         }
 
-        private Func<double, double> Factor()
+        private Func<double, double, double> Factor()
         {
             if (_at >= signs.Count)
                 throw new NotAFormulaException(Unfinished);
 
             var sign = signs[_at++];
             if (sign.Number is { } number)
-                return _ => number;
+                return (_, _) => number;
 
             switch (sign.Text)
             {
-                case "x":
-                    HasX = true;
-                    return x => x;
                 case "pi":
-                    return _ => Math.PI;
+                    return (_, _) => Math.PI;
                 case "e":
-                    return _ => Math.E;
+                    return (_, _) => Math.E;
                 case "(":
                     return InBrackets();
                 // Where a number is expected a bar can only be a first one.
@@ -260,17 +288,34 @@ public static class GraphFormula
                     _isInBars = wasInBars;
                     if (!Take("|"))
                         throw new NotAFormulaException("The second | is missing.");
-                    return x => Math.Abs(inside(x));
+                    return (x, y) => Math.Abs(inside(x, y));
                 case ")":
                     throw new NotAFormulaException(
                         _at >= 2 && signs[_at - 2].Text == "(" ? "There is nothing in the brackets." : "There is a bracket too many.");
                 default:
-                    return sign.IsName ? Of(Functions[sign.Text]) : throw new NotAFormulaException(Unfinished);
+                    if (!sign.IsName)
+                        throw new NotAFormulaException(Unfinished);
+                    return Functions.TryGetValue(sign.Text, out var function) ? Of(function) : Letter(sign.Text[0]);
+            }
+        }
+
+        private Func<double, double, double> Letter(char letter)
+        {
+            switch (over.IndexOf(letter))
+            {
+                case 0:
+                    return (x, _) => x;
+                case 1:
+                    return (_, y) => y;
+                default:
+                    // Looked up once here, and not again for each point.
+                    var value = values?.GetValueOrDefault(letter, 1) ?? 1;
+                    return (_, _) => value;
             }
         }
 
         // The last ones may be missing, as they are while it is typed.
-        private Func<double, double> InBrackets()
+        private Func<double, double, double> InBrackets()
         {
             var wasInBars = _isInBars;
             _isInBars = false;
@@ -282,10 +327,10 @@ public static class GraphFormula
         }
 
         // "sin²(x)" is the square of the sine, and "sin 2x" the sine of 2x.
-        private Func<double, double> Of(Func<double, double> function)
+        private Func<double, double, double> Of(Func<double, double> function)
         {
             var power = Take("^") ? Signed() : null;
-            Func<double, double> of;
+            Func<double, double, double> of;
             if (Take("("))
             {
                 of = InBrackets();
@@ -296,19 +341,25 @@ public static class GraphFormula
                 while (BeginsAFactor() && !Functions.ContainsKey(signs[_at].Text))
                 {
                     var (left, right) = (of, Power());
-                    of = x => left(x) * right(x);
+                    of = (x, y) => left(x, y) * right(x, y);
                 }
             }
 
-            return power is null ? x => function(of(x)) : x => Math.Pow(function(of(x)), power(x));
+            return power is null ? (x, y) => function(of(x, y)) : (x, y) => Math.Pow(function(of(x, y)), power(x, y));
         }
     }
 }
 
-/// <param name="Function">What the formula says, or null.</param>
+/// <param name="OfTwo">What the formula says of both variables, or null. One that a graph does not have is passed over.</param>
 /// <param name="Problem">Why it says nothing, in words for the user, or null.</param>
-public sealed record GraphFormulaReading(Func<double, double>? Function, string? Problem)
+public sealed record GraphFormulaReading(Func<double, double, double>? OfTwo, string? Problem)
 {
-    /// <summary>False for a formula that is the same everywhere.</summary>
-    public bool HasX { get; init; }
+    /// <summary>The same for a formula of one variable.</summary>
+    public Func<double, double>? Function => OfTwo is { } of ? x => of(x, 0) : null;
+
+    /// <summary>
+    /// The letters that stand for a number the user chooses. Null when the
+    /// text could not even be taken apart, so that nobody knows.
+    /// </summary>
+    public ImmutableArray<char>? Letters { get; init; }
 }

@@ -44,6 +44,12 @@
         <StreamGeometry x:Key="IconImage">M5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 V6 A2,2 0 0 1 5,4 Z M3,17 L9,11 L14,16 M12.5,14.5 L16,11 L21,16 M8.5,8 H8.51</StreamGeometry>
         <StreamGeometry x:Key="IconSymbols">M17,7 V5 H6 L12,12 L6,19 H17 V17</StreamGeometry>
         <StreamGeometry x:Key="IconGraph">M4,4 V20 H20 M7,16 C10,16 10,7 13,7 C16,7 16,13 20,13</StreamGeometry>
+        <!-- The kinds of graph beside the curve. -->
+        <StreamGeometry x:Key="IconPolar">M12,12 C16,4 22,8 12,12 C22,16 16,20 12,12 C2,16 2,8 12,12 M12,3 V6 M12,18 V21</StreamGeometry>
+        <StreamGeometry x:Key="IconTrace">M4,17 C4,7 12,7 12,13 C12,19 20,17 20,7 M17,9.5 L20,6.5 L22.5,10</StreamGeometry>
+        <StreamGeometry x:Key="IconMap">M4,4 H20 V20 H4 Z M8,12 A4,4 0 1 1 16,12 A4,4 0 1 1 8,12 M11.5,12 H12.5</StreamGeometry>
+        <StreamGeometry x:Key="IconSurface">M3,14 L12,19 L21,14 M3,14 C7,14 9,5 12,5 C15,5 17,14 21,14 M12,19 V12</StreamGeometry>
+        <StreamGeometry x:Key="IconVectors">M4,8 H11 M8.5,5.5 L11,8 L8.5,10.5 M13,16 H20 M17.5,13.5 L20,16 L17.5,18.5 M4,16 H9 M7,14 L9,16 L7,18 M15,8 H20 M18,6 L20,8 L18,10</StreamGeometry>
         <StreamGeometry x:Key="IconConstant">M8,3.5 V20 M8,13 C8,8 17,7.5 17,13 V20 M5,9 L12,5</StreamGeometry>
         <StreamGeometry x:Key="IconMolecule">M10,5 L17,9 V17 L10,21 L3,17 V9 Z M10,8.5 L14,10.8 M14,15.2 L10,17.5 M6,15.2 V10.8 M17,9 L21.5,6.4</StreamGeometry>
         <StreamGeometry x:Key="IconCheck">M5,12.5 L10,17.5 L19,7</StreamGeometry>
@@ -86,7 +92,7 @@
     </Style>
 
     <!-- Where the keyboard is: a ring, in the shape of the control. -->
-    <Style Selector="Button, ListBoxItem">
+    <Style Selector="Button, ListBoxItem, views|GraphPicture">
         <Setter Property="FocusAdorner">
             <FocusAdornerTemplate>
                 <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" />
@@ -410,6 +416,12 @@
         <Setter Property="Third" Value="{DynamicResource CodeKeyword}" />
         <Setter Property="Grid" Value="{DynamicResource Line}" />
         <Setter Property="Axis" Value="{DynamicResource Muted}" />
+        <Setter Property="Card" Value="{DynamicResource Card}" />
+    </Style>
+    <Style Selector="views|StartPicture">
+        <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        <Setter Property="Grid" Value="{DynamicResource Line}" />
+        <Setter Property="Card" Value="{DynamicResource Card}" />
     </Style>
     <Style Selector="views|GraphPicture.graph">
         <Setter Property="MaxWidth" Value="480" />
