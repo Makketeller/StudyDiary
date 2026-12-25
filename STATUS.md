@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.25.0 released, 0.26.0 and 0.27.0 built · **Tests:** 5363 green · **Repo:** 905 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.26.0 released, 0.27.0 built · **Tests:** 5372 green · **Repo:** 911 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the guides (0.27.0) in ROADMAP.
-- The golden profiles of 0.26.0 and 0.27.0. They need nothing special: no key of the diary's files changed.
+- 0.27.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -132,8 +132,7 @@ keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in A
 - **Enter opens a paper from the list,** and Ctrl+W closes it. Esc does not, since words begun beside it would go out of sight.
 - **An entry saved beside a paper without a question is no longer said to come back.**
 - **`schemaVersion` is 26.** No key of the diary's files changed. `settings.json` has two new ones.
-- **Tried on Linux** with an empty diary, an example diary and in the smallest window. On Windows only the tests
-  have run.
+- **The published Linux file is tried on screen,** with a diary from 0.25.0. On Windows only the tests have run.
 
 **0.25.0** (2026-12-25, built on 0.24.0 and released after 0.24.1) draws five more kinds of graph: polar, path, 2D
 map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
