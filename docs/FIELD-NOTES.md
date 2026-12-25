@@ -1,6 +1,6 @@
 # Field notes
 
-Thoughts from using StudyDiary day to day: friction, wishes, surprises, bugs. Raw and dated, and
+Thoughts from using Inse day to day: friction, wishes, surprises, bugs. Raw and dated, and
 nothing here is decided. At planning time each note moves to ROADMAP, DESIGN or STATUS, or is
 dropped, and leaves this file; git keeps the history.
 

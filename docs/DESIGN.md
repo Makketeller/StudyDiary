@@ -1,4 +1,4 @@
-# Study Diary — Design
+# Design
 
 > **Inse.** Open-source, local-first study diary with spaced-repetition review.
 > Code name **StudyDiary**. Repo: https://github.com/Makketeller/StudyDiary
@@ -19,7 +19,7 @@
 A free, local-first desktop app for reviewing what you've learned over the long haul (designed
 for 5+ years of continuous personal use). No cloud, no telemetry. Usable by non-technical
 users: download, double-click, no runtime to install and no admin rights. Your data is yours:
-local files, plus JSON export and plain file-copy backup.
+plain local files, a readable export, and a backup that is a copy.
 
 **Non-negotiables**
 
@@ -1090,6 +1090,8 @@ same one again takes the block away. Its key does what fits the text without ask
 
 - **`$…$` is a formula within a line, `$$…$$` one on lines of its own,** as in most markdown apps.
   Chemistry is `\ce{…}` inside either.
+- **Text boxes and the list show what was typed.** The app's font would draw `->` as an arrow, and that is
+  turned off there.
 - **Money stays money.** The formula begins right after its first `$` and ends right before its last,
   on the same line, and no digit follows. So "$5 and $6" is text, and "the $n$th level" has a formula.
   `\$` is always a dollar sign.
@@ -1124,7 +1126,9 @@ same one again takes the block away. Its key does what fits the text without ask
 - **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the six
   that look most like the drawing, and a click writes one. Single symbols only, never a whole equation:
   that needs a large model, and a small one gives wrong code with confidence. Under the six stands how
-  many of the symbols drawing knows, with a way back to the search, which knows them all.
+  many of the symbols drawing knows, with a way back to the search, which knows them all. Eight would push that
+  line out of sight and hardly find more: the right one was among six for 96 of 100 test drawings, and
+  among eight for 97.
 - **A drawing is compared with example drawings,** and nothing learns from it, keeps it or sends it. The
   examples come from Detexify and Hand TeX under the Open Database License, so they are a file of their
   own with that licence, and not part of what the GPL covers.
@@ -1139,7 +1143,9 @@ same one again takes the block away. Its key does what fits the text without ask
   takes all of it.
 - **An image stands on a line of its own,** at its own size or as wide as the page. Words typed on
   both sides of it end up above and below.
-- **A photo is shown the way the camera was held.**
+- **A photo is shown the way the camera was held,** and a picture that says how large it is meant to be is shown
+  at that size.
+- **Clicking an image does not open it larger.** That waits for a figure that needs it.
 - **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
   theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the

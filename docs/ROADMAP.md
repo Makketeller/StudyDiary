@@ -1050,9 +1050,9 @@ earlier releases — and 0.4.0's backups and copies, which assume plain files, a
 
 ### 1.0.0 — Release.
 
-README with screenshots, and a written data-format compatibility guarantee built on the format
-description from 0.4.0. The golden-file test that has run since 0.2.0 is the evidence; here it
-becomes a promise.
+A written data-format compatibility guarantee built on the format description from 0.4.0. The
+golden-file test that has run since 0.2.0 is the evidence; here it becomes a promise. The README with
+screenshots that a stranger needs came just ahead of it, in December 2026.
 
 **The app has its name by now,** from 0.21.0: 1.0 is the version handed to a stranger, and renaming a
 public product gets more expensive with every user. The code name `StudyDiary` stays whatever the
