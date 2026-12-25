@@ -22,10 +22,11 @@ public class GuideKeysShould
     [InlineData(Key.Escape, KeyModifiers.None, GuideTarget.Cancel)]
     [InlineData(Key.B, KeyModifiers.Control, GuideTarget.Bold)]
     [InlineData(Key.C, ControlShift, GuideTarget.Constants)]
+    [InlineData(Key.D3, KeyModifiers.Control, GuideTarget.Papers)]
     public void LetAShortcutDoWhatItsButtonMay(Key key, KeyModifiers modifiers, GuideTarget button)
     {
-        Assert.True(GoesThrough(key, modifiers, KeyboardPlace.InUse, button));
-        Assert.False(GoesThrough(key, modifiers, KeyboardPlace.InUse, GuideTarget.EntryText));
+        Assert.True(GoesThrough(key, modifiers, KeyboardPlace.Text, button));
+        Assert.False(GoesThrough(key, modifiers, KeyboardPlace.Text, GuideTarget.EntryText));
     }
 
     [Theory]
@@ -45,17 +46,26 @@ public class GuideKeysShould
     // Alt Gr, which types $ and { on many keyboards.
     [InlineData(Key.D4, KeyModifiers.Control | KeyModifiers.Alt)]
     public void LetTextBeWrittenWhereItMayBe(Key key, KeyModifiers modifiers) =>
-        Assert.True(GoesThrough(key, modifiers, KeyboardPlace.InUse, GuideTarget.EntryText));
+        Assert.True(GoesThrough(key, modifiers, KeyboardPlace.Text, GuideTarget.EntryText));
 
     [Fact]
     public void AnswerWithTheKeysOnlyWhenItIsAskedFor()
     {
-        Assert.True(GoesThrough(Key.D1, KeyModifiers.None, KeyboardPlace.Elsewhere, GuideTarget.Answer));
+        Assert.True(GoesThrough(Key.D1, KeyModifiers.None, KeyboardPlace.Held, GuideTarget.Answer));
         // The key marked 1 on a French keyboard.
         Assert.True(GuideKeys.GoThrough(
-            Key.D7, PhysicalKey.Digit1, KeyModifiers.None, KeyboardPlace.Elsewhere, [GuideTarget.Answer]));
-        Assert.False(GoesThrough(Key.D1, KeyModifiers.None, KeyboardPlace.Elsewhere, GuideTarget.Reveal));
-        Assert.False(GoesThrough(Key.Escape, KeyModifiers.None, KeyboardPlace.Elsewhere, GuideTarget.Answer));
+            Key.D7, PhysicalKey.Digit1, KeyModifiers.None, KeyboardPlace.Held, [GuideTarget.Answer]));
+        Assert.False(GoesThrough(Key.D1, KeyModifiers.None, KeyboardPlace.Held, GuideTarget.Reveal));
+        Assert.False(GoesThrough(Key.Escape, KeyModifiers.None, KeyboardPlace.Held, GuideTarget.Answer));
+    }
+
+    // The list of papers may be used, and there Del would ask to delete one.
+    [Fact]
+    public void DeleteNothingFromAList()
+    {
+        Assert.False(GoesThrough(Key.Delete, KeyModifiers.None, KeyboardPlace.Button, GuideTarget.PaperList));
+        Assert.True(GoesThrough(Key.Enter, KeyModifiers.None, KeyboardPlace.Button, GuideTarget.PaperList));
+        Assert.True(GoesThrough(Key.Delete, KeyModifiers.None, KeyboardPlace.Text, GuideTarget.EntryText));
     }
 
     // Nobody without a mouse may be stuck.
@@ -67,9 +77,10 @@ public class GuideKeysShould
             Assert.True(GoesThrough(Key.Tab, KeyModifiers.None, place));
             Assert.True(GoesThrough(Key.Tab, KeyModifiers.Shift, place));
             Assert.True(GoesThrough(Key.F1, KeyModifiers.None, place));
+            Assert.True(GoesThrough(Key.Down, KeyModifiers.None, place));
         });
-        Assert.True(GoesThrough(Key.Enter, KeyModifiers.None, KeyboardPlace.Box));
-        Assert.True(GoesThrough(Key.Space, KeyModifiers.None, KeyboardPlace.Box));
+        Assert.True(GoesThrough(Key.Enter, KeyModifiers.None, KeyboardPlace.Button));
+        Assert.True(GoesThrough(Key.Space, KeyModifiers.None, KeyboardPlace.Button));
     }
 
     private static bool GoesThrough(Key key, KeyModifiers modifiers, KeyboardPlace place, params GuideTarget[] inUse) =>

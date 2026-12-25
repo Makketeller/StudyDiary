@@ -14,13 +14,14 @@ namespace StudyDiary.App.Views;
 /// <summary>Where the keyboard is while a guide holds the diary.</summary>
 internal enum KeyboardPlace
 {
-    /// <summary>In the guide's own box.</summary>
-    Box,
+    /// <summary>On a button, in the guide's box or among what it lets be used.</summary>
+    Button,
 
-    /// <summary>In something the guide lets be used.</summary>
-    InUse,
+    /// <summary>In a box of text that may be written in.</summary>
+    Text,
 
-    Elsewhere,
+    /// <summary>On something that is held back.</summary>
+    Held,
 }
 
 /// <summary>
@@ -29,64 +30,78 @@ internal enum KeyboardPlace
 /// </summary>
 internal static class GuideKeys
 {
-    private const KeyModifiers ControlShift = KeyModifiers.Control | KeyModifiers.Shift;
+    private const KeyModifiers CtrlShift = KeyModifiers.Control | KeyModifiers.Shift;
 
-    // Those of the buttons that the Tab key does not reach, or that are pressed
-    // from where one writes. The menu is reached with Tab.
     private static readonly (GuideTarget Target, KeyGesture Keys)[] Shortcuts =
     [
+        (GuideTarget.NewEntry, DiaryKeys.NewEntry),
+        (GuideTarget.QuickCapture, DiaryKeys.QuickCapture),
+        (GuideTarget.Review, DiaryKeys.Review),
+        (GuideTarget.FreePractice, DiaryKeys.Practice),
+        (GuideTarget.AddPaper, DiaryKeys.AddPaper),
+        (GuideTarget.LogWrite, DiaryKeys.WriteInLog),
+        (GuideTarget.Edit, DiaryKeys.Edit),
+        (GuideTarget.Diary, new(Key.D1, KeyModifiers.Control)),
+        (GuideTarget.DailyLog, new(Key.D2, KeyModifiers.Control)),
+        (GuideTarget.Papers, new(Key.D3, KeyModifiers.Control)),
+        (GuideTarget.LookBack, new(Key.D4, KeyModifiers.Control)),
+        (GuideTarget.Search, new(Key.D5, KeyModifiers.Control)),
+        (GuideTarget.YourData, new(Key.D6, KeyModifiers.Control)),
+        (GuideTarget.LeaveReader, new(Key.W, KeyModifiers.Control)),
         (GuideTarget.Save, new(Key.Enter, KeyModifiers.Control)),
         (GuideTarget.Save, new(Key.S, KeyModifiers.Control)),
         (GuideTarget.Cancel, new(Key.Escape)),
         (GuideTarget.Bold, new(Key.B, KeyModifiers.Control)),
-        (GuideTarget.Image, new(Key.I, ControlShift)),
+        (GuideTarget.Image, new(Key.I, CtrlShift)),
         (GuideTarget.Symbols, new(Key.M, KeyModifiers.Control)),
         (GuideTarget.Graph, new(Key.G, KeyModifiers.Control)),
-        (GuideTarget.Constants, new(Key.C, ControlShift)),
-        (GuideTarget.Molecule, new(Key.M, ControlShift)),
+        (GuideTarget.Constants, new(Key.C, CtrlShift)),
+        (GuideTarget.Molecule, new(Key.M, CtrlShift)),
         (GuideTarget.Reveal, new(Key.Space)),
         (GuideTarget.Reveal, new(Key.C)),
         (GuideTarget.Answer, new(Key.D1)),
-        (GuideTarget.Answer, new(Key.NumPad1)),
         (GuideTarget.Answer, new(Key.D2)),
-        (GuideTarget.Answer, new(Key.NumPad2)),
         (GuideTarget.Undo, new(Key.U)),
     ];
 
+    private static readonly Key[] Choosing = [Key.Left, Key.Right, Key.Up, Key.Down];
+
+    // With Ctrl, in a box of text.
     private static readonly Key[] Editing =
-        [Key.A, Key.C, Key.V, Key.X, Key.Z, Key.Y, Key.Left, Key.Right, Key.Up, Key.Down, Key.Home, Key.End, Key.Back, Key.Delete];
+        [Key.A, Key.C, Key.V, Key.X, Key.Z, Key.Y, Key.Home, Key.End, Key.Back, Key.Delete, .. Choosing];
 
-    private static readonly Key[] OnAButton = [Key.Enter, Key.Space, Key.Left, Key.Right, Key.Up, Key.Down];
-
+    /// <param name="mark">The key by its place, for one that types something else on another keyboard.</param>
     /// <param name="inUse">What the guide lets be used now.</param>
-    public static bool GoThrough(Key key, PhysicalKey place, KeyModifiers modifiers, KeyboardPlace keyboard, IEnumerable<GuideTarget> inUse)
+    public static bool GoThrough(
+        Key key, PhysicalKey mark, KeyModifiers modifiers, KeyboardPlace place, IEnumerable<GuideTarget> inUse)
     {
-        // On a French keyboard the key marked 1 types "&".
-        var meant = place switch
-        {
-            PhysicalKey.Digit1 when modifiers == KeyModifiers.None => Key.D1,
-            PhysicalKey.Digit2 when modifiers == KeyModifiers.None => Key.D2,
-            _ => key,
-        };
-
-        // The way around, and to the guide's box, is always open. So are the
-        // system's own keys, and the signs that are typed with Alt Gr.
-        if (key is Key.Tab or Key.F1 || modifiers.HasFlag(KeyModifiers.Alt) || modifiers.HasFlag(KeyModifiers.Meta))
+        var pressed = new KeyGesture(Figure(key, mark), modifiers);
+        if (inUse.Any(target => Shortcuts.Contains((target, pressed))))
             return true;
 
-        if (inUse.Any(target => Shortcuts.Contains(
-                (target, new KeyGesture(meant, modifiers)))))
+        // It leads out of the entry, and is no letter.
+        if (pressed == DiaryKeys.Back)
+            return false;
+
+        // The way around and to the guide's box, and the arrows, which only
+        // choose. Then the system's own keys, and the signs typed with Alt Gr.
+        if (key is Key.Tab or Key.F1 || (modifiers == KeyModifiers.None && Choosing.Contains(key))
+            || modifiers.HasFlag(KeyModifiers.Alt) || modifiers.HasFlag(KeyModifiers.Meta))
             return true;
 
-        return keyboard switch
+        return place switch
         {
-            KeyboardPlace.Box => modifiers == KeyModifiers.None && OnAButton.Contains(key),
-            KeyboardPlace.InUse when modifiers.HasFlag(KeyModifiers.Control) => Editing.Contains(key) && !IsAShortcut(key, modifiers),
-            KeyboardPlace.InUse => key != Key.Escape,
+            KeyboardPlace.Button => modifiers == KeyModifiers.None && key is Key.Enter or Key.Space,
+            KeyboardPlace.Text when modifiers.HasFlag(KeyModifiers.Control) =>
+                Editing.Contains(key) && !Shortcuts.Any(shortcut => shortcut.Keys == pressed),
+            KeyboardPlace.Text => key != Key.Escape,
             _ => false,
         };
     }
 
-    private static bool IsAShortcut(Key key, KeyModifiers modifiers) =>
-        Shortcuts.Any(shortcut => shortcut.Keys.Equals(new KeyGesture(key, modifiers)));
+    // The keys the app hears as 1 to 6, whichever they are here.
+    private static Key Figure(Key key, PhysicalKey mark) =>
+        mark is >= PhysicalKey.Digit1 and <= PhysicalKey.Digit6 ? Key.D1 + (mark - PhysicalKey.Digit1)
+        : key is >= Key.NumPad1 and <= Key.NumPad6 ? Key.D1 + (key - Key.NumPad1)
+        : key;
 }
