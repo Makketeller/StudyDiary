@@ -224,8 +224,8 @@ public sealed record HelpTopic(
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
     public static HelpTopic UseOnlyTheKeyboard { get; } = new(
-        "Do everything without the mouse",
-        "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That is enough to get everywhere.",
+        "Do almost everything without the mouse",
+        "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That takes you to every page.",
         "keyboard keys arrows navigate move", InTheDiary);
 
     public static HelpTopic KeyboardShortcuts { get; } = new(

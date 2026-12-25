@@ -153,7 +153,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             End("That was quick capture. What you write there is in your diary when you come back."),
         ]),
 
-        new("keyboard", "The keyboard", "Everything without the mouse",
+        new("keyboard", "The keyboard", "Almost everything without the mouse",
         [
             GuideSteps.Open(
                 "Hold Ctrl and press N. That does the same as New entry. A button shows its shortcut when the mouse "
