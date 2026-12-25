@@ -149,6 +149,36 @@ telemetry promise by saying I had read every line. Now it rests on something you
 yourself: the source is public, and nothing in Inse's own code connects to a network. A
 link in an entry opens in your own browser, and only when you click it.
 
+## Does it keep its promises?
+
+Before 1.0, I asked Claude to find out: read the code, run the app, and try to break it. That was in
+December 2026, with version 0.27.0 on Linux.
+
+- **It doesn't connect to the internet.** Everything the app asked of the network was recorded while it was
+  used, from writing and reviewing to PDFs, backups and quick capture. It never made a connection, or tried
+  to. A picture in an entry that points to a website isn't fetched either.
+- **A crash doesn't cost you the diary.** The code that saves and restores was stopped 360 times at random
+  moments. The diary opened every time, and nothing that had finished saving was missing.
+- **A damaged diary is noticed.** 2,100 diaries were damaged on purpose. Each one either still opened as a
+  diary or was refused, with the damaged file kept.
+- **A file from a stranger stays a file.** Hundreds of broken or harmful PDFs, pictures and backups couldn't
+  start a program, or write anywhere outside the diary's folder.
+
+It also found mistakes, and 0.27.1 fixes these. Links with an `&` or a bracket opened the wrong page on
+Linux, where a link made for it could also have passed on a setting of your computer when clicked. A backup
+with damaged text was restored without a warning. An entry written to do harm could close the app. And
+technical warnings went to the Linux system log.
+
+Some things to know:
+
+- **The diary isn't encrypted.** Anyone who can use your account on the computer can read it.
+- **Windows hasn't been checked this way yet.** The tests run there, but the network and the crashes were
+  only tried on Linux.
+- **This wasn't an outside audit.** Claude writes the code, and it also did the checking. The source is
+  public, so you can check it too.
+
+[STATUS.md](docs/STATUS.md) lists the limits that are known today.
+
 ## For developers
 
 Inse is written in C# with .NET 10 and Avalonia. Its other dependencies are few and open source: Markdig
