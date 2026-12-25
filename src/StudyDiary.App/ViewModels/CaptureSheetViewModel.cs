@@ -71,7 +71,7 @@ public sealed class CaptureSheetViewModel : WritingViewModel
         Tags = "";
         Body = "";
         Pictures.Clear();
-        ImageProblem = null;
+        Problem = null;
     }
 
     public override Task SaveAsync() => _save();

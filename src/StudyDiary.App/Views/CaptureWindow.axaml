@@ -45,8 +45,8 @@
                 <TextBlock Text="Ctrl+Enter saves" Classes="muted" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" />
             </DockPanel>
             <StackPanel DockPanel.Dock="Bottom">
-                <SelectableTextBlock Text="{Binding Sheet.ImageProblem}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                     IsVisible="{Binding Sheet.ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <SelectableTextBlock Text="{Binding Sheet.Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                     IsVisible="{Binding Sheet.Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,12,0,0"
                                      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>

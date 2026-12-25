@@ -36,7 +36,7 @@ public class WritingViewModelImagesShould
         var writing = await ANewEntry();
 
         Assert.Null(await writing.ChooseImagesAsync());
-        Assert.Null(writing.ImageProblem);
+        Assert.Null(writing.Problem);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class WritingViewModelImagesShould
         var words = await writing.AddImagesAsync([Image("thesis.pdf", "no image"), Image("plot.png")]);
 
         Assert.Equal("![plot.png](000000000001.png)", words);
-        Assert.StartsWith("thesis.pdf is not an image", writing.ImageProblem);
+        Assert.StartsWith("thesis.pdf is not an image", writing.Problem);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class WritingViewModelImagesShould
 
         Assert.Null(await writing.AddImagesAsync([Image("plot.png")]));
 
-        Assert.Equal("plot.png couldn't be added. The disk is full.", writing.ImageProblem);
+        Assert.Equal("plot.png couldn't be added. The disk is full.", writing.Problem);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class WritingViewModelImagesShould
 
         writing.Cancel();
 
-        Assert.Null(writing.ImageProblem);
+        Assert.Null(writing.Problem);
     }
 
     // Otherwise the entry could be saved without the line that names it.

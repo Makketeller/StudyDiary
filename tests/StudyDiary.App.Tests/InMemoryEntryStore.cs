@@ -28,6 +28,20 @@ internal sealed class InMemoryEntryStore(
     /// <summary>The saving calls made so far, in order.</summary>
     public List<string> Calls { get; } = [];
 
+    /// <summary>What every save of words meets, like a full disk, or null when they work.</summary>
+    public Exception? Trouble { get; set; }
+
+    /// <summary>What a save of words waits for, or null.</summary>
+    public Task? Until { get; set; }
+
+    private async Task MeetTroubleAsync()
+    {
+        if (Until is not null)
+            await Until;
+        if (Trouble is not null)
+            throw Trouble;
+    }
+
     public IReadOnlyList<ReviewRecord> HistoryOf(Guid entryId) =>
         _history.TryGetValue(entryId, out var records) ? records : [];
 
@@ -38,25 +52,25 @@ internal sealed class InMemoryEntryStore(
 
     IAttachments IEntryStore.Attachments => Attachments;
 
-    public Task AddAsync(Entry entry)
+    public async Task AddAsync(Entry entry)
     {
+        await MeetTroubleAsync();
         if (_entries.Exists(held => held.Id == entry.Id))
             throw new InvalidOperationException($"Entry {entry.Id} is already held.");
 
         _entries.Add(entry);
         Calls.Add(nameof(AddAsync));
-        return Task.CompletedTask;
     }
 
-    public Task UpdateAsync(Entry entry)
+    public async Task UpdateAsync(Entry entry)
     {
+        await MeetTroubleAsync();
         var index = _entries.FindIndex(held => held.Id == entry.Id);
         if (index < 0)
             throw new KeyNotFoundException($"Entry {entry.Id} is not held.");
 
         _entries[index] = entry;
         Calls.Add(nameof(UpdateAsync));
-        return Task.CompletedTask;
     }
 
     public Task DeleteAsync(Guid id)
@@ -123,25 +137,25 @@ internal sealed class InMemoryEntryStore(
     public Task<IReadOnlyList<DayLog>> GetDayLogsAsync() =>
         Task.FromResult<IReadOnlyList<DayLog>>([.. _log]);
 
-    public Task AddDayLogAsync(DayLog post)
+    public async Task AddDayLogAsync(DayLog post)
     {
+        await MeetTroubleAsync();
         if (_log.Exists(held => held.Id == post.Id))
             throw new InvalidOperationException($"Log post {post.Id} is already held.");
 
         _log.Add(post);
         Calls.Add(nameof(AddDayLogAsync));
-        return Task.CompletedTask;
     }
 
-    public Task UpdateDayLogAsync(DayLog post)
+    public async Task UpdateDayLogAsync(DayLog post)
     {
+        await MeetTroubleAsync();
         var index = _log.FindIndex(held => held.Id == post.Id);
         if (index < 0)
             throw new KeyNotFoundException($"Log post {post.Id} is not held.");
 
         _log[index] = post;
         Calls.Add(nameof(UpdateDayLogAsync));
-        return Task.CompletedTask;
     }
 
     public Task DeleteDayLogAsync(Guid id)
@@ -164,25 +178,25 @@ internal sealed class InMemoryEntryStore(
     public Task<IReadOnlyList<Paper>> GetPapersAsync() =>
         Task.FromResult<IReadOnlyList<Paper>>([.. _papers]);
 
-    public Task AddPaperAsync(Paper paper)
+    public async Task AddPaperAsync(Paper paper)
     {
+        await MeetTroubleAsync();
         if (_papers.Exists(held => held.Id == paper.Id))
             throw new InvalidOperationException($"Paper {paper.Id} is already held.");
 
         _papers.Add(paper);
         Calls.Add(nameof(AddPaperAsync));
-        return Task.CompletedTask;
     }
 
-    public Task UpdatePaperAsync(Paper paper)
+    public async Task UpdatePaperAsync(Paper paper)
     {
+        await MeetTroubleAsync();
         var index = _papers.FindIndex(held => held.Id == paper.Id);
         if (index < 0)
             throw new KeyNotFoundException($"Paper {paper.Id} is not held.");
 
         _papers[index] = paper;
         Calls.Add(nameof(UpdatePaperAsync));
-        return Task.CompletedTask;
     }
 
     public Task DeletePaperAsync(Guid id, IReadOnlyList<Entry> writtenFromIt)

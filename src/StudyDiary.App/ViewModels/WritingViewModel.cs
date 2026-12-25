@@ -25,8 +25,9 @@ public abstract class WritingViewModel : ViewModelBase
     private string _title;
     private string _body;
     private string _tags;
-    private string? _imageProblem;
+    private string? _problem;
     private bool _isAddingImages;
+    private protected bool IsSaving { get; private set; }
     private HidingViewModel? _hiding;
     private MoleculeViewModel? _molecule;
     private GraphViewModel? _graph;
@@ -116,11 +117,11 @@ public abstract class WritingViewModel : ViewModelBase
     /// <summary>Where they are, for the preview.</summary>
     public IAttachments Attachments { get; }
 
-    /// <summary>Why an image could not be added, or null.</summary>
-    public string? ImageProblem
+    /// <summary>Why an image could not be added or the words not be saved, or null.</summary>
+    public string? Problem
     {
-        get => _imageProblem;
-        private protected set => SetField(ref _imageProblem, value);
+        get => _problem;
+        private protected set => SetField(ref _problem, value);
     }
 
     /// <summary>
@@ -160,7 +161,7 @@ public abstract class WritingViewModel : ViewModelBase
             }
         });
 
-        ImageProblem = problems.Count == 0 ? null : string.Join('\n', problems);
+        Problem = problems.Count == 0 ? null : string.Join('\n', problems);
         return references.Count == 0 ? null : string.Join('\n', references);
     }
 
@@ -350,6 +351,35 @@ public abstract class WritingViewModel : ViewModelBase
     public async void Save() => await SaveAsync();
 
     public abstract Task SaveAsync();
+
+    /// <summary>
+    /// Saves what the sheet made of its words. Returns false when they are not
+    /// saved: the disk refused them, which the sheet then says, or a save is
+    /// under way, as after a double click. The sheet lets go of its words only
+    /// after true, since they are nowhere else (DESIGN §7).
+    /// </summary>
+    private protected async Task<bool> TrySaveAsync(Func<Task> save)
+    {
+        if (IsSaving)
+            return false;
+
+        IsSaving = true;
+        try
+        {
+            await save();
+            Problem = null;
+            return true;
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            Problem = OutsideFailure.NotSaved(e);
+            return false;
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
 
     public abstract void Cancel();
 

@@ -131,7 +131,7 @@ public sealed class PaperSheetViewModel : ViewModelBase
 
     public bool CanSave => !string.IsNullOrWhiteSpace(Title) && !_isSaving;
 
-    /// <summary>Why the PDF could not be kept, or null.</summary>
+    /// <summary>Why the PDF could not be kept or the paper not be saved, or null.</summary>
     public string? Problem
     {
         get => _problem;
@@ -143,6 +143,9 @@ public sealed class PaperSheetViewModel : ViewModelBase
 
     public async Task SaveAsync()
     {
+        if (_isSaving)
+            return;
+
         // The PDF first: without it the sheet stays open to say so.
         if (_pickedPdf is { } picked)
         {
@@ -158,14 +161,30 @@ public sealed class PaperSheetViewModel : ViewModelBase
 
         var title = Title.Trim();
         var bibTeX = string.IsNullOrWhiteSpace(BibTeX) ? null : BibTeX.Trim();
-        var paper = _paper;
-        paper?.Edit(title, bibTeX, _keptPdf);
-        paper ??= Paper.Create(title, bibTeX, _keptPdf, _clock.GetLocalNow());
+        // A new one, or the paper as it will be: a copy, as for an entry.
+        var paper = _paper is null
+            ? Paper.Create(title, bibTeX, _keptPdf, _clock.GetLocalNow())
+            : new Paper(_paper.Id, title, bibTeX, _keptPdf, _paper.AddedAt);
 
-        // Closed before the save, as for an entry.
-        _closed();
-        await (_paper is null ? _store.AddPaperAsync(paper) : _store.UpdatePaperAsync(paper));
-        _saved(paper);
+        SetSaving(true);
+        try
+        {
+            await (_paper is null ? _store.AddPaperAsync(paper) : _store.UpdatePaperAsync(paper));
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            Problem = OutsideFailure.NotSaved(e);
+            return;
+        }
+        finally
+        {
+            SetSaving(false);
+        }
+
+        _paper?.Edit(title, bibTeX, _keptPdf);
+        if (!_isCancelled)
+            _closed();
+        _saved(_paper ?? paper);
     }
 
     /// <summary>True when something was chosen or written that <see cref="Cancel"/> throws away.</summary>

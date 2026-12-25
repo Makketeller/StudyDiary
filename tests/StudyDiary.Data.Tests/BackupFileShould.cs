@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace StudyDiary.Data.Tests;
@@ -39,7 +40,7 @@ public class BackupFileShould : IDisposable
         using var zip = ZipFile.Open(BackupPath, ZipArchiveMode.Create);
         foreach (var (name, content) in entries)
         {
-            using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+            using var writer = new StreamWriter(zip.CreateEntry(name, CompressionLevel.NoCompression).Open());
             writer.Write(content);
         }
     }
@@ -100,6 +101,35 @@ public class BackupFileShould : IDisposable
 
         Assert.Equal("newer", File.ReadAllText(Path.Combine(archive, "one")));
         Assert.Equal("as backed up", File.ReadAllText(Path.Combine(archive, "two")));
+    }
+
+    // One letter changed on a failing disk or stick. The text still reads as
+    // a diary, so only the zip's own checksum can tell.
+    [Fact]
+    public async Task RefuseABackupWhoseTextHasChangedSinceItWasWritten()
+    {
+        var store = await _profile.CreateWithAsync("Phonons");
+        WriteZip(
+            ("profiles/default/profile.json", File.ReadAllText(_profile.HeaderPath)),
+            ("profiles/default/payload.json", File.ReadAllText(_profile.PayloadPath)));
+        ChangeInTheZip("Phonons", "Phonens");
+        var before = File.ReadAllText(_profile.PayloadPath);
+
+        var refused = Assert.IsType<CopyCheck.Refused>(await JsonEntryStore.CheckCopyAsync(BackupFile.At(BackupPath)));
+
+        Assert.Equal("payload.json in this backup is damaged.", refused.Detail.Message);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RestoreAsync(BackupFile.At(BackupPath)));
+        Assert.Equal(before, File.ReadAllText(_profile.PayloadPath));
+    }
+
+    // The zip keeps text as it is only when told not to compress it.
+    private void ChangeInTheZip(string from, string to)
+    {
+        var bytes = File.ReadAllBytes(BackupPath);
+        var at = bytes.AsSpan().IndexOf(Encoding.UTF8.GetBytes(from));
+        Assert.NotEqual(-1, at);
+        Encoding.UTF8.GetBytes(to).CopyTo(bytes, at);
+        File.WriteAllBytes(BackupPath, bytes);
     }
 
     [Fact]

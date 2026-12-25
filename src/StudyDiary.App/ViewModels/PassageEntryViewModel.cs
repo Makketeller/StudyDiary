@@ -75,7 +75,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
         _cutOut = cutOut;
         Picture = null;
         Hidden = [];
-        ImageProblem = null;
+        Problem = null;
         Passage = passage;
         Use = passage.Text is null ? PassageUse.Picture : PassageUse.Text;
     }
@@ -230,13 +230,13 @@ public sealed class PassageEntryViewModel : WritingViewModel
         entry.SetTags(TagText.Read(Tags));
         entry.SetSource(Domain.Entries.Source.From(_paper.Id, passage.Page));
 
-        // Emptied before the save, like a new entry's sheet.
+        if (!await TrySaveAsync(() => _store.AddAsync(entry)))
+            return;
+
         Title = "";
         Body = "";
         Tags = "";
         PutAside();
-
-        await _store.AddAsync(entry);
         _added(entry);
     }
 
@@ -247,7 +247,7 @@ public sealed class PassageEntryViewModel : WritingViewModel
     internal void PutAside()
     {
         _cutOut = null;
-        ImageProblem = null;
+        Problem = null;
         Passage = null;
         Picture = null;
         Hidden = [];

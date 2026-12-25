@@ -312,7 +312,7 @@ public partial class ReaderView : UserControl
         if (link.To is { } place)
             _reader?.GoTo(place);
         else if (link.Address is { } address && TopLevel.GetTopLevel(this) is { } window)
-            await window.Launcher.LaunchUriAsync(address);
+            await OtherPrograms.OpenAsync(window, address);
     }
 
     // Zooming. What is under the mouse stays there, as in a browser.

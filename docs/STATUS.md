@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-25 · **Version:** 0.27.0 released.
+**Last updated:** 2026-12-25 · **Version:** 0.27.0 released. 0.27.1 holds the fixes from the safety check.
 
 ## Known defects in committed code
 
@@ -27,9 +27,20 @@ backup folder belongs there.
 **A crash between a save and its recovery copy is reported as an outside change,** once, at the next
 start. The diary is right; the message says how to check.
 
-**A save that fails for an outside reason meets the last-resort message** (DESIGN §7, decided
-for 0.1.0). Everything it says stays true, since the file is unchanged, but its details are
-labelled for a bug report. Separate wording is deferred (DESIGN §11).
+**A review answer, a tag or a deletion that can't be saved for an outside reason meets the last-resort
+message** (DESIGN §7). Everything it says stays true, since the file is unchanged, but its details are
+labelled for a bug report. Separate wording is deferred (DESIGN §11). Words being written stay on the
+screen instead.
+
+**A picture or PDF that was damaged inside a backup is restored as it is,** without a word. Damaged text is
+noticed, and that backup is refused.
+
+**Another program's change to the diary's files is written over** by the next save, if it was made while
+Inse was open.
+
+**A diary is not encrypted.** Whoever can use the computer's account can read it.
+
+**A PDF can be made so that a page takes forever to draw.** That page stays white. The rest of the app goes on.
 
 **A selection stays within one part of an entry.** It reaches across paragraphs, but not from a
 paragraph into a list, a heading or a code block. *Edit* and Ctrl+A select everything.
@@ -118,8 +129,6 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Next, before 1.0.0
 
-- A safety check of the whole app against its promises.
-- The storage decision in ROADMAP, tested on a very large diary.
 - Going through everything on Windows with the published file.
 - 1.0.0 itself, with the written promise about the file format.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.

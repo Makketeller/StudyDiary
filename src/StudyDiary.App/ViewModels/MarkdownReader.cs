@@ -273,6 +273,11 @@ public static class MarkdownReader
     // One reading of one body, which it keeps to show parts of it as typed.
     private sealed class Reading(string body)
     {
+        // Nobody writes bold in italics in bold this deep. Without a limit, a
+        // text made to do so would close the app, since .NET can't recover
+        // from a full stack.
+        private const int DeepestStyle = 100;
+
         public ImmutableArray<TextBlockPart> Parts(ContainerBlock container)
         {
             var parts = ImmutableArray.CreateBuilder<TextBlockPart>();
@@ -320,7 +325,7 @@ public static class MarkdownReader
             var parts = new List<TextBlockPart>();
             var pieces = ImmutableArray.CreateBuilder<TextPiece>();
             if (words is not null)
-                Add(words, TextStyle.Plain, address: null);
+                Add(words, TextStyle.Plain, address: null, depth: 0);
 
             if (parts.Count == 0)
                 return [around(pieces.ToImmutable())];
@@ -337,8 +342,14 @@ public static class MarkdownReader
                 pieces.Clear();
             }
 
-            void Add(ContainerInline container, TextStyle style, Uri? address)
+            void Add(ContainerInline container, TextStyle style, Uri? address, int depth)
             {
+                if (depth > DeepestStyle)
+                {
+                    AddText(AsTyped(container), style, address);
+                    return;
+                }
+
                 foreach (var inline in container)
                 {
                     switch (inline)
@@ -366,7 +377,7 @@ public static class MarkdownReader
                             break;
 
                         case EmphasisInline emphasis:
-                            Add(emphasis, style | (emphasis.DelimiterCount == 2 ? TextStyle.Bold : TextStyle.Italic), address);
+                            Add(emphasis, style | (emphasis.DelimiterCount == 2 ? TextStyle.Bold : TextStyle.Italic), address, depth + 1);
                             break;
 
                         case AutolinkInline auto when WebAddress.Read(auto.Url) is { } to:
@@ -389,7 +400,7 @@ public static class MarkdownReader
                             break;
 
                         case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:
-                            Add(link, style, to);
+                            Add(link, style, to, depth + 1);
                             break;
 
                         // Half a link is still one when that half is the
@@ -399,7 +410,7 @@ public static class MarkdownReader
                             break;
 
                         case ContainerInline other and not LinkInline:
-                            Add(other, style, address);
+                            Add(other, style, address, depth + 1);
                             break;
 
                         // An image from elsewhere, a link to nowhere, and

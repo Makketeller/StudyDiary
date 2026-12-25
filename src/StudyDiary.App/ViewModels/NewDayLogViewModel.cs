@@ -52,19 +52,23 @@ public sealed class NewDayLogViewModel : WritingViewModel
     {
         var post = DayLog.Create(Body, _day, _clock.GetLocalNow());
 
-        // Emptied and closed before the save, as for a new entry.
+        if (!await TrySaveAsync(() => _store.AddDayLogAsync(post)))
+            return;
+
         Body = "";
         Close();
-
-        await _store.AddDayLogAsync(post);
         _added(post);
     }
 
-    public override void Cancel() => Close();
+    public override void Cancel()
+    {
+        if (!IsSaving)
+            Close();
+    }
 
     private void Close()
     {
-        ImageProblem = null;
+        Problem = null;
         _closed();
     }
 }

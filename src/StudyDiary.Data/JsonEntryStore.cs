@@ -249,8 +249,9 @@ public sealed class JsonEntryStore : IProfileStore
         {
             RequireNotHeld(entry.Id);
 
-            _payload.Entries.Add(EntryMapping.ToDto(entry, []));
-            await SaveAsync();
+            var dto = EntryMapping.ToDto(entry, []);
+            _payload.Entries.Add(dto);
+            await SaveOrTakeBackAsync(() => _payload.Entries.Remove(dto));
         });
     }
 
@@ -312,9 +313,10 @@ public sealed class JsonEntryStore : IProfileStore
         {
             var index = IndexOfHeldEntry(dto.Id);
 
-            dto.ReviewHistory = changeHistory(_payload.Entries[index].ReviewHistory);
+            var before = _payload.Entries[index];
+            dto.ReviewHistory = changeHistory(before.ReviewHistory);
             _payload.Entries[index] = dto;
-            await SaveAsync();
+            await SaveOrTakeBackAsync(() => _payload.Entries[index] = before);
         });
     }
 
@@ -333,8 +335,9 @@ public sealed class JsonEntryStore : IProfileStore
             if (_payload.DayLogs.Exists(dto => dto.Id == post.Id))
                 throw new InvalidOperationException($"Log post {post.Id} is already held.");
 
-            _payload.DayLogs.Add(DayLogMapping.ToDto(post));
-            await SaveAsync();
+            var dto = DayLogMapping.ToDto(post);
+            _payload.DayLogs.Add(dto);
+            await SaveOrTakeBackAsync(() => _payload.DayLogs.Remove(dto));
         });
     }
 
@@ -344,8 +347,10 @@ public sealed class JsonEntryStore : IProfileStore
 
         return InTurnAsync(async () =>
         {
-            _payload.DayLogs[IndexOfHeldDayLog(post.Id)] = DayLogMapping.ToDto(post);
-            await SaveAsync();
+            var index = IndexOfHeldDayLog(post.Id);
+            var before = _payload.DayLogs[index];
+            _payload.DayLogs[index] = DayLogMapping.ToDto(post);
+            await SaveOrTakeBackAsync(() => _payload.DayLogs[index] = before);
         });
     }
 
@@ -371,8 +376,9 @@ public sealed class JsonEntryStore : IProfileStore
             if (HoldsPaper(paper.Id))
                 throw new InvalidOperationException($"Paper {paper.Id} is already held.");
 
-            _payload.Papers.Add(PaperMapping.ToDto(paper));
-            await SaveAsync();
+            var dto = PaperMapping.ToDto(paper);
+            _payload.Papers.Add(dto);
+            await SaveOrTakeBackAsync(() => _payload.Papers.Remove(dto));
         });
     }
 
@@ -382,8 +388,10 @@ public sealed class JsonEntryStore : IProfileStore
 
         return InTurnAsync(async () =>
         {
-            _payload.Papers[IndexOfHeldPaper(paper.Id)] = PaperMapping.ToDto(paper);
-            await SaveAsync();
+            var index = IndexOfHeldPaper(paper.Id);
+            var before = _payload.Papers[index];
+            _payload.Papers[index] = PaperMapping.ToDto(paper);
+            await SaveOrTakeBackAsync(() => _payload.Papers[index] = before);
         });
     }
 
@@ -681,6 +689,21 @@ public sealed class JsonEntryStore : IProfileStore
     {
         var copiesKept = _copiesKept();
         return Task.Run(() => SaveAsync(copiesKept));
+    }
+
+    // What the disk refused is taken out of memory again. The user was told it
+    // is not saved, and the next save must not write it beside their second try.
+    private async Task SaveOrTakeBackAsync(Action takeBack)
+    {
+        try
+        {
+            await SaveAsync();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            takeBack();
+            throw;
+        }
     }
 
     private async Task SaveAsync(int? copiesKept)

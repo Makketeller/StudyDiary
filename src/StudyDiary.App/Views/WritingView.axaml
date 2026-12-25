@@ -145,8 +145,8 @@
                     <Button x:Name="SaveButton" Content="Save" Command="{Binding Save}" views:GuideRing.Marks="Save" Classes="accent" IsEnabled="{Binding CanSave}" />
                 </StackPanel>
             </Border>
-            <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,12,28,0"
-                                 IsVisible="{Binding ImageProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding Problem}" TextWrapping="Wrap" Margin="28,12,28,0"
+                                 IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Grid views:GuideRing.Marks="EntryText">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="280" />

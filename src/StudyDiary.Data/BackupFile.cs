@@ -301,8 +301,7 @@ public sealed record BackupFile : DiaryCopy
                 await ReadEntryAsync(zip, prefix + DataLayout.HeaderFileName),
                 await ReadEntryAsync(zip, prefix + DataLayout.PayloadFileName));
         }
-        // What the zip reader throws for a file that is not a zip, or whose
-        // contents do not match their checksum.
+        // What the zip reader throws for a file that is not a zip.
         catch (InvalidDataException e)
         {
             throw NotABackup(file, e);
@@ -317,7 +316,12 @@ public sealed record BackupFile : DiaryCopy
         await using var content = await entry.OpenAsync();
         using var bytes = new MemoryStream();
         await content.CopyToAsync(bytes);
-        return bytes.ToArray();
+
+        // .NET 10 leaves this check to whoever reads the zip.
+        var read = bytes.ToArray();
+        return Crc32.Of(read) == entry.Crc32
+            ? read
+            : throw Damaged(name[(name.LastIndexOf(Separator) + 1)..]);
     }
 
     // The one profile folder in the zip, such as "profiles/default/".
@@ -337,6 +341,11 @@ public sealed record BackupFile : DiaryCopy
         new(file, new JsonException(
             $"{Path.GetFileName(file)} is not an Inse backup.",
             path: null, lineNumber: null, bytePositionInLine: null, inner));
+
+    private static RefusedFileException Damaged(string name) =>
+        new(name, new JsonException(
+            $"{name} in this backup is damaged.",
+            path: null, lineNumber: null, bytePositionInLine: null));
 
     private static bool IsImageOrPaper(string relative) =>
         IsIn(DataLayout.AttachmentsFolderName, relative) || IsIn(DataLayout.PapersFolderName, relative);

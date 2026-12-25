@@ -47,25 +47,28 @@ public sealed class NewEntryViewModel : WritingViewModel
         entry.SetTags(TagText.Read(Tags));
         entry.SetSource(Source.Read());
 
-        // Emptied and closed before the save, so the button disables at once
-        // and a double click cannot add the same entry twice.
+        if (!await TrySaveAsync(() => _store.AddAsync(entry)))
+            return;
+
         Title = "";
         Body = "";
         Tags = "";
         Source.Clear();
         Close();
-
-        await _store.AddAsync(entry);
         _added(entry);
     }
 
     // The words stay, and are there when the sheet is opened again: a slip
     // of the mouse must not cost a page of writing.
-    public override void Cancel() => Close();
+    public override void Cancel()
+    {
+        if (!IsSaving)
+            Close();
+    }
 
     private void Close()
     {
-        ImageProblem = null;
+        Problem = null;
         _closed();
     }
 }

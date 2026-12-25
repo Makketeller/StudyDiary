@@ -30,5 +30,10 @@ class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
-            .LogToTrace();
+#if DEBUG
+            // Only while developing: on Linux, .NET passes these lines on to
+            // the system's log, which is no place for anything about a diary.
+            .LogToTrace()
+#endif
+            ;
 }

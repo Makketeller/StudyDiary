@@ -155,7 +155,7 @@ public sealed class LinkedText : SelectableTextBlock
     private async void Open(Uri address)
     {
         if (TopLevel.GetTopLevel(this) is { } window)
-            await window.Launcher.LaunchUriAsync(address);
+            await OtherPrograms.OpenAsync(window, address);
     }
 
     // A formula is copied as it was written, so that it can be pasted into

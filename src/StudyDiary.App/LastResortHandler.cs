@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App;
 
@@ -58,7 +59,7 @@ internal sealed class LastResortHandler
 
     private void ShowFailure(Exception exception)
     {
-        Console.Error.WriteLine(exception);
+        TellTerminal(exception);
 
         var close = new Button { Content = "Close" };
         close.Click += (_, _) => _window.Close();
@@ -94,6 +95,19 @@ internal sealed class LastResortHandler
                 },
             },
         };
+    }
+
+    // Where this goes may be a file on the full disk that caused the failure,
+    // and a second one here would close the app without a word.
+    private static void TellTerminal(Exception exception)
+    {
+        try
+        {
+            Console.Error.WriteLine(exception);
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+        }
     }
 
     private static TextBlock Paragraph(string text) =>

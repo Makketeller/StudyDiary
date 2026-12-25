@@ -258,7 +258,7 @@ public class PassageEntryViewModelShould : PaperTests
 
         Assert.Empty(diary.Entries);
         Assert.True(writing.HasPassage);
-        Assert.Contains("The disk is full.", writing.ImageProblem);
+        Assert.Contains("The disk is full.", writing.Problem);
         Assert.Equal("Why?", writing.Title);
     }
 
