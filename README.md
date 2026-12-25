@@ -121,14 +121,28 @@ This is free-time work, and my PhD comes first.
 
 ## How it's built
 
-Since December 2026, Claude writes the code. I decide what gets built, try each version before the
-next one starts, and approve what goes in. I haven't read every line.
+I started in July 2026 and worked on it quite a lot. Up to and including 0.1.0, in October, I typed
+almost all of the code myself, in small pieces, with Claude as a design partner, because I was also
+learning C#. That took [about a hundred hours](docs/hours.tsv), for an app that could save an entry and ask
+about it, and not much more. Beside a PhD, it became too much work for too little result.
 
-It didn't start that way. Up to and including 0.1.0 I typed almost all of the code myself, in small
-pieces, with Claude as a design partner, because I was also learning C#. I wish this was still the
-case, and this page used to say I would never use a coding agent. I wish I could say that I didn't
-change my mind, but the time this project took was becoming too much. Unfortunately my PhD has to
-come first, and I would rather have a study diary I can use than one I never have time to finish.
+So since December 2026, Claude writes the code. I wish I still did, and this page used to say I would
+never use a coding agent. I wish I could say that I didn't change my mind. Unfortunately my PhD has to come
+first, and I would rather have a study diary I can use than one I never have time to finish.
+
+This is how a version is made now:
+
+1. **I decide what it should do.** The plan goes into the [roadmap](docs/ROADMAP.md), and the decisions into the
+   [design document](docs/DESIGN.md) with their reasons, so that none is forgotten or made twice.
+2. **New screens are usually drawn first.** I say what feels wrong while it is still only a picture.
+3. **Claude writes the code, and tests for it.** There are more than 5,000 tests, and all of them run on Linux and
+   Windows before anything goes in.
+4. **I try it, and say what to change.** When I'm happy with it, I approve it and publish it. I haven't
+   read every line.
+
+The app is written in C# and comes in three parts: the rules for when something comes back, the files on
+your disk, and what you see on the screen. The first part knows nothing about the other two, so the
+screens can be rebuilt without touching when you are asked something. [ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details.
 
 What the app promises hasn't changed: no telemetry, no cloud, no login. I used to back the
 telemetry promise by saying I had read every line. Now it rests on something you can check for
