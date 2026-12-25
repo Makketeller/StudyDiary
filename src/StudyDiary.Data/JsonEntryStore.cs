@@ -258,14 +258,7 @@ public sealed class JsonEntryStore : IProfileStore
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        return InTurnAsync(async () =>
-        {
-            var index = IndexOfHeldEntry(entry.Id);
-
-            var history = _payload.Entries[index].ReviewHistory;
-            _payload.Entries[index] = EntryMapping.ToDto(entry, history);
-            await SaveAsync();
-        });
+        return ReplaceAsync(entry, history => history);
     }
 
     public Task DeleteAsync(Guid id) => InTurnAsync(async () =>
@@ -287,21 +280,40 @@ public sealed class JsonEntryStore : IProfileStore
         });
     }
 
+    public Task RecordReviewAsync(Entry entry, ReviewRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(record);
+
+        return ReplaceAsync(entry, history => [.. history, EntryMapping.ToDto(record)]);
+    }
+
     public Task UndoReviewAsync(Entry entry, ReviewRecord record)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(record);
 
+        return ReplaceAsync(entry, history =>
+            history.Count > 0 && EntryMapping.ToReviewRecord(history[^1]) == record
+                ? history[..^1]
+                : throw new InvalidOperationException(
+                    $"The review to undo is not the latest of entry {entry.Id}."));
+    }
+
+    // The entry is copied as it is now, before it waits for its turn: another
+    // answer or an undo may change it meanwhile, and its box would then be
+    // saved without the record that belongs to it.
+    private Task ReplaceAsync(
+        Entry entry, Func<List<ReviewRecordDto>, List<ReviewRecordDto>> changeHistory)
+    {
+        var dto = EntryMapping.ToDto(entry, []);
+
         return InTurnAsync(async () =>
         {
-            var index = IndexOfHeldEntry(entry.Id);
+            var index = IndexOfHeldEntry(dto.Id);
 
-            var history = _payload.Entries[index].ReviewHistory;
-            if (history.Count == 0 || EntryMapping.ToReviewRecord(history[^1]) != record)
-                throw new InvalidOperationException(
-                    $"The review to undo is not the latest of entry {entry.Id}.");
-
-            _payload.Entries[index] = EntryMapping.ToDto(entry, history[..^1]);
+            dto.ReviewHistory = changeHistory(_payload.Entries[index].ReviewHistory);
+            _payload.Entries[index] = dto;
             await SaveAsync();
         });
     }
@@ -662,7 +674,16 @@ public sealed class JsonEntryStore : IProfileStore
     private static List<string> PdfsOf(IEnumerable<PaperDto> papers) =>
         [.. papers.Select(paper => paper.Pdf?.File).OfType<string>()];
 
-    private async Task SaveAsync()
+    // On another thread, since the window is what usually asks, and a diary of
+    // many years takes long enough to be felt (ARCHITECTURE). Nothing changes
+    // what is held meanwhile, because only one thing has its turn.
+    private Task SaveAsync()
+    {
+        var copiesKept = _copiesKept();
+        return Task.Run(() => SaveAsync(copiesKept));
+    }
+
+    private async Task SaveAsync(int? copiesKept)
     {
         var headerPath = DataLayout.HeaderPath(_profileFolder);
         var payloadPath = DataLayout.PayloadPath(_profileFolder);
@@ -702,7 +723,7 @@ public sealed class JsonEntryStore : IProfileStore
         // Only after both renames, so the newest copy is always a save that
         // passed the read-back (ARCHITECTURE).
         CopyFolders.CopyLiveFiles(_profileFolder, DataLayout.RecoveryFolderName, _clock);
-        if (_copiesKept() is { } newestKept)
+        if (copiesKept is { } newestKept)
             CopyFolders.PruneRecoveryCopies(_profileFolder, newestKept);
     }
 

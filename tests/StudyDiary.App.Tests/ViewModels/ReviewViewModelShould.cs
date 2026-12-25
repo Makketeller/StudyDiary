@@ -220,18 +220,15 @@ public class ReviewViewModelShould
     }
 
     [Fact]
-    public async Task SaveTheHistoryBeforeTheEntry()
+    public async Task SaveTheBoxAndTheHistoryTogether()
     {
         var store = new InMemoryEntryStore([AnEntry("Q", daysAgo: 1)]);
         var review = await AReview(store);
 
         await review.AnswerAsync(ReviewOutcome.Pass);
 
-        Assert.Equal(
-            new[] { nameof(IEntryStore.AppendReviewAsync), nameof(IEntryStore.UpdateAsync) },
-            store.Calls);
+        Assert.Equal([nameof(IEntryStore.RecordReviewAsync)], store.Calls);
     }
-
 
     [Fact]
     public async Task RecordNothingWhenDoneForNow()

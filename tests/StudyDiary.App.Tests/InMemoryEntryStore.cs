@@ -69,11 +69,30 @@ internal sealed class InMemoryEntryStore(
         return Task.CompletedTask;
     }
 
+    public Task RecordReviewAsync(Entry entry, ReviewRecord record)
+    {
+        var index = _entries.FindIndex(held => held.Id == entry.Id);
+        if (index < 0)
+            throw new KeyNotFoundException($"Entry {entry.Id} is not held.");
+
+        _entries[index] = entry;
+        AddToHistory(entry.Id, record);
+        Calls.Add(nameof(RecordReviewAsync));
+        return Task.CompletedTask;
+    }
+
     public Task AppendReviewAsync(Guid entryId, ReviewRecord record)
     {
         if (!_entries.Exists(held => held.Id == entryId))
             throw new KeyNotFoundException($"Entry {entryId} is not held.");
 
+        AddToHistory(entryId, record);
+        Calls.Add(nameof(AppendReviewAsync));
+        return Task.CompletedTask;
+    }
+
+    private void AddToHistory(Guid entryId, ReviewRecord record)
+    {
         if (!_history.TryGetValue(entryId, out var records))
         {
             records = new List<ReviewRecord>();
@@ -81,8 +100,6 @@ internal sealed class InMemoryEntryStore(
         }
 
         records.Add(record);
-        Calls.Add(nameof(AppendReviewAsync));
-        return Task.CompletedTask;
     }
 
     public Task UndoReviewAsync(Entry entry, ReviewRecord record)

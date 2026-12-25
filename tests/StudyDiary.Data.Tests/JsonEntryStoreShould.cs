@@ -956,6 +956,40 @@ public class JsonEntryStoreShould : IDisposable
     }
 
     [Fact]
+    public async Task KeepTheBoxAndTheRecordOfAnAnswer()
+    {
+        var store = await CreateStoreAsync();
+        var entry = AnEntry();
+        await store.AddAsync(entry);
+        var promoted = new ReviewState(Review.BoxAfter, Review.ReviewedOn);
+        entry.ApplyReview(promoted);
+
+        await store.RecordReviewAsync(entry, Review);
+
+        var (_, payload) = await JsonEntryStore.ReadAndCheckAsync(HeaderPath, PayloadPath);
+        var saved = Assert.Single(payload.Entries);
+        Assert.Equal(promoted, new ReviewState(saved.ReviewState.Box, saved.ReviewState.EnteredOn));
+        Assert.Equal(Review, EntryMapping.ToReviewRecord(Assert.Single(saved.ReviewHistory)));
+    }
+
+    // The window calls it, and would stand still for as long as it takes.
+    [Fact]
+    public async Task HandTheThreadBackWhileItSaves()
+    {
+        var store = await CreateStoreAsync();
+        using var hasReturned = new ManualResetEventSlim();
+        var gotItBack = true;
+        DiskSteps.BeforeEachStep.Value = (_, _) =>
+            gotItBack &= hasReturned.Wait(TimeSpan.FromSeconds(10));
+
+        var saving = store.AddAsync(AnEntry());
+        hasReturned.Set();
+        await saving;
+
+        Assert.True(gotItBack);
+    }
+
+    [Fact]
     public async Task RemoveADeletedEntryFromTheFile()
     {
         var store = await CreateStoreAsync();
@@ -1012,6 +1046,16 @@ public class JsonEntryStoreShould : IDisposable
 
         await AssertRefusedWithoutWriting<KeyNotFoundException>(
             () => store.DeleteAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task RefuseToRecordAReviewOfAnEntryItDoesNotHold()
+    {
+        var store = await CreateStoreAsync();
+        await store.AddAsync(AnEntry());
+
+        await AssertRefusedWithoutWriting<KeyNotFoundException>(
+            () => store.RecordReviewAsync(AnEntry(), Review));
     }
 
     [Fact]
