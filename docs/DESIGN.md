@@ -900,6 +900,10 @@ the app keeps its own copies and offers one back.
   says stays true. The message says the app ran into a problem, not that it is at fault, and its
   details carry the system's own words, such as "No space left on device", which name the cause.
   Telling these apart from bugs needs each system's error codes, and is deferred (§11).
+- **Except for words just written: they stay (0.27.1).** When a new entry, an edit, a log post or a paper
+  can't be saved for such a reason, its sheet stays open with every word in it, gives the system's own
+  reason, and can be saved again. The words are nowhere else, so closing the app would lose them. The
+  change is taken out of memory too, so what the app shows still matches the file.
 - **When a profile will not load, the app offers the newest copy that does,** in plain words,
   saying when it was taken so the user knows what may be missing:
 
@@ -1535,8 +1539,8 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 - **Encryption-at-rest + optional per-profile password.**
 - Extra ladder steps if the retention curve wants them (trivial — the ladder is data).
 - **Drawn reactions and metal complexes.** Single molecules are drawn (§9), and `\ce{…}` writes reactions.
-- **Separate wording for a save that fails outside the app** (a full disk, a denied permission),
-  told apart from bugs by each system's error codes (§7).
+- **Separate wording for a review answer, a tag or a deletion that can't be saved** (a full disk, a denied
+  permission). They meet the message for a bug (§7), and lose nothing that was written.
 
 ---
 

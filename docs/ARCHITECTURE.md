@@ -1305,8 +1305,11 @@ keeper.
 
 **A failure outside the app is said on the screen when the diary itself was not being saved.** A
 backup, an export and a look at a copy catch `IOException` and `UnauthorizedAccessException`, say
-what the system said, and carry on, because memory and file still agree. A failed save of the diary
-still goes to the last-resort handler (§5), whatever caused it, and so does any other exception. A
+what the system said, and carry on, because memory and file still agree. So does a sheet with words in
+it: `WritingViewModel.TrySaveAsync` keeps it open, and `JsonEntryStore.SaveOrTakeBackAsync` takes the
+refused change out of memory, which is what makes carrying on right. An edit is made in a copy of the
+entry first, since the diary shows the entry itself. Any other failed save of the diary still goes to the
+last-resort handler (§5), whatever caused it, and so does any other exception. A
 restore that fails has already closed the store, so the diary is opened afresh.
 
 **`--capture` opens `CaptureWindow` in place of the main one.** `App` branches before it takes the lock, so

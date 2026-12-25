@@ -41,13 +41,22 @@ public sealed class EditDayLogViewModel : WritingViewModel
             return;
         }
 
-        // Closed before the save, as for an entry.
-        _post.Edit(Body, _clock.GetLocalNow());
+        // In a copy first, as for an entry.
+        var (body, now) = (Body, _clock.GetLocalNow());
+        var changed = new DayLog(_post.Id, _post.Body, _post.CreatedOn, _post.CreatedAt, _post.ModifiedAt);
+        changed.Edit(body, now);
+        if (!await TrySaveAsync(() => _store.UpdateDayLogAsync(changed)))
+            return;
+
+        _post.Edit(body, now);
         _finished();
-        await _store.UpdateDayLogAsync(_post);
     }
 
-    public override void Cancel() => _finished();
+    public override void Cancel()
+    {
+        if (!IsSaving)
+            _finished();
+    }
 
     public override bool CancelLosesWords => Body != _post.Body;
 }

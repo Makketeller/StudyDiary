@@ -51,23 +51,38 @@ public sealed class EditViewModel : WritingViewModel
             return;
         }
 
-        // Only new words are an edit with a date (DESIGN §10).
-        if (wordsChanged)
-            _entry.Edit(Title, Body, _clock.GetLocalNow());
+        // Changed in a copy first: the diary shows the entry itself, which must
+        // stay as it is in the file when the save fails.
+        var (title, body, now) = (Title, Body, _clock.GetLocalNow());
+        var changed = new Entry(
+            _entry.Id, _entry.Title, _entry.Body, _entry.CreatedOn, _entry.CreatedAt, _entry.ReviewState,
+            _entry.ModifiedAt, _entry.Tags, _entry.Source);
+        Change(changed);
+        if (!await TrySaveAsync(() => _store.UpdateAsync(changed)))
+            return;
 
-        if (tagsChanged)
-            _entry.SetTags(tags);
-
-        if (sourceChanged)
-            _entry.SetSource(source);
-
-        // Closed before the save, like adding and deleting: a double click
-        // finds nothing left to save.
+        Change(_entry);
         _finished();
-        await _store.UpdateAsync(_entry);
+
+        void Change(Entry entry)
+        {
+            // Only new words are an edit with a date (DESIGN §10).
+            if (wordsChanged)
+                entry.Edit(title, body, now);
+
+            if (tagsChanged)
+                entry.SetTags(tags);
+
+            if (sourceChanged)
+                entry.SetSource(source);
+        }
     }
 
-    public override void Cancel() => _finished();
+    public override void Cancel()
+    {
+        if (!IsSaving)
+            _finished();
+    }
 
     public override bool CancelLosesWords =>
         Title != _entry.Title || Body != _entry.Body || Tags != TagText.Write(_entry.Tags)

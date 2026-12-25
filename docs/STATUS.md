@@ -27,12 +27,10 @@ backup folder belongs there.
 **A crash between a save and its recovery copy is reported as an outside change,** once, at the next
 start. The diary is right; the message says how to check.
 
-**A save that fails for an outside reason meets the last-resort message** (DESIGN §7, decided
-for 0.1.0). Everything it says stays true, since the file is unchanged, but its details are
-labelled for a bug report. Separate wording is deferred (DESIGN §11).
-
-**New words are lost when the disk is full.** Saving an entry then meets that same message, and the app
-closes with what was just typed. The diary file is unchanged.
+**A review answer, a tag or a deletion that can't be saved for an outside reason meets the last-resort
+message** (DESIGN §7). Everything it says stays true, since the file is unchanged, but its details are
+labelled for a bug report. Separate wording is deferred (DESIGN §11). Words being written stay on the
+screen instead.
 
 **A picture or PDF that was damaged inside a backup is restored as it is,** without a word. Damaged text is
 noticed, and that backup is refused.

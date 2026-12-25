@@ -16,4 +16,8 @@ namespace StudyDiary.App.ViewModels;
 internal static class OutsideFailure
 {
     public static bool Is(Exception e) => e is IOException or UnauthorizedAccessException;
+
+    /// <summary>What a sheet says that keeps its words, since they could not be saved.</summary>
+    public static string NotSaved(Exception e) =>
+        $"This couldn't be saved, so your words are still here. The computer says: {e.Message}";
 }

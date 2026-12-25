@@ -166,8 +166,9 @@ December 2026, on Linux, with version 0.27.0 and the changes made just after it.
 
 It also found mistakes, and 0.27.1 fixes these. Links with an `&` or a bracket opened the wrong page on
 Linux, where a link made for it could also have passed on a setting of your computer when clicked. A backup
-with damaged text was restored without a warning. An entry written to do harm could close the app. And
-technical warnings went to the Linux system log.
+with damaged text was restored without a warning. An entry written to do harm could close the app.
+Technical warnings went to the Linux system log. And an entry that couldn't be saved, as on a full disk, was
+lost: now its words stay on the screen until it can.
 
 Some things to know:
 
