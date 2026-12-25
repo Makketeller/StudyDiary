@@ -189,6 +189,56 @@ public class GraphViewModelShould
 
     public static TheoryData<GraphKind> Kinds() => [.. Enum.GetValues<GraphKind>().Where(kind => kind != GraphKind.Unknown)];
 
+    // Logarithmic axes
+
+    [Theory]
+    [InlineData("-10", "10", "0.01")]
+    [InlineData("0", "10", "0.01")]
+    [InlineData("0", "50000", "10")]
+    [InlineData("-1", "2π", "0.001")]
+    public void MoveTheStartAboveZeroForALogarithmicAxisAndBackAgain(string from, string to, string moved)
+    {
+        var sheet = New();
+        sheet.Rows[0].Text = "x²";
+        (sheet.From, sheet.To) = (from, to);
+
+        sheet.IsLogAcross = true;
+        Assert.Equal((moved, null), (sheet.From, sheet.Problem));
+        Assert.True(sheet.CanFinish);
+
+        sheet.IsLogAcross = false;
+        Assert.Equal(from, sheet.From);
+    }
+
+    [Fact]
+    public void LeaveAStartThatFitsOrWasTypedSince()
+    {
+        var sheet = New();
+        sheet.Rows[0].Text = "x²";
+        sheet.From = "2";
+        sheet.IsLogAcross = true;
+        Assert.Equal("2", sheet.From);
+
+        sheet.IsLogAcross = false;
+        sheet.From = "-10";
+        sheet.IsLogAcross = true;
+        sheet.From = "0.5";
+        sheet.IsLogAcross = false;
+        Assert.Equal("0.5", sheet.From);
+    }
+
+    [Fact]
+    public void SayWhyALogarithmicAxisCanShowNothingBelowZero()
+    {
+        var sheet = New();
+        sheet.Rows[0].Text = "x²";
+        sheet.To = "-1";
+        sheet.IsLogAcross = true;
+
+        Assert.Equal("-10", sheet.From);
+        Assert.NotNull(sheet.Problem);
+    }
+
     // From one kind to another
 
     [Fact]
