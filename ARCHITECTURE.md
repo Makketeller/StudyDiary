@@ -380,9 +380,8 @@ either forbids a legal value or lets an illegal one through, and both look like 
 they are not. The `default` check is not paperwork either: without it, an uninitialised ladder throws
 somewhere far from where it was constructed.
 
-Enforced at construction, though no setting changes the ladder (DESIGN §3), because the ladder is being
-constructed now and so the invalid states are reachable now. A settings screen then has only to
-surface the resulting error, not invent the rule.
+Enforced at construction, because that is where an invalid ladder can come to be. No setting changes the
+ladder (DESIGN §3), so only code ever meets the error.
 
 **Box-number ↔ index translation lives on `LeitnerLadder.IntervalForBox(box)`**, not in the scheduler.
 Boxes are 1-based, the array is 0-indexed; box numbering is the ladder's own concept, so the
