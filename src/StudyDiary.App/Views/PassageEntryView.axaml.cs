@@ -24,6 +24,7 @@ public partial class PassageEntryView : UserControl
     public PassageEntryView()
     {
         InitializeComponent();
+        SaveKeys.AddTo(this, SaveButton);
     }
 
     /// <summary>Puts the cursor in the question.</summary>

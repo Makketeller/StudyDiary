@@ -39,6 +39,35 @@ public class ReviewViewModelShould
         Assert.Equal(10, served.Count);
     }
 
+    [Theory]
+    [InlineData(5, 5)]
+    [InlineData(6, 2)]
+    public async Task ServeAsManyAsTheUserChose(int ready, int expected)
+    {
+        var size = new FakeSessionSize();
+        await size.UseAsync(5);
+        var diary = await ADiary(new InMemoryEntryStore(ReadyEntries(ready)), size);
+        diary.StartReview();
+
+        var served = await AnswerTheWholeSession((ReviewViewModel)diary.Session!, ReviewOutcome.Pass);
+
+        Assert.Equal(expected, served.Count);
+    }
+
+    [Fact]
+    public async Task KeepGoingWithAsManyAsTheUserChose()
+    {
+        var size = new FakeSessionSize();
+        await size.UseAsync(20);
+        var diary = await ADiary(new InMemoryEntryStore(ReadyEntries(30)), size);
+        diary.StartReview();
+        var review = (ReviewViewModel)diary.Session!;
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        review.KeepGoing();
+
+        Assert.Equal(20, (await AnswerTheWholeSession(review, ReviewOutcome.Pass)).Count);
+    }
+
     // Puff never says how it went (DESIGN §5).
     [Theory]
     [InlineData(ReviewOutcome.Pass)]
@@ -463,10 +492,10 @@ public class ReviewViewModelShould
     private static readonly DateTimeOffset Now = new(2026, 10, 9, 0, 30, 0, TimeSpan.FromHours(2));
     private static readonly DateOnly Today = new(2026, 10, 9);
 
-    private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store) =>
+    private static Task<DiaryViewModel> ADiary(InMemoryEntryStore store, ISessionSize? size = null) =>
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeGuideKeeper());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), size ?? new FakeSessionSize(), new FakeGuideKeeper());
 
     private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store)
     {

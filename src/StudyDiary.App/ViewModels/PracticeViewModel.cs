@@ -31,11 +31,12 @@ public sealed class PracticeViewModel : SessionViewModel
         IEntryStore store,
         TimeProvider clock,
         Random random,
+        int size,
         Func<DateOnly, IReadOnlyList<DayLog>> logOf,
         ISources sources,
         Action<Entry> tagged,
         Action finished)
-        : base(store, clock, logOf, sources, tagged, finished)
+        : base(store, clock, size, logOf, sources, tagged, finished)
     {
         _entries = [.. entries.Where(entry => entry.HasQuestion)];
         _order = order;
@@ -79,7 +80,7 @@ public sealed class PracticeViewModel : SessionViewModel
         PracticeOrder.Shuffled => Shuffled(),
         PracticeOrder.OldestFirst => _entries.OrderBy(entry => entry.CreatedAt),
         PracticeOrder.NewestFirst => _entries.OrderByDescending(entry => entry.CreatedAt),
-        PracticeOrder.Handful => Shuffled().Take(SessionCap),
+        PracticeOrder.Handful => Shuffled().Take(Size),
         _ => throw new InvalidOperationException($"Unknown practice order: {_order}."),
     });
 

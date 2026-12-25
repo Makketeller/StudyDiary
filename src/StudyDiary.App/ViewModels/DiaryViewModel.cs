@@ -33,6 +33,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IThemeKeeper _themes;
     private readonly IPaperOpener _opener;
     private readonly IQuickCapture _quickCapture;
+    private readonly ISessionSize _sessionSize;
     private readonly IGuideKeeper _guides;
     private readonly NewEntryViewModel _newEntry;
 
@@ -75,6 +76,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IPaperOpener opener,
         IShownDays shownDays,
         IQuickCapture quickCapture,
+        ISessionSize sessionSize,
         IGuideKeeper guides,
         string? notice,
         IAppMenu? appMenu,
@@ -92,6 +94,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _themes = themes;
         _opener = opener;
         _quickCapture = quickCapture;
+        _sessionSize = sessionSize;
         _guides = guides;
         _notice = notice;
         AppMenu = appMenu is null ? null : new AppMenuViewModel(appMenu);
@@ -166,6 +169,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IPaperOpener opener,
         IShownDays shownDays,
         IQuickCapture quickCapture,
+        ISessionSize sessionSize,
         IGuideKeeper guides,
         string? notice = null,
         IAppMenu? appMenu = null)
@@ -181,12 +185,13 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(shownDays);
         ArgumentNullException.ThrowIfNull(quickCapture);
+        ArgumentNullException.ThrowIfNull(sessionSize);
         ArgumentNullException.ThrowIfNull(guides);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, guides, notice, appMenu,
+            quickCapture, sessionSize, guides, notice, appMenu,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -235,7 +240,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>What the page says while no entry is on it.</summary>
     public string EmptyPageText =>
-        Entries.Count == 0 ? "Your first entry starts with New entry."
+        Entries.Count == 0 ? "What you learn goes here, as a question and its answer. Inse asks you again later, so that it stays with you."
         : Rows.Count == 0 ? "No entry matches the filter."
         : "Choose an entry to read it here.";
 
@@ -909,8 +914,9 @@ public sealed class DiaryViewModel : ViewModelBase
     private void ShowNewEntryFromAPage(Entry entry)
     {
         Entries.Insert(0, entry);
-        Reader?.NoticeSaved(
-            $"Saved. It comes back {TimeText.Return(_ladder.IntervalForBox(entry.ReviewState.Box))}.");
+        Reader?.NoticeSaved(entry.HasQuestion
+            ? $"Saved. It comes back {TimeText.Return(_ladder.IntervalForBox(entry.ReviewState.Box))}."
+            : "Saved. Without a question it isn't asked in review.");
     }
 
     // Reviewing
@@ -967,7 +973,7 @@ public sealed class DiaryViewModel : ViewModelBase
     {
         PutAsideForASession();
         Session = new ReviewViewModel(
-            entries, filter, _store, _scheduler, _ladder, _clock, _random,
+            entries, filter, _store, _scheduler, _ladder, _clock, _random, _sessionSize.Entries,
             logOf: DailyLog.PostsOf,
             sources: Papers,
             tagged: RedrawRow,
@@ -1019,7 +1025,7 @@ public sealed class DiaryViewModel : ViewModelBase
     // Handed no scheduler: practice must not be able to move a box (DESIGN §4).
     private void Practise(IReadOnlyCollection<Entry> entries, PracticeOrder order, string? filter) =>
         Session = new PracticeViewModel(
-            entries, order, filter, _store, _clock, _random,
+            entries, order, filter, _store, _clock, _random, _sessionSize.Entries,
             logOf: DailyLog.PostsOf,
             sources: Papers,
             tagged: RedrawRow,
@@ -1129,7 +1135,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     // The button that opens them closes them too.
     public void ToggleSettings() => Settings = Settings is null
-        ? new SettingsViewModel(_themes, AppMenu, finished: CloseSettings)
+        ? new SettingsViewModel(_themes, _sessionSize, AppMenu, finished: CloseSettings)
         : null;
 
     public void OpenSettings()

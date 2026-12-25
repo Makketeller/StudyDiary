@@ -7,7 +7,9 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -21,6 +23,18 @@ public partial class SearchView : UserControl
         InitializeComponent();
         // Other words find other things, which begin at the top.
         WordsBox.TextChanged += (_, _) => Results.Offset = default;
+        WordsBox.KeyDown += OnBoxKeyDown;
+    }
+
+    // From the words straight to what they found.
+    private void OnBoxKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Down or Key.Enter, KeyModifiers: KeyModifiers.None })
+            return;
+
+        Results.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible)
+            ?.Focus(NavigationMethod.Tab);
+        e.Handled = true;
     }
 
     protected override void OnDataContextChanged(EventArgs e)

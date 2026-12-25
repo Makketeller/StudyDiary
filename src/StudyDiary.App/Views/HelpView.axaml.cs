@@ -8,6 +8,8 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -19,6 +21,19 @@ public partial class HelpView : UserControl
     public HelpView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(ShortcutsPage);
+        WordsBox.KeyDown += OnBoxKeyDown;
+    }
+
+    // From the words straight to what they found.
+    private void OnBoxKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Down or Key.Enter, KeyModifiers: KeyModifiers.None })
+            return;
+
+        TopicList.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible)
+            ?.Focus(NavigationMethod.Tab);
+        e.Handled = true;
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -40,10 +55,10 @@ public partial class HelpView : UserControl
         TakeTheKeyboard();
     }
 
-    private void TakeTheKeyboard() => FocusOnce.Shown(() => _help switch
+    private void TakeTheKeyboard() => FocusOnce.Shown(InputElement? () => _help switch
     {
         { ShowsFullGuide: true } => BackFromGuide,
-        { ShowsShortcuts: true } => BackFromShortcuts,
+        { ShowsShortcuts: true } => ShortcutsPage,
         _ => WordsBox,
     });
 

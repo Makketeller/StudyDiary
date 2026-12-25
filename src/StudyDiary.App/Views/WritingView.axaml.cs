@@ -86,6 +86,7 @@ public partial class WritingView : UserControl
             PuffPlace.IsVisible = e.NewSize.Width >= RoomForPuff;
         };
         KeyDown += OnSheetKeyDown;
+        SaveKeys.AddTo(this, SaveButton);
 
         foreach (var box in new[] { TitleBox, BodyBox })
         {
@@ -130,7 +131,13 @@ public partial class WritingView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        FocusOnce.Shown(() => TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox);
+        // After the words of an edit, not before them.
+        FocusOnce.Shown(() =>
+        {
+            var box = TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox;
+            box.CaretIndex = box.Text?.Length ?? 0;
+            return box;
+        });
     }
 
     // A selection outlives the search for a symbol to put around it, but there
@@ -188,10 +195,22 @@ public partial class WritingView : UserControl
             Toggle(SymbolPanel, writing.Symbols.IsOpen, isOpen => writing.Symbols.IsOpen = isOpen, SymbolPanel.StartSearch);
         else if (ConstantsKey.Matches(e))
             Toggle(ConstantPanel, writing.Constants.IsOpen, isOpen => writing.Constants.IsOpen = isOpen, ConstantPanel.StartSearch);
+        else if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None })
+            LeaveBy(writing);
         else
             return;
 
         e.Handled = true;
+    }
+
+    // A slip of the finger must not cost what was written. Where Cancel would
+    // throw it away, the key only goes to that button, and Enter presses it.
+    private void LeaveBy(WritingViewModel writing)
+    {
+        if (writing.CancelLosesWords)
+            CancelButton.Focus(NavigationMethod.Tab);
+        else
+            writing.Cancel();
     }
 
     // Opens the panel ready to search, and closes it from the search.

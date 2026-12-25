@@ -297,6 +297,10 @@ public class DiaryWindowViewModelShould
     }
 
     [Fact]
+    public async Task SayOnItsEmptyPageWhatItIsFor() =>
+        Assert.Contains("a question and its answer", (await AnEmptyDiary()).EmptyPageText);
+
+    [Fact]
     public async Task OpenQuickCaptureFromTheMenu()
     {
         var quickCapture = new FakeQuickCapture();
@@ -619,7 +623,7 @@ public class DiaryWindowViewModelShould
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), keeper ?? new FakeDiaryKeeper(), files ?? new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(),
-            quickCapture ?? new FakeQuickCapture(), new FakeGuideKeeper());
+            quickCapture ?? new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper());
 
     private static Task<DiaryViewModel> AnEmptyDiary(FakeQuickCapture? quickCapture = null) =>
         ADiary(new InMemoryEntryStore([]), quickCapture: quickCapture);

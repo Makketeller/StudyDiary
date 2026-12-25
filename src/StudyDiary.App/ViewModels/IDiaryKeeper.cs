@@ -33,6 +33,15 @@ public interface IDiaryKeeper : ICopyKeeper
     Task SetBackupFolderAsync(string? folder);
 
     /// <summary>
+    /// How many of its newest own copies the app keeps, or null while the
+    /// settings are unreadable and all of them stay.
+    /// </summary>
+    int? OwnCopiesKept { get; }
+
+    /// <summary>Holds from the next save on (DESIGN §7).</summary>
+    Task SetOwnCopiesKeptAsync(int copies);
+
+    /// <summary>
     /// Keeps a backup in the chosen folder, if the diary has changed.
     /// </summary>
     Task BackUpAutomaticallyAsync();

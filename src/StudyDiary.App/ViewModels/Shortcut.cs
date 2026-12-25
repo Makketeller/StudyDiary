@@ -19,9 +19,29 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
 {
     public static IReadOnlyList<ShortcutGroup> All { get; } =
     [
-        new("Everywhere",
+        new("Anywhere in the diary",
         [
+            new("Ctrl+N", "New entry"),
+            new("Ctrl+Shift+N", "Write in today's log"),
+            new("Ctrl+R", "Review"),
+            new("Ctrl+P", "Free practice"),
+            new("Ctrl+1", "Diary"),
+            new("Ctrl+2", "Daily log"),
+            new("Ctrl+3", "Papers"),
+            new("Ctrl+4", "Look back"),
+            new("Ctrl+5", "Search"),
+            new("Ctrl+6", "Your data"),
+            new("Ctrl+,", "Settings"),
+            new("Ctrl+F", "Find"),
             new("F1", "Help, or to the guide's box while one is open"),
+        ]),
+        new("In a list, and on an entry",
+        [
+            new("Down", "From the search box into the list"),
+            new("Enter", "Read the chosen paper"),
+            new("Ctrl+E", "Edit the entry"),
+            new("Ctrl+T", "Its tags"),
+            new("Del", "Delete the entry, once you say yes"),
         ]),
         new("Reviewing and practising",
         [
@@ -31,10 +51,13 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
             new("U", "Undo the last answer"),
             new("C", "Lift one cover off a figure"),
             new("L", "Your log from that day"),
+            new("T", "The entry's tags, once the answer shows"),
             new("Esc", "Done for now"),
         ]),
         new("Writing",
         [
+            new("Ctrl+Enter", "Save. Ctrl+S does the same"),
+            new("Esc", "Cancel"),
             new("Ctrl+B", "Bold"),
             new("Ctrl+I", "Italic"),
             new("Ctrl+H", "Heading"),

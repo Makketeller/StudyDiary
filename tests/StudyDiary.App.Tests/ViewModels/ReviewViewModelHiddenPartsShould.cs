@@ -117,7 +117,7 @@ public class ReviewViewModelHiddenPartsShould
         var entry = Entry.Create(title, body, DateOnly.FromDateTime(written.DateTime), written);
         var diary = await DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([entry]), new ManualTimeProvider(now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeGuideKeeper());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper());
         diary.StartReview();
         return Assert.IsType<ReviewViewModel>(diary.Session);
     }

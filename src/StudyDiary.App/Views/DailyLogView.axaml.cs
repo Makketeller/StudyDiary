@@ -16,5 +16,6 @@ public partial class DailyLogView : UserControl
     {
         InitializeComponent();
         DiaryView.KeepPageInSight(Panes);
+        ToolTip.SetTip(WriteButton, $"Write for today ({DiaryView.WriteInLogKey})");
     }
 }

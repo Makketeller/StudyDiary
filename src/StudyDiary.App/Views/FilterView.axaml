@@ -11,7 +11,7 @@
                           ToolTip.Tip="Tags and dates" AutomationProperties.Name="Filter by tags and dates">
                 <Path Classes="icon" Data="{StaticResource IconFilter}" />
             </ToggleButton>
-            <TextBox Text="{Binding Words}" PlaceholderText="Search or filter">
+            <TextBox Classes="find" Text="{Binding Words}" PlaceholderText="Search or filter" ToolTip.Tip="Ctrl+F">
                 <TextBox.InnerLeftContent>
                     <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0,-6,0"
                           Stroke="{DynamicResource Muted}" />

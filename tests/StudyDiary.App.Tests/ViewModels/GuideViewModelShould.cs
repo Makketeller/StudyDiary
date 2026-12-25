@@ -527,5 +527,5 @@ public class GuideViewModelShould
         DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
             new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(),
-            new FakeShownDays(), new FakeQuickCapture(), _keeper);
+            new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize(), _keeper);
 }

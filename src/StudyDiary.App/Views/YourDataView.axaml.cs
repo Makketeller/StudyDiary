@@ -21,6 +21,7 @@ public partial class YourDataView : UserControl
     public YourDataView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
     }
 
     protected override void OnDataContextChanged(EventArgs e)

@@ -309,4 +309,44 @@ public class AppSettingsShould : IDisposable
 
         Assert.Equal("Theme 20", (await LoadAsync()).Theme);
     }
+
+    [Fact]
+    public async Task RememberTheSizeOfASession()
+    {
+        Assert.Null((await LoadAsync()).SessionSize);
+
+        await (await LoadAsync()).SetSessionSizeAsync(20);
+
+        Assert.Equal(20, (await LoadAsync()).SessionSize);
+    }
+
+    [Fact]
+    public async Task KeepTheFewestCopiesUntilMoreAreAskedFor()
+    {
+        Assert.Equal(RecoveryDepth.Fewest, (await LoadAsync()).RecoveryCopiesKept);
+
+        await (await LoadAsync()).SetRecoveryCopiesKeptAsync(100);
+
+        Assert.Equal(100, (await LoadAsync()).RecoveryCopiesKept);
+    }
+
+    // None kept would switch off the way back from a damaged file.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(24)]
+    public async Task NeverKeepFewerCopiesThanTheFewest(int written)
+    {
+        File.WriteAllText(SettingsPath, $$"""{ "recoveryCopiesKept": {{written}} }""");
+
+        Assert.Equal(RecoveryDepth.Fewest, (await LoadAsync()).RecoveryCopiesKept);
+    }
+
+    [Fact]
+    public async Task NotSayHowManyCopiesToKeepWhenTheFileCannotBeRead()
+    {
+        File.WriteAllText(SettingsPath, "not json");
+
+        Assert.Null((await LoadAsync()).RecoveryCopiesKept);
+    }
 }

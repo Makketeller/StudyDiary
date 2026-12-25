@@ -725,6 +725,11 @@ newest twenty-five and the first copy of each of the seven latest days that have
 the days the app saved, and deletes nothing else: a folder in `recovery/` whose name is not one
 of ours is left alone, because the app deletes only what it can tell it made.
 
+**How many are kept is asked at each save and floored by the pruning itself.** The store is handed a
+`Func<int?>`, a function to call and not a number, so a changed setting holds from the next save without
+opening the diary again. `RecoveryDepth` has the numbers on offer and the lowest, and `CopyFolders` applies it, so a
+settings file edited by hand cannot go below. `null` means that the settings could not be read, and nothing is pruned.
+
 **A save over an older version's files copies them to `pre-upgrade/` first** (DESIGN §7). The
 header in memory holds the version it was read with until a save stamps it, so "is this an
 upgrade?" is one comparison just before the stamp, with no flag to keep, and it is true once per
@@ -1333,6 +1338,20 @@ does none of this, for the same reason as with the shortcut.
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A
 second copy of the app never saves it: the first one's settings are not its to change.
+
+**The diary's keys are a list beside its buttons.** `DiaryView` pairs a button, its name, a key and what it does in
+one call, which writes the tooltip too, so a key and what is said of it cannot differ. The window is listened to and
+not the view, since a view hears keys only while something in it has the focus. It hears them last: a box that uses a
+key marks it handled first. The view decides which key, and the view model whether it may be done now. Pages with keys of
+their own handle them in their own view.
+
+**A sheet's keys are heard on the way in.** An event in Avalonia goes down from the window to the control (tunnelling)
+and then back up (bubbling). A text box makes a line of Enter on the way up, so `SaveKeys` takes Ctrl+Enter on the
+way down. `ArrowReading` gives the arrow keys to pages that are only read, which Avalonia's `ScrollViewer` does not.
+
+**The size of a session is an interface.** `ISessionSize` is what the diary asks when a session starts and what the
+settings change. `SessionSizes` has the choices, and takes any other number in the file as the usual one. The tests
+hand in a size of their own.
 
 **Closing the window waits for the last backup.** `Closing` cannot await, so the first request is
 cancelled, the keeper finishes, and the window is closed again: at most ten seconds later, because

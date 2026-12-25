@@ -24,6 +24,7 @@ public partial class LogReadingView : UserControl
     public LogReadingView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
         // Raised too when the text or the window changes its height, so a text
         // shorter than the window fills up.
         Page.ScrollChanged += (_, _) => ReadOnNearTheEnd();
