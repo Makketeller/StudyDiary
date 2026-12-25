@@ -170,6 +170,9 @@ licence question; one compiler switch, `crt-static`, puts the few functions need
 `packaging/windows/build-ratex.ps1` does it and stops if the result still needs the file. The formula
 tests then run against it. A local build on Windows uses the package's own library.
 `packaging/windows/build-indigo.ps1` does the same for molecules, with CMake's `MultiThreaded` runtime.
+That build takes over ten minutes, so GitHub keeps the finished library until the script changes, and
+builds it anew if a week passes without a release needing it. The checks and the molecule tests run
+either way.
 
 **`packaging/THIRD-PARTY-NOTICES.txt` goes with every release,** because the licences of what is inside
 the files ask for it. A new dependency adds its own text.
