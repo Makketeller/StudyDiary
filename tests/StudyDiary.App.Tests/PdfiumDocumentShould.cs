@@ -56,6 +56,22 @@ public sealed class PdfiumDocumentShould : IDisposable
         Assert.Single((await ReadAsync(document, page: 2)).Find("two"));
     }
 
+    // As Firefox saves one: fonts without a name, with a table of what each
+    // sign is, and in it the same sign for "fi" in one and "fl" in the other.
+    [Fact]
+    public async Task ReadTheJoinedLettersOfTwoFontsInABrowsersPdf()
+    {
+        const string Table = "1 begincodespacerange <00> <FF> endcodespacerange\n1 beginbfchar <41> <E000> endbfchar";
+        const string Font = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R >>";
+        var page = new SmallPdf.Page(
+            "BT /A 10 Tf 50 342 Td (Arst) Tj ET BT /B 10 Tf 100 342 Td (Aux) Tj ET",
+            $"/Resources << /Font << /A {Font} /B {Font} >> >>");
+        using var document = Assert.IsType<PdfOpening.Opened>(await OpenAsync(SmallPdf.Write(
+            [page], "", $"<< /Length {Table.Length} >>\nstream\n{Table}\nendstream"))).Document;
+
+        Assert.Equal("first flux", (await ReadAsync(document)).Words.Trim());
+    }
+
     [Fact]
     public async Task MakeAWordWholeThatThePageBreaks()
     {

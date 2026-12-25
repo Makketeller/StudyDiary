@@ -20,7 +20,7 @@ internal sealed class PaperTextFolder(string profileFolder) : IPaperTexts
     /// Raised when the app reads pages better than before, so that what older
     /// versions took out is taken out again.
     /// </summary>
-    internal const int CurrentVersion = 5;
+    internal const int CurrentVersion = 6;
 
     private const string Suffix = ".json";
 

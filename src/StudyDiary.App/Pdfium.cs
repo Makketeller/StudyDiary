@@ -127,6 +127,12 @@ internal static unsafe partial class Pdfium
     public static partial CULong FPDFText_GetFontInfo(nint text, int index, byte* name, CULong length, int* flags);
 
     [LibraryImport(Library)]
+    public static partial nint FPDFText_GetTextObject(nint text, int index);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFTextObj_GetFont(nint textObject);
+
+    [LibraryImport(Library)]
     public static partial int FPDFLink_Enumerate(nint page, int* position, nint* link);
 
     [LibraryImport(Library)]

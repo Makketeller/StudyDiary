@@ -305,8 +305,9 @@ internal sealed partial class PdfiumDocument : IPdfDocument
                 double left, right, bottom, top;
                 if (font.IsMath && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
                     ink = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
+                var fontNumber = JoinedLetters.CanBe(characters[0]) ? fonts.NumberAt(i) : 0;
                 foreach (var character in characters)
-                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen, font.IsMath, ink));
+                    letters.Add(new(character, place, baseline, BreaksWord: isHyphen, font.IsMath, ink, fontNumber));
             }
 
             // Half of such a pair is no text, and could not be saved.
@@ -341,6 +342,7 @@ internal sealed partial class PdfiumDocument : IPdfDocument
 
         private byte[] _last = [];
         private Font _font;
+        private readonly List<nint> _numbered = [];
 
         public Font At(int letter)
         {
@@ -357,6 +359,16 @@ internal sealed partial class PdfiumDocument : IPdfDocument
             }
 
             return _font;
+        }
+
+        // For fonts without a name too, which a browser's PDFs have.
+        public readonly int NumberAt(int letter)
+        {
+            var writing = Pdfium.FPDFText_GetTextObject(text, letter);
+            var font = writing == 0 ? 0 : Pdfium.FPDFTextObj_GetFont(writing);
+            if (!_numbered.Contains(font))
+                _numbered.Add(font);
+            return _numbered.IndexOf(font) + 1;
         }
     }
 

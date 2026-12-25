@@ -21,8 +21,13 @@ namespace StudyDiary.App.ViewModels;
 /// <param name="Ink">
 /// What is drawn, for a sign of a formula: its font can be many times as high.
 /// </param>
+/// <param name="Font">
+/// A number for its font, for a sign that means nothing without it (see
+/// <see cref="JoinedLetters"/>). 0 for all others.
+/// </param>
 public readonly record struct PageLetter(
-    char Character, PageRect Box, double Baseline, bool BreaksWord = false, bool IsMath = false, PageRect? Ink = null)
+    char Character, PageRect Box, double Baseline, bool BreaksWord = false, bool IsMath = false, PageRect? Ink = null,
+    int Font = 0)
 {
     /// <summary>The part of the page it takes up.</summary>
     public PageRect Reach => Ink ?? Box;

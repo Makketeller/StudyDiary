@@ -6,11 +6,11 @@
 
 ## Known defects in committed code
 
-**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer only, with arXiv
-1002.3895, where "defined" is picked as "dened". The same paper reads well in tests and on another Linux
-system. Neither reading such letters from a font's numbers nor doing without the system's ICU library
-helped there. A picture of the passage is not affected. The search reads the same text, so it misses
-these words in that paper too.
+**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer, with arXiv
+1002.3895, where "defined" is picked as "dened". The paper as arXiv has it reads well. A copy saved with
+Firefox's "Save to PDF" gives the very same text, hidden signs aside, and since that was found the letters
+are put back from the words around them. Not yet seen to work on the computer where it failed. A word that
+gives no hint keeps its sign. An entry made before keeps the text it has.
 
 ## Known limits
 
