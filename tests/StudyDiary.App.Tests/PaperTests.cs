@@ -39,6 +39,8 @@ public abstract class PaperTests
 
     private protected FakeShownDays ShownDays { get; } = new();
 
+    private protected FakeGuideKeeper Guides { get; } = new();
+
     protected static Paper APaper(string title, string? bibTeX = null, PdfFile? pdf = null, int daysAgo = 0) =>
         Paper.Create(title, bibTeX, pdf, Now.AddDays(-daysAgo));
 
@@ -62,7 +64,7 @@ public abstract class PaperTests
         await Task.Yield();
         return await DiaryViewModel.LoadAsync(
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, ShownDays, new FakeQuickCapture(), new FakeSessionSize());
+            new Random(1), Keeper, Files, new FakeThemeKeeper(), Opener, ShownDays, new FakeQuickCapture(), new FakeSessionSize(), Guides);
     }
 
     protected static PickedPdf APdf(string label = "edge.pdf", string content = "%PDF-1.7") =>

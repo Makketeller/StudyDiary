@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.HelpView"
+             x:DataType="vm:HelpViewModel">
+    <Panel>
+        <Grid RowDefinitions="Auto,*,Auto" MaxWidth="660" Margin="40,28,40,0" IsVisible="{Binding ShowsOverview}">
+            <StackPanel Spacing="14">
+                <TextBlock Text="Help" Classes="title" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button Command="{Binding StartQuickStart}" Classes="way">
+                        <DockPanel>
+                            <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="Quick start" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="The first four steps, 1 minute" Classes="muted" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                    <Button Grid.Column="1" Command="{Binding OpenFullGuide}" Classes="way">
+                        <DockPanel>
+                            <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="Full guide" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="In short chapters" Classes="muted" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                </Grid>
+                <TextBox x:Name="WordsBox" Classes="find" Text="{Binding Words}" PlaceholderText="What do you want to do?"
+                         AutomationProperties.Name="What do you want to do?" MinHeight="46" FontSize="16" VerticalContentAlignment="Center">
+                    <TextBox.InnerLeftContent>
+                        <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="14,0,-4,0" Stroke="{DynamicResource Muted}" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+            </StackPanel>
+            <ScrollViewer x:Name="TopicList" Grid.Row="1" Margin="0,8,-16,0">
+                <Panel Margin="0,0,16,0">
+                    <ItemsControl ItemsSource="{Binding Topics}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HelpTopicRow">
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,11">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Button Grid.Column="1" Content="Go there" Command="{Binding Go}" IsVisible="{Binding HasPlace}"
+                                                AutomationProperties.Name="{Binding Label}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding How}" Classes="muted" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Nothing with those words. Try one word, such as picture or backup." Classes="muted" TextWrapping="Wrap"
+                               Margin="0,14" IsVisible="{Binding FindsNothing}" />
+                </Panel>
+            </ScrollViewer>
+            <CheckBox Grid.Row="2" Content="Show a tip the first time I open something" IsChecked="{Binding ShowsTips}" Margin="0,12,0,16" />
+        </Grid>
+
+        <ScrollViewer IsVisible="{Binding ShowsFullGuide}">
+            <StackPanel MaxWidth="660" Margin="40,20,40,48" Spacing="12">
+                <Button x:Name="BackFromGuide" Command="{Binding OpenOverview}" Classes="quiet" HorizontalAlignment="Left" Padding="8,0,12,0" Margin="-8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IconBack}" />
+                        <TextBlock Text="Help" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="Full guide" Classes="title" />
+                <TextBlock Text="Start anywhere, stop anywhere. You do each one in your own diary." Classes="muted" FontSize="17" LineHeight="26"
+                           TextWrapping="Wrap" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Chapters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GuideChapterRow">
+                            <Button Command="{Binding Start}" Classes="line" AutomationProperties.Name="{Binding Label}">
+                                <Grid ColumnDefinitions="28,*,Auto" VerticalAlignment="Center">
+                                    <Path Classes="icon" Data="{StaticResource IconCheck}" Stroke="{DynamicResource Accent}" HorizontalAlignment="Left"
+                                          IsVisible="{Binding IsFinished}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding About}" Classes="muted" Margin="16,0,0,0" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="ShortcutsPage" Classes="start" Focusable="True" FocusAdorner="{x:Null}" IsVisible="{Binding ShowsShortcuts}">
+            <StackPanel MaxWidth="660" Margin="40,20,40,48" Spacing="12">
+                <Button Command="{Binding OpenOverview}" Classes="quiet" HorizontalAlignment="Left" Padding="8,0,12,0" Margin="-8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icon" Data="{StaticResource IconBack}" />
+                        <TextBlock Text="Help" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="Keyboard shortcuts" Classes="title" />
+                <TextBlock Text="A shortcut does the same as a button. Ctrl+N means: hold Ctrl and press N." Classes="muted" FontSize="17"
+                           LineHeight="26" TextWrapping="Wrap" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Shortcuts}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="24" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ShortcutGroup">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" Classes="heading" Margin="0,0,0,6" />
+                                <ItemsControl ItemsSource="{Binding Shortcuts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:Shortcut">
+                                            <Grid ColumnDefinitions="140,*" MinHeight="32">
+                                                <Border Classes="key" HorizontalAlignment="Left"><TextBlock Text="{Binding Keys}" /></Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding Does}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Panel>
+</UserControl>

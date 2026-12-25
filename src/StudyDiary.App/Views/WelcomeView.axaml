@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.WelcomeView"
+             x:DataType="vm:DiaryViewModel">
+    <!-- Where the quick start begins, and where it ends. -->
+    <ScrollViewer>
+        <Panel VerticalAlignment="Center" HorizontalAlignment="Center" Width="540" Margin="24">
+            <StackPanel Spacing="10" IsVisible="{Binding ShowsWelcome}">
+                <views:Puff Classes="large" Pose="TakingOff" />
+                <TextBlock Text="Welcome to Inse" Classes="question" TextAlignment="Center" />
+                <TextBlock Text="Write down what you learn. It comes back now and then, until you know it by heart."
+                           Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,12" />
+                <Button Command="{Binding Guide.StartQuickStart}" Classes="way">
+                    <DockPanel>
+                        <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="1 minute" Classes="muted" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="Quick start" FontWeight="SemiBold" FontSize="16" />
+                            <TextBlock Text="Write your first entry and practise it" Classes="muted" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Command="{Binding OpenFullGuide}" Classes="way">
+                    <DockPanel>
+                        <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="In short chapters" Classes="muted" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="Full guide" FontWeight="SemiBold" FontSize="16" />
+                            <TextBlock Text="Everything Inse can do. Read the parts you like" Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Content="I'll look around on my own" Command="{Binding ShowWholeDiary}" Classes="quiet"
+                        HorizontalAlignment="Center" Margin="0,4,0,0" />
+                <TextBlock Text="Both are always in Help." Classes="muted" TextAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Spacing="10" IsVisible="{Binding ShowsEndOfQuickStart}">
+                <views:Puff Classes="large" Pose="TakingOff" />
+                <TextBlock Text="That's all you need" Classes="question" TextAlignment="Center" />
+                <TextBlock Text="Write when you learn something. Press Review when you have a moment."
+                           Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,14,0,4">
+                    <Button x:Name="ToDiaryButton" Content="Go to my diary" Command="{Binding ShowWholeDiary}" Classes="accent big" />
+                    <Button Content="Full guide" Command="{Binding OpenFullGuide}" Classes="big" />
+                </StackPanel>
+                <TextBlock Text="Or find it later, in Help." Classes="muted" TextAlignment="Center" />
+            </StackPanel>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

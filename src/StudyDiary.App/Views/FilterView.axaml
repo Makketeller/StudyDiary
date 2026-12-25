@@ -1,11 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.FilterView"
              x:DataType="vm:FilterViewModel">
     <StackPanel Spacing="8">
         <DockPanel>
-            <ToggleButton x:Name="UnfoldButton" DockPanel.Dock="Right" Classes="tool" Margin="8,0,0,0"
+            <ToggleButton x:Name="UnfoldButton" views:GuideRing.Marks="FilterMenu" DockPanel.Dock="Right" Classes="tool" Margin="8,0,0,0"
                           IsChecked="{Binding IsUnfolded}"
                           AutomationProperties.Name="Filter by tags and dates">
                 <Path Classes="icon" Data="{StaticResource IconFilter}" />

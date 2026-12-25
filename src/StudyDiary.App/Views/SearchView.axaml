@@ -11,7 +11,7 @@
                 <ColumnDefinition Width="*" MaxWidth="720" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="12">
-                <TextBox x:Name="WordsBox" Classes="find" Text="{Binding Words}" PlaceholderText="Search everything"
+                <TextBox x:Name="WordsBox" views:GuideRing.Marks="SearchWords" Classes="find" Text="{Binding Words}" PlaceholderText="Search everything"
                          AutomationProperties.Name="Search everything" MinHeight="50" FontSize="18" VerticalContentAlignment="Center">
                     <TextBox.InnerLeftContent>
                         <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="14,0,-4,0" Stroke="{DynamicResource Muted}" />

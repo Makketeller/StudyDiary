@@ -20,14 +20,14 @@
                                   Stroke="{DynamicResource Muted}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
-                    <Button x:Name="AddButton" Command="{Binding Add}" HorizontalAlignment="Stretch">
+                    <Button x:Name="AddButton" views:GuideRing.Marks="AddPaper" Command="{Binding Add}" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <ListBox x:Name="Papers" Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                <ListBox x:Name="Papers" views:GuideRing.Marks="PaperList" Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                          Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PaperRow">
@@ -49,7 +49,7 @@
                     <Panel IsVisible="{Binding !HasPapers}"><views:Puff Classes="large" Pose="Reading" /></Panel>
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
                     <!-- The one above the list, while there is no list. -->
-                    <Button x:Name="AddFirstButton" Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
+                    <Button x:Name="AddFirstButton" views:GuideRing.Marks="AddPaper" Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
@@ -80,7 +80,7 @@
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
                                     <WrapPanel>
-                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0" ToolTip.Tip="Read (Enter, in the list)">
+                                        <Button views:GuideRing.Marks="ReadPaper" Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0" ToolTip.Tip="Read (Enter, in the list)">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                                 <TextBlock Text="Read" />

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.GuidedDiaryView"
+             x:DataType="vm:DiaryViewModel">
+    <!-- The guides point at everything in the diary, and stay in sight over all of it.
+         The box is over the veil: it can always be used. -->
+    <Panel>
+        <views:DiaryView x:Name="Diary" />
+        <views:GuideVeil x:Name="Veil" Line="{Binding Guide.Line, FallbackValue={x:Null}}" Holds="{Binding Guide.Holds, FallbackValue=False}"
+                         Fill="{DynamicResource Page}" />
+        <views:GuideRing x:Name="Ring" Target="{Binding Guide.Line.Target, FallbackValue={x:Null}}" Stroke="{DynamicResource Ring}" />
+        <views:GuideView x:Name="Box" DataContext="{Binding Guide}" IsVisible="{Binding IsShown}"
+                         HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+    </Panel>
+</UserControl>

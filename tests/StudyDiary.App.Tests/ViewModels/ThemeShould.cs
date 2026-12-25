@@ -16,6 +16,9 @@ public class ThemeShould
     // WCAG 2 level AA for normal text, and DESIGN §10's rule for every theme.
     private const double ReadableContrast = 4.5;
 
+    // And for what is seen but not read.
+    private const double VisibleContrast = 3;
+
     public static TheoryData<string> Names => [.. Theme.All.Select(theme => theme.Name)];
 
     [Theory]
@@ -41,6 +44,18 @@ public class ThemeShould
             pair => Assert.True(
                 Contrast(pair.text, pair.background) >= ReadableContrast,
                 $"{pair.text} on {pair.background} is only {Contrast(pair.text, pair.background):0.00}."));
+    }
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void KeepTheRingOfTheGuidesInSight(string name)
+    {
+        var theme = Theme.Named(name);
+        string[] backgrounds = [theme.Page, theme.Side, theme.Card, theme.Soft];
+
+        Assert.All(backgrounds, background => Assert.True(
+            Contrast(theme.Ring, background) >= VisibleContrast,
+            $"{theme.Ring} on {background} is only {Contrast(theme.Ring, background):0.00}."));
     }
 
     [Theory]

@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.25.0 released, 0.26.0 built · **Tests:** 5245 green · **Repo:** 881 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.26.0 released, 0.27.0 built · **Tests:** 5374 green · **Repo:** 912 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the last settings and keys (0.26.0) in ROADMAP.
-- 0.26.0's golden profile. It needs nothing special: no key of the diary's files changed.
+- Everything after the guides (0.27.0) in ROADMAP.
+- 0.27.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -106,6 +106,20 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
 
+**0.27.0** (2026-12-25, built on 0.26.0 and released after it) guides newcomers. The rules are in DESIGN §10, and how it is
+built is in ARCHITECTURE §6:
+
+- **A quick start, nine chapters, seven tips and Help,** all over the real app. The first start of an empty diary offers them.
+- **Help lists every keyboard shortcut** in one table, `ShortcutGroup.All`. The views give the shortcuts their work, so
+  one that is added or changed there has to be written there too. A test checks those that are in `DiaryKeys`.
+- **A guide holds back what it does not ask for,** with a veil over the diary and a look at each key. The first plan was
+  that nothing is blocked, but then it was too easy to press around and lose the guide.
+- **No new dependency.**
+- **`schemaVersion` is 27.** No key of the diary's files changed. `settings.json` has five new ones.
+- **Not measured yet:** how long the guides take someone who has never seen the app. That test is ROADMAP's *Done when*.
+- **Tried on Linux:** every chapter, the tips and Help, in light and dark themes and in the smallest window. On
+  Windows only the tests have run.
+
 **0.26.0** (2026-12-25, built on 0.25.0 and released after it) adds the last settings and runs the day from the
 keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in ARCHITECTURE §5 and §6:
 
@@ -118,8 +132,7 @@ keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in A
 - **Enter opens a paper from the list,** and Ctrl+W closes it. Esc does not, since words begun beside it would go out of sight.
 - **An entry saved beside a paper without a question is no longer said to come back.**
 - **`schemaVersion` is 26.** No key of the diary's files changed. `settings.json` has two new ones.
-- **Tried on Linux** with an empty diary, an example diary and in the smallest window. On Windows only the tests
-  have run.
+- **The published Linux file is tried on screen,** with a diary from 0.25.0. On Windows only the tests have run.
 
 **0.25.0** (2026-12-25, built on 0.24.0 and released after 0.24.1) draws five more kinds of graph: polar, path, 2D
 map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:

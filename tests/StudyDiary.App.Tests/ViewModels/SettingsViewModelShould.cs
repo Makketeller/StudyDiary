@@ -126,5 +126,5 @@ public class SettingsViewModelShould
             new InMemoryEntryStore([]),
             new ManualTimeProvider(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero)),
             new LeitnerScheduler(), LeitnerLadder.Default, new Random(1), new FakeDiaryKeeper(),
-            new FakeFilePicker(), _themes, new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), _sessionSize);
+            new FakeFilePicker(), _themes, new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), _sessionSize, new FakeGuideKeeper());
 }

@@ -246,6 +246,60 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task KnowNothingOfTheGuidesUntilTheyAreUsed()
+    {
+        var settings = await LoadAsync();
+
+        Assert.False(settings.HasBeenWelcomed);
+        Assert.True(settings.ShowsTips);
+        Assert.False(settings.HasSeenTip("symbols"));
+        Assert.Equal(0, settings.GuideStepIn("science"));
+        Assert.False(settings.HasFinishedChapter("science"));
+        Assert.False(File.Exists(SettingsPath));
+    }
+
+    [Fact]
+    public async Task RememberWhatWasSeenOfTheGuides()
+    {
+        var settings = await LoadAsync();
+        await settings.RememberWelcomeAsync();
+        await settings.SetShowsTipsAsync(false);
+        await settings.RememberTipAsync("symbols");
+        await settings.RememberGuideStepAsync("science", 3);
+        await settings.RememberGuideStepAsync("writing", 2);
+        await settings.RememberFinishedChapterAsync("writing");
+
+        var again = await LoadAsync();
+
+        Assert.True(again.HasBeenWelcomed);
+        Assert.False(again.ShowsTips);
+        Assert.True(again.HasSeenTip("symbols"));
+        Assert.False(again.HasSeenTip("search"));
+        Assert.Equal(3, again.GuideStepIn("science"));
+        // A finished chapter begins at its start again.
+        Assert.Equal(0, again.GuideStepIn("writing"));
+        Assert.True(again.HasFinishedChapter("writing"));
+        Assert.False(again.HasFinishedChapter("science"));
+    }
+
+    [Fact]
+    public async Task LeaveAnUnreadableFileAloneWhenTheGuidesAreUsed()
+    {
+        File.WriteAllText(SettingsPath, "{ broken");
+        var settings = await LoadAsync();
+
+        await settings.RememberWelcomeAsync();
+        await settings.RememberTipAsync("symbols");
+        await settings.RememberGuideStepAsync("science", 3);
+        await settings.RememberFinishedChapterAsync("science");
+
+        Assert.Equal("{ broken", File.ReadAllText(SettingsPath));
+        // Known until the app closes, so that nothing is said twice.
+        Assert.True(settings.HasSeenTip("symbols"));
+        Assert.True(settings.HasFinishedChapter("science"));
+    }
+
+    [Fact]
     public async Task EndOnTheLastThemeWhenManyAreTriedAtOnce()
     {
         var settings = await LoadAsync();

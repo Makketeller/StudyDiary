@@ -11,12 +11,13 @@
         Width="1200" Height="800" MinWidth="940" MinHeight="650"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
-        <DataTemplate DataType="vm:DiaryViewModel"><views:DiaryView /></DataTemplate>
+        <DataTemplate DataType="vm:DiaryViewModel"><views:GuidedDiaryView /></DataTemplate>
         <DataTemplate DataType="vm:DailyLogViewModel"><views:DailyLogView /></DataTemplate>
         <DataTemplate DataType="vm:LogReadingViewModel"><views:LogReadingView /></DataTemplate>
         <DataTemplate DataType="vm:PapersViewModel"><views:PapersView /></DataTemplate>
         <DataTemplate DataType="vm:SearchViewModel"><views:SearchView /></DataTemplate>
         <DataTemplate DataType="vm:LookBackViewModel"><views:LookBackView /></DataTemplate>
+        <DataTemplate DataType="vm:HelpViewModel"><views:HelpView /></DataTemplate>
         <DataTemplate DataType="vm:YourDataViewModel"><views:YourDataView /></DataTemplate>
         <DataTemplate DataType="vm:LostEntriesViewModel"><views:LostEntriesView /></DataTemplate>
         <DataTemplate DataType="vm:PaperSheetViewModel"><views:PaperSheetView /></DataTemplate>

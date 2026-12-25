@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 26. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 27. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -229,6 +229,11 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `recoveryCopiesKept` | How many of the newest copies in `recovery/` are kept. Never fewer than 25, whatever it says. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
 | `hasAnsweredAppMenuOffer` | `true` once you said yes or no to having Inse in the app menu, so that it does not ask again. |
+| `hasBeenWelcomed` | `true` once the first start's question has had an answer, so that it is not asked again. |
+| `showsTips` | `false` when tips are turned off. Without the key they show. |
+| `seenTips` | The names of the tips that have shown, such as `"symbols"`, since each shows once. Or `null`. |
+| `guideSteps` | The chapters of the full guide that were begun and left, each with the step it was left at, from 0: `"science": 3`. Or `null`. |
+| `finishedChapters` | The names of the chapters read to the end. Or `null`. |
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
 | `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |

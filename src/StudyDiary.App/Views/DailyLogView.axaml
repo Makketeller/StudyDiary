@@ -13,7 +13,7 @@
                 <ColumnDefinition Width="*" MinWidth="340" />
             </Grid.ColumnDefinitions>
             <DockPanel Classes="list">
-                <Button DockPanel.Dock="Top" Command="{Binding Read}" ToolTip.Tip="Read on from this day (Enter, in the list)"
+                <Button views:GuideRing.Marks="LogRead" DockPanel.Dock="Top" Command="{Binding Read}" ToolTip.Tip="Read on from this day (Enter, in the list)"
                         HorizontalAlignment="Stretch" Margin="12,12,12,4">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <Path Classes="icon" Data="{StaticResource IconDiary}" />
@@ -41,7 +41,7 @@
 
             <DockPanel Classes="page">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
-                    <Button x:Name="WriteButton" DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
+                    <Button x:Name="WriteButton" DockPanel.Dock="Right" Command="{Binding Write}" views:GuideRing.Marks="LogWrite" Classes="accent" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Write" />

@@ -25,20 +25,20 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
+                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
                                      x:Name="Question" AreCovered="{Binding !IsRevealed}" />
                     <!-- Part of the question, whichever box they were put in (DESIGN §9). -->
-                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
+                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
                                      x:Name="Figures" AreCovered="True" IsVisible="{Binding HasCoveredParts}" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->
-                    <Button Command="{Binding Reveal}" Classes="cover" Height="300"
+                    <Button Command="{Binding Reveal}" views:GuideRing.Marks="Question" Classes="cover" Height="300"
                             HorizontalAlignment="Stretch" Focusable="False"
                             Content="The answer is under here" IsVisible="{Binding HasCoveredAnswer}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Answer}"
+                        <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Answer}"
                                          IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
@@ -85,7 +85,7 @@
 
             <Border x:Name="Bar" Classes="bar" IsVisible="{Binding CanFinish}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="RevealButton" Command="{Binding Reveal}" Classes="accent big" Width="232"
+                    <Button x:Name="RevealButton" views:GuideRing.Marks="Reveal" Command="{Binding Reveal}" Classes="accent big" Width="232"
                             IsVisible="{Binding CanReveal}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="Reveal" />
@@ -98,13 +98,13 @@
                             <Border Classes="key"><TextBlock Text="C" /></Border>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="PassButton" Command="{Binding Pass}" Classes="accent big answer" IsVisible="{Binding CanAnswer}">
+                    <Button x:Name="PassButton" views:GuideRing.Marks="Answer" Command="{Binding Pass}" Classes="accent big answer" IsVisible="{Binding CanAnswer}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="Pass" />
                             <Border Classes="key"><TextBlock Text="1" /></Border>
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding Fail}" Classes="big answer" IsVisible="{Binding CanAnswer}">
+                    <Button Command="{Binding Fail}" views:GuideRing.Marks="Answer" Classes="big answer" IsVisible="{Binding CanAnswer}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="Fail" />
                             <Border Classes="key"><TextBlock Text="2" /></Border>
@@ -160,7 +160,7 @@
             <StackPanel Orientation="Horizontal" Spacing="14">
                 <TextBlock Text="{Binding LatestAnswer}" FontSize="14" VerticalAlignment="Center"
                            AutomationProperties.LiveSetting="Polite" />
-                <Button Command="{Binding Undo}">
+                <Button Command="{Binding Undo}" views:GuideRing.Marks="Undo">
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="Undo" />
                         <Border Classes="key"><TextBlock Text="U" /></Border>

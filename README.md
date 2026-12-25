@@ -5,7 +5,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.25.0 is out for Linux and Windows.
+Status: early development. Version 0.26.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -68,12 +68,13 @@ found by name or put together by clicking. Graphs are drawn from a formula, as c
 maps, vector fields or surfaces that can be turned, and physical constants can be looked up and
 written with their units. The daily log can be read back as one text, day after day. Puff, a small bird, keeps you company, and never says
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
-back what you lost. Next comes a tutorial.
+back what you lost. A quick start of a minute shows a newcomer around in a diary of their own, and Help has the
+rest in short chapters. Next comes 1.0, with the promise that what exists is stable.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
-Version 0.25.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.26.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `Inse.exe` and double-click it. The file isn't signed, so Windows

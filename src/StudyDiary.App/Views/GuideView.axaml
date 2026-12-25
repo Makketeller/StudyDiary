@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.GuideView"
+             x:DataType="vm:GuideViewModel"
+             Width="320" ClipToBounds="False" AutomationProperties.Name="Guide">
+    <UserControl.Styles>
+        <Style Selector="Border#Frame"><Setter Property="BorderBrush" Value="Transparent" /></Style>
+        <Style Selector="Border#Frame.called"><Setter Property="BorderBrush" Value="{DynamicResource Ring}" /></Style>
+    </UserControl.Styles>
+    <!-- The colours of the page the other way round, so that nobody takes it for
+         a part of the page it lies over. -->
+    <StackPanel>
+        <Panel IsVisible="{Binding HasPuff}">
+            <views:Puff Margin="0,0,20,0" />
+        </Panel>
+        <Border x:Name="Frame" Background="{DynamicResource Ink}" BorderThickness="4" CornerRadius="14" Padding="14,10,10,8"
+                BoxShadow="0 10 30 0 #47000000" TextElement.Foreground="{DynamicResource Page}">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Heading}" FontSize="13" Foreground="{DynamicResource Page}" Opacity="0.8" />
+                <TextBlock Text="{Binding Line.Text, FallbackValue=''}" FontSize="16" LineHeight="24" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Page}" AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,6,0,0">
+                    <Button x:Name="StopButton" Content="{Binding StopText}" Command="{Binding Stop}" Classes="guide quiet"
+                            IsVisible="{Binding StopText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <!-- Only where what it asks for is out of sight. -->
+                    <Button x:Name="WayOnButton" Content="Next" Command="{Binding Next}" Classes="guide quiet" IsVisible="False" />
+                    <Button x:Name="NextButton" Content="{Binding Line.Button, FallbackValue={x:Null}}" Command="{Binding Next}" Classes="guide"
+                            IsVisible="{Binding Line.Button, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

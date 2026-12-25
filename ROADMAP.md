@@ -986,7 +986,8 @@ up later. The whole takes as long as it takes, and its real length is measured b
 5. Papers, and entries made from them.
 6. Finding things: tags, the filter, search.
 7. Quick capture.
-8. Your data: where it is, backups, getting something back.
+8. The keyboard: shortcuts, the arrow keys, and picking text in a paper.
+9. Your data: where it is, backups, getting something back.
 
 **A tip the first time a page is opened,** one or two sentences long, such as "Draw a symbol to find it".
 Each shows once. One switch turns all of them off.
@@ -998,7 +999,8 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 - **Over the real app, never a slideshow.** Pictures of screens go stale with every release and teach
   nothing. A small panel beside the real buttons is enough, so no tutorial framework is added.
-- **Nothing is blocked.** Every step can be skipped, and the app works as usual beside the panel.
+- **A guide leads firmly, and can always be left.** Only what it asks for can be used, and doing it is what goes on to
+  the next step. Beside a tip the app works as usual.
 - **Nothing nags about what is left.** The quick start says "step 2 of 4", to show how short it is, and a
   finished chapter has a check mark. There is no bar at 25 percent, no reminder of an unfinished guide, and
   no mark on the menu (DESIGN §5).
@@ -1010,10 +1012,21 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 **Not in it:** videos, a sample diary, and badges for finishing.
 
-**Open until the drawings are settled:** the wording and order of the chapters, and whether the full guide
-follows the quick start at once or waits in Help.
+**Settled while building** (the rules are in DESIGN §10):
 
-**Mockups come first,** and no code before them.
+- **The first plan was that nothing is blocked.** Tried by hand, it was too easy to press around and lose the guide. So
+  the rest of the app is dimmed and held back while a guide runs, the keyboard too.
+- **The full guide waits,** in Help and at the end of the quick start. Two guides in a row would be the manual
+  that nobody asked for.
+- **Seven tips:** writing, symbols, the daily log, papers, text picked from a paper, search and looking back. A page that is empty already
+  says what it is for, so it gives none.
+- **That wrong text from a paper can be saved as a picture is said three times:** in the chapter on papers, in Help, and
+  as a tip the first time text is picked. Formulas are where text goes wrong, and the button is easily missed.
+- **The keyboard has a chapter of its own,** which is done with the shortcuts it speaks of. A list in
+  Help is only read by someone who already looks for a shortcut.
+- **No length is printed on the full guide.** It has not been measured on someone who has never seen the app.
+- **The drawings came first,** and the app follows them. One sentence differs: the box for drawing a symbol is
+  behind a button, so the guide says to press it.
 
 **Last before 1.0,** so that it is written once, about an app that has stopped changing.
 

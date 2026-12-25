@@ -56,13 +56,13 @@
                         </Panel>
                     </Panel>
                     <StackPanel DockPanel.Dock="Top" Spacing="4">
-                        <Button x:Name="NewEntryButton" Command="{Binding StartNewEntry}" Classes="accent">
+                        <Button x:Name="NewEntryButton" Command="{Binding StartNewEntry}" views:GuideRing.Marks="NewEntry" Classes="accent">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
                                 <TextBlock Text="New entry" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="CaptureButton" Command="{Binding OpenQuickCapture}" Margin="0,6,0,0">
+                        <Button x:Name="CaptureButton" views:GuideRing.Marks="QuickCapture" Command="{Binding OpenQuickCapture}" Margin="0,6,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconCapture}" />
                                 <StackPanel>
@@ -74,44 +74,44 @@
                             </StackPanel>
                         </Button>
                         <TextBlock Classes="group" Text="Remember" />
-                        <Button x:Name="ReviewButton" Command="{Binding StartReview}">
+                        <Button x:Name="ReviewButton" Command="{Binding StartReview}" views:GuideRing.Marks="Review">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconReview}" />
                                 <TextBlock Text="Review" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="PracticeButton" Command="{Binding AskHowToPractise}">
+                        <Button x:Name="PracticeButton" Command="{Binding AskHowToPractise}" views:GuideRing.Marks="FreePractice">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconPractice}" />
                                 <TextBlock Text="Free practice" />
                             </StackPanel>
                         </Button>
                         <TextBlock Classes="group" Text="Read" />
-                        <Button x:Name="DiaryButton" Classes.here="{Binding ShowsEntries}" Command="{Binding ShowWholeDiary}">
+                        <Button x:Name="DiaryButton" Classes.here="{Binding IsAtTheDiary}" Command="{Binding ShowWholeDiary}" views:GuideRing.Marks="Diary">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconDiary}" />
                                 <TextBlock Text="Diary" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="LogButton" Classes.here="{Binding ShowsDailyLog}" Command="{Binding OpenDailyLog}">
+                        <Button x:Name="LogButton" Classes.here="{Binding ShowsDailyLog}" Command="{Binding OpenDailyLog}" views:GuideRing.Marks="DailyLog">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconLog}" />
                                 <TextBlock Text="Daily log" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="PapersButton" Classes.here="{Binding ShowsPapers}" Command="{Binding OpenPapers}">
+                        <Button x:Name="PapersButton" Classes.here="{Binding ShowsPapers}" Command="{Binding OpenPapers}" views:GuideRing.Marks="Papers">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                 <TextBlock Text="Papers" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="LookBackButton" Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}">
+                        <Button x:Name="LookBackButton" Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}" views:GuideRing.Marks="LookBack">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconLookBack}" />
                                 <TextBlock Text="Look back" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="SearchButton" Classes.here="{Binding ShowsSearch}" Command="{Binding OpenSearch}">
+                        <Button x:Name="SearchButton" Classes.here="{Binding ShowsSearch}" Command="{Binding OpenSearch}" views:GuideRing.Marks="Search">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconSearch}" />
                                 <TextBlock Text="Search" />
@@ -119,13 +119,19 @@
                         </Button>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Spacing="4">
+                        <Button Classes.here="{Binding ShowsHelp}" Command="{Binding OpenHelp}" ToolTip.Tip="Help (F1)">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icon" Data="{StaticResource IconHelp}" />
+                                <TextBlock Text="Help" />
+                            </StackPanel>
+                        </Button>
                         <Button x:Name="SettingsButton" Command="{Binding ToggleSettings}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconSettings}" />
                                 <TextBlock Text="Settings" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="YourDataButton" Classes.here="{Binding ShowsYourData}" Command="{Binding OpenYourData}">
+                        <Button x:Name="YourDataButton" Classes.here="{Binding ShowsYourData}" Command="{Binding OpenYourData}" views:GuideRing.Marks="YourData">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconData}" />
                                 <TextBlock Text="Your data" />
@@ -135,7 +141,7 @@
                     <DockPanel Margin="0,16,0,8" IsVisible="{Binding Filter.HasTags}">
                         <TextBlock DockPanel.Dock="Top" Text="Tags" Classes="muted" FontSize="13" Margin="10,0,0,4" />
                         <ScrollViewer>
-                            <ItemsControl ItemsSource="{Binding Filter.Tags}">
+                            <ItemsControl ItemsSource="{Binding Filter.Tags}" views:GuideRing.Marks="Tags">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:TagChoice">
                                         <Button Command="{Binding ToggleAlone}" MinHeight="32" FontWeight="Normal"
@@ -157,6 +163,15 @@
                 <ContentControl Content="{Binding Search}" IsVisible="{Binding ShowsSearch}" />
                 <ContentControl Content="{Binding LookBack}" IsVisible="{Binding ShowsLookBack}" />
                 <ContentControl Content="{Binding YourData}" IsVisible="{Binding ShowsYourData}" />
+                <ContentControl Content="{Binding Help}" IsVisible="{Binding ShowsHelp}" />
+                <views:WelcomeView>
+                    <views:WelcomeView.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="ShowsWelcome" />
+                            <Binding Path="ShowsEndOfQuickStart" />
+                        </MultiBinding>
+                    </views:WelcomeView.IsVisible>
+                </views:WelcomeView>
                 <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !Entries.Count}" IsVisible="{Binding ShowsEntries}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="320" MinWidth="240" />
@@ -216,7 +231,7 @@
                             <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"
                                             IsVisible="{Binding CanChooseAction}">
-                                    <Button x:Name="EditButton" Content="Edit" Command="{Binding StartEdit}" Classes="quiet" />
+                                    <Button x:Name="EditButton" Content="Edit" Command="{Binding StartEdit}" views:GuideRing.Marks="Edit" Classes="quiet" />
                                     <Button x:Name="DeleteButton" Content="Delete" Command="{Binding AskToDeleteEntry}" Classes="quiet" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding SelectedRow.Day}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

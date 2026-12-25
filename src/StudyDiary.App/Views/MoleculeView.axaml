@@ -65,7 +65,7 @@
                             <Button Content="Undo" Command="{Binding Undo}" ToolTip.Tip="Undo (Ctrl+Z)" IsVisible="{Binding CanUndo}" Classes="quiet" />
                             <Button Content="Start over" Command="{Binding Clear}" IsVisible="{Binding !IsEmpty}" Classes="quiet" />
                             <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Cancel (Esc)" />
-                            <Button Content="Put in the text" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" ToolTip.Tip="Put in the text (Ctrl+Enter)" />
+                            <Button Content="Put in the text" views:GuideRing.Marks="PutInText" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" ToolTip.Tip="Put in the text (Ctrl+Enter)" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="300"
