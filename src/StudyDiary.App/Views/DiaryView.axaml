@@ -265,6 +265,7 @@
             <Border Background="{DynamicResource Page}" Opacity="0.82" />
             <ContentControl Content="{Binding Writing}" />
             <ContentControl Content="{Binding Writing.Hiding}" />
+            <ContentControl Content="{Binding Writing.Graph}" />
             <ContentControl Content="{Binding Writing.Molecule}" />
         </Panel>
         <Panel IsVisible="{Binding PaperSheet, Converter={x:Static ObjectConverters.IsNotNull}}">

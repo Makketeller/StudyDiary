@@ -15,8 +15,8 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class SymbolsViewModel : ViewModelBase
 {
-    /// <summary>Words of a question that say nothing about which symbol it is.</summary>
-    private static readonly HashSet<string> SmallWords = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Words of a question that say nothing about which symbol or constant it is.</summary>
+    internal static readonly HashSet<string> SmallWords = new(StringComparer.OrdinalIgnoreCase)
     {
         "a", "an", "the", "of", "for", "to", "in", "on", "with", "and", "or", "is", "it", "that", "this",
         "how", "what", "do", "does", "can", "i", "you", "my", "me", "write", "make", "get", "type", "draw",

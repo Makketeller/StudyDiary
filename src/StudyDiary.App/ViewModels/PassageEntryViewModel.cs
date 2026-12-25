@@ -35,8 +35,8 @@ public sealed class PassageEntryViewModel : WritingViewModel
     /// <param name="added">Told of the entry once it is saved.</param>
     internal PassageEntryViewModel(
         IEntryStore store, IFilePicker files, TimeProvider clock, Paper paper,
-        SymbolsViewModel symbols, Action<Entry> added)
-        : base(store.Attachments, files, title: "", body: "", tags: "", SourcePickerViewModel.Empty(), symbols)
+        WritingPanels panels, Action<Entry> added)
+        : base(store.Attachments, files, title: "", body: "", tags: "", SourcePickerViewModel.Empty(), panels)
     {
         _store = store;
         _clock = clock;

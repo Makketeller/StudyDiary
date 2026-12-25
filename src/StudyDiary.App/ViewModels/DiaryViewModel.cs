@@ -50,7 +50,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Place _place;
     private SessionViewModel? _session;
     private ReaderViewModel? _reader;
-    private readonly SymbolsViewModel _symbols = new();
+    private readonly WritingPanels _panels = new();
     private WritingViewModel? _writing;
     private PracticeStartViewModel? _practiceStart;
     private PaperSheetViewModel? _paperSheet;
@@ -105,10 +105,10 @@ public sealed class DiaryViewModel : ViewModelBase
                 ReadAsync,
                 PapersChanged: NoticeChangedPapers));
         _newEntry = new NewEntryViewModel(
-            store, files, clock, new SourcePickerViewModel(Papers.All, source: null), _symbols,
+            store, files, clock, new SourcePickerViewModel(Papers.All, source: null), _panels,
             added: ShowNewEntry, closed: () => Writing = null);
         DailyLog = new DailyLogViewModel(
-            store, store.Attachments, files, clock, _symbols, logPosts, Entries,
+            store, store.Attachments, files, clock, _panels, logPosts, Entries,
             write: sheet => Writing = sheet, openEntry: OpenEntry);
         Search = new SearchViewModel(
             Entries, DailyLog, Papers, new PaperTexts(store, opener),
@@ -479,7 +479,7 @@ public sealed class DiaryViewModel : ViewModelBase
             ?? throw new InvalidOperationException("No entry is selected to edit.");
 
         Writing = new EditViewModel(
-            entry, _store, _files, _clock, new SourcePickerViewModel(Papers.All, entry.Source), _symbols,
+            entry, _store, _files, _clock, new SourcePickerViewModel(Papers.All, entry.Source), _panels,
             finished: () => FinishEdit(entry));
     }
 
@@ -780,7 +780,7 @@ public sealed class DiaryViewModel : ViewModelBase
         {
             sheet = new NewEntryViewModel(
                 _store, _files, _clock,
-                new SourcePickerViewModel(Papers.All, Source.From(paper.Id, page: null, isAnswer)), _symbols,
+                new SourcePickerViewModel(Papers.All, Source.From(paper.Id, page: null, isAnswer)), _panels,
                 added: entry => ShowNewEntryFrom(paper, entry),
                 closed: () => Writing = null,
                 title: isAnswer ? PapersViewModel.QuestionAbout(paper) : "");
@@ -838,7 +838,7 @@ public sealed class DiaryViewModel : ViewModelBase
         if (!_besidePapers.TryGetValue(paper.Id, out var writing))
         {
             writing = new PassageEntryViewModel(
-                _store, _files, _clock, paper, _symbols, added: ShowNewEntryFromAPage);
+                _store, _files, _clock, paper, _panels, added: ShowNewEntryFromAPage);
             _besidePapers[paper.Id] = writing;
         }
 

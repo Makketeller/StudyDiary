@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.22.0 released, 0.23.0 built · **Tests:** 4740 green · **Repo:** 806 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 built · **Tests:** 4972 green · **Repo:** 821 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after chemical structures (0.23.0) in ROADMAP.
-- 0.23.0's golden profile. It needs nothing special: no key of the diary's files changed.
+- Everything after graphs and constants (0.24.0) in ROADMAP.
+- 0.24.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -107,6 +107,16 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
 
+**0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
+the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **The toolbar has everything one click away,** settled on mockups, with graphs and constants before molecules.
+- **No new dependency.** The app reads the formulas and draws the curves itself. The constants are CODATA's of 2022.
+- **`schemaVersion` is 24.** A graph stands in an entry's text, and an older version shows it as typed. A constant
+  is an ordinary formula, which older versions show too.
+- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
+  have run.
+
 **0.23.0** (2026-12-24, built on 0.22.0 and released after it) draws molecules. The rules are in DESIGN §9, and
 how it is built is in ARCHITECTURE §6:
 
@@ -114,7 +124,8 @@ how it is built is in ARCHITECTURE §6:
   first, then what to add.
 - **One new dependency, Indigo,** of which only the main library goes into the app.
 - **`schemaVersion` is 23.** A molecule stands in an entry's text, and an older version shows it as typed.
-- **Tried on Linux** in a light and a dark theme, and in review. On Windows only the tests have run.
+- **The published Linux file is tried on screen:** it opens a diary from 0.22.0, copies it first, and puts a
+  molecule in a question and an answer. On Windows only the tests have run.
 
 **0.22.0** (2026-12-24, built on 0.18.0 and released after 0.21.0) sorts "Your data". The rules are in DESIGN
 §7, and how it is built is in ARCHITECTURE §6:
@@ -300,7 +311,7 @@ in ARCHITECTURE §6:
 - **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
-(ROADMAP), then the features added that December, 0.16.0 to 0.24.0, then the tutorial and 1.0.0.
+(ROADMAP), then the features added that December, 0.16.0 to 0.25.0, then the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
 

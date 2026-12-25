@@ -22,7 +22,14 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public partial class WritingView : UserControl
 {
+    // The bar with the names of its tools, and Puff beside it.
+    private const double RoomForNames = 900;
+
+    // The bar without them, and Puff.
+    private const double RoomForPuff = 690;
+
     private static readonly KeyGesture SymbolsKey = new(Key.M, KeyModifiers.Control);
+    private static readonly KeyGesture ConstantsKey = new(Key.C, KeyModifiers.Control | KeyModifiers.Shift);
 
     private bool _isPreviewWaiting;
 
@@ -30,7 +37,7 @@ public partial class WritingView : UserControl
     // Searching for a symbol takes the focus from it, but not its cursor.
     private TextBox _box;
 
-    // The text and cursor as the last symbol left them.
+    // The text and cursor as the last symbol or constant left them.
     private SelectedText? _afterSymbol;
 
     public WritingView()
@@ -53,17 +60,31 @@ public partial class WritingView : UserControl
         CodeButton.Click += (_, _) => ShowCodeMenu();
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
 
+        Offer(GraphButton, "Graph", Key.G, KeyModifiers.Control, StartGraph);
         Offer(MoleculeButton, "Molecule", Key.M, KeyModifiers.Control | KeyModifiers.Shift, StartMolecule);
 
         ImagePasting.AddTo(TitleBox);
         ImagePasting.AddTo(BodyBox);
 
-        ToolTip.SetTip(SymbolsButton, $"Symbols ({SymbolsKey})");
-        AutomationProperties.SetName(SymbolsButton, "Symbols");
-        // Opened or closed by hand, the text goes on where it was.
-        SymbolsButton.Click += (_, _) => _box.Focus();
+        foreach (var (button, name, key) in new[] { (SymbolsButton, "Symbols", SymbolsKey), (ConstantsButton, "Constants", ConstantsKey) })
+        {
+            ToolTip.SetTip(button, $"{name} ({key})");
+            AutomationProperties.SetName(button, name);
+            // Opened or closed by hand, the text goes on where it was.
+            button.Click += (_, _) => _box.Focus();
+        }
+
         SymbolPanel.Picked += Write;
         SymbolPanel.Left += () => _box.Focus();
+        ConstantPanel.Picked += Write;
+        ConstantPanel.Left += () => _box.Focus();
+        // Without its names the bar still fits beside a panel in the smallest window,
+        // where Puff steps aside for it.
+        BarRoom.SizeChanged += (_, e) =>
+        {
+            FormatBar.Classes.Set("narrow", e.NewSize.Width < RoomForNames);
+            PuffPlace.IsVisible = e.NewSize.Width >= RoomForPuff;
+        };
         KeyDown += OnSheetKeyDown;
 
         foreach (var box in new[] { TitleBox, BodyBox })
@@ -99,7 +120,9 @@ public partial class WritingView : UserControl
         // Asked for with each entry, before its images are drawn.
         PreviewTitle.HideParts = PreviewText.HideParts =
             DataContext is WritingViewModel { CanHideParts: true } writing ? writing.StartHiding : null;
-        PreviewTitle.ChangeMolecule = PreviewText.ChangeMolecule = DataContext is WritingViewModel sheet ? sheet.ChangeMolecule : null;
+        var sheet = DataContext as WritingViewModel;
+        PreviewTitle.ChangeMolecule = PreviewText.ChangeMolecule = sheet is null ? null : sheet.ChangeMolecule;
+        PreviewTitle.ChangeGraph = PreviewText.ChangeGraph = sheet is null ? null : sheet.ChangeGraph;
         // What is hidden is asked for, so parts are hidden in the question.
         PreviewText.OnlyChangesHiddenParts = true;
     }
@@ -125,7 +148,15 @@ public partial class WritingView : UserControl
         _afterSymbol = TextEditing.TextIn(_box);
     }
 
-    // A letter typed right after "\alpha" would become part of its name. Only
+    private void Write(Constant constant)
+    {
+        var isRounded = DataContext is not WritingViewModel { Constants.IsRounded: false };
+        TextEditing.Apply(_box, text => FormulaWriting.Insert(text, constant, isRounded));
+        _afterSymbol = TextEditing.TextIn(_box);
+    }
+
+    // A letter typed right after "\alpha" would become part of its name, and a
+    // digit right after a constant would end its being a formula. Only
     // there: elsewhere someone may be typing a command by hand.
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
@@ -149,22 +180,33 @@ public partial class WritingView : UserControl
         e.Handled = true;
     }
 
-    // Opens the panel ready to search, and closes it from the search.
     private void OnSheetKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || !SymbolsKey.Matches(e) || DataContext is not WritingViewModel { Symbols: { } symbols, IsCoveredBySheet: false })
+        if (e.Handled || DataContext is not WritingViewModel { IsCoveredBySheet: false } writing)
+            return;
+
+        if (SymbolsKey.Matches(e))
+            Toggle(SymbolPanel, writing.Symbols.IsOpen, isOpen => writing.Symbols.IsOpen = isOpen, SymbolPanel.StartSearch);
+        else if (ConstantsKey.Matches(e))
+            Toggle(ConstantPanel, writing.Constants.IsOpen, isOpen => writing.Constants.IsOpen = isOpen, ConstantPanel.StartSearch);
+        else
             return;
 
         e.Handled = true;
-        if (symbols.IsOpen && SymbolPanel.IsKeyboardFocusWithin)
+    }
+
+    // Opens the panel ready to search, and closes it from the search.
+    private void Toggle(Control panel, bool isOpen, Action<bool> open, Action startSearch)
+    {
+        if (isOpen && panel.IsKeyboardFocusWithin)
         {
             _box.Focus();
-            symbols.IsOpen = false;
+            open(false);
             return;
         }
 
-        symbols.IsOpen = true;
-        SymbolPanel.StartSearch();
+        open(true);
+        startSearch();
     }
 
     // Typing goes before drawing: the preview waits until no key does, and is
@@ -209,19 +251,21 @@ public partial class WritingView : UserControl
             ImagePasting.Insert(box, await writing.ChooseImagesAsync(), writing);
     }
 
-    // Molecules
+    // Molecules and graphs
+
+    private void StartMolecule(TextBox box) => (DataContext as WritingViewModel)?.StartMolecule(WriterIn(box));
+
+    private void StartGraph(TextBox box) => (DataContext as WritingViewModel)?.StartGraph(WriterIn(box));
 
     // The cursor is where it was, but no selection is typed over.
-    private void StartMolecule(TextBox box)
+    private Action<string> WriterIn(TextBox box)
     {
-        if (DataContext is not WritingViewModel writing)
-            return;
-
-        writing.StartMolecule(words =>
+        var writing = DataContext;
+        return words =>
         {
             if (box.DataContext == writing)
                 TextEditing.Apply(box, text => Formatting.Insert(text with { Start = text.End }, words));
-        });
+        };
     }
 
     // Buttons

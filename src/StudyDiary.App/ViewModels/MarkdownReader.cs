@@ -90,7 +90,7 @@ public static class MarkdownReader
     }
 
     /// <summary>
-    /// Where the diary's own images and molecules are, from first to last. One whose name
+    /// Where the diary's own images, molecules and graphs are, from first to last. One whose name
     /// stands elsewhere in the text, as markdown allows, is not among them.
     /// </summary>
     public static IEnumerable<ImagePlace> ImagesIn(string text)
@@ -108,16 +108,34 @@ public static class MarkdownReader
         }
 
         return document.Descendants<LinkInline>()
-            .Where(link => link.IsImage && (AttachmentName.IsOne(link.Url) || MoleculeText.CodeIn(link.Url) is not null)
-                && link.Reference is null && text[link.Span.End] == ')')
+            .Where(link => link.IsImage && link.Reference is null && text[link.Span.End] == ')')
             .OrderBy(link => link.Span.Start)
-            .Select(link => MoleculeText.CodeIn(link.Url) is { } code
-                ? new ImagePlace(code, Reading.LabelOf(link, "Molecule"), [], link.Span.Start, link.UrlSpan.End + 1, link.Span.End)
-                    { IsMolecule = true }
-                : new ImagePlace(
-                    link.Url!, Reading.LabelOf(link, "Image"), HiddenPartsText.Read(link.Title),
-                    link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
+            .Select(PlaceOf)
+            .OfType<ImagePlace>();
+
+        static ImagePlace? PlaceOf(LinkInline link) =>
+            AttachmentName.IsOne(link.Url) ? Place(link.Url!, "Image", ImageKind.Picture, link) with { Hidden = HiddenPartsText.Read(link.Title) }
+            : MoleculeText.CodeIn(link.Url) is { } molecule ? Place(molecule, "Molecule", ImageKind.Molecule, link)
+            : GraphText.CodeIn(link.Url) is { } graph ? Place(graph, "Graph", ImageKind.Graph, link)
+            : null;
+
+        static ImagePlace Place(string name, string without, ImageKind kind, LinkInline link) =>
+            new(name, Reading.LabelOf(link, without), [], link.Span.Start, link.UrlSpan.End + 1, link.Span.End) { Kind = kind };
     }
+
+    /// <summary>
+    /// The same with the constants the app writes, which are formulas: all that
+    /// a text box shows as a tag.
+    /// </summary>
+    public static IEnumerable<ImagePlace> TagsIn(string text) =>
+        ImagesIn(text)
+            .Concat(FormulasIn(text).Where(formula => formula.IsClosed)
+                .Select(formula => (formula, Constant: Constant.WithLatex(text[formula.Start..formula.End])))
+                .Where(found => found.Constant is not null)
+                .Select(found => new ImagePlace(
+                    found.Constant!.Name, found.Constant.Name, [], found.formula.Open, found.formula.Close, found.formula.Close - 1)
+                    { Kind = ImageKind.Constant }))
+            .OrderBy(place => place.Open);
 
     /// <summary>The images of which review covers a part, wherever they stand in the text.</summary>
     public static IEnumerable<ImagePart> FiguresWithHiddenParts(string text) =>
@@ -138,8 +156,8 @@ public static class MarkdownReader
 
     /// <summary>
     /// The lines that have something on them, without the marks that make them
-    /// a heading or a list: what the diary's list shows of an entry. Images and
-    /// molecules are named only when there is nothing else.
+    /// a heading or a list: what the diary's list shows of an entry. Images,
+    /// molecules and graphs are named only when there is nothing else.
     /// </summary>
     public static IEnumerable<ImmutableArray<TextPiece>> Lines(string body)
     {
@@ -155,12 +173,13 @@ public static class MarkdownReader
     {
         ImagePart image => image.Label,
         MoleculePart molecule => molecule.Label,
+        GraphPart graph => graph.Label,
         _ => null,
     };
 
     /// <summary>
     /// Everything there is to read in a text, without the marks: what a search
-    /// goes through. Images and molecules are there by name, and formulas as typed.
+    /// goes through. Images, molecules and graphs are there by name, and formulas as typed.
     /// </summary>
     public static ImmutableArray<TextPiece> AllWords(string body)
     {
@@ -276,7 +295,7 @@ public static class MarkdownReader
                 .SelectMany(block => block is LinkReferenceDefinitionGroup group ? group.AsEnumerable() : [block])
                 .OrderBy(block => block.Span.Start);
 
-        // One part, or several when there are images or molecules among the words.
+        // One part, or several when there are images among the words.
         private IEnumerable<TextBlockPart> Parts(Block block) => block switch
         {
             HeadingBlock heading => Parts(heading.Inline, words => new HeadingPart(heading.Level, words)),
@@ -294,7 +313,7 @@ public static class MarkdownReader
         private ListItemPart Item(ListBlock list, ListItemBlock item) =>
             new(list.IsOrdered ? $"{item.Order}{list.OrderedDelimiter}" : "•", Parts(item));
 
-        // An image or a molecule stands on its own, so the words around it are cut there.
+        // An image stands on its own, drawn or not, so the words around it are cut there.
         private List<TextBlockPart> Parts(
             ContainerInline? words, Func<ImmutableArray<TextPiece>, TextBlockPart> around)
         {
@@ -362,6 +381,11 @@ public static class MarkdownReader
                         case LinkInline { IsImage: true } image when MoleculeText.CodeIn(image.Url) is { } code:
                             EndWords();
                             parts.Add(new MoleculePart(code, LabelOf(image, "Molecule")));
+                            break;
+
+                        case LinkInline { IsImage: true } image when GraphText.CodeIn(image.Url) is { } code:
+                            EndWords();
+                            parts.Add(new GraphPart(code, LabelOf(image, "Graph")));
                             break;
 
                         case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:

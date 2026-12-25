@@ -72,6 +72,11 @@ public sealed record ImagePart(string Name, string Label) : TextBlockPart
 /// <param name="Label">What the user knows it by. A page never shows it, since it may be the answer.</param>
 public sealed record MoleculePart(string Code, string Label) : TextBlockPart;
 
+/// <summary>A graph drawn from formulas.</summary>
+/// <param name="Code">What to draw (<see cref="GraphText"/>).</param>
+/// <param name="Label">What the user knows it by. A page never shows it, since it may be the answer.</param>
+public sealed record GraphPart(string Code, string Label) : TextBlockPart;
+
 /// <summary>A line across the page.</summary>
 public sealed record RulePart : TextBlockPart;
 

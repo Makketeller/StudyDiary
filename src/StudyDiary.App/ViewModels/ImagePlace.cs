@@ -10,8 +10,11 @@ using System.Collections.Immutable;
 
 namespace StudyDiary.App.ViewModels;
 
-/// <summary>Where one of the diary's images, or a drawn molecule, stands in a text.</summary>
-/// <param name="Name">The attachment's name, or the molecule's code.</param>
+/// <summary>
+/// Where something stands in a text that a text box shows as a tag: one of the
+/// diary's images, a drawn molecule, a graph or a constant.
+/// </summary>
+/// <param name="Name">The attachment's name, or the code of what is drawn.</param>
 /// <param name="Label">What the user knows the image by.</param>
 /// <param name="Open">Where it begins.</param>
 /// <param name="AfterName">Right after its name, where a title can begin.</param>
@@ -19,7 +22,7 @@ namespace StudyDiary.App.ViewModels;
 public readonly record struct ImagePlace(
     string Name, string Label, ImmutableArray<HiddenPart> Hidden, int Open, int AfterName, int Close)
 {
-    public bool IsMolecule { get; init; }
+    public ImageKind Kind { get; init; }
 
     /// <summary>Where the text goes on.</summary>
     public int End => Close + 1;
@@ -49,4 +52,14 @@ public readonly record struct ImagePlace(
 
         return cursor;
     }
+}
+
+/// <summary>What a tag in a text stands for.</summary>
+public enum ImageKind
+{
+    /// <summary>One of the diary's own files.</summary>
+    Picture,
+    Molecule,
+    Graph,
+    Constant,
 }
