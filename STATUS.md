@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.22.0 released, 0.23.0 and 0.24.0 built · **Tests:** 4967 green · **Repo:** 815 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.22.0 released, 0.23.0 to 0.25.0 built · **Tests:** 5140 green · **Repo:** 815 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after graphs and constants (0.24.0) in ROADMAP.
-- The golden profiles of 0.23.0 and 0.24.0. They need nothing special: no key of the diary's files changed.
+- Everything after the advanced graphs (0.25.0) in ROADMAP.
+- The golden profiles of 0.23.0 to 0.25.0. They need nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -103,6 +103,16 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.25.0** (2026-12-25, built on 0.24.0 and released after it) draws five more kinds of graph: polar, path, 2D
+map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
+
+- **All six kinds are in one window,** settled on mockups, with sliders for letters and logarithmic axes.
+- **No new dependency.** The app draws the surfaces itself, quickly enough to turn them.
+- **Measured points, error bars and fits are left out.** MATLAB and the like do them better.
+- **`schemaVersion` is 25.** The new graphs stand in an entry's text like the old ones, whose text is unchanged.
+- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
+  have run.
 
 **0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
 the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
