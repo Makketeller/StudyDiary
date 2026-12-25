@@ -871,8 +871,9 @@ public sealed class DiaryViewModel : ViewModelBase
     private void ShowNewEntryFromAPage(Entry entry)
     {
         Entries.Insert(0, entry);
-        Reader?.NoticeSaved(
-            $"Saved. It comes back {TimeText.Return(_ladder.IntervalForBox(entry.ReviewState.Box))}.");
+        Reader?.NoticeSaved(entry.HasQuestion
+            ? $"Saved. It comes back {TimeText.Return(_ladder.IntervalForBox(entry.ReviewState.Box))}."
+            : "Saved. Without a question it isn't asked in review.");
     }
 
     // Reviewing
