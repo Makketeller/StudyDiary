@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-25 · **Version:** 0.24.0 released, 0.24.1 to 0.26.0 built · **Tests:** 5240 green · **Repo:** 874 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.24.1 released, 0.25.0 and 0.26.0 built · **Tests:** 5240 green · **Repo:** 876 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -140,6 +140,7 @@ are in DESIGN §9, and how it is built is in ARCHITECTURE:
   still says "m2".
 - **A tall root no longer cuts its paragraph,** so all of it is picked and marked.
 - **Nothing in the diary's files changed,** so 0.24.0 opens a diary that 0.24.1 has saved.
+- **The published Linux file is tried on screen,** with a paper that Firefox saved. On Windows only the tests have run.
 
 **0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
 the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
