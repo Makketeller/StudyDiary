@@ -171,7 +171,7 @@ public class PageTextShould
             .Line("at its end.", 50, 124);
 
         Assert.Equal(
-            "The film is as wide as was planned, or so: it is 410+160 -180 nanometres wide at its end.",
+            "The film is as wide as was planned, or so: it is 410⁺¹⁶⁰ -180 nanometres wide at its end.",
             ParagraphAt(page, "planned"));
     }
 
