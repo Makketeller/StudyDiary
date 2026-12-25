@@ -105,10 +105,10 @@ internal sealed class WindowFilePicker(Window window) : IFilePicker
     }
 
     public Task<bool> OpenFolderAsync(string folder) =>
-        window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+        OtherPrograms.OpenAsync(window, new DirectoryInfo(folder));
 
     public Task<bool> OpenFileAsync(string file) =>
-        window.Launcher.LaunchFileInfoAsync(new FileInfo(file));
+        OtherPrograms.OpenAsync(window, new FileInfo(file));
 
     // GTK's window lets a name be typed that isn't there, and Avalonia throws on it.
     // Nothing was chosen then, as with Cancel.
