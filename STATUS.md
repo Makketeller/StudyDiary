@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.25.0 released, 0.26.0 and 0.27.0 built · **Tests:** 5358 green · **Repo:** 902 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.25.0 released, 0.26.0 and 0.27.0 built · **Tests:** 5363 green · **Repo:** 905 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the guides (0.27.0) in ROADMAP.
-- The golden profiles of 0.25.0 to 0.27.0. They need nothing special: no key of the diary's files changed.
+- The golden profiles of 0.26.0 and 0.27.0. They need nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -142,8 +142,7 @@ map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is
 - **No new dependency.** The app draws the surfaces itself, quickly enough to turn them.
 - **Measured points, error bars and fits are left out.** MATLAB and the like do them better.
 - **`schemaVersion` is 25.** The new graphs stand in an entry's text like the old ones, whose text is unchanged.
-- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
-  have run.
+- **The published Linux file is tried on screen,** with a diary from 0.24.0. On Windows only the tests have run.
 
 **0.24.1** (2026-12-25, built on 0.24.0 and released after it) mends the text that is picked from a paper. The rules
 are in DESIGN §9, and how it is built is in ARCHITECTURE:
