@@ -187,4 +187,36 @@ public class YourDataViewModelShould
     [Fact]
     public void OfferNoLogExportWhileTheLogIsEmpty() =>
         Assert.False(YourData(hasLog: false).HasLog);
+
+    [Fact]
+    public async Task KeepAsManyOwnCopiesAsChosen()
+    {
+        var yourData = YourData();
+        Assert.Equal(25, yourData.OwnCopiesKept);
+
+        await yourData.KeepOwnCopiesAsync(50);
+
+        Assert.Equal(50, yourData.OwnCopiesKept);
+        Assert.Null(yourData.OutMessage);
+    }
+
+    // The list says null while it is being taken down.
+    [Fact]
+    public async Task NotTakeAListWithoutAChoiceForOne()
+    {
+        await YourData().KeepOwnCopiesAsync(null);
+
+        Assert.Empty(_keeper.Calls);
+    }
+
+    [Fact]
+    public async Task SayWhenTheNumberOfOwnCopiesCouldNotBeRemembered()
+    {
+        _keeper.Failure = new IOException("The disk is full.");
+        var yourData = YourData();
+
+        await yourData.KeepOwnCopiesAsync(50);
+
+        Assert.Equal("Your choice couldn't be remembered. The disk is full.", yourData.OutMessage);
+    }
 }

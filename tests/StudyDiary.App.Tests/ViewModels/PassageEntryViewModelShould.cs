@@ -65,6 +65,18 @@ public class PassageEntryViewModelShould : PaperTests
     }
 
     [Fact]
+    public async Task NotPromiseThatAnEntryWithoutAQuestionComesBack()
+    {
+        var diary = await AReadingDiary();
+        PickText(diary);
+
+        await diary.Reader!.Writing.SaveAsync();
+
+        Assert.False(Assert.Single(diary.Entries).HasQuestion);
+        Assert.Equal("Saved. Without a question it isn't asked in review.", diary.Reader.Saved);
+    }
+
+    [Fact]
     public async Task PutAFigureInTheEntryAsAPicture()
     {
         var diary = await AReadingDiary();

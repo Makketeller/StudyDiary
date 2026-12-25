@@ -57,6 +57,15 @@ internal sealed class FakeDiaryKeeper : IDiaryKeeper
         return Task.CompletedTask;
     }
 
+    public int? OwnCopiesKept { get; set; } = RecoveryDepth.Fewest;
+
+    public Task SetOwnCopiesKeptAsync(int copies)
+    {
+        Do($"keep {copies} copies");
+        OwnCopiesKept = copies;
+        return Task.CompletedTask;
+    }
+
     public Task BackUpAutomaticallyAsync()
     {
         Do("back up automatically");
