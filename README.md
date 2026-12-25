@@ -42,7 +42,7 @@ offers the newest copy that opens. It never quietly starts you over with an empt
 Those copies sit on the same disk as the diary, so choose a second place too, such as a USB stick
 or another disk. Inse then keeps backups there by itself, and restoring one brings your
 diary back after a lost disk. You can also back up by hand, bring back entries you deleted, and
-export everything as plain text files. [FORMAT.md](FORMAT.md) describes every key in the files, so
+export everything as plain text files. [FORMAT.md](docs/FORMAT.md) describes every key in the files, so
 your diary can be read without the app.
 
 A diary written by every release, from 0.1.0 on, is kept in this repository. From 0.2.0 the
@@ -70,7 +70,7 @@ written with their units. The daily log can be read back as one text, day after 
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
 back what you lost. A quick start of a minute shows a newcomer around in a diary of their own, and Help has the
 rest in short chapters. Next comes 1.0, with the promise that what exists is stable.
-[ROADMAP.md](ROADMAP.md) has the order and the reasoning.
+[ROADMAP.md](docs/ROADMAP.md) has the order and the reasoning.
 
 ## Download
 
@@ -109,7 +109,7 @@ why it's designed for a five-year horizon rather than a demo. I intend to be the
 oldest data in it.
 
 This is free-time work, and my PhD comes first. The design documents in this repository,
-[DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [ROADMAP.md](ROADMAP.md), record
+[DESIGN.md](docs/DESIGN.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [ROADMAP.md](docs/ROADMAP.md), record
 every decision and the reasoning behind it, if you want to see how it's thought through.
 
 ## How it's built
@@ -130,7 +130,7 @@ link in an entry opens in your own browser, and only when you click it. The depe
 and open source: .NET, Avalonia, Markdig, which reads the Markdown, RaTeX, which draws the formulas,
 PDFium, which reads and draws the pages of papers, and Indigo, which works out how a molecule is drawn.
 The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
-send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
+send their makers anonymous usage data; [ARCHITECTURE.md](docs/ARCHITECTURE.md) says how to turn that
 off.
 
 ## License
