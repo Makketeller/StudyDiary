@@ -130,6 +130,12 @@ public class FormulaWritingShould
     [InlineData(@"$\alpha¦$", "2", false)]
     [InlineData(@"$\alpha¦$", "", false)]
     [InlineData(@"$\sqrt{¦}$", "x", false)]
+    [InlineData("$h = 1$¦", "2", true)]
+    [InlineData("$h = 1$¦", "a", false)]
+    [InlineData("$h = 1$¦", ".", false)]
+    [InlineData("$¦^{2}$", "2", false)]
+    [InlineData("$$¦^{2}$$", "2", false)]
+    [InlineData("¦", "2", false)]
     public void KeepALetterApartFromTheCommandBeforeIt(string text, string typed, bool needsSpace) =>
         Assert.Equal(needsSpace, FormulaWriting.NeedsSpace(Read(text), typed));
 

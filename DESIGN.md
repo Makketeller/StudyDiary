@@ -1038,7 +1038,7 @@ it. Plain text is valid markdown, so nothing written before markdown lands needs
 | Visual (WYSIWYG) maths editor | **Deferred** | A project in itself. The insertion palette is the stepping stone. |
 | Papers (PDF) | **Decided** | Read inside the app, with entries made straight from the page. See below. |
 | Drawn molecules | **Decided** | Benzene rings and similar: by name, by clicking, or from a SMILES code. See below. |
-| Graphs | **Decided** | Curves drawn from their formulas, up to three in one graph. See below. |
+| Graphs | **Decided** | Curves, polar curves, paths, maps, surfaces and vectors, drawn from their formulas. See below. |
 | Physical constants | **Decided** | A panel to look one up and write it with its unit. See below. |
 
 ### Formatting is markdown + a toolbar, not WYSIWYG (DECIDED)
@@ -1172,14 +1172,25 @@ same one again takes the block away. Its key does what fits the text without ask
 - **It is drawn at every key,** and a formula that is not right yet says why in plain words while the others stay.
 - **What x to show is chosen, and how high follows by itself.** A curve that goes to infinity shows its middle
   part, and its two sides are not joined.
+- **Six kinds in one window,** each a button with its name: curve, polar, path, 2D map, 3D surface and vectors. The
+  curve comes first and stays as simple as it was. What was written for one kind is there again on the way back.
+- **A letter in a formula gets a slider,** as the `a` in `sin(a x)` does. It is for looking what the letter does
+  while writing, and the entry keeps the number it was left at.
+- **A surface is turned by dragging it,** or with the arrow keys, wherever it stands, in the diary and in review
+  too. It begins as it was left while writing, and turning it elsewhere changes nothing in the entry.
+- **Colours come from the theme.** Blue and orange, which colour-blind people can tell apart, when a map or a surface
+  has values on both sides of 0, and one colour from pale to strong when it doesn't. A scale says what they mean.
+- **Vectors are all as long as each other, and the colour says how strong they are.** Drawn to length, the ones close
+  to a charge would cover the rest, and most of the others would be dots.
+- **An axis can be logarithmic,** for curves only. The numbers on it stay ordinary numbers.
 - **Three curves at most,** each with a colour and a kind of line of its own, so nobody has to tell them apart
   by colour alone.
 - **The entry keeps the formula and not a picture,** so the graph is sharp, follows the theme and can be changed.
 - **While writing, it is a small tag,** as an image is. The preview has a button to change it.
 - **One curve does not say its formula,** not in review and not for a screen reader, since the formula may be
   what is asked. With more curves a line under the graph says which is which, or they could not be told apart.
-- **Only y as a function of x for now,** and no measured points. Functions of two variables, in 2D and 3D, are
-  planned (ROADMAP 0.25.0). Until then a figure from another program is an image.
+- **No measured points,** and so no error bars and no fits. The programs people measure with do that better, and a
+  figure from one is an image.
 
 ### Physical constants (DECIDED)
 

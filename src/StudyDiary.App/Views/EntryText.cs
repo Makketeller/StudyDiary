@@ -268,7 +268,17 @@ public sealed class EntryText : Decorator
                 },
             };
 
-        var picture = new GraphPicture { Classes = { "graph" }, Plot = plot, Across = graph.Across, Up = graph.Up };
+        var picture = new GraphPicture
+        {
+            Classes = { "graph" },
+            Plot = plot,
+            Across = graph.Across,
+            Up = graph.Up,
+            ThirdName = graph.Third,
+            // From where it is seen at first. Turning it here changes nothing in the entry.
+            Turn = graph.Turn,
+            Tilt = graph.Tilt,
+        };
         if (ChangeGraph is not { } change)
             return picture;
 

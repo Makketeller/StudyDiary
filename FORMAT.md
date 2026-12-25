@@ -74,13 +74,29 @@ parts with a semicolon between them:
 
 | Part | Value |
 |---|---|
-| `y` | A formula of x. Up to three, each a curve. |
-| `from`, `to` | The part of x that is shown. Numbers, which may be written as `2π`. −10 and 10 when left out. |
-| `across`, `up` | The names on the axes. Left out when there is none. |
+| `kind` | `polar`, `path`, `map`, `surface` or `vectors`. Left out for a curve. |
+| the formulas | Which ones there are depends on the kind, in the table below. |
+| `from`, `to` | The part of x that is shown, or of θ or t. Numbers, which may be written as `2π`. |
+| `yfrom`, `yto` | The part of y that is shown, for a map, a surface and vectors. |
+| `with` | The number a letter in the formulas stands for, as in `with=a=2.5`. One part for each letter. A letter without one is 1. |
+| `across`, `up` | The names on the axes, x and y. Left out when there is none. |
+| `third` | The name of the height of a surface, or of what the colours of a map or of vectors mean. |
+| `log` | `across` or `up`: that axis of a curve is logarithmic. Two parts when both are. |
+| `contours` | `no` for a map without contour lines. |
+| `turn`, `tilt` | How far a surface is turned, and how far it is seen from above, in whole degrees. 36 and 32 when left out. |
+
+| `kind` | Formulas | Shown when nothing says it |
+|---|---|---|
+| left out | `y` of x. Up to three, each a curve. | x from −10 to 10 |
+| `polar` | `r` of θ, which may also be written t. Up to three. | θ from 0 to 2π |
+| `path` | `x` and `y` of t, one of each. | t from 0 to 2π |
+| `map`, `surface` | `z` of x and y. | both from −5 to 5 |
+| `vectors` | `u` and `v` of x and y: how far each vector goes across and up. | both from −2 to 2 |
 
 In a part, `%` and what would end it or mean something in markdown, such as `;`, `<` and `\`, is written as
 in a web address: `%3B` is a semicolon. In the square brackets is what it is a graph of, which review never
-shows. From `schemaVersion` 24 on; before that, it appeared as typed.
+shows. From `schemaVersion` 24 on; before that, it appeared as typed. Only `y`, `from`, `to`, `across` and `up`
+existed then, and the rest is from `schemaVersion` 25 on.
 
 A physical constant has no form of its own. It is a formula, such as
 `$c = 2.998\times 10^{8}\,\mathrm{m\,s^{-1}}$`.

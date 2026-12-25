@@ -64,12 +64,11 @@ called Look back shows an old day again, from about a year ago or from the last 
 from any program, to write something down or keep part of the screen. Parts of a
 figure can be hidden, to recall what is under them. A symbol for a
 formula can be found by drawing it or asking in words. Molecules are drawn as chemists draw them,
-found by name or put together by clicking. Graphs are drawn from a formula, and physical
-constants can be looked up and written with their units. The daily log can be read back
-as one text, day after day. Puff, a small bird, keeps you company, and never says
+found by name or put together by clicking. Graphs are drawn from a formula, as curves,
+maps, vector fields or surfaces that can be turned, and physical constants can be looked up and
+written with their units. The daily log can be read back as one text, day after day. Puff, a small bird, keeps you company, and never says
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
-back what you lost. Next come more advanced graphs,
-the last settings and polish, then a tutorial.
+back what you lost. Next comes a tutorial.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download

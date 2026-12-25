@@ -55,6 +55,6 @@ public sealed class CurveLine : Control
         var brush = Number switch { 0 => First, 1 => Second, _ => Third };
         var y = Bounds.Height / 2;
         context.DrawLine(
-            new Pen(brush, 2.6, GraphPicture.DashOf(Number), PenLineCap.Round), new Point(1.5, y), new Point(Bounds.Width - 1.5, y));
+            new Pen(brush, 2.6, GraphInk.DashOf(Number), PenLineCap.Round), new Point(1.5, y), new Point(Bounds.Width - 1.5, y));
     }
 }

@@ -55,5 +55,12 @@ public static partial class AttachmentName
 
     /// <summary>The text with only the label left of every image, drawn molecule and graph.</summary>
     public static string WithoutReferences(string text) =>
-        Graph().Replace(Molecule().Replace(Reference().Replace(text, "${label}"), "${label}"), "${label}");
+        Graph().Replace(Molecule().Replace(Reference().Replace(text, LabelOf), LabelOf), LabelOf);
+
+    // As it was named: in the text a "*" has a backslash before it, or markdown
+    // would read it as a mark.
+    private static string LabelOf(Match reference) => EscapedMark().Replace(reference.Groups["label"].Value, "$1");
+
+    [GeneratedRegex(@"\\([\\\[\]`*<&$~_])")]
+    private static partial Regex EscapedMark();
 }

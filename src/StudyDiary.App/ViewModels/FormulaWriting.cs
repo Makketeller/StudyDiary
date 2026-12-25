@@ -149,10 +149,19 @@ public static partial class FormulaWriting
 
     /// <summary>
     /// True when a letter typed at the cursor would become part of the command
-    /// before it: "\alpha" and then "x" must not make "\alphax".
+    /// before it: "\alpha" and then "x" must not make "\alphax". Also for a
+    /// digit right after a formula, which markdown would then read as a price.
     /// </summary>
-    public static bool NeedsSpace(SelectedText at, string typed) =>
-        typed.Length > 0 && char.IsAsciiLetter(typed[0]) && EndsWithCommand().IsMatch(at.Text[..at.Start]);
+    public static bool NeedsSpace(SelectedText at, string typed)
+    {
+        if (typed.Length == 0)
+            return false;
+
+        return char.IsAsciiLetter(typed[0])
+            ? EndsWithCommand().IsMatch(at.Text[..at.Start])
+            : char.IsAsciiDigit(typed[0]) && at.Start > 0 && at.Text[at.Start - 1] == '$'
+                && !(FormulaPlace.At(at.Text, at.Start) is { } place && at.Start >= place.Start && at.Start <= place.End);
+    }
 
     // The part of the selection a formula can take: within one formula, or
     // plain words on one line. Of anything else nothing is replaced, and the
