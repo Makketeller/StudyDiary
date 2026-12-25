@@ -258,14 +258,7 @@ public sealed class JsonEntryStore : IProfileStore
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        return InTurnAsync(async () =>
-        {
-            var index = IndexOfHeldEntry(entry.Id);
-
-            var history = _payload.Entries[index].ReviewHistory;
-            _payload.Entries[index] = EntryMapping.ToDto(entry, history);
-            await SaveAsync();
-        });
+        return ReplaceAsync(entry, history => history);
     }
 
     public Task DeleteAsync(Guid id) => InTurnAsync(async () =>
@@ -292,14 +285,7 @@ public sealed class JsonEntryStore : IProfileStore
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(record);
 
-        return InTurnAsync(async () =>
-        {
-            var index = IndexOfHeldEntry(entry.Id);
-
-            var history = _payload.Entries[index].ReviewHistory;
-            _payload.Entries[index] = EntryMapping.ToDto(entry, [.. history, EntryMapping.ToDto(record)]);
-            await SaveAsync();
-        });
+        return ReplaceAsync(entry, history => [.. history, EntryMapping.ToDto(record)]);
     }
 
     public Task UndoReviewAsync(Entry entry, ReviewRecord record)
@@ -307,16 +293,27 @@ public sealed class JsonEntryStore : IProfileStore
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(record);
 
+        return ReplaceAsync(entry, history =>
+            history.Count > 0 && EntryMapping.ToReviewRecord(history[^1]) == record
+                ? history[..^1]
+                : throw new InvalidOperationException(
+                    $"The review to undo is not the latest of entry {entry.Id}."));
+    }
+
+    // The entry is copied as it is now, before it waits for its turn: another
+    // answer or an undo may change it meanwhile, and its box would then be
+    // saved without the record that belongs to it.
+    private Task ReplaceAsync(
+        Entry entry, Func<List<ReviewRecordDto>, List<ReviewRecordDto>> changeHistory)
+    {
+        var dto = EntryMapping.ToDto(entry, []);
+
         return InTurnAsync(async () =>
         {
-            var index = IndexOfHeldEntry(entry.Id);
+            var index = IndexOfHeldEntry(dto.Id);
 
-            var history = _payload.Entries[index].ReviewHistory;
-            if (history.Count == 0 || EntryMapping.ToReviewRecord(history[^1]) != record)
-                throw new InvalidOperationException(
-                    $"The review to undo is not the latest of entry {entry.Id}.");
-
-            _payload.Entries[index] = EntryMapping.ToDto(entry, history[..^1]);
+            dto.ReviewHistory = changeHistory(_payload.Entries[index].ReviewHistory);
+            _payload.Entries[index] = dto;
             await SaveAsync();
         });
     }

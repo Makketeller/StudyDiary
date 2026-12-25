@@ -100,6 +100,49 @@ public class JsonEntryStoreUndoShould : IDisposable
         Assert.Equal(2, (await EntryOnDiskAsync()).ReviewHistory.Count);
     }
 
+    // An answer or an undo changes the entry while an earlier save still runs.
+    [Fact]
+    public async Task SaveAnUndoAsItWasAskedForWhenItWaitsForTheDisk()
+    {
+        var (store, entry, before) = await AFailedEntryAsync();
+        using var diskIsFree = new ManualResetEventSlim();
+        DiskSteps.BeforeEachStep.Value = (_, _) => diskIsFree.Wait(TimeSpan.FromSeconds(10));
+        var waiting = store.AddAsync(TestProfile.AnEntry("Another"));
+
+        entry.ApplyReview(before);
+        var undoing = store.UndoReviewAsync(entry, Latest);
+        entry.ApplyReview(new ReviewState(4, Latest.ReviewedOn));
+        diskIsFree.Set();
+        await Task.WhenAll(waiting, undoing);
+
+        var (_, payload) = await JsonEntryStore.ReadAndCheckAsync(
+            _profile.HeaderPath, _profile.PayloadPath);
+        var dto = payload.Entries.Single(held => held.Id == entry.Id);
+        Assert.Equal((before.Box, 1), (dto.ReviewState.Box, dto.ReviewHistory.Count));
+    }
+
+    [Fact]
+    public async Task SaveAnAnswerAsItWasGivenWhenItWaitsForTheDisk()
+    {
+        var (store, entry, _) = await AFailedEntryAsync();
+        var pass = new ReviewRecord(Latest.ReviewedOn, ReviewOutcome.Pass, 1, 2, IsPractice: false);
+        var failed = entry.ReviewState;
+        using var diskIsFree = new ManualResetEventSlim();
+        DiskSteps.BeforeEachStep.Value = (_, _) => diskIsFree.Wait(TimeSpan.FromSeconds(10));
+        var waiting = store.AddAsync(TestProfile.AnEntry("Another"));
+
+        entry.ApplyReview(new ReviewState(2, pass.ReviewedOn));
+        var answering = store.RecordReviewAsync(entry, pass);
+        entry.ApplyReview(failed);
+        diskIsFree.Set();
+        await Task.WhenAll(waiting, answering);
+
+        var (_, payload) = await JsonEntryStore.ReadAndCheckAsync(
+            _profile.HeaderPath, _profile.PayloadPath);
+        var dto = payload.Entries.Single(held => held.Id == entry.Id);
+        Assert.Equal((2, 3), (dto.ReviewState.Box, dto.ReviewHistory.Count));
+    }
+
     // In box 3 after one review, then failed.
     private async Task<(IProfileStore Store, Entry Entry, ReviewState Before)> AFailedEntryAsync()
     {

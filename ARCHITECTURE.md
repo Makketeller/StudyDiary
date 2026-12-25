@@ -711,6 +711,8 @@ cannot be mistaken for a damaged file.
 written, read back and copied each time, and the window would stand still meanwhile: about half a second
 for ten years of daily use. What is held in memory is changed before that, on the thread that
 asked and in its turn, and the next change waits for the turn, so the save never meets a half-made change.
+An entry is copied when the call is made and not when its turn comes, since a quick answer or undo can move
+its box in between.
 
 **A recovery copy is taken after every save, then older ones are pruned** (DESIGN §7). Once both
 renames are done, the two live files are copied into a new folder under `recovery/`, named by
