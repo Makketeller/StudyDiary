@@ -96,7 +96,7 @@
 
             <StackPanel Classes="column" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" />
-                <Button Content="Open it in another program" Command="{Binding OpenElsewhere}" />
+                <Button x:Name="OpenElsewhereButton" Content="Open it in another program" Command="{Binding OpenElsewhere}" />
             </StackPanel>
 
             <StackPanel Classes="column" IsVisible="{Binding IsLocked}">

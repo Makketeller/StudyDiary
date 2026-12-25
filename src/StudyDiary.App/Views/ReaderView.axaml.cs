@@ -133,6 +133,8 @@ public partial class ReaderView : UserControl
         reader.Jumped += Jump;
         MakeRoomForTheContents();
         ShowDocument();
+        // A PDF is often refused before there is a view to hear of it.
+        FocusOnTheProblem();
     }
 
     private void OnReaderChanged(object? sender, PropertyChangedEventArgs e)
@@ -155,6 +157,10 @@ public partial class ReaderView : UserControl
                 Pages.Current = _reader!.Current;
                 break;
 
+            case nameof(ReaderViewModel.Problem):
+                FocusOnTheProblem();
+                break;
+
             case nameof(ReaderViewModel.IsLocked) when _reader!.IsLocked:
                 FocusOnce.Shown(PasswordBox);
                 break;
@@ -175,6 +181,13 @@ public partial class ReaderView : UserControl
                 Pages.Focus();
                 break;
         }
+    }
+
+    // Without it no key reaches this view, not even the one that leaves it.
+    private void FocusOnTheProblem()
+    {
+        if (_reader!.Problem is not null)
+            FocusOnce.Shown(OpenElsewhereButton);
     }
 
     private Button? WhereItIsInTheContents()
@@ -355,8 +368,23 @@ public partial class ReaderView : UserControl
     private void OnKeyDownFirst(object? sender, KeyEventArgs e)
     {
         // A figure whose parts are being hidden lies over all of it.
-        if (_reader is { Document: not null, Writing.Hiding: null } reader && !e.Handled)
-            e.Handled = DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
+        if (_reader is not { Writing.Hiding: null } reader || e.Handled)
+            return;
+
+        // Without pages, as when a PDF is damaged or locked, there is nothing
+        // to do but leave.
+        e.Handled = reader.Document is null
+            ? DoLeave(e, reader)
+            : DoLeave(e, reader) || DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
+    }
+
+    private static bool DoLeave(KeyEventArgs pressed, ReaderViewModel reader)
+    {
+        if (pressed is not { Key: Key.W, KeyModifiers: KeyModifiers.Control })
+            return false;
+
+        reader.Close();
+        return true;
     }
 
     private bool DoAnywhere(KeyEventArgs pressed, ReaderViewModel reader)
@@ -365,10 +393,6 @@ public partial class ReaderView : UserControl
         {
             case { Key: Key.F4, KeyModifiers: KeyModifiers.None }:
                 reader.ToggleOutline();
-                return true;
-
-            case { Key: Key.W, KeyModifiers: KeyModifiers.Control }:
-                reader.Close();
                 return true;
 
             case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when Contents.IsKeyboardFocusWithin:
