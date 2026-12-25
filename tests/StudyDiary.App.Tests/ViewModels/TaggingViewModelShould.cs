@@ -138,7 +138,7 @@ public class TaggingViewModelShould
     {
         var diary = await DiaryViewModel.LoadAsync(
             _store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize());
         diary.SelectedEntry = _entry;
         diary.StartTagging();
 

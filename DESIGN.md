@@ -203,8 +203,10 @@ knows nothing about scheduling.
 - `LeitnerLadder`'s constructor validates `BoxIntervals`: non-`default`, non-empty, and every
   interval `Count > 0`.
 
-Enforced at construction *now*, not when a settings UI exists, because the ladder is being
-constructed now and so the invalid states are reachable now.
+Enforced at construction, because that is where an invalid ladder can come to be.
+
+**The ladder is not a setting (DECIDED).** It works without anyone thinking about it. Readiness is derived
+(§4), so shorter times would make many entries ready at once, which is the pile this app avoids (§5).
 
 ---
 
@@ -218,15 +220,16 @@ Two distinct mechanisms, kept separate on purpose.
 - **Where "today" comes from.** The scheduler is forbidden from reading the clock, so something
   else must: exactly one seam in the App layer, a `TimeProvider` resolved once and passed down.
   See ARCHITECTURE.
-- **Default session cap = 10, and it is a stopping point, not a limit (DECIDED).** When a
-  session ends and something is still ready, a voluntary **"keep going"** starts another session
+- **A session holds 10 entries unless the user chose otherwise, and that is a stopping point, not a
+  limit (DECIDED).** The settings offer 5, 10, 20 and 30. When a session ends and something is still ready, a voluntary **"keep going"** starts another session
   of the same size. There is no ceiling: grinding a backlog down in one sitting is the user's
   call, and actual-date anchoring (§3) means it cannot distort spacing.
-- **Why the same size, and not 1 or 5.** The user never sees the number, so a batch of 10 does
-  not feel like 10. What it sets is how often a clean finish line is offered. One at a time
-  turns every entry into a decision. A single number for every session is simpler, and "keep
-  going" is then not a new idea, only another session straight away. It is a serving constant,
-  cheap to change, and real use should settle it rather than argument.
+- **Why the same size, and not 1.** What the number sets is how often a clean finish line is
+  offered. One at a time turns every entry into a decision. A single number for every session is
+  simpler, and "keep going" is then not a new idea, only another session straight away.
+- **The size belongs to the computer, not to the diary (DECIDED).** It says how someone sits down to
+  study and nothing about what they wrote, so it is in `settings.json` (§7) with the theme. It holds for
+  free practice too, and a session under way keeps the size it began with.
 - **Which entries a session serves (DECIDED).** Half of each session, rounded up, goes to the
   entries that have been ready longest, so nothing waits indefinitely when sessions stop early;
   the rest is drawn at random from what remains, so newly ready entries are not held behind a
@@ -695,7 +698,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them, whether the bird shows (§10), where each paper was left, because turning a page is no change to a diary (§9), and which old days
+them, whether the bird shows (§10), how many entries a session holds (§4), how many recovery copies are kept, where each paper was left, because turning a page is no change to a diary (§9), and which old days
 "Look back" has shown (§5). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
@@ -872,11 +875,15 @@ the app keeps its own copies and offers one back.
 - **A copy is taken at every save, and two kinds are kept:** the newest twenty-five, and the
   first copy of each of the last seven days the app was used. The newest copy alone means a
   hand-edit loses nothing; twenty-five is more than one review session at the default cap,
-  which is twenty saves, because a review saves twice (ARCHITECTURE.md). The daily copies
+  which is twenty saves, because a review saves twice (ARCHITECTURE.md). After a longer session it
+  is the day's first copy that reaches back before it. The daily copies
   reach back past a bug that has been writing for a while, which recent copies cannot, since a
   bug copies itself into every copy taken after it starts. Days of use rather than calendar
-  days, so someone studying weekly reaches back seven weeks. The numbers are constants, not
-  format: changing them, or letting the user choose them, changes no file.
+  days, so someone studying weekly reaches back seven weeks. The numbers are not format: changing
+  them changes no file of the diary.
+- **The user can keep more of the newest, and never fewer (DECIDED).** "Your data" offers 25, 50 and
+  100. A setting that could reach zero would switch recovery off and bring back the lockout above. While
+  `settings.json` cannot be read nobody knows what was chosen, so no copy is deleted.
 - **A save never replaces the file with one the app cannot read back.** Each new file is read
   back with the same check a profile faces when it opens, before it replaces the old one.
   Failing that check is a bug in the app, not damage, so the app stops and says so in plain words.
@@ -1413,6 +1420,33 @@ its colours in every theme, as a logo does.
   has no place there.
 - **It can be turned off,** once for every page, in the settings.
 
+### The keyboard (DECIDED)
+
+Nobody has to know a key, and nobody has to leave the keyboard.
+
+- **Every key is a button too,** and the button's tooltip says which. A key is never the only way to do
+  something.
+- **The keys are the ones other programs use:** Ctrl+N for new, Ctrl+F to find, Ctrl+S to save, Ctrl and
+  a number for a place in the menu, in the menu's order.
+- **The arrow keys choose, and Enter takes.** They go from row to row and from button to button, and sideways
+  between the menu, the list and the page. Esc goes back from the page to the list. So one who knows only the
+  arrows, Enter and Esc gets everywhere, and the other keys are only faster.
+- **What has the keyboard has a ring around it** once a key moved it, and none after a click.
+- **What is done with the mouse on a picture has keys too:** marking a paragraph or a figure in a paper, hiding
+  parts of a figure, putting a molecule together, turning a surface. Drawing a symbol to find it has none, since
+  its name finds it too.
+- **Pass and Fail take an arrow first,** or their own keys, so that a second press of Space answers nothing.
+- **A key without Ctrl works only where nothing is being typed,** and not in a box of text.
+- **The focus follows the work.** A place that opens has it, a sheet that closes gives it back to the list, and
+  a question about deleting starts on the answer that keeps.
+- **Esc loses no words.** It closes a writing or paper sheet when nothing would be lost, and otherwise
+  only moves to *Cancel*, so leaving takes a second key.
+
+### An empty page says what it is for (DECIDED)
+
+A page with nothing on it is the first that a new user sees of it. It says in a line what belongs there, and has the
+button that begins it when the menu has none.
+
 ### The app menu (DECIDED)
 
 What people download is one file, and nobody should have to know what a menu entry is to have one.
@@ -1473,9 +1507,6 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 Genuinely open. Items settled elsewhere have been removed rather than left here looking
 undecided — if it appears below, no decision exists yet.
 
-- **Where does `session cap` live?** It is a serving concern rather than a scheduling one, so
-  §7's `settings.json` is the likely answer, but whether two people sharing a computer want the
-  same cap is unexamined.
 - **What happens to review history when the ladder changes.** `boxBefore`/`boxAfter` are stored
   precisely so the log stays true under a changed ladder, but nothing records *which* ladder was
   in effect. Probably fine — FSRS cares about outcomes and dates, not intervals — but unexamined

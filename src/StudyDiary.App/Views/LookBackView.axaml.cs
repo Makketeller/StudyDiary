@@ -19,6 +19,10 @@ public partial class LookBackView : UserControl
     public LookBackView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
+        DiaryKeys.Tell(AnotherButton, "Another day", DiaryKeys.AnotherDay);
+        DiaryKeys.Tell(EarlierButton, "Earlier", DiaryKeys.EarlierDay);
+        DiaryKeys.Tell(LaterButton, "Later", DiaryKeys.LaterDay);
     }
 
     protected override void OnDataContextChanged(EventArgs e)

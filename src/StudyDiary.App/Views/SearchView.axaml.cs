@@ -7,7 +7,9 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -21,6 +23,30 @@ public partial class SearchView : UserControl
         InitializeComponent();
         // Other words find other things, which begin at the top.
         WordsBox.TextChanged += (_, _) => Results.Offset = default;
+        WordsBox.KeyDown += OnBoxKeyDown;
+    }
+
+    // From the words straight to what they found.
+    private void OnBoxKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Down or Key.Enter, KeyModifiers: KeyModifiers.None })
+            return;
+
+        Results.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible)
+            ?.Focus(NavigationMethod.Tab);
+        e.Handled = true;
+    }
+
+    // And back to them, from the buttons right under them or from anywhere.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var isBack = e.Key == Key.Escape || (e.Key == Key.Up && e.Source is Button button && button.Classes.Contains("chip"));
+        if (e is not { Handled: false, KeyModifiers: KeyModifiers.None } || !isBack || WordsBox.IsFocused)
+            return;
+
+        TakeTheKeyboard();
+        e.Handled = true;
     }
 
     protected override void OnDataContextChanged(EventArgs e)

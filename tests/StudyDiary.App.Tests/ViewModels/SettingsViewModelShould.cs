@@ -15,6 +15,7 @@ namespace StudyDiary.App.Tests.ViewModels;
 public class SettingsViewModelShould
 {
     private readonly FakeThemeKeeper _themes = new();
+    private readonly FakeSessionSize _sessionSize = new();
 
     [Fact]
     public async Task StartOnTheThemeInUse()
@@ -89,6 +90,19 @@ public class SettingsViewModelShould
     }
 
     [Fact]
+    public async Task UseAPickedSessionSizeAndSayWhenItCouldNotBeRemembered()
+    {
+        var settings = await TheSettings();
+        Assert.Equal(10, settings.SessionSize);
+        _sessionSize.Failure = new IOException("The disk is full.");
+
+        await settings.UseSessionSizeAsync(20);
+
+        Assert.Equal(20, settings.SessionSize);
+        Assert.Equal("Your choice couldn't be remembered. The disk is full.", settings.Problem);
+    }
+
+    [Fact]
     public async Task GoAwayWhenClosed()
     {
         var diary = await ADiary();
@@ -112,5 +126,5 @@ public class SettingsViewModelShould
             new InMemoryEntryStore([]),
             new ManualTimeProvider(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero)),
             new LeitnerScheduler(), LeitnerLadder.Default, new Random(1), new FakeDiaryKeeper(),
-            new FakeFilePicker(), _themes, new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new FakeFilePicker(), _themes, new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), _sessionSize);
 }

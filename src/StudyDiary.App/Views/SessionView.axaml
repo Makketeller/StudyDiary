@@ -83,7 +83,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <Border Classes="bar" IsVisible="{Binding CanFinish}">
+            <Border x:Name="Bar" Classes="bar" IsVisible="{Binding CanFinish}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button x:Name="RevealButton" Command="{Binding Reveal}" Classes="accent big" Width="232"
                             IsVisible="{Binding CanReveal}">
@@ -98,7 +98,7 @@
                             <Border Classes="key"><TextBlock Text="C" /></Border>
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding Pass}" Classes="accent big answer" IsVisible="{Binding CanAnswer}">
+                    <Button x:Name="PassButton" Command="{Binding Pass}" Classes="accent big answer" IsVisible="{Binding CanAnswer}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="Pass" />
                             <Border Classes="key"><TextBlock Text="1" /></Border>
@@ -128,7 +128,7 @@
             <TextBlock Text="{Binding EndHeading}" Classes="question" TextAlignment="Center" />
             <TextBlock Text="{Binding EndText}" Classes="reading" Foreground="{DynamicResource Muted}"
                        TextAlignment="Center" />
-            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,14,0,0">
+            <StackPanel x:Name="Ending" Classes="arrows" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,14,0,0">
                 <Button x:Name="KeepGoingButton" Command="{Binding KeepGoing}" Classes="accent big"
                         IsVisible="{Binding CanKeepGoing}">
                     <StackPanel Orientation="Horizontal" Spacing="10">

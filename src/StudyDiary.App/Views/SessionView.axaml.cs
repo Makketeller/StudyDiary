@@ -27,6 +27,7 @@ public partial class SessionView : UserControl
     public SessionView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
         LiftButton.Click += (_, _) =>
         {
             LiftNext();
@@ -91,6 +92,10 @@ public partial class SessionView : UserControl
                 session.Fail();
                 return true;
 
+            case { Key: Key.T } when session.CanAnswer:
+                session.StartTagging();
+                return true;
+
             case { Key: Key.U } when session.CanUndo:
                 session.Undo();
                 return true;
@@ -106,6 +111,14 @@ public partial class SessionView : UserControl
             case { Key: Key.Escape } when session.CanFinish:
                 session.Finish();
                 return true;
+
+            // An arrow means a choice, which a second press of Space doesn't.
+            case { Key: Key.Left or Key.Right } when session.CanAnswer && !Bar.IsKeyboardFocusWithin:
+                return PassButton.Focus(NavigationMethod.Directional);
+
+            case { Key: Key.Left or Key.Right or Key.Up or Key.Down }
+                when session is { IsSessionOver: true, CanKeepGoing: false } && !Ending.IsKeyboardFocusWithin:
+                return BackButton.Focus(NavigationMethod.Directional);
 
             default:
                 return false;

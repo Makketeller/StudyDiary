@@ -41,9 +41,9 @@
                  waiting for one (DESIGN §10). -->
             <Rectangle RadiusX="13" RadiusY="13" Stroke="{DynamicResource Muted}" StrokeThickness="1" StrokeDashArray="3,2"
                        IsVisible="{Binding !!#Chips.ItemCount}" />
-            <Button Content="Add tag" Command="{Binding #Root.Command}" Classes="quiet" />
+            <Button x:Name="AddTagButton" Content="Add tag" Command="{Binding #Root.Command}" Classes="quiet" />
         </Panel>
-        <Button Content="Add source" Command="{Binding #Root.SourceCommand}" Classes="quiet" Margin="0,0,0,6"
+        <Button x:Name="AddSourceButton" Content="Add source" Command="{Binding #Root.SourceCommand}" Classes="quiet" Margin="0,0,0,6"
                 IsVisible="{Binding #Root.CanAddSource}" />
     </WrapPanel>
 </UserControl>

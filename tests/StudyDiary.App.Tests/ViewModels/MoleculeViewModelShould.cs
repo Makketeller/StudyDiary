@@ -148,6 +148,51 @@ public class MoleculeViewModelShould
     }
 
     [Fact]
+    public void GoFromAtomToBondToAtomWithTheArrows()
+    {
+        var sheet = ASheet();
+        Assert.False(sheet.ChooseBeside(1, 0));
+        sheet.Add(MoleculePiece.Bond);
+        var isDrawnToTheRight = sheet.Molecule.Atoms[1].X > sheet.Molecule.Atoms[0].X;
+        var ahead = isDrawnToTheRight ? 1 : -1;
+        sheet.ChooseNothing();
+
+        Assert.True(sheet.ChooseBeside(ahead, 0));
+        Assert.Equal((0, null), (sheet.Atom, sheet.Bond));
+        Assert.True(sheet.ChooseBeside(ahead, 0));
+        Assert.Equal((null, 0), (sheet.Atom, sheet.Bond));
+        Assert.True(sheet.ChooseBeside(ahead, 0));
+        Assert.Equal((1, null), (sheet.Atom, sheet.Bond));
+
+        Assert.False(sheet.ChooseBeside(ahead, 0));
+        Assert.Equal((1, null), (sheet.Atom, sheet.Bond));
+    }
+
+    // Or the keyboard could not change all of what it can find.
+    [Fact]
+    public void ReachEveryAtomAndBondOfEveryKnownMoleculeWithTheArrows()
+    {
+        Assert.All(KnownMolecule.All, known =>
+        {
+            var molecule = MoleculeReader.Read(known.Code).Molecule!;
+            Assert.Equal(molecule.Atoms.Length + molecule.Bonds.Length, ReachedIn(molecule));
+        });
+
+        static int ReachedIn(Molecule molecule)
+        {
+            var (reached, waiting) = (new HashSet<(int?, int?)>(), new Queue<(int? Atom, int? Bond)>([(0, null)]));
+            while (waiting.TryDequeue(out var place))
+            {
+                if (place is (null, null) || !reached.Add(place))
+                    continue;
+                foreach (var (right, down) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    waiting.Enqueue(molecule.Beside(place.Atom, place.Bond, right, down));
+            }
+            return reached.Count;
+        }
+    }
+
+    [Fact]
     public void OfferWhatFitsWhatIsChosen()
     {
         var sheet = ASheet();
@@ -319,7 +364,7 @@ public class MoleculeViewModelShould
         var clock = new ManualTimeProvider(new(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)));
         var diary = await DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([]), clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
-            new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize());
         diary.StartNewEntry();
         return diary.Writing!;
     }

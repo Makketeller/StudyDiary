@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.24.1 released, 0.25.0 built · **Tests:** 5191 green · **Repo:** 851 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.25.0 released, 0.26.0 built · **Tests:** 5245 green · **Repo:** 881 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the advanced graphs (0.25.0) in ROADMAP.
-- 0.25.0's golden profile. It needs nothing special: no key of the diary's files changed.
+- Everything after the last settings and keys (0.26.0) in ROADMAP.
+- 0.26.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -44,8 +44,6 @@ out when the second line is clearly shorter than the first (`TextLayout`, its so
 **The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
 is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
 
-**A link in an entry cannot be opened from the keyboard,** only with the mouse.
-
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
@@ -55,8 +53,9 @@ the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
-**The parts of a figure can only be hidden with the mouse.** With the keyboard alone, the numbers can be
-typed after the image's name.
+**Three things need the mouse:** picking a part of a paragraph in a paper, opening a link inside a PDF, and
+drawing a symbol to find it. The whole paragraph and a box around anything can be taken with the keys, and a symbol
+has a name.
 
 **An image whose name stands elsewhere in the text,** as `![label][1]`, has its parts hidden by hand too.
 
@@ -107,6 +106,21 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
 
+**0.26.0** (2026-12-25, built on 0.25.0 and released after it) adds the last settings and runs the day from the
+keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in ARCHITECTURE §5 and §6:
+
+- **Two settings:** how many entries a review holds, and how many recovery copies are kept, never under 25.
+- **The ladder is not a setting,** settled on drawings.
+- **Every button can be reached from the keyboard,** after MB had tried it and still needed the mouse to choose how to
+  practise. The arrow keys go between the menu, the list and the page, and choose. Each window was tried without
+  the mouse.
+- **Every key is on its button's tooltip,** and Ctrl+N, Ctrl+F and Ctrl+S mean what they mean elsewhere.
+- **Enter opens a paper from the list,** and Ctrl+W closes it. Esc does not, since words begun beside it would go out of sight.
+- **An entry saved beside a paper without a question is no longer said to come back.**
+- **`schemaVersion` is 26.** No key of the diary's files changed. `settings.json` has two new ones.
+- **Tried on Linux** with an empty diary, an example diary and in the smallest window. On Windows only the tests
+  have run.
+
 **0.25.0** (2026-12-25, built on 0.24.0 and released after 0.24.1) draws five more kinds of graph: polar, path, 2D
 map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
@@ -114,8 +128,7 @@ map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is
 - **No new dependency.** The app draws the surfaces itself, quickly enough to turn them.
 - **Measured points, error bars and fits are left out.** MATLAB and the like do them better.
 - **`schemaVersion` is 25.** The new graphs stand in an entry's text like the old ones, whose text is unchanged.
-- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
-  have run.
+- **The published Linux file is tried on screen,** with a diary from 0.24.0. On Windows only the tests have run.
 
 **0.24.1** (2026-12-25, built on 0.24.0 and released after it) mends the text that is picked from a paper. The rules
 are in DESIGN §9, and how it is built is in ARCHITECTURE:
@@ -332,7 +345,7 @@ in ARCHITECTURE §6:
 - **An answer in practice can be undone,** and is saved with `isPractice: true`.
 
 **The road to 1.0** (2026-12-22): after 0.11.0 comes a PhD edition in four releases, 0.12.0 to 0.15.0
-(ROADMAP), then the features added that December, 0.16.0 to 0.25.0, then the tutorial and 1.0.0.
+(ROADMAP), then the features added that December, 0.16.0 to 0.25.0, then the polish, the tutorial and 1.0.0.
 Papers are read inside the app with PDFium, there is no archive, and automatic backups keep each
 paper once (DESIGN §7, §9 and §13). Profiles, sharing, review shapes and macOS moved past 1.0.
 

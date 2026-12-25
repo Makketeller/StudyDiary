@@ -73,7 +73,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     /// <param name="notice">Something to say above the diary, or null.</param>
     public async Task OpenAsync(string? notice = null)
     {
-        var outcome = await JsonEntryStore.OpenAsync(DiaryFolder, _clock);
+        var outcome = await JsonEntryStore.OpenAsync(DiaryFolder, _clock, () => OwnCopiesKept);
 
         switch (outcome)
         {
@@ -83,7 +83,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
             case OpenOutcome.NoProfile:
                 await ShowDiaryAsync(
-                    await JsonEntryStore.CreateAsync(DiaryFolder, DefaultProfileName, _clock),
+                    await JsonEntryStore.CreateAsync(DiaryFolder, DefaultProfileName, _clock, () => OwnCopiesKept),
                     notice);
                 break;
 
@@ -175,7 +175,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
         try
         {
-            var store = await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock);
+            var store = await JsonEntryStore.RestoreAsync(DiaryFolder, copy, _clock, () => OwnCopiesKept);
             await ShowDiaryAsync(
                 store, MissingPdfs.Notice(await store.GetPapersAsync(), store.PaperFiles));
         }
@@ -190,6 +190,10 @@ internal sealed class DiaryKeeper : IDiaryKeeper
 
     public Task SetBackupFolderAsync(string? folder) =>
         _settings.SetAutomaticBackupFolderAsync(folder);
+
+    public int? OwnCopiesKept => _settings.RecoveryCopiesKept;
+
+    public Task SetOwnCopiesKeptAsync(int copies) => _settings.SetRecoveryCopiesKeptAsync(copies);
 
     // Off the UI thread, like everything that writes outside the data
     // folder: a slow stick must not freeze the window.
@@ -261,7 +265,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         var taken = await store.TakeInCapturedAsync();
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, _themes, _opener, _shownDays, _quickCapture,
+            keeper: this, _files, _themes, _opener, _shownDays, _quickCapture, new SessionSize(_settings),
             notice: Joined(notice, NoticeOf(taken.Unreadable)), appMenu: _appMenu);
         _window.ShowDiary(_diary);
         _isInUse = true;

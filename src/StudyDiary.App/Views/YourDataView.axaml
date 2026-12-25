@@ -4,11 +4,11 @@
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.YourDataView"
              x:DataType="vm:YourDataViewModel">
-    <ScrollViewer x:Name="Page">
+    <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}">
         <StackPanel MaxWidth="660" Margin="40,28,40,48" Spacing="20">
             <TextBlock Text="Your data" Classes="title" IsVisible="{Binding ShowsOverview}" />
             <StackPanel IsVisible="{Binding !ShowsOverview}" Spacing="8">
-                <Button x:Name="BackButton" Command="{Binding ShowOverview}" Classes="quiet"
+                <Button x:Name="BackButton" Command="{Binding ShowOverview}" Classes="quiet" ToolTip.Tip="Your data (Esc)"
                         HorizontalAlignment="Left" Padding="12,0" Margin="-12,-8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Path Classes="icon" Data="{StaticResource IconBack}" />
@@ -61,6 +61,18 @@
                 <TextBlock Classes="muted" TextWrapping="Wrap"
                            Text="Choose a copy, and your whole diary becomes as it was then. What you have now is kept as a copy first, so you can always change your mind." />
                 <ContentControl Content="{Binding Copies}" />
+                <DockPanel Margin="0,8,0,0">
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding OwnCopiesOffered}" SelectedItem="{Binding OwnCopiesKept}"
+                              MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Own copies to keep">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:Int32"><TextBlock Text="{Binding StringFormat='The latest {0}'}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="Own copies to keep" FontWeight="SemiBold" />
+                        <TextBlock Text="Inse makes one each time something is saved" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
             </StackPanel>
 
             <ContentControl Content="{Binding LostEntries}" IsVisible="{Binding ShowsLostEntries}" />

@@ -141,8 +141,8 @@
                 <!-- Right, away from where the page has Edit: the second half of
                      a double click there must not land on Save. -->
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
-                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
+                    <Button x:Name="CancelButton" Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Esc" />
+                    <Button x:Name="SaveButton" Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
                 </StackPanel>
             </Border>
             <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,12,28,0"

@@ -46,6 +46,17 @@ public class EditViewModelShould
     }
 
     [Fact]
+    public async Task SayWhetherCancellingWouldLoseWords()
+    {
+        var edit = await AnEdit();
+        Assert.False(edit.CancelLosesWords);
+
+        edit.Body = "New A";
+
+        Assert.True(edit.CancelLosesWords);
+    }
+
+    [Fact]
     public async Task KeepTheNewWordsInTheStore()
     {
         var edit = await AnEdit();
@@ -167,7 +178,7 @@ public class EditViewModelShould
     {
         var diary = await DiaryViewModel.LoadAsync(
             _store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
-            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize());
         diary.SelectedEntry = _entry;
         diary.StartEdit();
 

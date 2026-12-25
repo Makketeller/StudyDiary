@@ -211,6 +211,38 @@ public class JsonEntryStoreShould : IDisposable
         Assert.Equal("2026-10-06_00-36-00+0900", names[1]);
     }
 
+    // Thirty-one copies in all, and the choice changes while the diary is open.
+    [Theory]
+    [InlineData(50, 31)]
+    [InlineData(null, 31)]
+    [InlineData(0, 26)]
+    public async Task KeepAsManyCopiesAsAreAskedFor(int? asked, int left)
+    {
+        int? kept = 100;
+        var store = await JsonEntryStore.CreateAsync(_folder, "Physics", _clock, () => kept);
+        for (var save = 0; save < 29; save++)
+            await SaveAfterAsync(store, TimeSpan.FromMinutes(1));
+
+        kept = asked;
+        await SaveAfterAsync(store, TimeSpan.FromMinutes(1));
+
+        Assert.Equal(left, RecoveryCopyNames().Length);
+    }
+
+    [Fact]
+    public async Task KeepAsManyCopiesAsAreAskedForOnceOpenedAgain()
+    {
+        var first = await JsonEntryStore.CreateAsync(_folder, "Physics", _clock, () => 50);
+        for (var save = 0; save < 29; save++)
+            await SaveAfterAsync(first, TimeSpan.FromMinutes(1));
+        await first.CloseAsync();
+
+        var opened = Assert.IsType<OpenOutcome.Opened>(await JsonEntryStore.OpenAsync(_folder, _clock, () => 50));
+        await SaveAfterAsync(opened.Store, TimeSpan.FromMinutes(1));
+
+        Assert.Equal(31, RecoveryCopyNames().Length);
+    }
+
     // A copy on each of eight more days, then thirty saves on the last: the
     // newest twenty-five all fall on that day, so earlier days survive only
     // as the first copy of each of the last seven.

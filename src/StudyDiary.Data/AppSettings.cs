@@ -46,6 +46,22 @@ public sealed class AppSettings
     /// <summary>Whether Puff, the bird, shows (DESIGN §10).</summary>
     public bool ShowsPuff => _settings.ShowsPuff != false;
 
+    /// <summary>
+    /// How many entries the user wants in one review, or null for none chosen.
+    /// The number as it was written: what it may be is the screens' business
+    /// (DESIGN §4).
+    /// </summary>
+    public int? SessionSize => _settings.SessionSize;
+
+    /// <summary>
+    /// How many of the newest recovery copies to keep, never fewer than
+    /// <see cref="RecoveryDepth.Fewest"/>, or null while the file cannot be
+    /// read: the choice is not known then, so no copy may go.
+    /// </summary>
+    public int? RecoveryCopiesKept => CouldNotBeRead
+        ? null
+        : RecoveryDepth.AtLeastTheFewest(_settings.RecoveryCopiesKept ?? RecoveryDepth.Fewest);
+
     /// <summary>Where the window was last, or null before the first close.</summary>
     public WindowPlacement? Window => _settings.Window is { } window
         ? new WindowPlacement(
@@ -90,6 +106,18 @@ public sealed class AppSettings
     public Task SetShowsPuffAsync(bool shows)
     {
         _settings.ShowsPuff = shows;
+        return SaveAsync();
+    }
+
+    public Task SetSessionSizeAsync(int entries)
+    {
+        _settings.SessionSize = entries;
+        return SaveAsync();
+    }
+
+    public Task SetRecoveryCopiesKeptAsync(int copies)
+    {
+        _settings.RecoveryCopiesKept = RecoveryDepth.AtLeastTheFewest(copies);
         return SaveAsync();
     }
 

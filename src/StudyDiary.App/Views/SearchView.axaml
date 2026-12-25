@@ -3,14 +3,15 @@
              xmlns:vm="using:StudyDiary.App.ViewModels"
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.SearchView"
-             x:DataType="vm:SearchViewModel">
+             x:DataType="vm:SearchViewModel"
+             Classes="arrows">
     <DockPanel>
         <Grid DockPanel.Dock="Top" Margin="40,24,40,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" MaxWidth="720" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="12">
-                <TextBox x:Name="WordsBox" Text="{Binding Words}" PlaceholderText="Search everything"
+                <TextBox x:Name="WordsBox" Classes="find" Text="{Binding Words}" PlaceholderText="Search everything"
                          AutomationProperties.Name="Search everything" MinHeight="50" FontSize="18" VerticalContentAlignment="Center">
                     <TextBox.InnerLeftContent>
                         <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="14,0,-4,0" Stroke="{DynamicResource Muted}" />

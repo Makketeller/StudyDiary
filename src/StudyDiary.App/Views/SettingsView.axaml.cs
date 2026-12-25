@@ -8,6 +8,8 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace StudyDiary.App.Views;
 
@@ -16,6 +18,19 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
+        ThemeList.AddHandler(KeyDownEvent, OnThemeKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    // The list would wear each theme that a sideways arrow passes, but not
+    // those that the other two do. All four only pass, and Enter chooses.
+    private void OnThemeKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Key: Key.Left or Key.Right, KeyModifiers: KeyModifiers.None, Source: ListBoxItem theme })
+            return;
+
+        var next = ThemeList.IndexFromContainer(theme) + (e.Key == Key.Right ? 1 : -1);
+        ThemeList.ContainerFromIndex(next)?.Focus(NavigationMethod.Directional);
+        e.Handled = true;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

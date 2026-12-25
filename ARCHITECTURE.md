@@ -383,9 +383,8 @@ either forbids a legal value or lets an illegal one through, and both look like 
 they are not. The `default` check is not paperwork either: without it, an uninitialised ladder throws
 somewhere far from where it was constructed.
 
-Enforced at construction **now**, not when a settings UI exists, because the ladder is being
-constructed now and so the invalid states are reachable now. A settings screen then has only to
-surface the resulting error, not invent the rule.
+Enforced at construction, because that is where an invalid ladder can come to be. No setting changes the
+ladder (DESIGN §3), so only code ever meets the error.
 
 **Box-number ↔ index translation lives on `LeitnerLadder.IntervalForBox(box)`**, not in the scheduler.
 Boxes are 1-based, the array is 0-indexed; box numbering is the ladder's own concept, so the
@@ -727,6 +726,11 @@ version has saved. Pruning keeps the
 newest twenty-five and the first copy of each of the seven latest days that have one, which are
 the days the app saved, and deletes nothing else: a folder in `recovery/` whose name is not one
 of ours is left alone, because the app deletes only what it can tell it made.
+
+**How many are kept is asked at each save and floored by the pruning itself.** The store is handed a
+`Func<int?>`, a function to call and not a number, so a changed setting holds from the next save without
+opening the diary again. `RecoveryDepth` has the numbers on offer and the lowest, and `CopyFolders` applies it, so a
+settings file edited by hand cannot go below. `null` means that the settings could not be read, and nothing is pruned.
 
 **A save over an older version's files copies them to `pre-upgrade/` first** (DESIGN §7). The
 header in memory holds the version it was read with until a save stamps it, so "is this an
@@ -1100,7 +1104,7 @@ nothing else in it, which needs to know where markdown thinks the image ends: `M
 
 **Drawing the boxes is a view model that knows percent and no pixels.** `HidingViewModel` is told where the
 mouse is pressed, dragged and released, and decides whether that draws, moves or pulls a corner, so all
-of it is tested without a window. `HidingCanvas` turns pixels into percent and draws. The sheet and the
+of it is tested without a window. The keys move the same boxes, and all they do to one is one step to undo. `HidingCanvas` turns pixels into percent and draws. The sheet and the
 reader both hold one as `Hiding`, from the writing base. `CoveredPicture` puts the covers on in review.
 Which are lifted is the view's alone, since nothing is decided by it.
 
@@ -1355,6 +1359,28 @@ does none of this, for the same reason as with the shortcut.
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A
 second copy of the app never saves it: the first one's settings are not its to change.
+
+**The diary's keys are a list beside its buttons.** `DiaryKeys` holds them all, so that two pages with one key
+for different things are seen there. `DiaryView` pairs a button, its name, a key and what it does in
+one call, which writes the tooltip too, so a key and what is said of it cannot differ. The window is listened to and
+not the view, since a view hears keys only while something in it has the focus. It hears them last: a box that uses a
+key marks it handled first. The view decides which key, and the view model whether it may be done now. Pages with keys of
+their own handle them in their own view. One key may stand there twice: the first that may act now is taken, so
+Ctrl+E changes the entry or the paper, whichever is on screen.
+
+**The arrow keys are Avalonia's, one part of the window at a time.** `XYFocus.NavigationModes` lets them go to the
+nearest button that way, as far as the highest control that has it set. Set on the window, they would run from
+a list into whatever lies beside it. So `Look.axaml` sets it on each part (the menu, a list, a page, a sheet, a bar), and
+`DiaryView` takes them sideways from part to part. A `ListBox` swallows the sideways arrows, so those are heard on
+the way in. A picture that is worked on, as a page or a molecule, hears them itself and passes on those it has no use for.
+
+**A sheet's keys are heard on the way in.** An event in Avalonia goes down from the window to the control (tunnelling)
+and then back up (bubbling). A text box makes a line of Enter on the way up, so `SaveKeys` takes Ctrl+Enter on the
+way down. `ArrowReading` gives the arrow keys to pages that are only read, which Avalonia's `ScrollViewer` does not.
+
+**The size of a session is an interface.** `ISessionSize` is what the diary asks when a session starts and what the
+settings change. `SessionSizes` has the choices, and takes any other number in the file as the usual one. The tests
+hand in a size of their own.
 
 **Closing the window waits for the last backup.** `Closing` cannot await, so the first request is
 cancelled, the keeper finishes, and the window is closed again: at most ten seconds later, because

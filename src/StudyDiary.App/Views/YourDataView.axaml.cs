@@ -18,9 +18,13 @@ public partial class YourDataView : UserControl
     private YourDataViewModel? _yourData;
     private InputElement? _openedWith;
 
+    // With a ring around it for who opened the part with a key.
+    private NavigationMethod _how;
+
     public YourDataView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -58,12 +62,15 @@ public partial class YourDataView : UserControl
         if (_yourData!.Heading is null)
         {
             if (_openedWith is { } opener)
-                FocusOnce.Shown(opener);
+                FocusOnce.Shown(opener, _how);
         }
         else
         {
             _openedWith = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
-            FocusOnce.Shown(BackButton);
+            _how = _openedWith is { } button && button.Classes.Contains(":focus-visible")
+                ? NavigationMethod.Tab
+                : NavigationMethod.Unspecified;
+            FocusOnce.Shown(BackButton, _how);
         }
     }
 }

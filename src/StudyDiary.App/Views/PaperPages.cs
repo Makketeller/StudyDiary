@@ -57,6 +57,11 @@ public sealed class PaperPages : Control
 
     private Press? _press;
 
+    // What the keyboard is at: the paragraph of a letter, or without one a box.
+    private (int Page, PageRect Area, int? Letter)? _mark;
+    // The paragraph it took last, to go on from.
+    private (int Page, int Letter)? _taken;
+
     /// <param name="Of">The part of the page it shows.</param>
     /// <param name="Scale">Pixels for each unit on screen.</param>
     private sealed record Picture(PageRect Of, double Zoom, double Scale, CancellationTokenSource Drawing)
@@ -96,6 +101,9 @@ public sealed class PaperPages : Control
 
     /// <summary>A box is drawn.</summary>
     internal event Action<int, PageRect>? AreaPicked;
+
+    /// <summary>The keyboard marks another part, which may be out of sight.</summary>
+    internal event Action<int, PageRect>? MarkMoved;
 
     internal PageLayout? Layout => _layout;
 
@@ -162,6 +170,8 @@ public sealed class PaperPages : Control
         _texts.Clear();
         _links.Clear();
         _press = null;
+        _mark = null;
+        _taken = null;
     }
 
     // Pictures of the pages
@@ -334,6 +344,10 @@ public sealed class PaperPages : Control
                     context.DrawRectangle(PickedEdge, ToRect(_layout.PlaceOf(page, area.Area)));
             }
 
+            if (_mark is { } mark && mark.Page == page)
+                context.DrawRectangle(
+                    mark.Letter is null ? PickedFill : null, PickedEdge, ToRect(_layout.PlaceOf(page, mark.Area)));
+
             if (_press is { HasMoved: true } press && press.Page == page)
                 DrawDragging(context, press);
         }
@@ -401,6 +415,7 @@ public sealed class PaperPages : Control
         var point = _layout!.PointOn(page, at.X, at.Y);
         var letter = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? null : LetterUnder(page, point);
         _press = new Press(page, point, at, letter) { To = point };
+        _mark = null;
         e.Pointer.Capture(this);
         e.Handled = true;
         Focus();
@@ -485,4 +500,120 @@ public sealed class PaperPages : Control
 
     private PageRect AreaOf(Press press) =>
         PageRect.Between(press.From, press.To).Within(_document!.Pages[press.Page - 1]);
+
+    // Picking with the keyboard: a paragraph is marked, or a box is moved to
+    // its place, and then taken.
+
+    private const double Step = 6;
+
+    internal bool HasMark => _mark is not null;
+
+    internal bool HasBox => _mark is { Letter: null };
+
+    /// <summary>
+    /// Marks the paragraph after the one that is marked, or before it. The first
+    /// time it is the first that begins in sight.
+    /// </summary>
+    internal void MarkParagraph(bool isNext)
+    {
+        if (_layout is null)
+            return;
+
+        var from = _mark is { Letter: { } letter } mark ? (mark.Page, letter) : _taken;
+        if (from is not { } last || !IsInSight(last.Page))
+        {
+            var top = _layout.PageAt(_view.Top);
+            var inSight = PartsOf(top).Concat(PartsOf(top + 1))
+                .Where(part => _layout.PlaceOf(part.Page, part.Area).Top >= _view.Top);
+            Mark(inSight.Cast<(int, PageRect, int?)?>().FirstOrDefault());
+            return;
+        }
+
+        var parts = PartsOf(last.Page - 1).Concat(PartsOf(last.Page)).Concat(PartsOf(last.Page + 1)).ToList();
+        var at = parts.FindIndex(part => part.Page == last.Page && part.Letter == last.Letter) + (isNext ? 1 : -1);
+        if (at >= 0 && at < parts.Count)
+            Mark(parts[at]);
+    }
+
+    private bool IsInSight(int page) =>
+        page >= _layout!.PageAt(_view.Top) && page <= _layout.PageAt(_view.Bottom);
+
+    // Each paragraph once, and a formula on lines of its own as one of them,
+    // the way a click takes them.
+    private IEnumerable<(int Page, PageRect Area, int? Letter)> PartsOf(int page)
+    {
+        if (!_texts.TryGetValue(page, out var text))
+            yield break;
+
+        PageRect? formula = null;
+        foreach (var letter in text.ParagraphLetters)
+        {
+            var isFormula = text.FormulaAt(letter) is not null;
+            var area = text.FormulaAt(letter) ?? text.AreaOf(text.ParagraphAt(letter));
+            if (area is not { } part || (isFormula && part == formula))
+                continue;
+
+            formula = isFormula ? part : null;
+            yield return (page, part.Grow(2), letter);
+        }
+    }
+
+    /// <summary>Puts a box in the middle of what is in sight.</summary>
+    internal void MarkBox()
+    {
+        if (_layout is null || _document is null)
+            return;
+
+        var page = _layout.PageAt(_view.Center.Y);
+        var middle = _layout.PointOn(page, _view.Center.X, _view.Center.Y);
+        var size = _document.Pages[page - 1];
+        Mark((page, new PageRect(
+            middle.X - size.Width / 4, middle.Y - size.Height / 12,
+            middle.X + size.Width / 4, middle.Y + size.Height / 12).Within(size), null));
+    }
+
+    /// <summary>Moves the box, or its lower right corner to change its size.</summary>
+    internal void NudgeBox(int right, int down, bool isSize)
+    {
+        if (_mark is not { Letter: null } mark)
+            return;
+
+        var (x, y) = (right * Step, down * Step);
+        var area = mark.Area;
+        var moved = isSize
+            ? area with { Right = Math.Max(area.Left + 2 * Step, area.Right + x), Bottom = Math.Max(area.Top + 2 * Step, area.Bottom + y) }
+            : new PageRect(area.Left + x, area.Top + y, area.Right + x, area.Bottom + y);
+        // Stopped by the page's edge, not cut off by it.
+        if (moved.Within(_document!.Pages[mark.Page - 1]) == moved)
+            Mark(mark with { Area = moved });
+    }
+
+    private void Mark((int Page, PageRect Area, int? Letter)? mark)
+    {
+        _mark = mark;
+        InvalidateVisual();
+        if (mark is { } at)
+            MarkMoved?.Invoke(at.Page, at.Area);
+    }
+
+    internal void ClearMark() => Mark(null);
+
+    /// <summary>Takes what is marked, as a click or a drag would.</summary>
+    internal void TakeMark()
+    {
+        if (_mark is not { } mark)
+            return;
+
+        // First: what follows may put the focus elsewhere.
+        ClearMark();
+        if (mark.Letter is { } letter)
+        {
+            _taken = (mark.Page, letter);
+            ParagraphPicked?.Invoke(mark.Page, _texts[mark.Page], letter);
+        }
+        else
+        {
+            AreaPicked?.Invoke(mark.Page, mark.Area);
+        }
+    }
 }

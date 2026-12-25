@@ -99,6 +99,34 @@ public class PaperSheetViewModelShould : PaperTests
     }
 
     [Fact]
+    public async Task SayWhetherCancellingWouldLoseSomething()
+    {
+        var sheet = ASheet();
+        Assert.False(sheet.CancelLosesWords);
+
+        Files.Pdf = APdf();
+        await sheet.ChoosePdfAsync();
+        Assert.True(sheet.CancelLosesWords);
+
+        sheet.RemovePdf();
+        Assert.False(sheet.CancelLosesWords);
+
+        sheet.Title = "Edge";
+        Assert.True(sheet.CancelLosesWords);
+    }
+
+    [Fact]
+    public void LoseNothingWhenAPaperIsLeftAsItWas()
+    {
+        var sheet = ASheet(Paper.Create("Edge", Edge, new PdfFile("000000000001.pdf", "edge.pdf"), TimeProvider.System.GetLocalNow()));
+        Assert.False(sheet.CancelLosesWords);
+
+        sheet.RemovePdf();
+
+        Assert.True(sheet.CancelLosesWords);
+    }
+
+    [Fact]
     public async Task AddNothingWhenCancelledWhileThePdfIsCopied()
     {
         var copying = new TaskCompletionSource();

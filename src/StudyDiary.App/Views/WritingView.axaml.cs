@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -36,6 +37,7 @@ public partial class WritingView : UserControl
     // The one of the two boxes written in last: the buttons write there.
     // Searching for a symbol takes the focus from it, but not its cursor.
     private TextBox _box;
+    private WritingViewModel? _sheet;
 
     // The text and cursor as the last symbol or constant left them.
     private SelectedText? _afterSymbol;
@@ -86,6 +88,7 @@ public partial class WritingView : UserControl
             PuffPlace.IsVisible = e.NewSize.Width >= RoomForPuff;
         };
         KeyDown += OnSheetKeyDown;
+        SaveKeys.AddTo(this, SaveButton);
 
         foreach (var box in new[] { TitleBox, BodyBox })
         {
@@ -121,16 +124,46 @@ public partial class WritingView : UserControl
         PreviewTitle.HideParts = PreviewText.HideParts =
             DataContext is WritingViewModel { CanHideParts: true } writing ? writing.StartHiding : null;
         var sheet = DataContext as WritingViewModel;
+        Follow(sheet);
         PreviewTitle.ChangeMolecule = PreviewText.ChangeMolecule = sheet is null ? null : sheet.ChangeMolecule;
         PreviewTitle.ChangeGraph = PreviewText.ChangeGraph = sheet is null ? null : sheet.ChangeGraph;
         // What is hidden is asked for, so parts are hidden in the question.
         PreviewText.OnlyChangesHiddenParts = true;
     }
 
+    // The sheet of a new entry outlives this view of it.
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Follow(null);
+    }
+
+    private void Follow(WritingViewModel? sheet)
+    {
+        if (_sheet is not null)
+            _sheet.PropertyChanged -= OnSheetChanged;
+        _sheet = sheet;
+        if (sheet is not null)
+            sheet.PropertyChanged += OnSheetChanged;
+    }
+
+    // What lay over the sheet has closed, and took the keyboard with it.
+    private void OnSheetChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WritingViewModel.IsCoveredBySheet) && _sheet is { IsCoveredBySheet: false })
+            FocusOnce.Shown(() => IsKeyboardFocusWithin ? null : _box);
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        FocusOnce.Shown(() => TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox);
+        // After the words of an edit, not before them.
+        FocusOnce.Shown(() =>
+        {
+            var box = TitleBox.IsEffectivelyVisible ? TitleBox : BodyBox;
+            box.CaretIndex = box.Text?.Length ?? 0;
+            return box;
+        });
     }
 
     // A selection outlives the search for a symbol to put around it, but there
@@ -189,10 +222,22 @@ public partial class WritingView : UserControl
             Toggle(SymbolPanel, writing.Symbols.IsOpen, isOpen => writing.Symbols.IsOpen = isOpen, SymbolPanel.StartSearch);
         else if (ConstantsKey.Matches(e))
             Toggle(ConstantPanel, writing.Constants.IsOpen, isOpen => writing.Constants.IsOpen = isOpen, ConstantPanel.StartSearch);
+        else if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None })
+            LeaveBy(writing);
         else
             return;
 
         e.Handled = true;
+    }
+
+    // A slip of the finger must not cost what was written. Where Cancel would
+    // throw it away, the key only goes to that button, and Enter presses it.
+    private void LeaveBy(WritingViewModel writing)
+    {
+        if (writing.CancelLosesWords)
+            CancelButton.Focus(NavigationMethod.Tab);
+        else
+            writing.Cancel();
     }
 
     // Opens the panel ready to search, and closes it from the search.

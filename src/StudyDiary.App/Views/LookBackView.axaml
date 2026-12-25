@@ -12,10 +12,10 @@
                        Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />
         </StackPanel>
 
-        <ScrollViewer x:Name="Page" IsVisible="{Binding HasDay}">
+        <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}" IsVisible="{Binding HasDay}">
             <StackPanel MaxWidth="660" Margin="40,32,40,48" Spacing="24">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Command="{Binding ShowAnother}" VerticalAlignment="Top" Margin="20,2,0,0"
+                    <Button x:Name="AnotherButton" DockPanel.Dock="Right" Command="{Binding ShowAnother}" VerticalAlignment="Top" Margin="20,2,0,0"
                             IsVisible="{Binding CanShowAnother}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconPractice}" />
@@ -55,9 +55,9 @@
                 </StackPanel>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                    <Button Command="{Binding ShowEarlier}" Content="{Binding Earlier}" Classes="step"
+                    <Button x:Name="EarlierButton" Command="{Binding ShowEarlier}" Content="{Binding Earlier}" Classes="step"
                             IsVisible="{Binding Earlier, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button Grid.Column="1" Command="{Binding ShowLater}" Content="{Binding Later}" Classes="step later"
+                    <Button x:Name="LaterButton" Grid.Column="1" Command="{Binding ShowLater}" Content="{Binding Later}" Classes="step later"
                             IsVisible="{Binding Later, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </Grid>
 

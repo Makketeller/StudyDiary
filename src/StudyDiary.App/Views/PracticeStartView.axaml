@@ -23,8 +23,8 @@
                 </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" IsCancel="True" />
-                <Button x:Name="StartButton" Content="Start" Command="{Binding Start}" Classes="accent"
+                <Button x:Name="CancelButton" Content="Cancel" Command="{Binding Cancel}" Classes="quiet" IsCancel="True" />
+                <Button Content="Start" Command="{Binding Start}" Classes="accent"
                         IsDefault="True" IsVisible="{Binding CanStart}" />
             </StackPanel>
         </StackPanel>

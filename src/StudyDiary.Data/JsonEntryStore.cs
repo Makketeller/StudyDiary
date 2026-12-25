@@ -27,7 +27,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The <c>SchemaVersion</c> this app writes and understands. Bumped
     /// with every minor and major release, never a patch (DESIGN §7).
     /// </summary>
-    internal const int CurrentSchemaVersion = 25;
+    internal const int CurrentSchemaVersion = 26;
 
     private readonly string _profileFolder;
     private readonly TimeProvider _clock;
@@ -37,6 +37,10 @@ public sealed class JsonEntryStore : IProfileStore
     private readonly PaperFolder _papers;
     private readonly PaperTextFolder _paperTexts;
     private readonly CapturedFolder _captured;
+
+    // Asked at each save, so a new choice holds from the next one on. Null for
+    // an answer that is not known, when every copy stays.
+    private readonly Func<int?> _copiesKept;
 
     // One save, backup or export at a time, in the order they were asked
     // for: a second save would otherwise write over the first one's
@@ -50,7 +54,8 @@ public sealed class JsonEntryStore : IProfileStore
 
     private JsonEntryStore(
         string profileFolder, TimeProvider clock,
-        ProfileDto header, PayloadDto payload, ProfileFiles? readFrom)
+        ProfileDto header, PayloadDto payload, ProfileFiles? readFrom,
+        Func<int?>? copiesKept)
     {
         _profileFolder = profileFolder;
         _clock = clock;
@@ -60,6 +65,7 @@ public sealed class JsonEntryStore : IProfileStore
         _papers = new PaperFolder(profileFolder);
         _paperTexts = new PaperTextFolder(profileFolder);
         _captured = new CapturedFolder(profileFolder);
+        _copiesKept = copiesKept ?? (() => RecoveryDepth.Fewest);
         _olderFiles = header.SchemaVersion < CurrentSchemaVersion ? readFrom : null;
     }
 
@@ -67,6 +73,10 @@ public sealed class JsonEntryStore : IProfileStore
     /// Makes a new, empty profile in <paramref name="profileFolder"/>,
     /// creating the folder if needed, and returns its store.
     /// </summary>
+    /// <param name="copiesKept">
+    /// How many of the newest recovery copies to keep, asked at each save, or
+    /// null for <see cref="RecoveryDepth.Fewest"/>. An answer of null keeps all.
+    /// </param>
     /// <exception cref="ArgumentException">
     /// The folder is not a full path.
     /// </exception>
@@ -74,7 +84,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The folder already holds a profile file or a recovery copy. Nothing is changed.
     /// </exception>
     public static async Task<IProfileStore> CreateAsync(
-        string profileFolder, string name, TimeProvider clock)
+        string profileFolder, string name, TimeProvider clock, Func<int?>? copiesKept = null)
     {
         RequireFullPath(profileFolder);
         ArgumentNullException.ThrowIfNull(name);
@@ -95,7 +105,7 @@ public sealed class JsonEntryStore : IProfileStore
         };
 
         var store = new JsonEntryStore(
-            profileFolder, clock, header, new PayloadDto(), readFrom: null);
+            profileFolder, clock, header, new PayloadDto(), readFrom: null, copiesKept);
         await store.SaveAsync();
         return store;
     }
@@ -108,7 +118,8 @@ public sealed class JsonEntryStore : IProfileStore
     /// <exception cref="ArgumentException">
     /// The folder is not a full path.
     /// </exception>
-    public static async Task<OpenOutcome> OpenAsync(string profileFolder, TimeProvider clock)
+    public static async Task<OpenOutcome> OpenAsync(
+        string profileFolder, TimeProvider clock, Func<int?>? copiesKept = null)
     {
         RequireFullPath(profileFolder);
         ArgumentNullException.ThrowIfNull(clock);
@@ -129,7 +140,7 @@ public sealed class JsonEntryStore : IProfileStore
             var (header, payload) = Check(files);
 
             return new OpenOutcome.Opened(
-                new JsonEntryStore(profileFolder, clock, header, payload, files),
+                new JsonEntryStore(profileFolder, clock, header, payload, files, copiesKept),
                 await FindOutsideChangeAsync(profileFolder, files, payload));
         }
         catch (RefusedFileException refusal)
@@ -186,7 +197,7 @@ public sealed class JsonEntryStore : IProfileStore
     /// The copy no longer passes the check. Nothing is changed.
     /// </exception>
     public static async Task<IProfileStore> RestoreAsync(
-        string profileFolder, DiaryCopy copy, TimeProvider clock)
+        string profileFolder, DiaryCopy copy, TimeProvider clock, Func<int?>? copiesKept = null)
     {
         RequireFullPath(profileFolder);
         ArgumentNullException.ThrowIfNull(copy);
@@ -220,7 +231,7 @@ public sealed class JsonEntryStore : IProfileStore
             await PaperCopies.AddToAsync(profileFolder, backup.FilePath, PdfsOf(payload.Papers));
         }
 
-        var store = new JsonEntryStore(profileFolder, clock, header, payload, files);
+        var store = new JsonEntryStore(profileFolder, clock, header, payload, files, copiesKept);
         await store.SaveAsync();
         return store;
     }
@@ -691,7 +702,8 @@ public sealed class JsonEntryStore : IProfileStore
         // Only after both renames, so the newest copy is always a save that
         // passed the read-back (ARCHITECTURE).
         CopyFolders.CopyLiveFiles(_profileFolder, DataLayout.RecoveryFolderName, _clock);
-        CopyFolders.PruneRecoveryCopies(_profileFolder);
+        if (_copiesKept() is { } newestKept)
+            CopyFolders.PruneRecoveryCopies(_profileFolder, newestKept);
     }
 
     // Newest first through the full check, so a copy saved by a newer build

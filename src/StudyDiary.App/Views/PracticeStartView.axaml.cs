@@ -8,6 +8,9 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
@@ -16,11 +19,26 @@ public partial class PracticeStartView : UserControl
     public PracticeStartView()
     {
         InitializeComponent();
+        // Before the list takes Enter for choosing a row that is chosen already.
+        ChoiceList.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        FocusOnce.Shown(StartButton);
+        // On the choice, so that the arrow keys change it and Enter starts.
+        FocusOnce.Shown(
+            () => ChoiceList.IsEffectivelyVisible ? ChoiceList.ContainerFromIndex(ChoiceList.SelectedIndex) : CancelButton,
+            NavigationMethod.Tab);
+    }
+
+    private void OnListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Enter, KeyModifiers: KeyModifiers.None }
+            || DataContext is not PracticeStartViewModel { CanStart: true } practice)
+            return;
+
+        practice.Start();
+        e.Handled = true;
     }
 }

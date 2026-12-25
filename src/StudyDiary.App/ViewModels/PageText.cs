@@ -295,6 +295,13 @@ public sealed partial class PageText
     /// <summary>The whole paragraph that a letter is in.</summary>
     public TextRange ParagraphAt(int letter) => RangeOf(ParagraphOf(LineAt(letter)));
 
+    /// <summary>A letter of each paragraph, from the page's first to its last.</summary>
+    public IEnumerable<int> ParagraphLetters => Paragraphs.Select(paragraph =>
+    {
+        var range = RangeOf(paragraph);
+        return Enumerable.Range(range.Start, range.End - range.Start).First(i => _letters[i].HasPlace);
+    });
+
     // Lines of one size under each other, with nothing larger between them
     // than the page puts between any two lines.
     private (int First, int Last) BlockAround(int line)

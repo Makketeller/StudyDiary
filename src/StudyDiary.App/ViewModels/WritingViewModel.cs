@@ -352,4 +352,10 @@ public abstract class WritingViewModel : ViewModelBase
     public abstract Task SaveAsync();
 
     public abstract void Cancel();
+
+    /// <summary>
+    /// True when <see cref="Cancel"/> would throw away something typed. A new
+    /// entry or post keeps its words instead.
+    /// </summary>
+    public virtual bool CancelLosesWords => false;
 }

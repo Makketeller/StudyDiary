@@ -10,6 +10,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -21,6 +22,9 @@ public partial class MoleculeView : UserControl
     {
         InitializeComponent();
         SearchBox.KeyDown += OnSearchKeyDown;
+        // What was chosen in the drawing stays what it is about, and the arrow
+        // keys go on from there.
+        Pieces.AddHandler(Button.ClickEvent, (_, _) => Canvas.Focus());
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -38,6 +42,9 @@ public partial class MoleculeView : UserControl
         {
             case Key.Enter:
                 sheet.TakeBest();
+                break;
+            case Key.Down when Results.GetVisualDescendants().OfType<Button>().FirstOrDefault() is { } first:
+                first.Focus(NavigationMethod.Directional);
                 break;
             // The first press leaves the search, and only the next the sheet.
             case Key.Escape:
@@ -60,6 +67,10 @@ public partial class MoleculeView : UserControl
 
         switch (e)
         {
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when sheet.IsSearching:
+                sheet.Words = "";
+                SearchBox.Focus();
+                break;
             case { Key: Key.Escape, KeyModifiers: KeyModifiers.None }:
                 sheet.Cancel();
                 break;
