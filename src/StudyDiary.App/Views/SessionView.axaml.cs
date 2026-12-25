@@ -112,6 +112,14 @@ public partial class SessionView : UserControl
                 session.Finish();
                 return true;
 
+            // An arrow means a choice, which a second press of Space doesn't.
+            case { Key: Key.Left or Key.Right } when session.CanAnswer && !Bar.IsKeyboardFocusWithin:
+                return PassButton.Focus(NavigationMethod.Directional);
+
+            case { Key: Key.Left or Key.Right or Key.Up or Key.Down }
+                when session is { IsSessionOver: true, CanKeepGoing: false } && !Ending.IsKeyboardFocusWithin:
+                return BackButton.Focus(NavigationMethod.Directional);
+
             default:
                 return false;
         }

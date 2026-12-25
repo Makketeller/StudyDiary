@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 to 0.27.0 built · **Tests:** 5295 green · **Repo:** 828 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 to 0.27.0 built · **Tests:** 5318 green · **Repo:** 854 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -48,8 +48,6 @@ out when the second line is clearly shorter than the first (`TextLayout`, its so
 **The symbol panel guesses at a lone `$`.** One that begins no formula yet, and is not an amount of money,
 is taken for the start of one, so after `$HOME` a symbol comes without dollar signs of its own.
 
-**A link in an entry cannot be opened from the keyboard,** only with the mouse.
-
 **Coloured code knows words and not grammar.** In an f-string, the code between the braces is coloured
 as part of the string. In JavaScript, a `/regular expression/` with a quote in it colours the rest of
 its line as a string.
@@ -59,8 +57,9 @@ the square brackets can be changed by hand.
 
 **An animated GIF shows its first picture only.**
 
-**The parts of a figure can only be hidden with the mouse.** With the keyboard alone, the numbers can be
-typed after the image's name.
+**Three things need the mouse:** picking a part of a paragraph in a paper, opening a link inside a PDF, and
+drawing a symbol to find it. The whole paragraph and a box around anything can be taken with the keys, and a symbol
+has a name.
 
 **An image whose name stands elsewhere in the text,** as `![label][1]`, has its parts hidden by hand too.
 
@@ -109,7 +108,9 @@ built is in ARCHITECTURE §6:
 
 - **A quick start, eight chapters, seven tips and Help,** all over the real app. The first start of an empty diary offers them.
 - **Help lists every keyboard shortcut** in one table, `ShortcutGroup.All`. The views give the shortcuts their work, so
-  one that is added or changed there has to be written there too.
+  one that is added or changed there has to be written there too. A test checks those that are in `DiaryKeys`.
+- **A guide holds back what it does not ask for,** with a veil over the diary and a look at each key. The first plan was
+  that nothing is blocked, but then it was too easy to press around and lose the guide.
 - **No new dependency.**
 - **`schemaVersion` is 27.** No key of the diary's files changed. `settings.json` has five new ones.
 - **Not measured yet:** how long the guides take someone who has never seen the app. That test is ROADMAP's *Done when*.
@@ -121,8 +122,11 @@ keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in A
 
 - **Two settings:** how many entries a review holds, and how many recovery copies are kept, never under 25.
 - **The ladder is not a setting,** settled on drawings.
+- **Every button can be reached from the keyboard,** after MB had tried it and still needed the mouse to choose how to
+  practise. The arrow keys go between the menu, the list and the page, and choose. Each window was tried without
+  the mouse.
 - **Every key is on its button's tooltip,** and Ctrl+N, Ctrl+F and Ctrl+S mean what they mean elsewhere.
-- **Enter opens a paper from the list.** Esc does not close the reader, since words begun beside it would go out of sight.
+- **Enter opens a paper from the list,** and Ctrl+W closes it. Esc does not, since words begun beside it would go out of sight.
 - **An entry saved beside a paper without a question is no longer said to come back.**
 - **`schemaVersion` is 26.** No key of the diary's files changed. `settings.json` has two new ones.
 - **Tried on Linux** with an empty diary, an example diary and in the smallest window. On Windows only the tests

@@ -1101,7 +1101,7 @@ nothing else in it, which needs to know where markdown thinks the image ends: `M
 
 **Drawing the boxes is a view model that knows percent and no pixels.** `HidingViewModel` is told where the
 mouse is pressed, dragged and released, and decides whether that draws, moves or pulls a corner, so all
-of it is tested without a window. `HidingCanvas` turns pixels into percent and draws. The sheet and the
+of it is tested without a window. The keys move the same boxes, and all they do to one is one step to undo. `HidingCanvas` turns pixels into percent and draws. The sheet and the
 reader both hold one as `Hiding`, from the writing base. `CoveredPicture` puts the covers on in review.
 Which are lifted is the view's alone, since nothing is decided by it.
 
@@ -1353,11 +1353,19 @@ does none of this, for the same reason as with the shortcut.
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A
 second copy of the app never saves it: the first one's settings are not its to change.
 
-**The diary's keys are a list beside its buttons.** `DiaryView` pairs a button, its name, a key and what it does in
+**The diary's keys are a list beside its buttons.** `DiaryKeys` holds them all, so that two pages with one key
+for different things are seen there. `DiaryView` pairs a button, its name, a key and what it does in
 one call, which writes the tooltip too, so a key and what is said of it cannot differ. The window is listened to and
 not the view, since a view hears keys only while something in it has the focus. It hears them last: a box that uses a
 key marks it handled first. The view decides which key, and the view model whether it may be done now. Pages with keys of
-their own handle them in their own view.
+their own handle them in their own view. One key may stand there twice: the first that may act now is taken, so
+Ctrl+E changes the entry or the paper, whichever is on screen.
+
+**The arrow keys are Avalonia's, one part of the window at a time.** `XYFocus.NavigationModes` lets them go to the
+nearest button that way, as far as the highest control that has it set. Set on the window, they would run from
+a list into whatever lies beside it. So `Look.axaml` sets it on each part (the menu, a list, a page, a sheet, a bar), and
+`DiaryView` takes them sideways from part to part. A `ListBox` swallows the sideways arrows, so those are heard on
+the way in. A picture that is worked on, as a page or a molecule, hears them itself and passes on those it has no use for.
 
 **A sheet's keys are heard on the way in.** An event in Avalonia goes down from the window to the control (tunnelling)
 and then back up (bubbling). A text box makes a line of Enter on the way up, so `SaveKeys` takes Ctrl+Enter on the

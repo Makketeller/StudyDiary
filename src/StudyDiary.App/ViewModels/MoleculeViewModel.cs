@@ -174,6 +174,22 @@ public sealed class MoleculeViewModel : ViewModelBase
 
     public void ChooseNothing() => Choose(null, null);
 
+    /// <summary>
+    /// Goes to the atom or bond beside the chosen one. False when there is none
+    /// that way.
+    /// </summary>
+    /// <param name="right">1 to the right, -1 to the left, 0 straight up or down.</param>
+    /// <param name="down">1 down and -1 up.</param>
+    public bool ChooseBeside(int right, int down)
+    {
+        var (atom, bond) = Molecule.Beside(Atom, Bond, right, down);
+        if (atom is null && bond is null)
+            return false;
+
+        Choose(atom, bond);
+        return true;
+    }
+
     private void Choose(int? atom, int? bond)
     {
         (_atom, _bond) = (atom, bond);

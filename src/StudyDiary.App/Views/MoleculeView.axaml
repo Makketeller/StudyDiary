@@ -22,8 +22,6 @@
             <Setter Property="Margin" Value="3" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <!-- What was clicked in the drawing stays what it is about. -->
-            <Setter Property="Focusable" Value="False" />
         </Style>
         <Style Selector="Button.piece StackPanel"><Setter Property="Spacing" Value="2" /></Style>
         <Style Selector="Button.piece Path"><Setter Property="HorizontalAlignment" Value="Center" /></Style>
@@ -36,7 +34,6 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="3" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Focusable" Value="False" />
         </Style>
         <Style Selector="Button.element.on /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource Soft}" />
@@ -52,7 +49,7 @@
                 <DockPanel DockPanel.Dock="Top" Margin="28,20,28,0">
                     <TextBlock Text="Molecule" Classes="heading" VerticalAlignment="Center" Margin="0,0,20,0" />
                     <Border x:Name="SearchFrame" Classes="search">
-                        <TextBox x:Name="SearchBox" Text="{Binding Words}" Padding="4,8,12,8"
+                        <TextBox x:Name="SearchBox" TabIndex="0" Text="{Binding Words}" Padding="4,8,12,8"
                                  PlaceholderText="Find a molecule by its name, or paste its SMILES code"
                                  AutomationProperties.Name="Find a molecule by its name, or paste its SMILES code">
                             <TextBox.InnerLeftContent>
@@ -65,10 +62,10 @@
                         BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                            <Button Content="Undo" Command="{Binding Undo}" IsVisible="{Binding CanUndo}" Classes="quiet" />
+                            <Button Content="Undo" Command="{Binding Undo}" ToolTip.Tip="Undo (Ctrl+Z)" IsVisible="{Binding CanUndo}" Classes="quiet" />
                             <Button Content="Start over" Command="{Binding Clear}" IsVisible="{Binding !IsEmpty}" Classes="quiet" />
-                            <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
-                            <Button Content="Put in the text" views:GuideRing.Marks="PutInText" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" />
+                            <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Cancel (Esc)" />
+                            <Button Content="Put in the text" views:GuideRing.Marks="PutInText" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" ToolTip.Tip="Put in the text (Ctrl+Enter)" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="300"
@@ -79,7 +76,7 @@
                 </Border>
                 <Panel Margin="28,16,28,20">
                     <DockPanel>
-                        <ScrollViewer DockPanel.Dock="Right" Width="264" Margin="20,0,0,0">
+                        <ScrollViewer x:Name="Pieces" TabIndex="2" KeyboardNavigation.TabNavigation="Local" DockPanel.Dock="Right" Width="264" Margin="20,0,0,0">
                             <Panel>
                                 <StackPanel Spacing="8" IsVisible="{Binding IsEmpty}">
                                     <TextBlock Text="Or start with" FontWeight="SemiBold" />
@@ -101,7 +98,7 @@
                                 <StackPanel Spacing="8" IsVisible="{Binding HasNothingChosen}">
                                     <TextBlock Text="Click an atom or a bond" FontWeight="SemiBold" />
                                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                                               Text="Atoms are the corners and the ends of the lines. You then see what can be added there." />
+                                               Text="Atoms are the corners and the ends of the lines. You then see what can be added there. The arrow keys go from one to the next." />
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding HasAtom}">
                                     <TextBlock Text="{Binding AddTitle}" FontWeight="SemiBold" />
@@ -142,7 +139,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Button Content="Remove it" Command="{Binding Remove}" Focusable="False" Margin="0,8,0,0" ToolTip.Tip="Del" />
+                                    <Button Content="Remove it" Command="{Binding Remove}" Margin="0,8,0,0" ToolTip.Tip="Remove it (Delete)" />
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding HasBond}">
                                     <TextBlock Text="Make this bond" FontWeight="SemiBold" />
@@ -175,7 +172,7 @@
                                             <StackPanel><Path Classes="icon" Data="{StaticResource PieceFive}" /><TextBlock Text="Five-ring" /></StackPanel>
                                         </Button>
                                     </UniformGrid>
-                                    <Button Content="Remove it" Command="{Binding Remove}" Focusable="False" Margin="0,8,0,0" ToolTip.Tip="Del" />
+                                    <Button Content="Remove it" Command="{Binding Remove}" Margin="0,8,0,0" ToolTip.Tip="Remove it (Delete)" />
                                 </StackPanel>
                             </Panel>
                         </ScrollViewer>
@@ -184,7 +181,7 @@
                             <Panel>
                                 <TextBlock Text="Search above, or start with a ring" Classes="muted" IsHitTestVisible="False"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
-                                <views:MoleculeCanvas x:Name="Canvas" Mark="{DynamicResource Soft}" MarkEdge="{DynamicResource Accent}" Focusable="True"
+                                <views:MoleculeCanvas x:Name="Canvas" TabIndex="1" IsTabStop="{Binding !IsEmpty}" Mark="{DynamicResource Soft}" MarkEdge="{DynamicResource Accent}" Focusable="True"
                                                       AutomationProperties.Name="The molecule" />
                                 <Border Classes="said" VerticalAlignment="Bottom" Margin="14" IsHitTestVisible="False"
                                         IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -200,7 +197,7 @@
                         <Panel>
                             <TextBlock Text="{Binding NothingFound}" Classes="muted" TextWrapping="Wrap" Margin="10,8"
                                        IsVisible="{Binding NothingFound, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <ItemsControl ItemsSource="{Binding Found}">
+                            <ItemsControl x:Name="Results" ItemsSource="{Binding Found}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:MoleculeChoice">
                                         <Button Classes="found" Click="OnChoiceClick">

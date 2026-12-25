@@ -15,6 +15,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
 
@@ -51,6 +52,7 @@ public partial class ReaderView : UserControl
         Label(NextButton, "The next one (Enter)");
         Label(StopButton, "Close (Esc)");
         Label(OutlineButton, "Table of contents (F4)");
+        Label(CloseButton, "Close the paper (Ctrl+W)");
         Label(GoBackButton, "Back to where you were (Alt+Left)");
         AutomationProperties.SetName(PageBox, "Page");
         ToolTip.SetTip(PageBox, "Go to a page (Ctrl+G)");
@@ -65,6 +67,7 @@ public partial class ReaderView : UserControl
         Pages.LinkFollowed += Open;
         Pages.ClickedBesideText += text => _reader?.ClickBesideText(text);
         Pages.TextPicked += (page, text, range) => _reader?.PickText(page, text, range);
+        Pages.MarkMoved += (page, area) => BringIntoSight(page, area);
         Pages.AreaPicked += (page, area) => _reader?.PickArea(page, area);
 
         Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
@@ -158,7 +161,9 @@ public partial class ReaderView : UserControl
 
             case nameof(ReaderViewModel.ShowsOutline):
                 MakeRoomForTheContents();
-                if (!_reader!.ShowsOutline)
+                if (_reader!.ShowsOutline)
+                    FocusOnce.Shown(WhereItIsInTheContents, NavigationMethod.Tab);
+                else
                     Pages.Focus();
                 break;
 
@@ -170,6 +175,12 @@ public partial class ReaderView : UserControl
                 Pages.Focus();
                 break;
         }
+    }
+
+    private Button? WhereItIsInTheContents()
+    {
+        var sections = Contents.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("section")).ToList();
+        return sections.Find(button => button.Classes.Contains("here")) ?? sections.FirstOrDefault();
     }
 
     private void OnWritingChanged(object? sender, PropertyChangedEventArgs e)
@@ -356,6 +367,18 @@ public partial class ReaderView : UserControl
                 reader.ToggleOutline();
                 return true;
 
+            case { Key: Key.W, KeyModifiers: KeyModifiers.Control }:
+                reader.Close();
+                return true;
+
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when Contents.IsKeyboardFocusWithin:
+                reader.ToggleOutline();
+                return true;
+
+            case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when Pages.HasMark:
+                Pages.ClearMark();
+                return true;
+
             case { Key: Key.Left, KeyModifiers: KeyModifiers.Alt }:
                 reader.GoBack();
                 return true;
@@ -443,6 +466,21 @@ public partial class ReaderView : UserControl
 
         switch (pressed.Key, pressed.KeyModifiers)
         {
+            case (Key.Left or Key.Right or Key.Up or Key.Down, KeyModifiers.None or KeyModifiers.Shift) when Pages.HasBox:
+                Pages.NudgeBox(
+                    right: pressed.Key switch { Key.Left => -1, Key.Right => 1, _ => 0 },
+                    down: pressed.Key switch { Key.Up => -1, Key.Down => 1, _ => 0 },
+                    isSize: pressed.KeyModifiers == KeyModifiers.Shift);
+                return true;
+            case (Key.Down or Key.Up, KeyModifiers.Shift):
+                Pages.MarkParagraph(isNext: pressed.Key == Key.Down);
+                return true;
+            case (Key.N, KeyModifiers.None):
+                Pages.MarkBox();
+                return true;
+            case (Key.Enter, KeyModifiers.None) when Pages.HasMark:
+                Pages.TakeMark();
+                return true;
             case (Key.Down, KeyModifiers.None):
                 ScrollBy(0, Line);
                 return true;

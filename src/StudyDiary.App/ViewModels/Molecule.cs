@@ -46,6 +46,33 @@ public sealed record Molecule(ImmutableArray<MoleculeAtom> Atoms, ImmutableArray
         }
     }
 
+    /// <summary>
+    /// The atom or bond beside another on the page, for the arrow keys: the
+    /// nearest one that lies more that way than to the side. Neither when there
+    /// is none, and the first atom from nowhere.
+    /// </summary>
+    /// <param name="right">1 to the right, -1 to the left, 0 straight up or down.</param>
+    /// <param name="down">1 down and -1 up.</param>
+    public (int? Atom, int? Bond) Beside(int? atom, int? bond, int right, int down)
+    {
+        if (atom is null && bond is null)
+            return (IsEmpty ? null : 0, null);
+
+        var (x, y) = atom is { } from ? (Atoms[from].X, Atoms[from].Y) : MiddleOf(Bonds[bond!.Value]);
+        return Enumerable.Range(0, Atoms.Length).Select(i => (Atom: (int?)i, Bond: (int?)null, At: (Atoms[i].X, Atoms[i].Y)))
+            .Concat(Enumerable.Range(0, Bonds.Length).Select(i => (Atom: (int?)null, Bond: (int?)i, At: MiddleOf(Bonds[i]))))
+            .Select(other => (other.Atom, other.Bond,
+                Ahead: (other.At.X - x) * right + (other.At.Y - y) * down,
+                Aside: Math.Abs((other.At.X - x) * down) + Math.Abs((other.At.Y - y) * right)))
+            .Where(other => other.Ahead > 0.01 && other.Aside <= other.Ahead * 1.01)
+            .OrderBy(other => other.Ahead + other.Aside)
+            .Select(other => (other.Atom, other.Bond))
+            .FirstOrDefault();
+
+        (double X, double Y) MiddleOf(MoleculeBond of) =>
+            ((Atoms[of.From].X + Atoms[of.To].X) / 2, (Atoms[of.From].Y + Atoms[of.To].Y) / 2);
+    }
+
     public IEnumerable<int> NeighboursOf(int atom) => BondsOf(atom).Select(bond => bond.OtherThan(atom));
 }
 

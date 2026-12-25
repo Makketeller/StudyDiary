@@ -50,6 +50,18 @@ public class PageTextShould
     }
 
     [Fact]
+    public void GoThroughTheParagraphsInTheOrderTheyAreRead()
+    {
+        var text = TwoColumns().Read();
+
+        var paragraphs = text.ParagraphLetters.Select(letter => text.Read(text.ParagraphAt(letter))).ToList();
+
+        Assert.Equal(paragraphs.Distinct(), paragraphs);
+        Assert.StartsWith("The edge of a thin film", paragraphs[0], StringComparison.Ordinal);
+        Assert.EndsWith("depends on the width.", paragraphs[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void KeepTheColumnsApart()
     {
         Assert.Equal(

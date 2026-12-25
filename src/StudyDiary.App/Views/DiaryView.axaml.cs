@@ -10,6 +10,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
@@ -17,9 +18,6 @@ namespace StudyDiary.App.Views;
 
 public partial class DiaryView : UserControl
 {
-    /// <summary>Writes in the daily log from any place in the diary.</summary>
-    internal static readonly KeyGesture WriteInLogKey = new(Key.N, KeyModifiers.Control | KeyModifiers.Shift);
-
     // What a key does, and whether it may now. The view model says what may be
     // done; which key it is, is the view's (ARCHITECTURE).
     private sealed record DiaryKey(
@@ -39,61 +37,109 @@ public partial class DiaryView : UserControl
         KeepPageInSight(Panes);
         ArrowReading.AddTo(EntryPage);
 
+        // Before the list takes the sideways arrows, which do nothing in it.
+        AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
+
         // The button and its key are given together, so they cannot come to
         // mean different things.
-        Offer(NewEntryButton, "New entry", Key.N, diary => diary.StartNewEntry());
-        _keys.Add(new DiaryKey(WriteInLogKey, WriteInLog));
-        Offer(ReviewButton, "Review", Key.R, diary => diary.StartReview());
-        Offer(PracticeButton, "Free practice", Key.P, diary => diary.AskHowToPractise());
+        Offer(NewEntryButton, "New entry", DiaryKeys.NewEntry, diary => diary.StartNewEntry());
+        Offer(CaptureButton, "A small window for an entry or a line in the daily log", DiaryKeys.QuickCapture,
+            diary => diary.OpenQuickCapture());
+        Offer(ReviewButton, "Review", DiaryKeys.Review, diary => diary.StartReview());
+        Offer(PracticeButton, "Free practice", DiaryKeys.Practice, diary => diary.AskHowToPractise());
         OfferPlace(DiaryButton, "Diary", Key.D1, diary => diary.ShowWholeDiary());
         OfferPlace(LogButton, "Daily log", Key.D2, diary => diary.OpenDailyLog());
         OfferPlace(PapersButton, "Papers", Key.D3, diary => diary.OpenPapers());
         OfferPlace(LookBackButton, "Look back", Key.D4, diary => diary.OpenLookBack());
         OfferPlace(SearchButton, "Search", Key.D5, diary => diary.OpenSearch());
         OfferPlace(YourDataButton, "Your data", Key.D6, diary => diary.OpenYourData());
-        Offer(SettingsButton, "Settings", new KeyGesture(Key.OemComma, KeyModifiers.Control), diary => diary.ToggleSettings());
+        Offer(SettingsButton, "Settings", DiaryKeys.Settings, diary => diary.ToggleSettings());
 
-        Offer(EditButton, "Edit", Key.E, diary => diary.StartEdit(), CanActOnTheEntry);
-        _keys.Add(new DiaryKey(new KeyGesture(Key.T, KeyModifiers.Control), diary => diary.StartTagging(), CanActOnTheEntry));
-        Offer(DeleteButton, "Delete", new KeyGesture(Key.Delete), diary => diary.AskToDeleteEntry(),
-            diary => CanActOnTheEntry(diary) && FocusedElement() is not TextBox);
+        Offer(EditButton, "Edit", DiaryKeys.Edit, diary => diary.StartEdit(), CanActOnTheEntry);
+        Offer(DeleteButton, "Delete", DiaryKeys.Delete, diary => diary.AskToDeleteEntry(),
+            diary => CanActOnTheEntry(diary) && !IsTyping());
+        Offer(BackToLookBackButton, "Back to Look back", DiaryKeys.Back, diary => diary.GoBackToLookBack(),
+            diary => diary.CanGoBackToLookBack);
+        Offer(ReviewTheseButton, "Review only these", DiaryKeys.ReviewThese, diary => diary.StartFilteredReview(),
+            diary => diary is { ShowsEntries: true, Filter.IsOn: true, Rows.Count: > 0 });
+        DiaryKeys.Tell(ShowEverythingButton, "Show everything", PlaceKey(Key.D1));
 
-        _keys.Add(new DiaryKey(new KeyGesture(Key.F, KeyModifiers.Control), Find));
+        DiaryKeys.Tell(EntryTags.AddTagButton, "Add tag", DiaryKeys.Tag);
+        DiaryKeys.Tell(EntryTags.AddSourceButton, "Add source", DiaryKeys.AddSource);
+
+        // Those without a button here, or with one on a page of its own.
+        Hear(DiaryKeys.Tag, diary => diary.StartTagging(), CanActOnTheEntry);
+        Hear(DiaryKeys.AddSource, diary => diary.StartSourcing(),
+            diary => CanActOnTheEntry(diary) && diary.CanAddSource);
+        Hear(DiaryKeys.Filter, Filter, diary => diary.ShowsEntries);
+        Hear(DiaryKeys.WriteInLog, WriteInLog);
+        Hear(DiaryKeys.Find, Find);
+
+        Hear(DiaryKeys.AddPaper, AddPaper);
+        Hear(DiaryKeys.Edit, diary => diary.Papers.Edit(), CanActOnThePaper);
+        Hear(DiaryKeys.Delete, diary => diary.Papers.AskToDelete(), diary => CanActOnThePaper(diary) && !IsTyping());
+        Hear(DiaryKeys.WriteFromPaper, diary => diary.Papers.WriteFromIt(), CanActOnThePaper);
+        Hear(DiaryKeys.Filter, diary => diary.Papers.ShowInDiary(),
+            diary => CanActOnThePaper(diary) && diary.Papers.HasEntries);
+        Hear(DiaryKeys.OpenElsewhere, diary => diary.Papers.OpenPdfElsewhere(),
+            diary => CanActOnThePaper(diary) && diary.Papers.SelectedRow is { HasPdf: true });
+
+        Hear(DiaryKeys.EarlierDay, diary => diary.LookBack.ShowEarlier(),
+            diary => diary is { ShowsLookBack: true, LookBack.Earlier: not null } && !IsTyping());
+        Hear(DiaryKeys.LaterDay, diary => diary.LookBack.ShowLater(),
+            diary => diary is { ShowsLookBack: true, LookBack.Later: not null } && !IsTyping());
+        Hear(DiaryKeys.AnotherDay, diary => diary.LookBack.ShowAnother(),
+            diary => diary is { ShowsLookBack: true, LookBack.CanShowAnother: true });
     }
 
     private static bool CanActOnTheEntry(DiaryViewModel diary) =>
         diary is { ShowsEntries: true, SelectedEntry: not null, CanChooseAction: true };
 
-    private void Offer(
-        Button button, string name, Key key, Action<DiaryViewModel> act, Func<DiaryViewModel, bool>? may = null) =>
-        Offer(button, name, new KeyGesture(key, KeyModifiers.Control), act, may);
+    private static bool CanActOnThePaper(DiaryViewModel diary) =>
+        diary is { ShowsPapers: true, Papers: { SelectedRow: not null, IsConfirmingDelete: false } };
+
+    private bool IsTyping() => FocusedElement() is TextBox;
+
+    private void Hear(KeyGesture gesture, Action<DiaryViewModel> act, Func<DiaryViewModel, bool>? may = null) =>
+        _keys.Add(new DiaryKey(gesture, act, may));
 
     private void Offer(
         Button button, string name, KeyGesture gesture, Action<DiaryViewModel> act, Func<DiaryViewModel, bool>? may = null)
     {
-        ToolTip.SetTip(button, $"{name} ({Written(gesture)})");
-        _keys.Add(new DiaryKey(gesture, act, may));
+        DiaryKeys.Tell(button, name, gesture);
+        Hear(gesture, act, may);
     }
+
+    private static KeyGesture PlaceKey(Key key) => new(key, KeyModifiers.Control);
 
     // Also from the place itself, the keyboard goes to what is on it.
     private void OfferPlace(Button button, string name, Key key, Action<DiaryViewModel> open) =>
-        Offer(button, name, key, diary =>
+        Offer(button, name, PlaceKey(key), diary =>
         {
             open(diary);
             FocusThePlace();
         });
 
-    private static string Written(KeyGesture gesture) => gesture.Key switch
-    {
-        >= Key.D1 and <= Key.D9 => $"Ctrl+{gesture.Key - Key.D0}",
-        Key.OemComma => "Ctrl+,",
-        _ => gesture.ToString(),
-    };
-
     private static void WriteInLog(DiaryViewModel diary)
     {
         diary.OpenDailyLog();
         diary.DailyLog.Write();
+    }
+
+    private static void AddPaper(DiaryViewModel diary)
+    {
+        diary.OpenPapers();
+        diary.Papers.Add();
+    }
+
+    // Unfolds the filter and goes into it, or folds it up again.
+    private void Filter(DiaryViewModel diary)
+    {
+        diary.Filter.IsUnfolded = !diary.Filter.IsUnfolded;
+        if (diary.Filter.IsUnfolded)
+            FocusOnce.Shown(() => FilterPart.GetVisualDescendants().OfType<ComboBox>().FirstOrDefault(), _how);
+        else
+            FocusThePlace();
     }
 
     // In the list on screen when it can be searched, and otherwise everywhere.
@@ -115,14 +161,72 @@ public partial class DiaryView : UserControl
     // focus, and only once a box has passed on them.
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _diary is not { IsBrowsing: true } diary
-            || _keys.Find(key => Matches(key.Gesture, e)) is not { } pressed || pressed.May?.Invoke(diary) == false)
+        if (e.Handled || _diary is not { IsBrowsing: true } diary)
             return;
 
-        _how = NavigationMethod.Tab;
-        pressed.Do(diary);
-        _how = NavigationMethod.Unspecified;
+        // One key can mean something else on another page.
+        if (_keys.Find(key => Matches(key.Gesture, e) && key.May?.Invoke(diary) != false) is { } pressed)
+            WithTheRing(() => pressed.Do(diary));
+        else if (!StepSideways(e) && !StepBack(e))
+            return;
+
         e.Handled = true;
+    }
+
+    private void WithTheRing(Action move)
+    {
+        _how = NavigationMethod.Tab;
+        move();
+        _how = NavigationMethod.Unspecified;
+    }
+
+    // The menu, the list and the page lie beside each other, and the arrow keys
+    // go from one to the next. Within a part they go from button to button by
+    // themselves (Look.axaml), so only what they left over is heard here.
+
+    private void OnListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Source is Visual source && source.FindAncestorOfType<ListBox>(includeSelf: true) is { } list
+            && list.Classes.Contains("rows"))
+            e.Handled = StepSideways(e);
+    }
+
+    // Out of the page also where the arrow keys do something else, as on a
+    // surface, which they turn.
+    private bool StepBack(KeyEventArgs e)
+    {
+        if (e is not { Key: Key.Escape, KeyModifiers: KeyModifiers.None } || !Places.IsKeyboardFocusWithin
+            // A question or a box that shows takes the key itself.
+            || this.GetVisualDescendants().OfType<Button>().Any(button => button is { IsCancel: true, IsEffectivelyVisible: true }))
+            return false;
+
+        WithTheRing(FocusThePlace);
+        return true;
+    }
+
+    private bool StepSideways(KeyEventArgs e)
+    {
+        if (e is not { Key: Key.Left or Key.Right, KeyModifiers: KeyModifiers.None } || IsTyping())
+            return false;
+
+        var isInMenu = Menu.IsKeyboardFocusWithin;
+        var isInList = OnScreen<ListBox>("rows") is { IsKeyboardFocusWithin: true };
+        if (!isInMenu && !Places.IsKeyboardFocusWithin)
+            return false;
+
+        WithTheRing(() =>
+        {
+            if (e.Key == Key.Right && isInMenu)
+                FocusThePlace();
+            else if (e.Key == Key.Right)
+                FocusOnce.Shown(
+                    () => isInList && OnScreen<ScrollViewer>("text") is { } page ? ArrowReading.StartOn(page) : null, _how);
+            else if (!isInMenu && !isInList && OnScreen<ListBox>("rows") is not null)
+                FocusThePlace();
+            else if (!isInMenu)
+                FocusOnce.Shown(() => OnScreen<Button>("here"), _how);
+        });
+        return true;
     }
 
     // A figure by its place too: on a French keyboard the key marked 1 types "&".
@@ -137,13 +241,19 @@ public partial class DiaryView : UserControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (e is { Handled: false, Key: Key.Escape, KeyModifiers: KeyModifiers.None }
+            && FilterPart.IsKeyboardFocusWithin && _diary is { Filter.IsUnfolded: true } diary)
+        {
+            WithTheRing(() => Filter(diary));
+            e.Handled = true;
+            return;
+        }
+
         if (e is not { Handled: false, Key: Key.Down or Key.Enter, KeyModifiers: KeyModifiers.None, Source: Visual source }
             || source.FindAncestorOfType<TextBox>(includeSelf: true) is not { } box || !box.Classes.Contains("find"))
             return;
 
-        _how = NavigationMethod.Tab;
-        FocusThePlace();
-        _how = NavigationMethod.Unspecified;
+        WithTheRing(FocusThePlace);
         e.Handled = true;
     }
 
@@ -155,13 +265,18 @@ public partial class DiaryView : UserControl
         FocusOnce.Shown(() =>
         {
             if (OnScreen<ListBox>("rows") is not { } list)
-                return OnScreen<ScrollViewer>("start");
+                return OnScreen<ScrollViewer>("start") is { } page ? ArrowReading.StartOn(page) : FirstButton();
 
             var chosen = Math.Max(list.SelectedIndex, 0);
             list.ScrollIntoView(chosen);
             return list.ContainerFromIndex(chosen);
         }, how);
     }
+
+    // The one that begins an empty page.
+    private Button? FirstButton() =>
+        Places.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(button => button.Classes.Contains("accent") && button.IsEffectivelyVisible);
 
     // A list keeps the width it was dragged to, but in a window made smaller
     // it may not push the page beside it out.

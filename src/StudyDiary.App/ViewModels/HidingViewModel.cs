@@ -46,6 +46,9 @@ public sealed class HidingViewModel : ViewModelBase
 
     // What moving the mouse does while its button is down, or null.
     private Func<double, double, HiddenPart>? _drag;
+
+    // The part that keys are moving. All of that is one step to undo.
+    private int? _nudged;
     private ImmutableArray<HiddenPart> _atPress;
 
     /// <param name="open">Opens the figure's file, or gives null when it is missing.</param>
@@ -111,6 +114,7 @@ public sealed class HidingViewModel : ViewModelBase
     public void Press(double x, double y, double reachX, double reachY)
     {
         _atPress = Parts;
+        _nudged = null;
 
         if (Selected is { } selected && OppositeCorner(Parts[selected], x, y, reachX, reachY) is var (fixedX, fixedY))
         {
@@ -185,12 +189,60 @@ public sealed class HidingViewModel : ViewModelBase
 
     // The buttons and keys
 
+    /// <summary>
+    /// A new box in the middle, to be moved to its place with the keys. It is
+    /// never right over another, where it could not be seen.
+    /// </summary>
+    public void Add()
+    {
+        if (_drag is not null)
+            return;
+
+        var part = HiddenPart.Between(40, 44, 60, 56);
+        while (Parts.Contains(part) && part.MovedTo(part.Left + 4, part.Top + 4) is var next && next != part)
+            part = next;
+
+        _before.Push(Parts);
+        Parts = Parts.Add(part);
+        Selected = Parts.Length - 1;
+        _nudged = null;
+    }
+
+    /// <summary>Goes to the next box, and from the last to the first.</summary>
+    public void SelectNext()
+    {
+        if (_drag is null && !Parts.IsEmpty)
+            Selected = Selected is { } selected ? (selected + 1) % Parts.Length : 0;
+    }
+
+    /// <summary>Moves the selected box, in hundredths of the figure.</summary>
+    public void MoveBy(double right, double down) =>
+        Nudge(part => part.MovedTo(part.Left + right, part.Top + down));
+
+    /// <summary>Makes the selected box wider and higher, or smaller.</summary>
+    public void GrowBy(double right, double down) =>
+        Nudge(part => HiddenPart.Between(
+            part.Left, part.Top,
+            Math.Max(part.Right + right, part.Left + SmallestSide), Math.Max(part.Bottom + down, part.Top + SmallestSide)));
+
+    private void Nudge(Func<HiddenPart, HiddenPart> change)
+    {
+        if (Selected is not { } selected || _drag is not null || change(Parts[selected]) is var part && part == Parts[selected])
+            return;
+
+        if (_nudged != selected)
+            _before.Push(Parts);
+        _nudged = selected;
+        Parts = Parts.SetItem(selected, part);
+    }
+
     public void DeleteSelected()
     {
         if (Selected is not { } selected || _drag is not null)
             return;
 
         _before.Push(Parts);
+        _nudged = null;
         Selected = null;
         Parts = Parts.RemoveAt(selected);
     }
@@ -200,6 +252,7 @@ public sealed class HidingViewModel : ViewModelBase
         if (_drag is not null || !_before.TryPop(out var before))
             return;
 
+        _nudged = null;
         Selected = null;
         Parts = before;
     }

@@ -1427,6 +1427,14 @@ Nobody has to know a key, and nobody has to leave the keyboard.
   something.
 - **The keys are the ones other programs use:** Ctrl+N for new, Ctrl+F to find, Ctrl+S to save, Ctrl and
   a number for a place in the menu, in the menu's order.
+- **The arrow keys choose, and Enter takes.** They go from row to row and from button to button, and sideways
+  between the menu, the list and the page. Esc goes back from the page to the list. So one who knows only the
+  arrows, Enter and Esc gets everywhere, and the other keys are only faster.
+- **What has the keyboard has a ring around it** once a key moved it, and none after a click.
+- **What is done with the mouse on a picture has keys too:** marking a paragraph or a figure in a paper, hiding
+  parts of a figure, putting a molecule together, turning a surface. Drawing a symbol to find it has none, since
+  its name finds it too.
+- **Pass and Fail take an arrow first,** or their own keys, so that a second press of Space answers nothing.
 - **A key without Ctrl works only where nothing is being typed,** and not in a box of text.
 - **The focus follows the work.** A place that opens has it, a sheet that closes gives it back to the list, and
   a question about deleting starts on the answer that keeps.

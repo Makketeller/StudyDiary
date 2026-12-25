@@ -15,5 +15,6 @@ public partial class FilterView : UserControl
     public FilterView()
     {
         InitializeComponent();
+        DiaryKeys.Tell(UnfoldButton, "Tags and dates", DiaryKeys.Filter);
     }
 }

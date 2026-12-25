@@ -27,6 +27,16 @@ public partial class PapersView : UserControl
         DiaryView.KeepPageInSight(Panes);
         // Before the list takes Enter for choosing a row that is chosen already.
         Papers.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
+        ArrowReading.AddTo(PaperPage);
+        FocusOnce.WhileAsking(Question, KeepButton, Papers);
+        DiaryKeys.Tell(AddButton, "Add a paper or PDF", DiaryKeys.AddPaper);
+        DiaryKeys.Tell(AddFirstButton, "Add a paper or PDF", DiaryKeys.AddPaper);
+        DiaryKeys.Tell(CopyButton, CopyText, DiaryKeys.CopyBibTeX);
+        DiaryKeys.Tell(EditButton, "Edit", DiaryKeys.Edit);
+        DiaryKeys.Tell(DeleteButton, "Delete", DiaryKeys.Delete);
+        DiaryKeys.Tell(OpenElsewhereButton, "Open in another program", DiaryKeys.OpenElsewhere);
+        DiaryKeys.Tell(WriteButton, "Write an entry", DiaryKeys.WriteFromPaper);
+        DiaryKeys.Tell(FilterButton, "Filter the diary by this paper", DiaryKeys.Filter);
         CopyButton.Content = CopyText;
         _copied.Tick += (_, _) =>
         {
@@ -42,6 +52,17 @@ public partial class PapersView : UserControl
             return;
 
         papers.ReadPdf();
+        e.Handled = true;
+    }
+
+    // Only once a text or a box has passed on it, which copies from itself.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || !DiaryKeys.CopyBibTeX.Matches(e) || !CopyButton.IsEffectivelyVisible)
+            return;
+
+        CopyBibTeX(CopyButton, e);
         e.Handled = true;
     }
 

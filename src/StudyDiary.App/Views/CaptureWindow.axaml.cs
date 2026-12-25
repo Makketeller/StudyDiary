@@ -83,6 +83,11 @@ public partial class CaptureWindow : Window
                 e.Handled = true;
                 break;
 
+            case { Key: Key.S, KeyModifiers: KeyModifiers.Control | KeyModifiers.Shift }:
+                TakeScreenshot(this, e);
+                e.Handled = true;
+                break;
+
             case { Key: Key.Tab, KeyModifiers: KeyModifiers.Control }:
                 capture.ShowOther();
                 e.Handled = true;

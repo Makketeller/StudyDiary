@@ -171,4 +171,91 @@ public class HidingViewModelShould
         Assert.Null(_result);
         Assert.True(_isCancelled);
     }
+
+    // With the keyboard
+
+    [Fact]
+    public void PutANewBoxInTheMiddleAndSelectIt()
+    {
+        var hiding = AHiding(Label);
+
+        hiding.Add();
+
+        Assert.Equal([Label, new(40, 44, 20, 12)], hiding.Parts);
+        Assert.Equal(1, hiding.Selected);
+    }
+
+    [Fact]
+    public void NeverPutANewBoxRightOverAnother()
+    {
+        var hiding = AHiding();
+
+        hiding.Add();
+        hiding.Add();
+        hiding.Add();
+
+        Assert.Equal(3, hiding.Parts.Distinct().Count());
+    }
+
+    [Fact]
+    public void GoFromBoxToBoxAndRoundAgain()
+    {
+        var hiding = AHiding(Label, new(50, 50, 10, 10));
+
+        var gone = new List<int?>();
+        for (var i = 0; i < 3; i++)
+        {
+            hiding.SelectNext();
+            gone.Add(hiding.Selected);
+        }
+
+        Assert.Equal([0, 1, 0], gone);
+    }
+
+    [Fact]
+    public void MoveTheSelectedBoxNoFurtherThanTheEdge()
+    {
+        var hiding = AHiding(Label);
+        hiding.MoveBy(5, 5);
+        Assert.Equal([Label], hiding.Parts);
+
+        hiding.SelectNext();
+        hiding.MoveBy(5, 1);
+        Assert.Equal([new(15, 11, 20, 10)], hiding.Parts);
+
+        hiding.MoveBy(-50, 0);
+        Assert.Equal([new(0, 11, 20, 10)], hiding.Parts);
+    }
+
+    [Fact]
+    public void ChangeTheSizeOfTheSelectedBoxFromItsTopLeftCorner()
+    {
+        var hiding = AHiding(Label);
+        hiding.SelectNext();
+
+        hiding.GrowBy(5, -4);
+        Assert.Equal([new(10, 10, 25, 6)], hiding.Parts);
+
+        hiding.GrowBy(-90, -90);
+        var smallest = Assert.Single(hiding.Parts);
+        Assert.Equal((10, 10), (smallest.Left, smallest.Top));
+        Assert.True(smallest is { Width: > 0, Height: > 0 });
+    }
+
+    [Fact]
+    public void UndoAllThatTheKeysMovedOneBoxInOneStep()
+    {
+        var hiding = AHiding();
+        hiding.Add();
+        var added = hiding.Parts;
+        hiding.MoveBy(1, 0);
+        hiding.MoveBy(1, 0);
+        hiding.GrowBy(0, 1);
+
+        hiding.Undo();
+        Assert.Equal(added, hiding.Parts);
+
+        hiding.Undo();
+        Assert.Empty(hiding.Parts);
+    }
 }

@@ -3,7 +3,8 @@
              xmlns:vm="using:StudyDiary.App.ViewModels"
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.SearchView"
-             x:DataType="vm:SearchViewModel">
+             x:DataType="vm:SearchViewModel"
+             Classes="arrows">
     <DockPanel>
         <Grid DockPanel.Dock="Top" Margin="40,24,40,0">
             <Grid.ColumnDefinitions>

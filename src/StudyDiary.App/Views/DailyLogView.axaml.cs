@@ -7,6 +7,9 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
@@ -16,6 +19,26 @@ public partial class DailyLogView : UserControl
     {
         InitializeComponent();
         DiaryView.KeepPageInSight(Panes);
-        ToolTip.SetTip(WriteButton, $"Write for today ({DiaryView.WriteInLogKey})");
+        ArrowReading.AddTo(DayPage);
+        FocusOnce.WhileAsking(Question, KeepButton, Days);
+        DiaryKeys.Tell(WriteButton, "Write for today", DiaryKeys.WriteInLog);
+        // Hidden only while the log is read, which took the keyboard with it.
+        Panes.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty && Panes.IsVisible)
+                FocusOnce.ChosenRow(Days);
+        };
+        // Before the list takes Enter for choosing a row that is chosen already.
+        Days.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private void OnListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Enter, KeyModifiers: KeyModifiers.None }
+            || DataContext is not DailyLogViewModel { HasPosts: true, IsConfirmingDelete: false } log)
+            return;
+
+        log.Read();
+        e.Handled = true;
     }
 }
