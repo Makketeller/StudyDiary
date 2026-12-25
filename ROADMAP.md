@@ -944,12 +944,13 @@ switches recovery off and brings back the lockout it exists to prevent.
 - The newest 25, 50 or 100 recovery copies are kept, and 25 is the floor.
 - The ladder is not a setting (DESIGN §3), settled on drawings.
 - Every key is on its button's tooltip. Help lists them all in 0.27.0.
+- The arrow keys choose and Enter takes, on every page and sheet, also in a paper and on a figure.
 
 **Before the tutorial,** which points at buttons and pages by name and place. Polishing afterwards would
 mean writing parts of it twice.
 
 *Done when:* each new setting is changed, and still holds after a restart. Every page of a new, empty
-diary says in a line what it is for. A day's use, writing, reviewing and searching, runs from the keyboard.
+diary says in a line what it is for. Every page and sheet can be used without the mouse.
 
 ### 0.27.0 — Tutorial and guides.
 
