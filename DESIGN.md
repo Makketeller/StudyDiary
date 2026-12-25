@@ -1182,7 +1182,8 @@ same one again takes the block away. Its key does what fits the text without ask
   has values on both sides of 0, and one colour from pale to strong when it doesn't. A scale says what they mean.
 - **Vectors are all as long as each other, and the colour says how strong they are.** Drawn to length, the ones close
   to a charge would cover the rest, and most of the others would be dots.
-- **An axis can be logarithmic,** for curves only. The numbers on it stay ordinary numbers.
+- **An axis can be logarithmic,** for curves only. The numbers on it stay ordinary numbers. Such an axis has no place
+  for 0, so when x begins there or below, ticking the box moves the start above it, and unticking moves it back.
 - **Three curves at most,** each with a colour and a kind of line of its own, so nobody has to tell them apart
   by colour alone.
 - **The entry keeps the formula and not a picture,** so the graph is sharp, follows the theme and can be changed.
