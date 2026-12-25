@@ -10,7 +10,8 @@ using System.Collections.Immutable;
 
 namespace StudyDiary.App.ViewModels;
 
-/// <summary>Where one of the diary's images stands in a text.</summary>
+/// <summary>Where one of the diary's images, or a drawn molecule, stands in a text.</summary>
+/// <param name="Name">The attachment's name, or the molecule's code.</param>
 /// <param name="Label">What the user knows the image by.</param>
 /// <param name="Open">Where it begins.</param>
 /// <param name="AfterName">Right after its name, where a title can begin.</param>
@@ -18,6 +19,8 @@ namespace StudyDiary.App.ViewModels;
 public readonly record struct ImagePlace(
     string Name, string Label, ImmutableArray<HiddenPart> Hidden, int Open, int AfterName, int Close)
 {
+    public bool IsMolecule { get; init; }
+
     /// <summary>Where the text goes on.</summary>
     public int End => Close + 1;
 

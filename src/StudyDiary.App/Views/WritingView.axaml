@@ -40,6 +40,7 @@
                                                 TagBorder="{DynamicResource Line}"
                                                 TagForeground="{DynamicResource Muted}"
                                                 TagIcon="{StaticResource IconImage}"
+                                                MoleculeIcon="{StaticResource IconMolecule}"
                                                 Text="{TemplateBinding Text, Mode=TwoWay}"
                                                 CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
                                                 CaretIndex="{TemplateBinding CaretIndex}"
@@ -94,6 +95,12 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
+                        <Button x:Name="MoleculeButton" Classes="format">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0">
+                                <Path Classes="icon" Data="{StaticResource IconMolecule}" />
+                                <TextBlock Text="Molecule" FontWeight="Medium" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <ToggleButton x:Name="SymbolsButton" Classes="format" Content="∑ Symbols" Margin="6,0,0,0"
                                       IsChecked="{Binding Symbols.IsOpen}" />
                     </StackPanel>

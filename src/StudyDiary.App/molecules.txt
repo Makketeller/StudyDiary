@@ -1,0 +1,1153 @@
+# Names of molecules and their SMILES codes: a name, a tab, other names with commas between them, a tab, the code.
+# Most names and codes are from "chemicals" (https://github.com/CalebBell/chemicals), which has them from PubChem.
+# Copyright (C) 2016-2025 Caleb Bell and the authors of chemicals. MIT License, whose text is in
+# packaging/THIRD-PARTY-NOTICES.txt. The choice of molecules, and the codes that were not there, are StudyDiary's own.
+trans-2-Butene	(e)-but-2-ene, pseudobutylene, beta-butylene, butylene-2, 2-butene	C/C=C/C
+cis-2-Butene	(z)-but-2-ene, (z)-2-butene, cis-butene, beta-cis-butylene	C/C=C\C
+Abietic acid	abietate, l-abietic acid, sylvic acid, 7,13-abietadien-18-oic acid	CC(C)C1CC[C@H]2C(C=1)=CC[C@H]1[C@@](C)(CCC[C@]21C)C(O)=O
+Abscisic acid	(+)-abscisic acid, abscisin ii, (s)-(+)-abscisic acid	CC1(C)CC(=O)C=C(C)[C@]1(O)/C=C/C(/C)=C\C(O)=O
+Acenaphthene	1,2-dihydroacenaphthylene, 1,8-ethylenenaphthalene, naphthyleneethylene, peri-ethylenenaphthalene	C1Cc2cccc3cccc1c23
+Acetaldehyde	ethanal, acetic aldehyde, ethyl aldehyde, aldehyde, acetaldehyd	CC=O
+Acetamide	ethanamide, acetic acid amide, acetimidic acid, methanecarboxamide	CC(N)=O
+Acetanilide	n-phenylethanamide, n-phenylacetamide, antifebrin, acetanilid	CC(=O)Nc1ccccc1
+Acetic acid	ethanoic acid, glacial acetic acid, methanecarboxylic acid, ethylic acid, vinegar acid	CC(O)=O
+Acetic anhydride	ethanoyl ethanoate, acetyl acetate, acetanhydride, acetic oxide, acetyl oxide	CC(=O)OC(C)=O
+Acetoacetic acid	3-oxidanylidenebutanoic acid, 3-ketobutyrate, 3-oxobutyric acid, 3-oxobutanoic acid	CC(=O)CC(O)=O
+Acetone	propan-2-one, 2-propanone, propanone, dimethyl ketone, methyl ketone	CC(C)=O
+Acetone oxime	n-propan-2-ylidenehydroxylamine, acetoxime, propan-2-one oxime	CC(C)=NO
+Acetonitrile	mecn, ethanenitrile, methyl cyanide, methanecarbonitrile	CC#N
+Acetophenone	1-phenylethanone, methyl phenyl ketone, acetylbenzene, phenyl methyl ketone	CC(=O)c1ccccc1
+Acetyl chloride	ethanoyl chloride, acetic chloride, acetylchloride, acetic acid chloride	CC(=O)Cl
+Acetyl phosphate	phosphono acetate, acetyl phosphate (c2h3o2(ho)2po), monoacetyl phosphate	CC(=O)OP(O)(O)=O
+N-Acetyl-D-glucosamine	acetylglucosamine, 2-(acetylamino)-2-deoxy-d-glucose, 2-acetamido-2-deoxy-d-glucose, 2-acetamido-2-deoxyglucose, 2-acetamido-d-glucose	CC(=O)N[C@@H]1[C@@H](O)[C@H](O)[C@@H](CO)OC1O
+Acetylacetone	pentane-2,4-dione, 2,4-pentanedione, acetoacetone, diacetylmethane	CC(=O)CC(C)=O
+Acetylcholine	2-acetyloxyethyl(trimethyl)azanium, choline acetate, o-acetylcholine, acetylcholinum, azetylcholin	CC(=O)OCC[N+](C)(C)C
+Acetylcysteine	(2r)-2-acetamido-3-sulfanyl-propanoic acid, n-acetyl-l-cysteine, n-acetylcysteine, acetadote, fluimucil	CC(=O)N[C@@H](CS)C(O)=O
+Acetylene	ethyne, ethine, narcylen, vinylene, acetylen	C#C
+Aciclovir	acyclovir, acycloguanosine, zovirax, vipral	Nc1[nH]c(=O)c2[n]c[n](COCCO)c2[n]1
+Aconitic acid		OC(=O)/C(/CC(O)=O)=C\C(O)=O
+Acridine	9-azaanthracene, 2,3-benzoquinoline, 10-azaanthracene, 2,3,5,6-dibenzopyridine	c1c2ccccc2[n]c2ccccc21
+Acridine orange	acridine orange base, euchrysine, waxoline orange a, solvent orange 15, 3,6-bis(dimethylamino)acridine	CN(C)c1cc2[n]c3cc(ccc3cc2cc1)N(C)C
+Acrolein	prop-2-enal, acrylaldehyde, acrylic aldehyde, propenal, allyl aldehyde	C=CC=O
+Acrylamide	prop-2-enamide, propenamide, acrylic amide, ethylenecarboxamide	C=CC(N)=O
+Acrylic acid	prop-2-enoic acid, acroleic acid, propenoic acid, vinylformic acid	C=CC(O)=O
+Acrylonitrile	prop-2-enenitrile, vinyl cyanide, propenenitrile, cyanoethylene	C=CC#N
+Adamantane	adamantan	C1C2CC3CC1CC(C2)C3
+Adenine	7h-purin-6-amine, 6-aminopurine, 1h-purin-6-amine, adenin, 9h-purin-6-amine	Nc1[n]c[n]c2[n]c[nH]c21
+Adenosine	adenocard, adenoscan, adenocor, adenosin, boniton	Nc1[n]c[n]c2c1[n]c[n]2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O
+Adenosine diphosphate	adp	Nc1[n]c[n]c2c1[n]c[n]2[C@@H]1O[C@H](COP(O)(=O)OP(O)(O)=O)[C@@H](O)[C@H]1O
+Adenosine monophosphate	amp, 5'-adenylic acid, adenylic acid, adenosine 5'-monophosphate, adenosine phosphate	Nc1[n]c[n]c2c1[n]c[n]2[C@@H]1O[C@H](COP(O)(O)=O)[C@@H](O)[C@H]1O
+Adenosine triphosphate	atp, atriphos, striadyne, triphosphaden, myotriphos	Nc1[n]c[n]c2c1[n]c[n]2[C@@H]1O[C@H](COP(O)(=O)OP(O)(=O)OP(O)(O)=O)[C@@H](O)[C@H]1O
+Adipic acid	hexanedioic acid, adipate, adipinic acid, acifloctin	OC(=O)CCCCC(O)=O
+Adiponitrile	hexanedinitrile, 1,4-dicyanobutane, adipyldinitrile, adipic acid dinitrile	N#CCCCCC#N
+beta-Alanine	3-azanylpropanoic acid, 3-aminopropanoic acid, 3-aminopropionic acid, abufene, beta-aminopropionic acid	NCCC(O)=O
+D-Alanine	(2r)-2-azanylpropanoic acid, (r)-alanine, d-2-aminopropionic acid, h-d-ala-oh, d-alpha-alanine	C[C@@H](N)C(O)=O
+L-Alanine	(2s)-2-azanylpropanoic acid, alanine, l-alpha-alanine, l-2-aminopropionic acid, (s)-alanine	C[C@H](N)C(O)=O
+Albendazole	albenza, eskazole, valbazen, zentel	CCCSc1cc2[nH]c(NC(=O)OC)[n]c2cc1
+Aldosterone	electrocortin, aldocortin, (+)-aldosterone, elektrocortin, aldocorten	C[C@]12CCC(=O)C=C1CC[C@H]1[C@@H]3CC[C@H](C(=O)CO)[C@]3(C[C@H](O)[C@H]21)C=O
+Alizarin	1,2-bis(oxidanyl)anthracene-9,10-dione, alizarin red, 1,2-dihydroxyanthraquinone, mordant red 11, alizarin b	Oc1ccc2c(C(=O)c3ccccc3C2=O)c1O
+Allantoin	5-ureidohydantoin, glyoxyldiureide, cordianine, sebical	NC(=O)NC1NC(=O)NC1=O
+Allene	propa-1,2-diene, propadiene, 1,2-propadiene, dimethylenemethane	C=C=C
+Allicin	3-prop-2-enylsulfinylsulfanylprop-1-ene, diallyl thiosulfinate, diallyldisulfid-s-oxid, dadso	C=CCSS(=O)CC=C
+Allopurinol	zyloprim, lopurin, zyloric, milurit, progout	O=c1[n]c[n]c2[nH][nH]cc21
+Allura red	c.i. food red 17, fancy red, allura red 40, fdc red 40, japan food red no. 40	[Na+].[Na+].Cc1cc(N=Nc2c(O)ccc3cc(ccc32)S([O-])(=O)=O)c(cc1S([O-])(=O)=O)OC
+Allyl alcohol	prop-2-en-1-ol, 2-propen-1-ol, vinylcarbinol, 3-hydroxypropene	C=CCO
+Allyl bromide	3-bromanylprop-1-ene, 3-bromopropene, 3-bromo-1-propene, 3-bromopropylene	C=CCBr
+Allyl chloride	3-chloranylprop-1-ene, 3-chloro-1-propene, 3-chloroprop-1-ene, chlorallylene	C=CCCl
+Allyl isothiocyanate	3-isothiocyanatoprop-1-ene, mustard oil, redskin, oil of mustard, allyl mustard oil	C=CCN=C=S
+Alprazolam	xanax, cassadan, trankimazin, esparon, tafil	Cc1[n][n]c2CN=C(c3cc(Cl)ccc3-[n]21)c1ccccc1
+4-Aminobenzoic acid	4-azanylbenzoic acid, p-aminobenzoic acid, paba, para-aminobenzoic acid, p-carboxyaniline	Nc1ccc(cc1)C(O)=O
+gamma-Aminobutyric acid	gaba, 4-azanylbutanoic acid, 4-aminobutyric acid, 4-aminobutanoic acid, piperidic acid	NCCCC(O)=O
+2-Aminopyridine	pyridin-2-amine, 2-pyridinamine, 2-pyridylamine, pyridinamine	Nc1cccc[n]1
+Amitriptyline	elavil, tryptanol, damilen, amitriptylin, triptanol	CN(C)CCC=C1c2ccccc2CCc2ccccc21
+Amlodipine	amlodis, amlocard, coroval, norvasc, amlodipino	CC1NC(COCCN)=C(C(C=1C(=O)OC)c1ccccc1Cl)C(=O)OCC
+Ammonia	azane, ammonia gas, ammonia-14n, nitro-sil	N
+Amoxicillin		CC1(C)S[C@@H]2[C@H](NC(=O)[C@H](N)c3ccc(O)cc3)C(=O)N2[C@H]1C(O)=O
+Amphetamine	1-phenylpropan-2-amine, amfetamine, desoxynorephedrine, mydrial, 1-phenyl-2-aminopropane	CC(N)Cc1ccccc1
+Ampicillin	ampicillin acid, aminobenzylpenicillin, ampicilline, polycillin, principen	CC1(C)S[C@@H]2[C@H](NC(=O)[C@H](N)c3ccccc3)C(=O)N2[C@H]1C(O)=O
+Anandamide	arachidonylethanolamide, arachidonoyl ethanolamide, n-arachidonoyl-2-hydroxyethylamide, 5,8,11,14-eicosatetraenoylethanolamide	CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)NCCO
+Androstenedione	androst-4-ene-3,17-dione, 4-androstene-3,17-dione, 4-androstenedione, androtex	C[C@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2CC[C@@]2(C)[C@H]1CCC2=O
+Anethole	1-methoxy-4-prop-1-enyl-benzene, p-propenylanisole	C/C=C/c1ccc(cc1)OC
+Aniline	benzenamine, phenylamine, aminobenzene, aminophen, kyanol	Nc1ccccc1
+Anisaldehyde	4-methoxybenzaldehyde, p-anisaldehyde, p-methoxybenzaldehyde	COc1ccc(C=O)cc1
+p-Anisidine	4-methoxyaniline, 4-methoxybenzenamine, 4-anisidine, 4-aminoanisole	COc1ccc(N)cc1
+Anisole	methoxybenzene, methyl phenyl ether, phenyl methyl ether	COc1ccccc1
+Anthracene	anthracin, paranaphthalene, green oil, tetra olive n2g	c1c2ccccc2cc2ccccc21
+Anthranilic acid	2-azanylbenzoic acid, 2-aminobenzoic acid, o-aminobenzoic acid, anthranilate, o-carboxyaniline	Nc1ccccc1C(O)=O
+Anthraquinone	anthracene-9,10-dione, 9,10-anthraquinone, 9,10-anthracenedione, anthradione, hoelite	O=C1c2ccccc2C(=O)c2ccccc12
+Apigenin	spigenin, versulin, apigenol	Oc1cc(O)cc2oc(cc(=O)c12)-c1ccc(O)cc1
+L-Arabinose	arabinose, (+)-arabinose, l-(+)-arabinose	O[C@H]1COC(O)[C@H](O)[C@H]1O
+Arachidic acid	icosanoic acid, eicosanoic acid, arachic acid, c20 fatty acid	CCCCCCCCCCCCCCCCCCCC(O)=O
+Arachidonic acid	immunocytophyte, arachidonate, cis-5,8,11,14-eicosatetraenoic acid, all-cis-5,8,11,14-eicosatetraenoic acid	CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(O)=O
+L-Arginine	arginine, l-(+)-arginine, l-arg, (s)-2-amino-5-guanidinopentanoic acid	NC(=N)NCCC[C@H](N)C(O)=O
+Aripiprazole	abilify, abilitat, abilify discmelt, discmelt	O=C1CCc2ccc(cc2N1)OCCCCN1CCN(CC1)c1cccc(Cl)c1Cl
+Ascorbic acid	vitamin c, l-ascorbic acid, ascorbate, ascorbicap, ascoltin	O[C@@H](CO)[C@H]1OC(=O)C(O)=C1O
+L-Asparagine	asparagine, aspartamic acid, (s)-asparagine, agedoite, altheine	NC(=O)C[C@H](N)C(O)=O
+Aspartame	nutrasweet, asp-phe methyl ester, asp-phe-ome, canderel	COC(=O)[C@H](Cc1ccccc1)NC(=O)[C@@H](N)CC(O)=O
+L-Aspartic acid	(2s)-2-azanylbutanedioic acid, aspartic acid, h-asp-oh, asparagic acid, l-asparaginic acid	N[C@@H](CC(O)=O)C(O)=O
+Aspirin	acetylsalicylic acid, 2-acetyloxybenzoic acid, 2-(acetyloxy)benzoic acid, 2-acetoxybenzoic acid, 2-carboxyphenyl acetate, a.s.a. empirin	CC(=O)Oc1ccccc1C(O)=O
+Atenolol	tenormin, normiten, tenormine, blokium, atehexal	CC(C)NCC(O)COc1ccc(CC(N)=O)cc1
+Atrazine	oleogesaprim, aktikon, argezin, atazinax, atranex	CCNc1[n]c(Cl)[n]c(NC(C)C)[n]1
+Atropine		CN1C2CC(CC1CC2)OC(=O)C(CO)c1ccccc1
+7-Azaindole	1,7-diazaindene, 7-aza-1-pyrindine	c1cc[n]c2[nH]ccc21
+Azathioprine	imuran, imurel, azothioprine, azamun, azanin	C[n]1c[n]c(c1Sc1[n]c[n]c2[n]c[nH]c12)[N+]([O-])=O
+Azetidine	azacyclobutane, trimethylene imine, 1,3-propylenimine, azetidin	C1CCN1
+Aziridine	ethylenimine, ethyleneimine, azacyclopropane	C1CN1
+Azobenzene	diphenyldiazene, diazobenzene, (e)-diphenyldiazene	c1ccccc1N=Nc1ccccc1
+Azobisisobutyronitrile	aibn, 2,2'-azobis(2-methylpropionitrile), genitron, azobisisobutylonitrile	CC(C)(C#N)N=NC(C)(C)C#N
+Azoxybenzene	oxidanidyl-phenyl-phenylimino-azanium, azoxybenzide, fentoxan, fenazox, azoxybenzol	[O-][N+](=Nc1ccccc1)c1ccccc1
+Azulene	cyclopentacycloheptene, azunamic, bicyclo(5.3.0)decapentaene	c1ccc2cccccc21
+Baclofen	4-azanyl-3-(4-chlorophenyl)butanoic acid, lioresal, baclon, kemstro, 4-amino-3-(4-chlorophenyl)butanoic acid	NCC(CC(O)=O)c1ccc(Cl)cc1
+Barbituric acid	1,3-diazinane-2,4,6-trione, malonylurea, 6-hydroxyuracil, 2,4,6(1h,3h,5h)-pyrimidinetrione, pyrimidinetrione	O=C1NC(=O)CC(=O)N1
+Benzaldehyde	benzoic aldehyde, benzenecarbonal, artificial almond oil, phenylmethanal	O=Cc1ccccc1
+Benzamide	benzoic acid amide, benzoylamide, phenylcarboxyamide, phenylcarboxamide	NC(=O)c1ccccc1
+Benzene	benzol, benzole, cyclohexatriene, pyrobenzole	c1ccccc1
+Benzenesulfonic acid	benzenesulphonic acid, besylic acid, benzenemonosulfonic acid, phenylsulfonic acid	OS(=O)(=O)c1ccccc1
+Benzidine	4-(4-aminophenyl)aniline, 4,4'-diaminobiphenyl, p-diaminodiphenyl, biphenyl-4,4'-diamine, 4,4'-bianiline	Nc1ccc(cc1)-c1ccc(N)cc1
+Benzil	1,2-diphenylethane-1,2-dione, dibenzoyl, diphenylethanedione, diphenylglyoxal, bibenzoyl	O=C(c1ccccc1)C(=O)c1ccccc1
+Benzimidazole	1h-benzimidazole, 1,3-benzodiazole, o-benzimidazole, 3-azaindole	c1[nH]c2ccccc2[n]1
+Benzo[a]pyrene	3,4-benzopyrene, 3,4-benzpyrene, benzo(a)pyrene	c1c2ccccc2c2ccc3cccc4ccc1c2c34
+Benzocaine	ethyl 4-azanylbenzoate, ethyl 4-aminobenzoate, ethyl aminobenzoate, ethyl p-aminobenzoate, americaine	CCOC(=O)c1ccc(N)cc1
+Benzofuran	1-benzofuran, 2,3-benzofuran, coumarone, benzofurfuran	c1cccc2occc21
+Benzoic acid	dracylic acid, benzeneformic acid, benzenecarboxylic acid, phenylformic acid	OC(=O)c1ccccc1
+Benzoin	2-oxidanyl-1,2-diphenyl-ethanone, 2-hydroxy-1,2-diphenylethanone, 2-hydroxy-2-phenylacetophenone, benzoylphenylcarbinol	OC(C(=O)c1ccccc1)c1ccccc1
+Benzonitrile	benzenecarbonitrile, phenyl cyanide, cyanobenzene, benzenenitrile	N#Cc1ccccc1
+Benzophenone	diphenylmethanone, diphenyl ketone, benzoylbenzene	O=C(c1ccccc1)c1ccccc1
+1,4-Benzoquinone	cyclohexa-2,5-diene-1,4-dione, p-benzoquinone, quinone, benzoquinone, p-quinone	O=C1C=CC(=O)C=C1
+Benzothiazole	1,3-benzothiazole, benzosulfonazole, 1-thia-3-azaindene	c1[n]c2ccccc2[s]1
+Benzothiophene	1-benzothiophene, thianaphthene, benzothiofuran	c1cccc2[s]ccc21
+Benzotriazole	2h-benzotriazole, 1h-benzotriazole, azimidobenzene, 1,2,3-benzotriazole	c1cccc2[n][nH][n]c21
+Benzoxazole	1,3-benzoxazole, 1-oxa-3-aza-1h-indene, 1-oxa-3-azaindene, benzooxazole	c1[n]c2ccccc2o1
+Benzoyl chloride	benzenecarbonyl chloride, benzoylchlorid, a-chlorobenzaldehyde	O=C(Cl)c1ccccc1
+Benzoyl peroxide	phenylcarbonyl benzenecarboperoxoate, dibenzoyl peroxide, benzoyl superoxide, benzoperoxide	O=C(OOC(=O)c1ccccc1)c1ccccc1
+Benzyl acetate	(phenylmethyl) ethanoate, acetic acid benzyl ester, benzyl ethanoate, phenylmethyl acetate	CC(=O)OCc1ccccc1
+Benzyl alcohol	phenylmethanol, benzenemethanol, phenylcarbinol, alpha-toluenol	OCc1ccccc1
+Benzyl bromide	bromomethylbenzene, alpha-bromotoluene, (bromomethyl)benzene, bromophenylmethane	BrCc1ccccc1
+Benzyl chloride	chloromethylbenzene, (chloromethyl)benzene, benzylchloride	ClCc1ccccc1
+Benzylamine	phenylmethanamine, benzenemethanamine, alpha-aminotoluene, monobenzylamine, 1-phenylmethanamine	NCc1ccccc1
+Berberine	berberin, umbellatine, majarine, thalsine	COc1ccc2cc3-c4cc5OCOc5cc4CC[n+]3cc2c1OC
+Betaine	2-(trimethylazaniumyl)ethanoate, oxyneurine, lycine, glycine betaine, trimethylglycine	C[N+](C)(C)CC([O-])=O
+Betulin	betulinol, trochol, betuline, betulol	CC1(C)[C@@H]2CC[C@]3(C)[C@H](CC[C@@H]4[C@H]5[C@@H](CC[C@@]5(CC[C@@]34C)CO)C(C)=C)[C@@]2(C)CC[C@@H]1O
+BHT	2,6-ditert-butyl-4-methyl-phenol, 2,6-di-tert-butyl-4-methylphenol, butylated hydroxytoluene, butylhydroxytoluene, 2,6-di-tert-butyl-p-cresol	Cc1cc(c(O)c(c1)C(C)(C)C)C(C)(C)C
+Bilirubin		CC1=C(C=C)C(=O)N/C/1=C\c1[nH]c(Cc2[nH]c(/C=C3\NC(=O)C(C)=C\3C=C)c(C)c2CCC(O)=O)c(CCC(O)=O)c1C
+Biotin	vitamin b7, d-biotin, vitamin h, coenzyme r, d(+)-biotin	OC(=O)CCCC[C@@H]1SC[C@@H]2NC(=O)N[C@@H]21
+Biphenyl	1,1'-biphenyl, bibenzene, carolid al, diphenyl	c1ccccc1-c1ccccc1
+4,4'-Bipyridine	4-pyridin-4-ylpyridine, 4,4'-bipyridyl, 4,4'-dipyridyl, 4-(4-pyridyl)pyridine, 4,4'-dipyridine	c1c[n]ccc1-c1cc[n]cc1
+2,2'-Bipyridine	2-pyridin-2-ylpyridine, 2,2'-dipyridyl, 2,2'-bipyridyl, bipyridine, 2,2'-dipyridine	c1ccc[n]c1-c1cccc[n]1
+Bis(2-ethylhexyl) phthalate	dehp, di(2-ethylhexyl) phthalate, di(2-ethylhexyl)phthalate, octyl phthalate	CCCCC(COC(=O)c1ccccc1C(=O)OCC(CCCC)CC)CC
+Bisphenol A	bpa, 2,2-bis(4-hydroxyphenyl)propane, 4,4'-isopropylidenediphenol, diano, diphenylolpropane	CC(C)(c1ccc(O)cc1)c1ccc(O)cc1
+Bisphenol F		Oc1ccc(Cc2ccc(O)cc2)cc1
+Bisphenol S	4-(4-hydroxyphenyl)sulfonylphenol, 4,4'-sulfonyldiphenol, bis(4-hydroxyphenyl) sulfone, 4,4'-dihydroxydiphenyl sulfone	Oc1ccc(cc1)S(=O)(=O)c1ccc(O)cc1
+Boric acid	orthoboric acid, boracic acid, borofax, boron hydroxide	OB(O)O
+Borneol	(+/-)-borneol, d-borneol, (+)-borneol	CC1(C)C2CC(O)C1(C)CC2
+Bromobenzene	bromanylbenzene, monobromobenzene, phenyl bromide, bromo-benzene	Brc1ccccc1
+1-Bromobutane	1-bromanylbutane, butyl bromide, n-butyl bromide, bromobutane	CCCCBr
+Bromocresol green	bromcresol green, bromocresol blue, tetrabromo-m-cresolphthalein sulfone	Cc1c(cc(Br)c(O)c1Br)C1(OS(=O)(=O)c2ccccc12)c1cc(Br)c(O)c(Br)c1C
+Bromocyclohexane	bromanylcyclohexane, cyclohexyl bromide, 1-bromocyclohexane, bromo-cyclohexane	BrC1CCCCC1
+Bromoethane	bromanylethane, ethyl bromide, 1-bromoethane, monobromoethane	CCBr
+Bromoform	tris(bromanyl)methane, tribromomethane, methyl tribromide, methenyl tribromide	BrC(Br)Br
+Bromomethane	bromanylmethane, methyl bromide, embafume, terabol	CBr
+Bromophenol blue	bromphenol blue, albutest, tetrabromphenol blue, 3,3',5,5'-tetrabromophenolsulfonphthalein	Oc1c(Br)cc(cc1Br)C1(OS(=O)(=O)c2ccccc12)c1cc(Br)c(O)c(Br)c1
+2-Bromopropane	2-bromanylpropane, isopropyl bromide, 2-bromo-propane, isopropylbromide	CC(C)Br
+N-Bromosuccinimide	nbs, 1-bromanylpyrrolidine-2,5-dione, succinbromide, succinbromimide, 1-bromopyrrolidine-2,5-dione	O=C1CCC(=O)N1Br
+Bromothymol blue	bromthymol blue, dibromothymolsulfophthalein, 3,3'-dibromothymolsulfonphthalein	Cc1c(cc(C(C)C)c(O)c1Br)C1(OS(=O)(=O)c2ccccc12)c1cc(C(C)C)c(O)c(Br)c1C
+5-Bromouracil	5-bromanyl-1h-pyrimidine-2,4-dione, bromouracil, 5-bromo-2,4-dihydroxypyrimidine	O=c1[nH]cc(Br)c(=O)[nH]1
+Bupivacaine	dl-bupivacaine, carbostesin, marcaine, sensorcaine, (+-)-bupivacaine	CCCCN1CCCCC1C(=O)Nc1c(C)cccc1C
+Buprenorphine	temgesic, buprenex, buprenorfina, buprenorphinum, probuphine	CC(C)(C)[C@@](C)(O)[C@H]1C[C@]23CC[C@]1(OC)[C@@H]1Oc4c5c(C[C@H]2N(CC2CC2)CC[C@]351)ccc4O
+Bupropion	wellbutrin, zyban	Cl.CC(C)(C)NC(C)C(=O)c1cccc(Cl)c1
+1,3-Butadiene	buta-1,3-diene, divinyl, vinylethylene, butadiene	C=CC=C
+Butane	n-butane	CCCC
+1,4-Butanediol	butane-1,4-diol, 1,4-butylene glycol, tetramethylene glycol, 1,4-dihydroxybutane	OCCCCO
+tert-Butanol	2-methylpropan-2-ol, tert-butyl alcohol, 2-methyl-2-propanol	CC(C)(C)O
+2-Butanol	butan-2-ol, sec-butanol, sec-butyl alcohol, 2-butyl alcohol, 2-hydroxybutane	CCC(C)O
+1-Butanol	butan-1-ol, butyl alcohol, n-butanol, n-butyl alcohol, butanol	CCCCO
+Butanone	mek, methyl ethyl ketone, butan-2-one, 2-butanone, ethyl methyl ketone	CCC(C)=O
+1-Butene	but-1-ene, ethylethylene, butene, 1-butylene, alpha-butylene	CCC=C
+Butyl acetate	butyl ethanoate, n-butyl acetate, 1-butyl acetate	CCCCOC(C)=O
+tert-Butyl chloride	2-chloranyl-2-methyl-propane, 2-chloro-2-methylpropane, chlorotrimethylmethane, trimethylchloromethane	CC(C)(C)Cl
+tert-Butyl hydroperoxide	2-(dioxidanyl)-2-methyl-propane, perbutyl h, tbhp, t-butyl hydroperoxide, tert-butylhydroperoxide	CC(C)(C)OO
+tert-Butylamine	2-methylpropan-2-amine, 2-amino-2-methylpropane, erbumine, trimethylaminomethane	CC(C)(C)N
+Butylamine	butan-1-amine, 1-butanamine, 1-aminobutane, n-butylamine, monobutylamine	CCCCN
+2-Butyne	but-2-yne, dimethylacetylene, crotonylene, 1,2-dimethylvinylene	CC#CC
+1-Butyne	but-1-yne, ethylacetylene, ethyl acetylene, butyne-1	CCC#C
+Butyraldehyde	butanal, butyral, n-butyraldehyde, 1-butanal, butanaldehyde	CCCC=O
+Butyric acid	butanoic acid, n-butyric acid, n-butanoic acid, propylformic acid, butanic acid	CCCC(O)=O
+gamma-Butyrolactone	oxolan-2-one, 4-butyrolactone, butyrolactone, dihydrofuran-2(3h)-one, 1,4-butanolide	O=C1CCCO1
+Cadaverine	pentane-1,5-diamine, 1,5-diaminopentane, 1,5-pentanediamine, pentamethylenediamine, cadaverin	NCCCCCN
+Caffeic acid	3,4-dihydroxycinnamic acid, trans-caffeate, 3-(3,4-dihydroxyphenyl)acrylic acid	OC(=O)/C=C/c1cc(O)c(O)cc1
+Caffeine	1,3,7-trimethylpurine-2,6-dione, methyltheobromine, guaranine, 1,3,7-trimethylxanthine, cafeina	C[n]1c(=O)c2c([n]c[n]2C)[n](C)c1=O
+Calcitriol	rocaltrol, calcijex, topitriol, silkis, decostriol	CC(C)(O)CCC[C@@H](C)[C@H]1CC[C@H]2/C(/CCC[C@@]21C)=C/C=C1/C[C@@H](O)C[C@H](O)C/1=C
+Camphor	dl-camphor, 2-bornanone, 2-camphanone, kampfer	CC1(C)C2CC(=O)C1(C)CC2
+Camptothecin	camptothecine, (s)-(+)-camptothecin, (+)-camptothecin, (+)-camptothecine	CC[C@]1(O)c2cc3-c4[n]c5ccccc5cc4C[n]3c(=O)c2COC1=O
+Canthaxanthin	orobronze, carophyll red, food orange 8, cantaxanthin, canthaxanthine	CC1(C)CCC(=O)C(C)=C1/C=C/C(/C)=C/C=C/C(/C)=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/C1=C(C)C(=O)CCC1(C)C
+Caprolactam	epsilon-caprolactam, azepan-2-one, 2-oxohexamethylenimine, 6-caprolactam, aminocaproic lactam	O=C1CCCCCN1
+Caprolactone	oxepan-2-one, 2-oxepanone, 6-hexanolactone, epsilon-caprolactone, hexan-6-olide	O=C1CCCCCO1
+Capsaicin	zostrix, (e)-capsaicin, styptysat, axsain, qutenza	COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O
+Captopril	capoten, cesplon, l-captopril, acepress, captolane	C[C@H](CS)C(=O)N1CCC[C@H]1C(O)=O
+Carbamazepine	tegretol, carbamazepen, finlepsin, carbazepine, tegretal	NC(=O)N1c2ccccc2C=Cc2ccccc12
+Carbaryl	naphthalen-1-yl n-methylcarbamate, carbaril, sevin, carylderm, 1-naphthyl n-methylcarbamate	CNC(=O)Oc1cccc2ccccc21
+Carbazole	9h-carbazole, diphenylenimine, dibenzopyrrole, 9-azafluorene	c1cccc2[nH]c3ccccc3c21
+Carbofuran	furadan, curaterr, yaltox, furadan 3g	CC1(C)Cc2cccc(OC(=O)NC)c2O1
+Carbon dioxide	co2, carbonic anhydride, carbonic acid gas, dry ice, carbonic acid anhydride	O=C=O
+Carbon disulfide	methanedithione, carbon bisulfide, carbon disulphide, dithiocarbonic anhydride, weeviltox	S=C=S
+Carbon monoxide	carbon monooxide, carbonic oxide, carbon oxide (co)	[C-]#[O+]
+Carbon tetrachloride	tetrakis(chloranyl)methane, tetrachloromethane, carbona, tetrasol, carbon chloride	ClC(Cl)(Cl)Cl
+Carbon tetrafluoride	tetrakis(fluoranyl)methane, perfluoromethane, tetrafluoromethane, carbon fluoride, tetrafluorocarbon	FC(F)(F)F
+Carbonic acid	dihydrogen carbonate, aerial acid, acid of air, h2co3	OC(O)=O
+Carmustine	1,3-bis(2-chloroethyl)-1-nitroso-urea, bcnu, 1,3-bis(2-chloroethyl)-1-nitrosourea, carmustin, nitrumon	O=NN(CCCl)C(=O)NCCCl
+L-Carnitine	levocarnitine, carnitor, vitamin bt, carnitine, (-)-carnitine	C[N+](C)(C)C[C@H](O)CC([O-])=O
+beta-Carotene	β-carotene, beta carotene, beta,beta-carotene, solatene, provitamin a, carotaben	CC1(C)CCCC(C)=C1/C=C/C(/C)=C/C=C/C(/C)=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/C1=C(C)CCCC1(C)C
+Carvacrol	2-methyl-5-propan-2-yl-phenol, 5-isopropyl-2-methylphenol, isopropyl-o-cresol, o-thymol, 5-isopropyl-o-cresol	Cc1ccc(cc1O)C(C)C
+Carvone	karvon, 1-carvone, p-mentha-6,8-dien-2-one, carvol	CC1=CCC(CC1=O)C(C)=C
+Catechin	cianidanol, (+)-catechin, catechuic acid, cyanidanol, d-catechin	O[C@H]1Cc2c(cc(O)cc2O)O[C@@H]1c1cc(O)c(O)cc1
+Catechol	benzene-1,2-diol, pyrocatechol, 1,2-benzenediol, 1,2-dihydroxybenzene, pyrocatechin	Oc1ccccc1O
+8CB	4-cyano-4'-octylbiphenyl, octylcyanobiphenyl	CCCCCCCCc1ccc(cc1)-c1ccc(cc1)C#N
+5CB	4-cyano-4'-pentylbiphenyl, pentylcyanobiphenyl	CCCCCc1ccc(cc1)-c1ccc(cc1)C#N
+Ceftriaxone	biotrakson, rocephine, cefatriaxone, ceftriaxonum, ceftriaxona	C[n]1[nH]c(=O)c(=O)[n]c1SCC1CS[C@@H]2[C@H](NC(=O)/C(=N\OC)/c3c[s]c(N)[n]3)C(=O)N2C=1C(O)=O
+Cellobiose		O[C@@H]1O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O
+Cephalexin	cefalexin, ceporexin, cephacillin, celexin, cepexin	CC1CS[C@@H]2[C@H](NC(=O)[C@H](N)c3ccccc3)C(=O)N2C=1C(O)=O
+Cetyl alcohol	hexadecan-1-ol, 1-hexadecanol, cetanol, hexadecanol, palmityl alcohol	CCCCCCCCCCCCCCCCO
+Chalcone	(e)-1,3-diphenylprop-2-en-1-one, trans-chalcone, (e)-chalcone, benzalacetophenone, chalkone	O=C(/C=C/c1ccccc1)c1ccccc1
+Chenodeoxycholic acid	chenodiol, chenix, chenic acid, chenodeoxycholate, chendol	C[C@H](CCC(O)=O)[C@H]1CC[C@H]2[C@H]3[C@H](CC[C@@]21C)[C@@]1(C)CC[C@@H](O)C[C@H]1C[C@H]3O
+Chloral	2,2,2-tris(chloranyl)ethanal, trichloroacetaldehyde, 2,2,2-trichloroacetaldehyde, grasex	O=CC(Cl)(Cl)Cl
+Chlorambucil	leukeran, ambochlorin, chloraminophen, chlorbutin, chloraminophene	OC(=O)CCCc1ccc(cc1)N(CCCl)CCCl
+Chloramphenicol	chlornitromycin, chloromycetin, chlorocid, levomycetin, globenicol	[O-][N+](=O)c1ccc(cc1)[C@@H](O)[C@@H](CO)NC(=O)C(Cl)Cl
+Chloranil	p-chloranil, tetrachloro-p-benzoquinone, spergon, tetrachloro-1,4-benzoquinone	O=C1C(Cl)=C(Cl)C(=O)C(Cl)=C1Cl
+Chlorhexidine	tubulicid, hexadol, hibiclens, peridex, rotersept	N=C(NC(=N)NCCCCCCNC(=N)NC(=N)Nc1ccc(Cl)cc1)Nc1ccc(Cl)cc1
+Chloroacetic acid	2-chloranylethanoic acid, monochloroacetic acid, acide chloracetique, chloroethanoic acid	OC(=O)CCl
+Chlorobenzene	chloranylbenzene, monochlorobenzene, benzene chloride, phenyl chloride	Clc1ccccc1
+1-Chlorobutane	1-chloranylbutane, butyl chloride, n-butyl chloride, chlorure de butyle	CCCCCl
+Chloroethane	chloranylethane, ethyl chloride, chlorene, anodynon, chlorethyl	CCCl
+Chloroform	tris(chloranyl)methane, trichloromethane, formyl trichloride, trichloroform, methenyl trichloride	ClC(Cl)Cl
+Chlorogenic acid	3-caffeoylquinic acid, chlorogenate, hlorogenic acid, 3-o-caffeoylquinic acid, 3-(3,4-dihydroxycinnamoyl)quinic acid	OC(=O)[C@]1(O)C[C@@H](O)[C@@H](O)[C@@H](C1)OC(=O)/C=C/c1cc(O)c(O)cc1
+Chloromethane	chloranylmethane, methyl chloride, monochloromethane, artic	CCl
+Chloroquine	aralen, artrichin, chlorochin, reumachlor, capquin	CC(CCCN(CC)CC)Nc1cc[n]c2cc(Cl)ccc21
+N-Chlorosuccinimide	ncs, 1-chloranylpyrrolidine-2,5-dione, succinchlorimide, chlorosuccinimide, succinochlorimide	O=C1CCC(=O)N1Cl
+Chlorpromazine	largactil, thorazine, contomin, aminazine, chlorderazin	CN(C)CCCN1c2ccccc2Sc2ccc(Cl)cc12
+Chlorpyrifos	chlorpyriphos, dursban, trichlorpyrphos, lorsban, chlorpyrifos-ethyl	CCOP(=S)(Oc1[n]c(Cl)c(Cl)cc1Cl)OCC
+Cholecalciferol	vitamin d, vitamin d3	CC(C)CCC[C@@H](C)[C@H]1CC[C@H]2/C(/CCC[C@@]21C)=C/C=C1/C[C@@H](O)CCC/1=C
+Cholesterol	(-)-cholesterol	CC(C)CCC[C@@H](C)[C@H]1CC[C@H]2[C@@H]3CC=C4C[C@@H](O)CC[C@]4(C)[C@H]3CC[C@]12C
+Cholic acid	cholate, cholalin, colalin	C[C@H](CCC(O)=O)[C@H]1CC[C@H]2[C@H]3[C@H](C[C@H](O)[C@@]21C)[C@@]1(C)CC[C@@H](O)C[C@H]1C[C@H]3O
+Choline	2-hydroxyethyl(trimethyl)azanium, bilineurine, cholinum, 2-hydroxy-n,n,n-trimethylethanaminium	C[N+](C)(C)CCO
+Chroman	3,4-dihydro-2h-chromene, chromane, 3,4-dihydro-2h-1-benzopyran	C1CCOc2ccccc21
+Chromone	chromen-4-one, 4h-1-benzopyran-4-one, 4h-chromen-4-one, 4-chromone, 1-benzopyran-4-one	O=c1ccoc2ccccc21
+Chrysene	1,2-benzphenanthrene, 1,2-benzophenanthrene, benz(a)phenanthrene	c1cc2c3ccccc3ccc2c2ccccc21
+Cimetidine	tagamet, cimetag, eureceptor, cimetum, tametin	Cc1[nH]c[n]c1CSCCNC(NC#N)=NC
+Cinnamaldehyde	(e)-3-phenylprop-2-enal, trans-cinnamaldehyde, cinnamic aldehyde, (e)-cinnamaldehyde, 3-phenylacrylaldehyde	O=C/C=C/c1ccccc1
+Cinnamic acid	(e)-3-phenylprop-2-enoic acid, trans-cinnamic acid, 3-phenylacrylic acid, (e)-cinnamic acid, trans-3-phenylacrylic acid	OC(=O)/C=C/c1ccccc1
+Cinnoline	1,2-benzodiazine, benzopyridazine, 1,2-diazanaphthalene	c1cccc2[n][n]ccc21
+Ciprofloxacin		OC(=O)c1c[n](C2CC2)c2cc(c(F)cc2c1=O)N1CCNCC1
+Citalopram	nitalapram, cipram, celexa, citalopramum, celapram	CN(C)CCCC1(OCc2cc(ccc12)C#N)c1ccc(F)cc1
+Citral		CC(C)=CCC/C(/C)=C/C=O
+Citric acid	2-oxidanylpropane-1,2,3-tricarboxylic acid, citro, citrate, aciletten, citretten	OC(=O)C(O)(CC(O)=O)CC(O)=O
+Citronellal	3,7-dimethyloct-6-enal, rhodinal, 3,7-dimethyl-6-octenal, 2,3-dihydrocitral, citronellel	CC(CCC=C(C)C)CC=O
+Citronellol	3,7-dimethyloct-6-en-1-ol, beta-citronellol, 3,7-dimethyl-6-octen-1-ol, cephrol, dl-citronellol	CC(CCO)CCC=C(C)C
+L-Citrulline	citrulline, delta-ureidonorvaline, sitrulline, n5-carbamoyl-l-ornithine, l-cytrulline	NC(=O)NCCC[C@H](N)C(O)=O
+Clonazepam	rivotril, antelepsin, iktorivil, chlonazepam, cloazepam	[O-][N+](=O)c1cc2C(=NCC(=O)Nc2cc1)c1ccccc1Cl
+Clozapine	leponex, fazaclo, clozaril, clozapin, iprox	CN1CCN(CC1)C1Nc2cc(Cl)ccc2N=C2C=CC=CC2=1
+Cocaine		COC(=O)[C@@H]1[C@H]2CC[C@@H](C[C@@H]1OC(=O)c1ccccc1)N2C
+Codeine		COc1ccc2C[C@@H]3[C@@H]4C=C[C@H](O)[C@@H]5Oc1c2[C@]45CCN3C
+Coenzyme A	coa	CC(C)(COP(O)(=O)OP(O)(=O)OC[C@H]1O[C@H]([C@H](O)[C@@H]1OP(O)(O)=O)[n]1c[n]c2c(N)[n]c[n]c12)[C@@H](O)C(=O)NCCC(=O)NCCS
+Coenzyme Q10	ubidecarenone, ubiquinone 50, ubiquinone-10, neuquinon	CC(C)=CCC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC/C(/C)=C/CC1C(=O)C(OC)=C(OC)C(=O)C=1C
+Colchicine	colchicin, colchicina, condylon, colsaloid, colchineos	CC(=O)N[C@H]1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21
+2,4,6-Collidine	2,4,6-trimethylpyridine, gamma-collidine, s-collidine	Cc1cc(C)[n]c(C)c1
+Congo red	direct red 28, benzo congo red, congo red 4b, haemomedical	[Na+].[Na+].Nc1c2ccccc2c(cc1N=Nc1ccc(cc1)-c1ccc(cc1)N=Nc1cc(c2ccccc2c1N)S([O-])(=O)=O)S([O-])(=O)=O
+Coniferyl alcohol	trans-coniferyl alcohol, (e)-coniferol, (e)-coniferyl alcohol	COc1cc(/C=C/CO)ccc1O
+Coniine	2-propylpiperidine, conicine, cicutin, 2-propyl-piperidine	CCCC1CCCCN1
+Coronene	hexabenzobenzene, dibenzo(ghi,pqr)perylene, superbenzene	c1cc2ccc3ccc4ccc5ccc6ccc1c1c6c5c4c3c21
+Corticosterone	17-deoxycortisol, reichstein's substance h, kendall's compound b, corticosteron	C[C@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2[C@@H](O)C[C@]2(C)[C@H](CC[C@H]21)C(=O)CO
+Cortisol	hydrocortisone, cetacort, cortef, kendall's compound f, acticort	C[C@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2[C@@H](O)C[C@@]2(C)[C@H]1CC[C@]2(O)C(=O)CO
+Cortisone	kendall's compound e, reichstein's substance fa, andreson, cortisal, cortisate	C[C@]12CCC(=O)C=C1CC[C@@H]1[C@@H]2C(=O)C[C@@]2(C)[C@H]1CC[C@]2(O)C(=O)CO
+Cotinine		CN1[C@@H](CCC1=O)c1ccc[n]c1
+p-Coumaric acid	(e)-3-(4-hydroxyphenyl)prop-2-enoic acid, p-hydroxycinnamic acid, 4-coumaric acid, 4-hydroxycinnamic acid, trans-p-coumaric acid	Oc1ccc(/C=C/C(O)=O)cc1
+Coumarin	chromen-2-one, 2h-1-benzopyran-2-one, cumarin, 1,2-benzopyrone, 2h-chromen-2-one	O=c1ccc2ccccc2o1
+Coumarin 6		CCN(CC)c1cc2oc(=O)c(cc2cc1)-c1[n]c2ccccc2[s]1
+Creatine	creatin, kreatin, n-amidinosarcosine, krebiozon, n-methyl-n-guanylglycine	CN(CC(O)=O)C(N)=N
+Creatinine	2-azanyl-3-methyl-4h-imidazol-5-one, 2-imino-1-methylimidazolidin-4-one, 1-methylglycocyamidine, 1-methylhydantoin-2-imide	CN1CC(=O)N=C1N
+p-Cresol	4-methylphenol, 4-cresol, 4-hydroxytoluene, p-methylphenol	Cc1ccc(O)cc1
+m-Cresol	3-methylphenol, 3-hydroxytoluene, m-methylphenol, meta-cresol	Cc1cc(O)ccc1
+o-Cresol	2-methylphenol, 2-hydroxytoluene, o-methylphenol, 2-cresol	Cc1ccccc1O
+Crotonaldehyde	(e)-but-2-enal, 2-butenal, (2e)-but-2-enal, crotylaldehyde, crotonal	C/C=C/C=O
+Crotonic acid	(e)-but-2-enoic acid, trans-2-butenoic acid, 2-butenoic acid, 3-methylacrylic acid, but-2-enoic acid	C/C=C/C(O)=O
+12-Crown-4	1,4,7,10-tetraoxacyclododecane, eoct, ethylene oxide cyclic tetramer, 12-crown-4 ether	C1COCCOCCOCCO1
+15-Crown-5	1,4,7,10,13-pentaoxacyclopentadecane, 15-crown-5 ether, 1,4,10,13-pentaoxacyclopentadecane, 15-crown 5-ether	C1COCCOCCOCCOCCO1
+18-Crown-6	1,4,7,10,13,16-hexaoxacyclooctadecane, ethylene oxide cyclic hexamer, 18-crown-6 ether, hexaoxacyclooctadecane	C1COCCOCCOCCOCCOCCO1
+Crystal violet	gentian violet, basic violet 3, methylrosaniline chloride, hexamethyl violet, hexamethylpararosaniline chloride	[Cl-].C[N+](C)=C1C=CC(C=C1)=C(c1ccc(cc1)N(C)C)c1ccc(cc1)N(C)C
+CTAB	cetrimonium bromide, cetyltrimethylammonium bromide, cetrimide, hexadecyltrimethylammonium bromide, centimide	[Br-].CCCCCCCCCCCCCCCC[N+](C)(C)C
+Cubane	cuban	C12C3C4C1C1C2C3C14
+Cumene	(1-methylethyl)benzene, 2-phenylpropane, cumol, isopropylbenzene	CC(C)c1ccccc1
+Curcumin	diferuloylmethane, natural yellow 3, turmeric yellow	COc1cc(ccc1O)/C=C/C(=O)CC(=O)/C=C/c1cc(OC)c(O)cc1
+Cyanamide	hydrogen cyanamide, amidocyanogen, carbimide	NC#N
+Cyanidin	cyanidin chloride, cyanidol chloride, cyanidol, gastrotelos	[Cl-].Oc1cc2[o+]c(-c3cc(O)c(O)cc3)c(O)cc2c(O)c1
+Cyanuric acid	1,3,5-triazinane-2,4,6-trione, isocyanuric acid, 1,3,5-triazine-2,4,6-triol, trihydroxycyanidine, tricyanic acid	O=c1[nH]c(=O)[nH]c(=O)[nH]1
+Cyclic AMP	camp	Nc1[n]c[n]c2c1[n]c[n]2[C@@H]1O[C@@H]2COP(O)(=O)O[C@H]2[C@H]1O
+Cyclobutadiene	1,3-cyclobutadiene, cyclobuta-1,3-diene	C1C=CC=1
+Cyclobutane	tetramethylene, tetramethylene(7ci)	C1CCC1
+Cycloheptane	heptamethylene, suberane	C1CCCCCC1
+Cycloheptatriene	cyclohepta-1,3,5-triene, tropilidene, tropilidine, tropiliden	C1C=CC=CC=C1
+1,4-Cyclohexadiene	cyclohexa-1,4-diene, 1,4-dihydrobenzene, 1,4-cyclohexanediene	C1C=CCC=C1
+1,3-Cyclohexadiene	cyclohexa-1,3-diene, cyclohexadiene, 1,2-dihydrobenzene	C1CC=CC=C1
+Cyclohexane	hexamethylene, hexanaphthene, hexahydrobenzene, cyclohexaan, cyclohexan	C1CCCCC1
+Cyclohexanol	cyclohexyl alcohol, hexahydrophenol, hydrophenol, hexalin, hydroxycyclohexane	OC1CCCCC1
+Cyclohexanone	pimelic ketone, ketohexamethylene, sextone, anon	O=C1CCCCC1
+Cyclohexene	tetrahydrobenzene, benzene tetrahydride, cyclohex-1-ene, benzenetetrahydride	C1CCCC=C1
+Cyclohexylamine	cyclohexanamine, aminocyclohexane, hexahydroaniline, hexahydrobenzenamine	NC1CCCCC1
+Cyclooctane	octamethylene, cyclooctan	C1CCCCCCC1
+Cyclooctatetraene	1,3,5,7-cyclooctatetraene	C1C=CC=CC=CC=1
+Cyclopentadiene	cyclopenta-1,3-diene, 1,3-cyclopentadiene, pyropentylene, pentole, r-pentine	C1C=CC=C1
+Cyclopentane	pentamethylene, cyclopentan, ciclopentano, zyklopentan	C1CCCC1
+Cyclopentanol	cyclopentyl alcohol, hydroxycyclopentane, 1-cyclopentanol	OC1CCCC1
+Cyclopentanone	adipic ketone, ketocyclopentane, ketopentamethylene, adipinketon	O=C1CCCC1
+Cyclopentene	1-cyclopentene	C1CCC=C1
+Cyclophosphamide	cyclophosphamid, procytox, neosar, cytoxan, sendoxan	O=P1(NCCCO1)N(CCCl)CCCl
+Cyclopropane	trimethylene, ciclopropano, cyclopropanum, zyklopropan	C1CC1
+Cyclopropene	1-cyclopropene	C1C=C1
+Cyrene	dihydrolevoglucosenone	O=C1CC[C@H]2CO[C@@H]1O2
+L-Cysteine	(2r)-2-azanyl-3-sulfanyl-propanoic acid, cysteine, half-cystine, thioserine, cystein	N[C@@H](CS)C(O)=O
+L-Cystine		N[C@@H](CSSC[C@H](N)C(O)=O)C(O)=O
+Cytarabine	ara-c, cytosine arabinoside, cytosar, arabinosylcytosine, arabinocytidine	Nc1cc[n]([C@@H]2O[C@H](CO)[C@@H](O)[C@@H]2O)c(=O)[n]1
+Cytidine	cytosine riboside, 1-beta-d-ribofuranosylcytosine, 1beta-ribofuranosylcytosine, cytidin	Nc1cc[n]([C@@H]2O[C@H](CO)[C@@H](O)[C@H]2O)c(=O)[n]1
+Cytidine triphosphate	ctp, cytidine-5'-triphosphate, cytidine 5'-(tetrahydrogen triphosphate), cytidine 5'-triphosphate	Nc1cc[n]([C@@H]2O[C@H](COP(O)(=O)OP(O)(=O)OP(O)(O)=O)[C@@H](O)[C@H]2O)c(=O)[n]1
+Cytosine	6-azanyl-1h-pyrimidin-2-one, 4-amino-2-hydroxypyrimidine, cytosinimine, 4-amino-2(1h)-pyrimidinone	Nc1cc[n]c(=O)[nH]1
+DABCO	triethylenediamine, 1,4-ethylenepiperazine	C1CN2CCN1CC2
+Daidzein	daidzeol, 4',7-dihydroxyisoflavone, 7,4'-dihydroxyisoflavone, isoaurostatin	Oc1ccc(cc1)-c1coc2cc(O)ccc2c1=O
+Dansyl chloride	dns chloride, dansyl	CN(C)c1cccc2c(cccc21)S(=O)(=O)Cl
+Dantrolene	dantroleno, dantrolenum, dantrium	[O-][N+](=O)c1ccc(cc1)-c1ccc(/C=N/N2CC(=O)NC2=O)o1
+dATP		Nc1[n]c[n]c2c1[n]c[n]2[C@H]1C[C@H](O)[C@@H](COP(O)(=O)OP(O)(=O)OP(O)(O)=O)O1
+Daunorubicin	daunomycin, rubidomycin, cerubidine, daunorrubicina, daunorubicine	CC(=O)[C@]1(O)Cc2c([C@H](C1)O[C@H]1C[C@H](N)[C@H](O)[C@H](C)O1)c(O)c1c(C(=O)c3cccc(OC)c3C1=O)c2O
+DBU	polycat dbu, 1,8-diazabicyclo(5.4.0)undec-7-ene	C1CCN2CCCCCC2=N1
+DDQ	2,3-dichloro-5,6-dicyano-1,4-benzoquinone, dichlorodicyanoquinone, dichlorodicyano-p-benzoquinone, dichlorodicyanobenzoquinone	N#CC1=C(C#N)C(=O)C(Cl)=C(Cl)C1=O
+DDT	chlorophenothane, clofenotane, p,p'-ddt, dichlorodiphenyltrichloroethane, chlorphenothan	ClC(Cl)(Cl)C(c1ccc(Cl)cc1)c1ccc(Cl)cc1
+Decalin	1,2,3,4,4a,5,6,7,8,8a-decahydronaphthalene, decahydronaphthalene, cis-decahydronaphthalene, trans-decahydronaphthalene, perhydronaphthalene	C1CCCC2CCCCC21
+Decane	cactus normal paraffin n 10, n-decane	CCCCCCCCCC
+Decanoic acid	capric acid, n-decanoic acid, n-capric acid, caprinic acid, decylic acid	CCCCCCCCCC(O)=O
+Deet	n,n-diethyl-3-methyl-benzamide, n,n-diethyl-m-toluamide, n,n-diethyl-3-methylbenzamide, diethyltoluamide, metadelphene	Cc1cc(ccc1)C(=O)N(CC)CC
+Dehydroepiandrosterone	dhea, androstenolone, dehydroisoandrosterone, diandrone, prasterone	C[C@]12CC[C@H]3[C@@H](CC=C4C[C@@H](O)CC[C@@]43C)[C@@H]1CCC2=O
+Delphinidin	3,3',4',5,5',7-hexahydroxyflavylium	Oc1cc(O)c2cc(O)c([o+]c2c1)-c1cc(O)c(O)c(O)c1
+2-Deoxy-D-ribose		OC[C@H]1OC(O)C[C@@H]1O
+Deoxyadenosine		Nc1[n]c[n]c2c1[n]c[n]2[C@H]1C[C@H](O)[C@@H](CO)O1
+Deoxycholic acid	deoxycholate, desoxycholic acid, choleic acid, 7-deoxycholic acid	C[C@H](CCC(O)=O)[C@H]1CC[C@H]2[C@@H]3CC[C@@H]4C[C@H](O)CC[C@]4(C)[C@H]3C[C@H](O)[C@@]21C
+Deoxycytidine	2'-deoxycytidine, dcyd, cytosine deoxyriboside, deoxyribose cytidine	Nc1cc[n]([C@H]2C[C@H](O)[C@@H](CO)O2)c(=O)[n]1
+Deoxyguanosine		Nc1[nH]c(=O)c2[n]c[n]([C@H]3C[C@H](O)[C@@H](CO)O3)c2[n]1
+Dess-Martin periodinane	dess-martin reagent, dess-martinperiodinane	CC(=O)OI1(OC(=O)c2ccccc12)(OC(C)=O)OC(C)=O
+Dexamethasone	dexamethazone, decadron, maxidex, decaspray, desametasone	C[C@@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@]4(C)[C@@]3(F)[C@@H](O)C[C@]2(C)[C@@]1(O)C(=O)CO
+Di-tert-butyl dicarbonate	boc anhydride, boc-anhydride, di-tert-butyl pyrocarbonate, boc2o	CC(C)(C)OC(=O)OC(=O)OC(C)(C)C
+Diacetone alcohol	4-methyl-4-oxidanyl-pentan-2-one, 4-hydroxy-4-methyl-2-pentanone, 4-hydroxy-4-methylpentan-2-one, diacetonalkohol, diketone alcohol	CC(=O)CC(C)(C)O
+Diacetyl	butane-2,3-dione, 2,3-butanedione, biacetyl, dimethylglyoxal, 2,3-diketobutane	CC(=O)C(C)=O
+Diallyl disulfide	3-(prop-2-enyldisulfanyl)prop-1-ene, allyl disulfide, diallyl disulphide, diallyldisulfide, 2-propenyl disulphide	C=CCSSCC=C
+Diamantane	congressane, diadamantane	C1C2C3CC4CC5C(CC1CC53)C2C4
+Diazepam	valium, ansiolisina, diazemuls, relanium, stesolid	CN1C(=O)CN=C(c2cc(Cl)ccc12)c1ccccc1
+Diazomethane	azimethylene, acomethylene, diazonium methylide	C=[N+]=[N-]
+Dibenzo-18-crown-6	dibenzo-18-crown-6-ether, dibenzo-18-crown 6-ether	C1COc2ccccc2OCCOCCOc2ccccc2OCCO1
+Dibenzofuran	diphenylene oxide, 2,2'-biphenylene oxide	c1cccc2oc3ccccc3c21
+Dibenzothiophene	diphenylene sulfide, 9-thiafluorene, alpha-thiafluorene	c1cccc2[s]c3ccccc3c21
+Dibenzylideneacetone	(1e,4e)-1,5-diphenylpenta-1,4-dien-3-one, dibenzalacetone, trans,trans-dibenzylideneacetone, 1,5-diphenylpenta-1,4-dien-3-one	O=C(/C=C/c1ccccc1)/C=C/c1ccccc1
+1,2-Dibromoethane	1,2-bis(bromanyl)ethane, ethylene dibromide, ethylene bromide, sym-dibromoethane	BrCCBr
+Dibutyl phthalate	dibutyl benzene-1,2-dicarboxylate, di-n-butyl phthalate, n-butyl phthalate, butyl phthalate, celluflex dpb	CCCCOC(=O)c1ccccc1C(=O)OCCCC
+Dicamba	3,6-bis(chloranyl)-2-methoxy-benzoic acid, 3,6-dichloro-2-methoxybenzoic acid, dianat, 3,6-dichloro-o-anisic acid	COc1c(C(O)=O)c(Cl)ccc1Cl
+Dichloroacetic acid	2,2-bis(chloranyl)ethanoic acid, dichloracetic acid, 2,2-dichloroacetic acid, dichloroethanoic acid	OC(=O)C(Cl)Cl
+1,4-Dichlorobenzene	1,4-bis(chloranyl)benzene, p-dichlorobenzene, paracide, paramoth, para-dichlorobenzene	Clc1ccc(Cl)cc1
+1,2-Dichlorobenzene	1,2-bis(chloranyl)benzene, o-dichlorobenzene, chloroben, dilantin db	Clc1ccccc1Cl
+Dichlorodifluoromethane	bis(chloranyl)-bis(fluoranyl)methane, difluorodichloromethane, genetron 12, eskimon 12	FC(F)(Cl)Cl
+1,2-Dichloroethane	1,2-bis(chloranyl)ethane, ethylene dichloride, ethylene chloride, ethane dichloride	ClCCCl
+Dichloromethane	dcm, methylene chloride, bis(chloranyl)methane, methylene dichloride, methylene bichloride	ClCCl
+2,4-Dichlorophenoxyacetic acid	2,4-d, hedonal, (2,4-dichlorophenoxy)acetic acid, agrotect	OC(=O)COc1ccc(Cl)cc1Cl
+Diclofenac	diclofenac acid, voltaren, dichlofenac, pennsaid, voltarol	OC(=O)Cc1ccccc1Nc1c(Cl)cccc1Cl
+Dicumyl peroxide	cumene peroxide, cumyl peroxide, percumyl d, perkadox b	CC(C)(OOC(C)(C)c1ccccc1)c1ccccc1
+Dicyclohexylcarbodiimide	dcc, n,n'-dicyclohexylmethanediimine, n,n'-dicyclohexylcarbodiimide, dccd, 1,3-dicyclohexylcarbodiimide	C1CCCCC1N=C=NC1CCCCC1
+Dicyclopentadiene	cyclopentadiene dimer, bicyclopentadiene, biscyclopentadiene	C1C=CC2C3CC(C=C3)C21
+Diethanolamine	2-(2-hydroxyethylamino)ethanol, 2,2'-iminodiethanol, diolamine, iminodiethanol, diethylolamine	OCCNCCO
+Diethyl carbonate	ethyl carbonate, carbonic acid diethyl ester, eufin	CCOC(=O)OCC
+Diethyl ether	ethoxyethane, ether, ethyl ether, aether	CCOCC
+Diethyl malonate	diethyl propanedioate, malonic ester	CCOC(=O)CC(=O)OCC
+Diethyl oxalate	diethyl ethanedioate, ethyl oxalate	CCOC(=O)C(=O)OCC
+Diethyl phthalate	diethyl benzene-1,2-dicarboxylate, anozol, ethyl phthalate, phthalic acid diethyl ester, diethyl o-phthalate	CCOC(=O)c1ccccc1C(=O)OCC
+Diethylamine	n-ethylethanamine, n,n-diethylamine, diethamine	CCNCC
+Diethylenetriamine	n'-(2-azanylethyl)ethane-1,2-diamine, bis(2-aminoethyl)amine, 2,2'-diaminodiethylamine, diethylene triamine, n-(2-aminoethyl)ethane-1,2-diamine	NCCNCCN
+Digitoxigenin	digitoxigenine, cerberigenin, evonogenin	C[C@]12CC[C@H](O)C[C@H]1CC[C@@H]1[C@@H]2CC[C@]2(C)[C@H](CC[C@@]21O)C1COC(=O)C=1
+Diglyme	1-methoxy-2-(2-methoxyethoxy)ethane, bis(2-methoxyethyl) ether, 2-methoxyethyl ether, diethylene glycol dimethyl ether	COCCOCCOC
+Digoxin	12beta-hydroxydigitoxin, lanoxicaps, lanoxin, digacin	C[C@]12CC[C@@H](C[C@H]1CC[C@@H]1[C@@H]2C[C@@H](O)[C@]2(C)[C@H](CC[C@@]21O)C1COC(=O)C=1)O[C@H]1C[C@H](O)[C@H](O[C@H]2C[C@H](O)[C@H](O[C@H]3C[C@H](O)[C@H](O)[C@@H](C)O3)[C@@H](C)O2)[C@@H](C)O1
+Dihydrotestosterone		C[C@]12CC[C@H]3[C@@H](CC[C@H]4CC(=O)CC[C@@]43C)[C@@H]1CC[C@@H]2O
+Dihydroxyacetone	1,3-bis(oxidanyl)propan-2-one, 1,3-dihydroxyacetone, glycerone, chromelin, dihyxal	OCC(=O)CO
+Dihydroxyacetone phosphate	1-hydroxy-3-(phosphonooxy)acetone, glycerone phosphate, 1-hydroxy-3-(phosphonooxy)-2-propanone, dhap, dihydroxyacetone 3-phosphate	OCC(=O)COP(O)(O)=O
+Diiodomethane	bis(iodanyl)methane, methylene iodide, methylene diiodide, mi-gee	ICI
+Diisopropyl ether	2-propan-2-yloxypropane, isopropyl ether, 2,2'-oxydipropane, diisopropyl oxide	CC(C)OC(C)C
+Diisopropylamine	dipa, n-propan-2-ylpropan-2-amine, n-(1-methylethyl)-2-propanamine, n,n-diisopropylamine	CC(C)NC(C)C
+Diltiazem	cardizem, anoheal, dilcontin, dilticard, acalix	CN(C)CCN1C(=O)[C@H](OC(C)=O)[C@@H](Sc2ccccc12)c1ccc(cc1)OC
+1,2-Dimethoxyethane	monoglyme, glyme, ethylene glycol dimethyl ether	COCCOC
+Dimethyl carbonate	ak 100 (carbonate), methyl carbonate, methyl carbonate ((meo)2co)	COC(=O)OC
+Dimethyl disulfide	(methyldisulfanyl)methane, methyl disulfide, dimethyldisulfide, 2,3-dithiabutane	CSSC
+Dimethyl ether	methoxymethane, methyl ether, dimethyl oxide, oxybismethane	COC
+Dimethyl isosorbide	isosorbide dimethyl ether	CO[C@@H]1CO[C@H]2[C@@H]1OC[C@@H]2OC
+Dimethyl malonate	dimethyl propanedioate, dimethyl 1,3-propanedioate, methyl malonate	COC(=O)CC(=O)OC
+Dimethyl sulfate	dimethyl monosulfate, dimethyl sulphate, sulfate dimethylique	COS(=O)(=O)OC
+Dimethyl sulfide	methylsulfanylmethane, methyl sulfide, dimethylsulphide, methyl thioether	CSC
+Dimethyl sulfone	methylsulfonylmethane, methyl sulfone, sulfonylbismethane	CS(C)(=O)=O
+Dimethyl sulfoxide	dmso, methylsulfinylmethane, methyl sulfoxide, dimethyl sulphoxide, demasorb	CS(C)=O
+Dimethyl terephthalate	dimethyl benzene-1,4-dicarboxylate, dimethyl p-phthalate, methyl terephthalate, di-me terephthalate	COC(=O)c1ccc(cc1)C(=O)OC
+Dimethylallyl pyrophosphate	2-isopentenyl diphosphate, 3,3-dimethylallyl pyrophosphate	CC(C)=CCOP(O)(=O)OP(O)(O)=O
+Dimethylamine	n-methylmethanamine, n,n-dimethylamine	CNC
+4-Dimethylaminopyridine	dmap, n,n-dimethylpyridin-4-amine, 4-(dimethylamino)pyridine	CN(C)c1cc[n]cc1
+Dimethylglyoxime	diacetyl oxime, biacetyl dioxime, diacetyl dioxime	C/C(=N\O)/C(/C)=N/O
+Dimethyltryptamine	dmt, 2-(1h-indol-3-yl)-n,n-dimethyl-ethanamine, n,n-dimethyltryptamine, 2-(1h-indol-3-yl)-n,n-dimethylethanamine, 3-(2-dimethylaminoethyl)indole	CN(C)CCc1c[nH]c2ccccc12
+1,3-Dinitrobenzene	m-dinitrobenzene, 2,4-dinitrobenzene	[O-][N+](=O)c1cc(ccc1)[N+]([O-])=O
+2,4-Dinitrophenylhydrazine	(2,4-dinitrophenyl)diazane, (2,4-dinitrophenyl)hydrazine, 2,4-dnph, 1-hydrazino-2,4-dinitrobenzene	NNc1ccc(cc1[N+]([O-])=O)[N+]([O-])=O
+1,4-Dioxane	p-dioxane, dioxane, diethylene ether, 1,4-diethylene dioxide	C1COCCO1
+1,3-Dioxolane	glycolformal, dioxolane, formal glycol, 1,3-dioxacyclopentane	C1OCCO1
+Diphenhydramine	benadryl, alledryl, diphenylhydramine, benzhydramine, dihidral	CN(C)CCOC(c1ccccc1)c1ccccc1
+Diphenyl disulfide	(phenyldisulfanyl)benzene, phenyl disulfide, diphenyl disulphide	c1ccccc1SSc1ccccc1
+Diphenyl ether	phenoxybenzene, diphenyl oxide, phenyl ether, oxybisbenzene	c1ccccc1Oc1ccccc1
+Diphenyl sulfone	phenylsulfonylbenzene, phenyl sulfone, diphenylsulfone, sulfobenzide	O=S(=O)(c1ccccc1)c1ccccc1
+Diphenylacetylene	2-phenylethynylbenzene, diphenylethyne, tolan, tolane, 1,2-diphenylacetylene	c1ccccc1C#Cc1ccccc1
+Diphenylamine	n-phenylaniline, anilinobenzene, n-phenylbenzenamine	c1ccccc1Nc1ccccc1
+Diphenylcarbazide	1,3-bis(phenylazanyl)urea, 1,5-diphenylcarbazide, 1,5-diphenylcarbohydrazide, 1,5-diphenylcarbonohydrazide	O=C(NNc1ccccc1)NNc1ccccc1
+Diphenylmethane	(phenylmethyl)benzene, benzylbenzene, ditan, ditane	C(c1ccccc1)c1ccccc1
+Diphenylmethanol	benzhydrol, diphenylcarbinol, benzohydrol, hydroxydiphenylmethane	OC(c1ccccc1)c1ccccc1
+Disulfiram	tetraethylthiuram disulfide, antabuse, alcophobin, antabus, anticol	CCN(CC)C(=S)SSC(=S)N(CC)CC
+Dithiothreitol	dtt, 1,4-bis(sulfanyl)butane-2,3-diol, dithiotreitol, cleland reagent, cleland's reagent	OC(CS)C(O)CS
+Dithizone	1-phenylazanyl-3-phenylimino-thiourea, diphenylthiocarbazone, dithizon, ditizon	S=C(NNc1ccccc1)N=Nc1ccccc1
+Diuron	3-(3,4-dichlorophenyl)-1,1-dimethyl-urea, 3-(3,4-dichlorophenyl)-1,1-dimethylurea, dcmu, dichlorfenidim, herbatox	CN(C)C(=O)Nc1cc(Cl)c(Cl)cc1
+Docetaxel	taxotere, docetaxel anhydrous, emdoc, taxotere(r)	CC(C)(C)OC(=O)N[C@H]([C@@H](O)C(=O)O[C@H]1C[C@@]2(O)[C@@H](OC(=O)c3ccccc3)[C@@H]3[C@@]4(CO[C@@H]4C[C@H](O)[C@@]3(C)C(=O)[C@H](O)C(=C1C)C2(C)C)OC(C)=O)c1ccccc1
+Docosahexaenoic acid		CC/C=C\C/C=C\C/C=C\C/C=C\C/C=C\C/C=C\CCC(O)=O
+Dodecane	adakane 12, c12-n-alkane, cactus normal paraffin n 12d	CCCCCCCCCCCC
+L-Dopa	levodopa, dopar, 3-hydroxy-l-tyrosine, 3,4-dihydroxy-l-phenylalanine, bendopa	N[C@@H](Cc1cc(O)c(O)cc1)C(O)=O
+Dopamine	4-(2-azanylethyl)benzene-1,2-diol, hydroxytyramin, oxytyramine, dopamin, intropin	NCCc1cc(O)c(O)cc1
+Doxorubicin	adriamycin, doxil, adriablastin, adriblastin, rubex	C[C@@H]1O[C@H](C[C@H](N)[C@@H]1O)O[C@H]1C[C@@](O)(Cc2c(O)c3C(=O)c4cccc(OC)c4C(=O)c3c(O)c21)C(=O)CO
+Doxycycline	vibramycin, oracea, vibra-tabs, doxy-caps, monodox	C[C@@H]1[C@H]2[C@H](O)[C@H]3[C@@H](C(O)=C(C(N)=O)C(=O)[C@@]3(O)C(O)=C2C(=O)c2c1cccc2O)N(C)C
+dTMP	5'-thymidylic acid, thymidylic acid, 5-methyl-dump, thymidine monophosphate, thymidine 5'-phosphate	Cc1c[n]([C@H]2C[C@H](O)[C@@H](COP(O)(O)=O)O2)c(=O)[nH]c1=O
+Durene	1,2,4,5-tetramethylbenzene, durol	Cc1cc(C)c(C)cc1C
+EDOT	3,4-ethylenedioxythiophene, 3,4-ethylenedioxy thiophene	C1COc2c[s]cc2O1
+EDTA	edetic acid, ethylenediaminetetraacetic acid, edathamil, endrate	OC(=O)CN(CC(O)=O)CCN(CC(O)=O)CC(O)=O
+Eicosapentaenoic acid		CC/C=C\C/C=C\C/C=C\C/C=C\C/C=C\CCCC(O)=O
+Elaidic acid		CCCCCCCC/C=C/CCCCCCCC(O)=O
+Ellagic acid	benzoaric acid, lagistase, eleagic acid, alizarine yellow, elagostasine	Oc1cc2c3c4c(oc2=O)c(O)c(O)cc4c(=O)oc3c1O
+Emetine	emetin, cephaeline methyl ether, methyl cephaeline, cephaline-o-methyl ether	CC[C@H]1CN2CCc3cc(OC)c(cc3[C@@H]2C[C@@H]1C[C@H]1NCCc2cc(OC)c(cc21)OC)OC
+Emodin	emodol, frangula emodin, rheum emodin, 3-methyl-1,6,8-trihydroxyanthraquinone	Cc1cc(O)c2c(c1)C(=O)c1cc(O)cc(O)c1C2=O
+Eosin Y	acid red 87, eosin yellowish, eosine, bromofluorescein, eosine yellowish	[Na+].[Na+].[O-]C(=O)c1ccccc1-c1c2cc(Br)c(=O)c(Br)c2oc2c1cc(Br)c([O-])c2Br
+Ephedrine		C[C@H](NC)[C@H](O)c1ccccc1
+Epichlorohydrin	2-(chloromethyl)oxirane, 1-chloro-2,3-epoxypropane, glycidyl chloride, chloropropylene oxide	ClCC1CO1
+Epigallocatechin gallate	egcg, (-)-epigallocatechin gallate, epigallocatechin 3-gallate, epigallocatechin-3-gallate	Oc1cc2O[C@@H]([C@@H](Cc2c(O)c1)OC(=O)c1cc(O)c(O)c(O)c1)c1cc(O)c(O)c(O)c1
+Epinephrine	adrenaline, l-adrenaline, adrenalin, l-epinephrine, levoepinephrine	CNC[C@H](O)c1cc(O)c(O)cc1
+Eriochrome black T	mordant black 11, solochrome black t, fast chrome black t, hispacrom black t, magracrom black a	[Na+].[O-][N+](=O)c1cc2c(cc(O)c(N=Nc3ccc4ccccc4c3O)c2cc1)S([O-])(=O)=O
+Erucic acid	(z)-docos-13-enoic acid, (13z)-13-docosenoic acid, (13z)-docosenoic acid, (z)-13-docosenoic acid, (z)-erucic acid	CCCCCCCC/C=C\CCCCCCCCCCCC(O)=O
+Erythritol		O[C@H](CO)[C@@H](O)CO
+Erythromycin	erythromycin a, e-mycin, abomacetin, erymax, erythro	CO[C@]1(C)C[C@H](O[C@@H]2[C@@H](C)C(=O)O[C@H](CC)[C@@](C)(O)[C@H](O)[C@@H](C)C(=O)[C@H](C)C[C@@](C)(O)[C@H](O[C@@H]3O[C@H](C)C[C@@H]([C@H]3O)N(C)C)[C@H]2C)O[C@@H](C)[C@@H]1O
+Erythrosine	iodeosin, tetraiodofluorescein, erythrosine acid, 2',4',5',7'-tetraiodofluorescein, 2,4,5,7-erythrosin	Oc1c(I)c2Oc3c(cc(I)c(O)c3I)C3(OC(=O)c4ccccc34)c2cc1I
+Estradiol	oestradiol, beta-estradiol, 17beta-estradiol, estrace, dihydrofolliculin	C[C@]12CC[C@H]3[C@@H](CCc4cc(O)ccc43)[C@@H]1CC[C@@H]2O
+Estragole	1-methoxy-4-prop-2-enyl-benzene, 4-allylanisole, p-allylanisole, methyl chavicol	COc1ccc(CC=C)cc1
+Estriol	oestriol, ovestin, trihydroxyestrin, estratriol	C[C@]12CC[C@H]3[C@@H](CCc4cc(O)ccc43)[C@@H]1C[C@@H](O)[C@@H]2O
+Estrone	folliculin, oestrone, theelin, follicular hormone, estrovarin	C[C@]12CC[C@H]3[C@@H](CCc4cc(O)ccc43)[C@@H]1CCC2=O
+Ethambutol	tibutol, aethambutolum, diambutol, d-ethambutol	CCC(CO)NCCNC(CO)CC
+Ethane	bimethyl, dimethyl, ethyl hydride, methylmethane	CC
+1,2-Ethanedithiol	ethane-1,2-dithiol, dithioglycol, 1,2-dimercaptoethane, ethylene mercaptan	SCCS
+Ethanethiol	ethyl mercaptan, ethyl hydrosulfide, mercaptoethane, thioethanol	CCS
+Ethanol	ethyl alcohol, alcohol, methylcarbinol, grain alcohol, ethyl hydroxide	CCO
+Ethanolamine	2-azanylethanol, 2-aminoethanol, monoethanolamine, colamine, 2-hydroxyethylamine	NCCO
+Ethidium bromide	homidium bromide, dromilac, ethydium bromide	[Br-].CC[n+]1c(c2cc(N)ccc2c2ccc(N)cc12)-c1ccccc1
+Ethyl acetate	ethyl ethanoate, acetoxyethane, vinegar naphtha, ethyl acetic ester	CCOC(C)=O
+Ethyl acetoacetate	ethyl 3-oxidanylidenebutanoate, ethyl 3-oxobutanoate, ethyl acetylacetate, diacetic ether, ethyl 3-oxobutyrate	CC(=O)CC(=O)OCC
+Ethyl acrylate	ethyl prop-2-enoate, acrylic acid ethyl ester, ethyl propenoate, ethyl 2-propenoate	CCOC(=O)C=C
+Ethyl benzoate	ethyl benzenecarboxylate, benzoic ether, benzoyl ethyl ether	CCOC(=O)c1ccccc1
+Ethyl butyrate	ethyl butanoate, butyric acid ethyl ester, ethyl n-butyrate	CCOC(=O)CCC
+Ethyl cyanoacrylate	ethyl 2-cyanoprop-2-enoate, ethyl 2-cyanoacrylate, cyacrin	CCOC(=O)C(=C)C#N
+Ethyl formate	ethyl methanoate, areginal, ethyl formic ester	CCOC=O
+Ethyl maltol	2-ethyl-3-oxidanyl-pyran-4-one, 2-ethyl-3-hydroxy-4h-pyran-4-one, 2-ethyl-3-hydroxy-4-pyrone, 3-hydroxy-2-ethyl-4-pyrone, veltol plus	CCc1occc(=O)c1O
+Ethyl vinyl ether	ethenoxyethane, ethoxyethene, ethoxyethylene	CCOC=C
+Ethylamine	ethanamine, monoethylamine, aminoethane, 1-aminoethane	CCN
+Ethylbenzene	phenylethane, ethylbenzol, ethyl benzene	CCc1ccccc1
+Ethylene	ethene, elayl, olefiant gas, acetene	C=C
+Ethylene carbonate	1,3-dioxolan-2-one, glycol carbonate, dioxolone-2, ethylene glycol carbonate	O=C1OCCO1
+Ethylene glycol	glycol, ethane-1,2-diol, 1,2-ethanediol, monoethylene glycol	OCCO
+Ethylene glycol dimethacrylate	ethylene dimethacrylate, glycol dimethacrylate, diglycol dimethacrylate, ethanediol dimethacrylate, ethylenedimethyacrylate	CC(=C)C(=O)OCCOC(=O)C(C)=C
+Ethylene oxide	oxirane, oxacyclopropane, epoxyethane, dimethylene oxide, dihydrooxirene	C1CO1
+Ethylenediamine	ethane-1,2-diamine, 1,2-ethanediamine, 1,2-diaminoethane, edamine	NCCN
+Ethylvanillin	3-ethoxy-4-oxidanyl-benzaldehyde, ethyl vanillin, 3-ethoxy-4-hydroxybenzaldehyde, ethylprotal, bourbonal	CCOc1cc(C=O)ccc1O
+Eucalyptol	cineole, 1,8-cineole, cajeputol, 1,8-cineol, 1,8-epoxy-p-menthane	CC1(C)OC2(C)CCC1CC2
+Eugenol	2-methoxy-4-prop-2-enyl-phenol, 4-allylguaiacol, 4-allyl-2-methoxyphenol, eugenic acid, caryophyllic acid	COc1cc(CC=C)ccc1O
+Farnesol		CC(C)=CCC/C(/C)=C/CC/C(/C)=C/CO
+Favipiravir	5-fluoro-2-oxo-1h-pyrazine-3-carboxamide, 6-fluoro-3-hydroxy-2-pyrazinecarboxamide, avigan, fabiflu	NC(=O)c1[n]c(F)c[n]c1O
+Fentanyl	fentanylum, duragesic, fentanest, phentanyl, durogesic	CCC(=O)N(C1CCN(CCc2ccccc2)CC1)c1ccccc1
+Ferulic acid	4-hydroxy-3-methoxycinnamic acid, trans-ferulic acid, trans-4-hydroxy-3-methoxycinnamic acid, ferulate, (e)-ferulic acid	COc1cc(/C=C/C(O)=O)ccc1O
+Finasteride	appecia, chibro-proscar	CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@@]21C
+Fluconazole		OC(C[n]1c[n]c[n]1)(C[n]1c[n]c[n]1)c1ccc(F)cc1F
+Fluoranthene	idryl, benzo(jk)fluorene	c1ccc2c3c(cccc31)-c1ccccc1-2
+Fluorene	9h-fluorene, diphenylenemethane, o-biphenylenemethane, 2,2'-methylenebiphenyl, 2,3-benzindene	C1c2ccccc2-c2ccccc21
+Fluorenone	fluoren-9-one, 9-fluorenone, 9h-fluoren-9-one, 9-oxofluorene	O=C1c2ccccc2-c2ccccc21
+Fluorescein	solvent yellow 94, resorcinolphthalein, d and c yellow no. 7, yellow fluorescein	Oc1cc2Oc3cc(O)ccc3C3(OC(=O)c4ccccc34)c2cc1
+Fluorescein isothiocyanate	fitc, 5-isothiocyanatofluorescein, fluorescein isothiocyanate isomer i, fluorescein-5-isothiocyanate	Oc1cc2Oc3cc(O)ccc3C3(OC(=O)c4cc(ccc34)N=C=S)c2cc1
+Fluorobenzene	fluoranylbenzene, phenyl fluoride, monofluorobenzene, 4-fluorobenzene	Fc1ccccc1
+5-Fluorouracil	5-fluoranyl-1h-pyrimidine-2,4-dione, fluorouracil, fluoroplex, efudex, adrucil	O=c1[nH]cc(F)c(=O)[nH]1
+Fluoxetine		CNCCC(Oc1ccc(cc1)C(F)(F)F)c1ccccc1
+Flutamide	eulexin, niftolide, drogenil, niftholide	CC(C)C(=O)Nc1cc(c(cc1)[N+]([O-])=O)C(F)(F)F
+FMN		Cc1cc2c(cc1C)[n]c1c([n]c(=O)[nH]c1=O)[n]2C[C@H](O)[C@H](O)[C@H](O)COP(O)(O)=O
+Folic acid	vitamin b9, folate, pteroylglutamic acid, folacin, vitamin m	Nc1[nH]c(=O)c2[n]c(CNc3ccc(cc3)C(=O)N[C@@H](CCC(O)=O)C(O)=O)c[n]c2[n]1
+Formaldehyde	methanal, formalin, methylene oxide, formol, oxomethane	C=O
+Formamide	methanamide, carbamaldehyde, formimidic acid	NC=O
+Formic acid	methanoic acid, formylic acid, aminic acid, hydrogen carboxylic acid, bilorin	OC=O
+D-Fructose	fructose, d-(-)-fructose, d-(-)-levulose, levulose, fruit sugar	OCC1(O)OC[C@@H](O)[C@@H](O)[C@@H]1O
+Fructose 6-phosphate	d-fructose 6-phosphate, fructose 6-(dihydrogen phosphate), fructose-6-phosphate	OCC(=O)[C@@H](O)[C@H](O)[C@H](O)COP(O)(O)=O
+Fumaric acid	(e)-but-2-enedioic acid, trans-butenedioic acid, 2-butenedioic acid, allomaleic acid, lichenic acid	OC(=O)/C=C/C(O)=O
+Furan	divinylene oxide, furfuran, oxole, tetrole	c1ccco1
+2,5-Furandicarboxylic acid	furan-2,5-dicarboxylic acid, dehydromucic acid, furan-2,5-dicarbonsaeure, 2,5-furandicarboxylate	OC(=O)c1ccc(o1)C(O)=O
+Furfural	furan-2-carbaldehyde, 2-furaldehyde, 2-furancarboxaldehyde, furaldehyde, fural	O=Cc1ccco1
+Furfuryl alcohol	furan-2-ylmethanol, 2-furanmethanol, 2-furancarbinol, 2-furylmethanol, 2-furylcarbinol	OCc1ccco1
+Furoic acid	furan-2-carboxylic acid, 2-furoic acid, 2-furancarboxylic acid, pyromucic acid, 2-carboxyfuran	OC(=O)c1ccco1
+Furosemide	frusemide, lasix, furanthril, furosemid, errolon	NS(=O)(=O)c1cc(C(O)=O)c(cc1Cl)NCc1ccco1
+Gabapentin		NCC1(CC(O)=O)CCCCC1
+D-Galactose		OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@H]1O
+Galantamine	galanthamine, reminyl, lycoremine, (-)-galanthamine, lycoremin	COc1ccc2CN(C)CC[C@@]34C=C[C@H](O)C[C@@H]3Oc1c42
+Gallic acid	3,4,5-tris(oxidanyl)benzoic acid, 3,4,5-trihydroxybenzoic acid, gallate	OC(=O)c1cc(O)c(O)c(O)c1
+Ganciclovir	cytovene, gancyclovir, vitrasert, ganciclovirum	Nc1[nH]c(=O)c2[n]c[n](COC(CO)CO)c2[n]1
+Gemcitabine	gemcitabina, gemcitabinum, dfdc, 2',2'-difluorodeoxycytidine	Nc1cc[n]([C@@H]2O[C@H](CO)[C@@H](O)C2(F)F)c(=O)[n]1
+Genistein	prunetol, genisteol, sophoricol, 4',5,7-trihydroxyisoflavone, genisterin	Oc1cc(O)cc2occ(c(=O)c12)-c1ccc(O)cc1
+Geosmin	(-)-geosmin	C[C@@]12CCC[C@H](C)[C@@]1(O)CCCC2
+Geraniol		CC(C)=CCC/C(/C)=C/CO
+Gibberellic acid	gibberellin, gibberellin a3, brellin, cekugib	C[C@]12[C@H]3[C@H](C(O)=O)[C@@]45C[C@@](O)(CC[C@H]4[C@@]3(C=C[C@@H]1O)OC2=O)C(=C)C5
+Gingerol		CCCCC[C@H](O)CC(=O)CCc1ccc(O)c(c1)OC
+Glibenclamide	glyburide, glybenclamide, micronase, diabeta	COc1ccc(Cl)cc1C(=O)NCCc1ccc(cc1)S(=O)(=O)NC(=O)NC1CCCCC1
+Gluconic acid		OC[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)C(O)=O
+D-Glucosamine		N[C@H]1C(O)O[C@H](CO)[C@@H](O)[C@@H]1O
+beta-D-Glucose		OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O
+alpha-D-Glucose	alpha-dextrose, alpha-d-glucopyranose, glucose, d-glucose, dextrose	OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O
+D-Glucose	dextrose, d-glucopyranose, glucose, grape sugar, glucodin	OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O
+Glucuronic acid	d-glucuronic acid, d-(+)-glucuronic acid, glucosiduronic acid	O[C@@H](C=O)[C@@H](O)[C@H](O)[C@H](O)C(O)=O
+L-Glutamic acid	(2s)-2-azanylpentanedioic acid, l-glutamate, glutamic acid, glutacid	N[C@@H](CCC(O)=O)C(O)=O
+L-Glutamine	glutamine, levoglutamide, cebrogen, glavamin, stimulina	NC(=O)CC[C@H](N)C(O)=O
+Glutaric acid	pentanedioic acid, 1,5-pentanedioic acid, glutarate, 1,3-propanedicarboxylic acid	OC(=O)CCCC(O)=O
+Glutathione	copren, reduced glutathione, l-glutathione	N[C@@H](CCC(=O)N[C@@H](CS)C(=O)NCC(O)=O)C(O)=O
+D-Glyceraldehyde	(2r)-2,3-bis(oxidanyl)propanal, d-(+)-glyceraldehyde, triose, (2r)-2,3-dihydroxypropanal	OC[C@@H](O)C=O
+Glyceraldehyde 3-phosphate		O[C@H](COP(O)(O)=O)C=O
+Glycerol	propane-1,2,3-triol, glycerin, 1,2,3-propanetriol, glycerine, glyceritol	OC(CO)CO
+Glycine	2-azanylethanoic acid, aminoacetic acid, glycocoll, 2-aminoacetic acid, aminoethanoic acid	NCC(O)=O
+Glycolic acid	2-oxidanylethanoic acid, hydroxyacetic acid, 2-hydroxyacetic acid, hydroxyethanoic acid, glycollic acid	OCC(O)=O
+Glycylglycine	2-(2-azanylethanoylamino)ethanoic acid, n-glycylglycine, diglycine, glycine dipeptide	NCC(=O)NCC(O)=O
+Glyoxal	ethanedial, oxalaldehyde, 1,2-ethanedione, glyoxylaldehyde	O=CC=O
+Glyoxylic acid	oxaldehydic acid, oxoacetic acid, oxoethanoic acid, formylformic acid, glyoxalic acid	OC(=O)C=O
+Glyphosate	2-(phosphonomethylamino)ethanoic acid, n-(phosphonomethyl)glycine, glyphosphate, roundup	OC(=O)CNCP(O)(O)=O
+Guaiacol	2-methoxyphenol, o-methoxyphenol, 2-hydroxyanisole	COc1ccccc1O
+Guanidine	iminourea, aminomethanamidine, carbamidine, imidourea, aminoformamidine	NC(N)=N
+Guanine	2-azanyl-3,7-dihydropurin-6-one, 2-amino-6-hydroxypurine, guanin, mearlmaid, 2-aminohypoxanthine	Nc1[nH]c(=O)c2[n]c[nH]c2[n]1
+Guanosine	guanine riboside, guanozin, vernine	Nc1[nH]c(=O)c2[n]c[n]([C@@H]3O[C@H](CO)[C@@H](O)[C@H]3O)c2[n]1
+Guanosine diphosphate	gdp	Nc1[nH]c(=O)c2[n]c[n]([C@@H]3O[C@H](COP(O)(=O)OP(O)(O)=O)[C@@H](O)[C@H]3O)c2[n]1
+Guanosine triphosphate	gtp	Nc1[nH]c(=O)c2[n]c[n]([C@@H]3O[C@H](COP(O)(=O)OP(O)(=O)OP(O)(O)=O)[C@@H](O)[C@H]3O)c2[n]1
+Haloperidol	haldol, eukystol, serenace, aloperidin, aloperidol	OC1(CCN(CCCC(=O)c2ccc(F)cc2)CC1)c1ccc(Cl)cc1
+Halothane	fluothane, narcotan, narcotane, phthorothanum, ftorotan	FC(F)(F)C(Cl)Br
+Harmine	banisterine, leucoharmine, telepathine, yageine	Cc1[n]ccc2c1[nH]c1cc(ccc21)OC
+HEPES		OCCN1CCN(CCS(O)(=O)=O)CC1
+Heptane	n-heptane	CCCCCCC
+Heroin	diacetylmorphine, diamorphine, acetomorphine, diaphorm, morphacetin	CN1CC[C@@]23[C@H]4Oc5c2c(C[C@@H]1[C@@H]3C=C[C@@H]4OC(C)=O)ccc5OC(C)=O
+Hexachlorobenzene	1,2,3,4,5,6-hexakis(chloranyl)benzene, perchlorobenzene, anticarie, sanocide	Clc1c(Cl)c(Cl)c(Cl)c(Cl)c1Cl
+Hexadecane	cetane, s 6 (alkane)	CCCCCCCCCCCCCCCC
+Hexafluorobenzene	1,2,3,4,5,6-hexakis(fluoranyl)benzene, perfluorobenzene, hexa fluorobenzene, 1,2,3,4,5,6-hexafluorobenzene	Fc1c(F)c(F)c(F)c(F)c1F
+Hexafluoroethane	1,1,1,2,2,2-hexakis(fluoranyl)ethane, perfluoroethane, 1,1,1,2,2,2-hexafluoroethane, 1,1,1,2,2,2-hexafluoro-ethane	FC(F)(F)C(F)(F)F
+Hexamethylbenzene	1,2,3,4,5,6-hexamethylbenzene, mellitene, 1,2,3,4,5,6-hexamethyl-benzene	Cc1c(C)c(C)c(C)c(C)c1C
+Hexamethyldisilazane	hmds, bis(trimethylsilyl)amine, 1,1,1,3,3,3-hexamethyldisilazane, hexamethylsilazane	C[Si](C)(C)N[Si](C)(C)C
+Hexamethyldisiloxane	trimethyl(trimethylsilyloxy)silane, oxybis(trimethylsilane), bis(trimethylsilyl) ether, fluka ag	C[Si](C)(C)O[Si](C)(C)C
+Hexamethylene diisocyanate	1,6-diisocyanatohexane, 1,6-hexamethylene diisocyanate, hmdi	O=C=NCCCCCCN=C=O
+Hexamethylenediamine	hexane-1,6-diamine, 1,6-hexanediamine, 1,6-diaminohexane, hmda	NCCCCCCN
+Hexamethylenetetramine	methenamine, urotropine, hexamine, 1,3,5,7-tetraazaadamantane	C1N2CN3CN1CN(C2)C3
+Hexamethylphosphoramide	hmpa, hexametapol, hexamethylphosphoric triamide, hempa	CN(C)P(=O)(N(C)C)N(C)C
+Hexane	n-hexane	CCCCCC
+Hexanoic acid	caproic acid, n-caproic acid, capronic acid, n-hexanoic acid, hexoic acid	CCCCCC(O)=O
+1-Hexanol	hexan-1-ol, hexyl alcohol, hexanol, n-hexanol	CCCCCCO
+1-Hexene	hex-1-ene, hexene-1, butylethylene, 1-n-hexene, hexylene	CCCCC=C
+Histamine	2-(1h-imidazol-5-yl)ethanamine, 1h-imidazole-4-ethanamine, 2-(4-imidazolyl)ethylamine, ergotidine, ergamine	NCCc1c[n]c[nH]1
+L-Histidine	histidine, glyoxaline-5-alanine, l-(-)-histidine, istidina	N[C@@H](Cc1c[n]c[nH]1)C(O)=O
+L-Homocysteine	(2s)-2-azanyl-4-sulfanyl-butanoic acid, homocysteine, (2s)-2-amino-4-sulfanylbutanoic acid, 2-amino-4-mercapto-butyric acid, l-2-amino-4-mercaptobutyric acid	N[C@@H](CCS)C(O)=O
+Hydantoin	imidazolidine-2,4-dione, 2,4-imidazolidinedione, glycolylurea	O=C1NCC(=O)N1
+Hydrazine	diazane, diamine, levoxine	NN
+Hydrazoic acid	hydrogen azide, triazoic acid, diazoimide, azoimide, hydronitric acid	[N-]=[N+]=N
+Hydrochlorothiazide	dichlotride, hydrosaluric, hypothiazide, esidrex, esidrix	NS(=O)(=O)c1cc2c(cc1Cl)NCNS2(=O)=O
+Hydrogen cyanide	methanenitrile, hydrocyanic acid, formonitrile, prussic acid	C#N
+Hydrogen peroxide	oxydol, perhydrol, superoxol, hydroperoxide, inhibine	OO
+Hydrogen sulfide	sulfane, hydrosulfuric acid, dihydrogen monosulfide, dihydrogen sulfide	S
+Hydroquinone	benzene-1,4-diol, 1,4-benzenediol, 1,4-dihydroxybenzene, quinol, p-benzenediol	Oc1ccc(O)cc1
+Hydroxyacetone	1-oxidanylpropan-2-one, acetol, acetone alcohol, 1-hydroxy-2-propanone	CC(=O)CO
+4-Hydroxybenzoic acid	4-oxidanylbenzoic acid, p-hydroxybenzoic acid, 4-carboxyphenol, p-salicylic acid	Oc1ccc(cc1)C(O)=O
+3-Hydroxybutyric acid	3-oxidanylbutanoic acid, 3-hydroxybutanoic acid, beta-hydroxybutyric acid, dl-beta-hydroxybutyric acid, beta-hydroxybuttersaeure	CC(O)CC(O)=O
+Hydroxychloroquine	plaquenil, oxichlorochinum, oxichloroquine, oxychlorochin, oxychloroquine	CCN(CCO)CCCC(C)Nc1cc[n]c2cc(Cl)ccc21
+Hydroxyethyl methacrylate	2-hydroxyethyl 2-methylprop-2-enoate, 2-hydroxyethyl methacrylate, glycol methacrylate, hema, glycol monomethacrylate	CC(=C)C(=O)OCCO
+Hydroxylamine	azinous acid, oxammonium, oxyammonia	NO
+5-Hydroxymethylfurfural	5-(hydroxymethyl)furan-2-carbaldehyde, 5-(hydroxymethyl)furfural, 5-hydroxymethyl-2-furaldehyde, 5-(hydroxymethyl)-2-furaldehyde, 5-(hydroxymethyl)-2-furfural	OCc1ccc(C=O)o1
+4-Hydroxyproline	l-hydroxyproline, trans-4-hydroxy-l-proline, hydroxyproline, hydroxy-l-proline, l-4-hydroxyproline	O[C@H]1CN[C@@H](C1)C(O)=O
+2-Hydroxypyridine	1h-pyridin-2-one, 2-pyridinol, 2-pyridone, pyridin-2-ol, 2(1h)-pyridinone	O=c1cccc[nH]1
+8-Hydroxyquinoline	quinolin-8-ol, 8-quinolinol, oxyquinoline, oxine	Oc1cccc2ccc[n]c21
+Hydroxyurea	1-oxidanylurea, hydroxycarbamide, hydrea, n-hydroxyurea, onco-carbide	NC(=O)NO
+Hypochlorous acid	hclo, hocl, chloranol	OCl
+Hypoxanthine	3,7-dihydropurin-6-one, 6-hydroxypurine, 9h-purin-6-ol, 6-oxopurine, purin-6(1h)-one	O=c1[nH]c[n]c2[nH]c[n]c21
+Ibuprofen	brufen, motrin, dolgit, liptan, nuprin	CC(C)Cc1ccc(cc1)C(C)C(O)=O
+Ifosfamide	isophosphamide, iphosphamide, isofosfamide, mitoxana, ifosfamid	O=P1(NCCCl)OCCCN1CCCl
+Imatinib		CN1CCN(Cc2ccc(cc2)C(=O)Nc2cc(Nc3[n]c(cc[n]3)-c3c[n]ccc3)c(C)cc2)CC1
+Imidacloprid	admire, confidor, provado, gaucho, merit	[O-][N+](=O)NC1=NCCN1Cc1ccc(Cl)[n]c1
+Imidazole	1h-imidazole, glyoxaline, iminazole, miazole	c1[nH]cc[n]1
+Imipramine	imidobenzyle, antideprin, melipramine, berkomine, dimipressin	CN(C)CCCN1c2ccccc2CCc2ccccc12
+Indane	2,3-dihydro-1h-indene, indan, hydrindene	C1CCc2ccccc21
+Indazole	1h-indazole, isoindazole, 1h-benzopyrazole, 1,2-benzodiazole	c1[n][nH]c2ccccc21
+Indene	1h-indene, indonaphthene, inden	C1C=Cc2ccccc21
+Indigo	indigotin, cystoceva, diindogen, vulcafix blue r, pigment blue 66	O=C1/C(/Nc2ccccc12)=C1\Nc2ccccc2C\1=O
+Indole	1h-indole, 2,3-benzopyrrole, 1-benzazole, ketole	c1cccc2[nH]ccc21
+Indole-3-acetic acid	2-(1h-indol-3-yl)ethanoic acid, heteroauxin, 3-indoleacetic acid, indoleacetic acid, 1h-indole-3-acetic acid	OC(=O)Cc1c[nH]c2ccccc21
+Indolizine	pyrrocoline, indolizin, 4-azaindene	c1cc[n]2ccccc21
+Indomethacin	indometacin, indocin, metindol, indocid, amuno	Cc1c(CC(O)=O)c2cc(ccc2[n]1C(=O)c1ccc(Cl)cc1)OC
+Inosine	hypoxanthosine, ribonosine, trophicardyl, atorel, oxiamin	OC[C@H]1O[C@H]([C@H](O)[C@@H]1O)[n]1c[n]c2c(=O)[nH]c[n]c12
+Inositol	cyclohexane-1,2,3,4,5,6-hexol, myo-inositol, meso-inositol	OC1C(O)C(O)C(O)C(O)C1O
+Iodobenzene	iodanylbenzene, benzene iodide, phenyl iodide	Ic1ccccc1
+Iodoethane	iodanylethane, ethyl iodide, monoiodoethane, hydriodic ether	CCI
+Iodoform	tris(iodanyl)methane, triiodomethane, carbon triiodide, jodoform	IC(I)I
+Iodomethane	iodanylmethane, methyl iodide, monoiodomethane, methyliodide	CI
+Iodosobenzene	iodosylbenzene	O=Ic1ccccc1
+IPTG	isopropyl-beta-d-thiogalactopyranoside, isopropyl thiogalactoside, isopropyl-beta-d-thiogalactoside, isopropyl beta-d-1-thiogalactopyranoside	CC(C)S[C@@H]1O[C@H](CO)[C@H](O)[C@H](O)[C@H]1O
+Isatin	1h-indole-2,3-dione, 2,3-indolinedione, indole-2,3-dione, indoline-2,3-dione	O=C1c2ccccc2NC1=O
+Isoamyl acetate	3-methylbutyl ethanoate, 3-methylbutyl acetate, isopentyl acetate, pear oil, isopentyl ethanoate	CC(C)CCOC(C)=O
+Isoamyl alcohol	3-methylbutan-1-ol, 3-methyl-1-butanol, isopentyl alcohol, isopentanol, 3-methylbutanol	CC(C)CCO
+Isobutane	2-methylpropane, 1,1-dimethylethane, a 31 (hydrocarbon), purifrigor iso 2	CC(C)C
+Isobutanol	2-methylpropan-1-ol, 2-methyl-1-propanol, isobutyl alcohol	CC(C)CO
+Isobutylene	isobutene, 2-methylprop-1-ene, 2-methylpropene, 2-methylpropylene	CC(C)=C
+Isobutyric acid	2-methylpropanoic acid, isobutanoic acid, 2-methylpropionic acid, dimethylacetic acid	CC(C)C(O)=O
+Isocitric acid	1-oxidanylpropane-1,2,3-tricarboxylic acid, isocitrate, 1-hydroxypropane-1,2,3-tricarboxylic acid, i-cit, 1-hydroxytricarballylic acid	OC(C(CC(O)=O)C(O)=O)C(O)=O
+Isoflurane	aerrane, forane, forene	FC(F)OC(Cl)C(F)(F)F
+Isoindole		c1[nH]cc2ccccc21
+L-Isoleucine	(2s,3s)-2-azanyl-3-methyl-pentanoic acid, isoleucine, (s)-isoleucine, (2s,3s)-2-amino-3-methylpentanoic acid, (s,s)-isoleucine	C[C@@H](CC)[C@H](N)C(O)=O
+Isoniazid	pyridine-4-carbohydrazide, isonicotinic acid hydrazide, isonicotinohydrazide, rimifon, nydrazid	NNC(=O)c1cc[n]cc1
+Isooctane	2,2,4-trimethylpentane, isobutyltrimethylmethane, 2,4,4-trimethylpentane	CC(C)CC(C)(C)C
+Isopentane	2-methylbutane, 1,1,2-trimethylethane, borger isopentane, exxsol isopentane s	CCC(C)C
+Isopentenyl pyrophosphate		CC(=C)CCOP(O)(=O)OP(O)(O)=O
+Isophorone	3,5,5-trimethylcyclohex-2-en-1-one, isoacetophorone, isoforone, isooctopherone, isoforon	CC1CC(C)(C)CC(=O)C=1
+Isophorone diisocyanate	ipdi, isophorone diamine diisocyanate	CC1(C)CC(CC(C)(C1)CN=C=O)N=C=O
+Isophthalic acid	benzene-1,3-dicarboxylic acid, 1,3-benzenedicarboxylic acid, m-phthalic acid, m-benzenedicarboxylic acid	OC(=O)c1cc(ccc1)C(O)=O
+Isoprene	2-methylbuta-1,3-diene, 2-methyl-1,3-butadiene, isopentadiene, 2-methylbutadiene	CC(=C)C=C
+Isopropanol	isopropyl alcohol, ipa, propan-2-ol, 2-propanol, sec-propyl alcohol	CC(C)O
+Isoquinoline	2-azanaphthalene, 2-benzazine, .beta.-quinoline	c1[n]ccc2ccccc21
+Isosorbide	devicoran, hydronol, ismotic, isobide, sorbid	O[C@@H]1CO[C@H]2[C@@H]1OC[C@@H]2O
+Isothiazole	1,2-thiazole	c1cc[s][n]1
+Isoxazole	1,2-oxazole, 1-oxa-2-azacyclopentadiene, isooxazole	c1cco[n]1
+Itaconic acid	2-methylidenebutanedioic acid, methylenesuccinic acid, 2-methylenesuccinic acid, methylenebutanedioic acid	C=C(CC(O)=O)C(O)=O
+Juglone	5-oxidanylnaphthalene-1,4-dione, 5-hydroxy-1,4-naphthoquinone, regianin, juglon	Oc1cccc2c1C(=O)C=CC2=O
+Kaempferol	kempferol, kaempherol, populnetin, rhamnolutein, robigenin	Oc1cc(O)cc2oc(-c3ccc(O)cc3)c(O)c(=O)c12
+Ketamine	ketaject, ketanest, dl-ketamine, ketalar, ci 581 base	CNC1(CCCCC1=O)c1ccccc1Cl
+Ketene	ethenone, carbomethene, ethylenone, keto-ethylene, keten	C=C=O
+alpha-Ketoglutaric acid	2-oxidanylidenepentanedioic acid, 2-ketoglutaric acid, 2-oxopentanedioic acid, 2-oxoglutaric acid, 2-oxoglutarate	OC(=O)CCC(=O)C(O)=O
+Ketoprofen	2-(3-benzoylphenyl)propionic acid, profenid, orudis, alrheumun	CC(C(O)=O)c1cc(ccc1)C(=O)c1ccccc1
+Kinetin	n-(furan-2-ylmethyl)-7h-purin-6-amine, 6-furfurylaminopurine, 6-(furfurylamino)purine, n6-furfuryladenine, 6-furfuryladenine	C(Nc1[n]c[n]c2[n]c[nH]c21)c1ccco1
+Lactic acid	2-oxidanylpropanoic acid, dl-lactic acid, 2-hydroxypropanoic acid, 2-hydroxypropionic acid, milk acid	CC(O)C(O)=O
+Lactide	3,6-dimethyl-1,4-dioxane-2,5-dione, 2,5-dimethyl-3,6-dioxo-1,4-dioxane, 2,5-dioxo-3,6-dimethyl-1,4-dioxane, 3,6-diketo-2,5-dimethyl-1,4-dioxane	CC1OC(=O)C(C)OC1=O
+Lactose	beta-d-lactose, lactin, saccharum lactin, d-lactose	O[C@@H]1O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O
+Lauric acid	dodecanoic acid, n-dodecanoic acid, dodecylic acid, vulvic acid, laurostearic acid	CCCCCCCCCCCC(O)=O
+Lawesson's reagent	lawesson reagent	COc1ccc(cc1)P1(=S)SP(=S)(S1)c1ccc(cc1)OC
+Lawsone	4-oxidanylnaphthalene-1,2-dione, 2-hydroxy-1,4-naphthoquinone, 2-hydroxynaphthoquinone	OC1=CC(=O)C(=O)c2ccccc21
+L-Leucine	(2s)-2-azanyl-4-methyl-pentanoic acid, leucine, (s)-leucine, (s)-2-amino-4-methylpentanoic acid, leucinum	CC(C)C[C@H](N)C(O)=O
+Levulinic acid	4-oxidanylidenepentanoic acid, 4-oxopentanoic acid, laevulinic acid, levulic acid	CC(=O)CCC(O)=O
+Lidocaine	lignocaine, xylocaine, lidoderm, anestacon, esracaine	CCN(CC(=O)Nc1c(C)cccc1C)CC
+Limonene	1-methyl-4-prop-1-en-2-yl-cyclohexene, dipentene, cajeputene, p-mentha-1,8-diene, cinene	CC1CCC(CC=1)C(C)=C
+Linalool	3,7-dimethylocta-1,6-dien-3-ol, beta-linalool, (+-)-linalool	CC(C)=CCCC(C)(O)C=C
+Lindane	1,2,3,4,5,6-hexakis(chloranyl)cyclohexane, gamma-bhc, gamma-hch	ClC1C(Cl)C(Cl)C(Cl)C(Cl)C1Cl
+Linoleic acid	(9z,12z)-octadeca-9,12-dienoic acid, (9z,12z)-9,12-octadecadienoic acid, (9z,12z)-octadec-9,12-dienoic acid, (z,z)-9,12-octadecadienoic acid	CCCCC/C=C\C/C=C\CCCCCCCC(O)=O
+alpha-Linolenic acid	linolenic acid, linolenate, 9,12,15-octadecatrienoic acid, alpha-linolenate	CC/C=C\C/C=C\C/C=C\CCCCCCCC(O)=O
+Liothyronine	triiodothyronine, tresitope, 3,3',5-triiodo-l-thyronine, 3,5,3'-triiodothyronine, liothyronin	N[C@@H](Cc1cc(I)c(Oc2ccc(O)c(I)c2)c(I)c1)C(O)=O
+Lipoic acid	5-(1,2-dithiolan-3-yl)pentanoic acid, dl-thioctic acid, alpha-lipoic acid, thioctic acid, 6,8-thioctic acid	OC(=O)CCCCC1CCSS1
+Lobeline	alpha-lobeline, (-)-lobeline, lobron	CN1[C@@H](CC(=O)c2ccccc2)CCC[C@H]1C[C@H](O)c1ccccc1
+Loratadine	alavert, anhissen, bonalerg	CCOC(=O)N1CCC(CC1)=C1c2[n]cccc2CCc2cc(Cl)ccc21
+Lorazepam	ativan, temesta, idalprem, o-chloroxazepam, o-chlorooxazepam	OC1N=C(c2cc(Cl)ccc2NC1=O)c1ccccc1Cl
+Lovastatin	(+)-mevinolin, altocor, altoprev, antibiotic mb 530b	CC[C@H](C)C(=O)O[C@H]1C[C@@H](C)C=C2C=C[C@H](C)[C@H](CC[C@@H]3C[C@@H](O)CC(=O)O3)[C@H]21
+Luminol	5-azanyl-2,3-dihydrophthalazine-1,4-dione, 3-aminophthalhydrazide, 5-amino-2,3-dihydro-1,4-phthalazinedione, 3-aminophthalic hydrazide, 5-amino-2,3-dihydrophthalazine-1,4-dione	Nc1cccc2c1c(=O)[nH][nH]c2=O
+Luteolin	luteolol, 3',4',5,7-tetrahydroxyflavone, digitoflavone, flacitran	Oc1cc(O)c2c(=O)cc(oc2c1)-c1cc(O)c(O)cc1
+2,6-Lutidine	2,6-dimethylpyridine	Cc1cccc(C)[n]1
+Lycopene	all-trans-lycopene, psi,psi-carotene, trans-lycopene, lycopene 7	CC(C)=CCC/C(/C)=C/C=C/C(/C)=C/C=C/C(/C)=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/C=C(\C)/CCC=C(C)C
+Lysergic acid	isolysergic acid, d-lysergic acid, (+)-lysergic acid	CN1C[C@@H](C=C2[C@H]1Cc1c[nH]c3cccc2c13)C(O)=O
+Lysergic acid diethylamide	lsd, lysergide, lysergamid, delysid, n,n-diethyllysergamide	CN1C[C@@H](C=C2[C@H]1Cc1c[nH]c3cccc2c31)C(=O)N(CC)CC
+L-Lysine	(2s)-2,6-bis(azanyl)hexanoic acid, lysine, lysine acid, (s)-lysine, h-lys-oh	NCCCC[C@H](N)C(O)=O
+Malachite green	malachite green chloride, basic green 4, aniline green, grenoble green, china green	[Cl-].CN(C)c1ccc(cc1)C(c1ccccc1)=C1C=CC(C=C1)=[N+](C)C
+Malathion	carbophos, carbofos, karbofos, prioderm	CCOC(=O)C(CC(=O)OCC)SP(=S)(OC)OC
+Maleic acid	(z)-but-2-enedioic acid, cis-butenedioic acid, maleinic acid, malenic acid, maleate	OC(=O)/C=C\C(O)=O
+Maleic anhydride	furan-2,5-dione, 2,5-furandione, maleic acid anhydride	O=C1C=CC(=O)O1
+Maleimide	pyrrole-2,5-dione, 1h-pyrrole-2,5-dione, 2,5-pyrroledione, maleinimide	O=C1C=CC(=O)N1
+Malic acid	2-oxidanylbutanedioic acid, dl-malic acid, 2-hydroxybutanedioic acid, malate, kyselina jablecna	OC(=O)C(O)CC(O)=O
+Malonic acid	propanedioic acid, dicarboxymethane, carboxyacetic acid, methanedicarboxylic acid	OC(=O)CC(O)=O
+Malononitrile	propanedinitrile, dicyanomethane, malonic dinitrile, methylene cyanide	N#CCC#N
+Maltol	2-methyl-3-oxidanyl-pyran-4-one, 3-hydroxy-2-methyl-4-pyrone, palatone, larixinic acid, talmon	Cc1occc(=O)c1O
+Maltose	beta-maltose, finetose, maltodiose, sunmalt, finetose f	O[C@@H]1O[C@H](CO)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O
+Mandelic acid	2-oxidanyl-2-phenyl-ethanoic acid, dl-mandelic acid, 2-hydroxy-2-phenylacetic acid, amygdalic acid, almond acid	OC(=O)C(O)c1ccccc1
+Mannitol	(2r,3r,4r,5r)-hexane-1,2,3,4,5,6-hexol, d-mannitol, mannite, osmitrol, manna sugar	O[C@H](CO)[C@@H](O)[C@H](O)[C@H](O)CO
+D-Mannose		OC[C@H]1OC(O)[C@@H](O)[C@@H](O)[C@@H]1O
+mCPBA	3-chloranylbenzenecarboperoxoic acid, 3-chloroperoxybenzoic acid, 3-chloroperbenzoic acid, m-chloroperbenzoic acid, 3-chlorobenzenecarboperoxoic acid	OOC(=O)c1cccc(Cl)c1
+MDMA	ecstasy, 3,4-methylenedioxymethamphetamine, methylenedioxymethamphetamine, n-methyl-3,4-methylenedioxyamphetamine	CC(Cc1ccc2OCOc2c1)NC
+Mebendazole	vermox, telmin, mebenvet, pantelmin, vermirax	COC(=O)Nc1[nH]c2cc(ccc2[n]1)C(=O)c1ccccc1
+Mefloquine	confal	O[C@H]([C@H]1CCCCN1)c1cc([n]c2c(cccc21)C(F)(F)F)C(F)(F)F
+Melamine	1,3,5-triazine-2,4,6-triamine, cyanurotriamide, cyanurotriamine, cyanuramide, isomelamine	Nc1[n]c(N)[n]c(N)[n]1
+Melatonin	melatonine, n-acetyl-5-methoxytryptamine, 5-methoxy-n-acetyltryptamine, circadin	CC(=O)NCCc1c[nH]c2ccc(cc12)OC
+Memantine		CC12CC3CC(N)(CC(C)(C3)C1)C2
+Menadione	2-methylnaphthalene-1,4-dione, vitamin k3, 2-methyl-1,4-naphthoquinone, menaphthone, thyloquinone	CC1=CC(=O)c2ccccc2C1=O
+Menthol		CC(C)[C@@H]1CC[C@@H](C)C[C@H]1O
+Menthone	5-methyl-2-propan-2-yl-cyclohexan-1-one, 2-isopropyl-5-methylcyclohexanone, p-menthan-3-one	CC(C)C1CCC(C)CC1=O
+2-Mercaptoethanol	bme, 2-sulfanylethanol, mercaptoethanol, thioglycol, beta-mercaptoethanol	OCCS
+Mercaptopurine	3,7-dihydropurine-6-thione, 6-mercaptopurine, mercapurin, purinethol, 6-thiopurine	S=c1[n]c[nH]c2[n]c[nH]c21
+MES	2-morpholin-4-ylethanesulfonic acid, 4-morpholineethanesulfonic acid, 2-(n-morpholino)ethanesulfonic acid, 4-morpholinethanesulfonic acid, 2-morpholinoethanesulfonic acid	OS(=O)(=O)CCN1CCOCC1
+Mescaline	2-(3,4,5-trimethoxyphenyl)ethanamine, mescalin, tmpea, mezcaline, 3,4,5-trimethoxyphenethylamine	COc1c(cc(CCN)cc1OC)OC
+Mesityl oxide	4-methylpent-3-en-2-one, 4-methyl-3-penten-2-one	CC(C)=CC(C)=O
+Mesitylene	1,3,5-trimethylbenzene, sym-trimethylbenzene, trimethylbenzol	Cc1cc(C)cc(C)c1
+Mesyl chloride	methanesulfonyl chloride, methyl sulfochloride	CS(=O)(=O)Cl
+Metformin	glucophage, glumetza, 1,1-dimethylbiguanide, metiguanide, diabex	CN(C)C(=N)NC(N)=N
+Methacrylic acid	2-methylprop-2-enoic acid, 2-methylacrylic acid, 2-methylpropenoic acid, 2-methyl-2-propenoic acid	CC(=C)C(O)=O
+Methadone	dolophine, adanon, dl-methadone, ketalgin, amidone	CCC(=O)C(CC(C)N(C)C)(c1ccccc1)c1ccccc1
+Methamphetamine	(2s)-n-methyl-1-phenyl-propan-2-amine, metamfetamine, d-deoxyephedrine, d-desoxyephedrine, d-n-methylamphetamine	CN[C@@H](C)Cc1ccccc1
+Methane	marsh gas, methyl hydride, r 50 (refrigerant)	C
+Methanesulfonic acid	methylsulfonic acid, methanesulphonic acid, sulfomethane	CS(O)(=O)=O
+Methanethiol	methyl mercaptan, mercaptomethane, methyl sulfhydrate, methylmercaptan, thiomethanol	CS
+Methanol	methyl alcohol, wood alcohol, carbinol, wood spirit, methylol	CO
+L-Methionine	methionine, l-(-)-methionine, liquimeth	CSCC[C@H](N)C(O)=O
+Methotrexate	amethopterin, rheumatrex, abitrexate, mexate, trexall	CN(Cc1c[n]c2[n]c(N)[n]c(N)c2[n]1)c1ccc(cc1)C(=O)N[C@@H](CCC(O)=O)C(O)=O
+2-Methoxyethanol	methyl cellosolve, ethylene glycol monomethyl ether, methyl oxitol	COCCO
+Methyl acetate	methyl ethanoate, devoton, tereton	COC(C)=O
+Methyl acrylate	methyl prop-2-enoate, acrylic acid methyl ester, methyl propenoate, methyl 2-propenoate	COC(=O)C=C
+Methyl anthranilate	methyl 2-azanylbenzoate, methyl 2-aminobenzoate, 2-aminobenzoic acid methyl ester, methyl o-aminobenzoate, nevoli oil	COC(=O)c1ccccc1N
+Methyl benzoate	methylbenzoate, clorius, niobe oil	COC(=O)c1ccccc1
+Methyl butyrate	methyl butanoate, butyric acid methyl ester	CCCC(=O)OC
+Methyl chloroformate	methyl carbonochloridate, methyl chlorocarbonate, methyl chloridocarbonate	COC(=O)Cl
+Methyl formate	methyl methanoate, formic acid methyl ester	COC=O
+Methyl isobutyl ketone	4-methylpentan-2-one, 4-methyl-2-pentanone, isopropylacetone, isobutyl methyl ketone	CC(C)CC(C)=O
+Methyl isocyanate	methylimino(oxidanylidene)methane, isocyanatomethane, methyl carbonimide, iso-cyanatomethane	CN=C=O
+Methyl isocyanide		[C-]#[N+]C
+Methyl methacrylate	mma, methyl 2-methylprop-2-enoate, methacrylic acid methyl ester, methylmethacrylate, pegalan	CC(=C)C(=O)OC
+Methyl orange		[Na+].CN(C)c1ccc(cc1)N=Nc1ccc(cc1)S([O-])(=O)=O
+Methyl red	o-methyl red, c.i. acid red 2, 4-dimethylamino-2'-carboxylazobenzene, acid red 2	CN(C)c1ccc(cc1)N=Nc1ccccc1C(O)=O
+Methyl salicylate	methyl 2-oxidanylbenzoate, methyl 2-hydroxybenzoate, wintergreen oil, gaultheria oil, betula oil	COC(=O)c1ccccc1O
+Methyl triflate	methyl tris(fluoranyl)methanesulfonate, methyl trifluoromethanesulfonate, methyl trifluoromethanesulphonate, methyl trifluoromethane sulfonate	COS(=O)(=O)C(F)(F)F
+Methyl vinyl ketone	but-3-en-2-one, 3-buten-2-one, butenone, vinyl methyl ketone	CC(=O)C=C
+N-Methyl-2-pyrrolidone	nmp, 1-methylpyrrolidin-2-one, 1-methyl-2-pyrrolidinone, m-pyrol, n-methylpyrrolidone	CN1CCCC1=O
+Methylamine	methanamine, monomethylamine, aminomethane, carbinamine, mercurialin	CN
+N-Methylaniline	monomethylaniline, n-methyl aniline, methylaniline, n-monomethylaniline	CNc1ccccc1
+Methylcyclohexane	cyclohexylmethane, hexahydrotoluene, toluene hexahydride	CC1CCCCC1
+5-Methylcytosine	6-azanyl-5-methyl-1h-pyrimidin-2-one	Cc1c[n]c(=O)[nH]c1N
+Methylene blue	basic blue 9, methylthioninium chloride, chromosmon, swiss blue, methylene blue n	[Cl-].CN(C)c1cc2[s]c3cc(ccc3[n]c2cc1)=[N+](C)C
+4,4'-Methylenediphenyl diisocyanate	mdi, 4,4'-diphenylmethane diisocyanate, diphenylmethane diisocyanate, p,p'-diphenylmethane diisocyanate, 4,4'-methylenebis(phenyl isocyanate)	O=C=Nc1ccc(Cc2ccc(cc2)N=C=O)cc1
+Methylglyoxal	2-oxidanylidenepropanal, pyruvaldehyde, 2-oxopropanal, acetylformaldehyde, pyruvic aldehyde	CC(=O)C=O
+Methylphenidate	methyl 2-phenyl-2-piperidin-2-yl-ethanoate, daytrana, methylphenidan, phenidylate, methylin	COC(=O)C(C1CCCCN1)c1ccccc1
+2-Methyltetrahydrofuran	2-methyloxolane, tetrahydro-2-methylfuran, methyltetrahydrofuran, tetrahydrosylvan	CC1CCCO1
+Metoclopramide	reglan, primperan, reliveran, maxolon, metaclopramide	COc1cc(N)c(Cl)cc1C(=O)NCCN(CC)CC
+Metolachlor	yibingjiacaoan, pennant, codal, dual, dual magnum	Cc1cccc(CC)c1N(C(C)COC)C(=O)CCl
+Metoprolol	lopressor, (rs)-metoprolol, betaloc, seloken, spesicor	CC(C)NCC(O)COc1ccc(CCOC)cc1
+Metronidazole	2-(2-methyl-5-nitro-imidazol-1-yl)ethanol, flagyl, metronidazol, trichopol, vagilen	Cc1[n]cc([n]1CCO)[N+]([O-])=O
+Mevalonic acid		CC(O)(CCO)CC(O)=O
+Midazolam	dormicum, versed, midazolamum	Cc1[n]cc2CN=C(c3ccccc3F)c3cc(Cl)ccc3-[n]21
+Minocycline	minocyclin, minociclina, minocyclinum, minocin, dynacin	CN(C)c1ccc(O)c2c1C[C@H]1C[C@H]3[C@@H](C(O)=C(C(N)=O)C(=O)[C@@]3(O)C(O)=C1C2=O)N(C)C
+Minoxidil	loniten, regaine, rogaine, minoximen	Nc1[n]c(cc(N)[n+]1[O-])N1CCCCC1
+Mirtazapine	remergil, remeron, zispin, remergon, rexer	CN1CCN2C(C1)c1ccccc1Cc1ccc[n]c21
+Mitomycin C	mitomycin, mutamycin, ametycine, mitocin-c, ametycin	CC1C(=O)C2=C([C@@H](COC(N)=O)[C@@]3(OC)[C@H]4N[C@H]4CN32)C(=O)C=1N
+Modafinil		NC(=O)CS(=O)C(c1ccccc1)c1ccccc1
+Monosodium glutamate	msg, accent, accent (food additive), ancoma, chinese seasoning	[Na+].N[C@@H](CCC(O)=O)C([O-])=O
+MOPS	3-morpholin-4-ylpropane-1-sulfonic acid, 4-morpholinepropanesulfonic acid, 3-morpholinopropanesulfonic acid, 3-(n-morpholino)propanesulfonic acid, morpholinopropane sulfonic acid	OS(=O)(=O)CCCN1CCOCC1
+Morphine	morphinum, morphia, morphium, morphin, (-)-morphine	CN1CC[C@@]23[C@H]4Oc5c2c(C[C@@H]1[C@@H]3C=C[C@@H]4O)ccc5O
+Morpholine	tetrahydro-1,4-oxazine, diethylene oximide, diethylenimide oxide, 1-oxa-4-azacyclohexane	C1COCCN1
+MTBE	2-methoxy-2-methyl-propane, tert-butyl methyl ether, methyl tert-butyl ether, methyl t-butyl ether, 2-methoxy-2-methylpropane	COC(C)(C)C
+Murexide	ammonium purpurate	[NH4+].[O-]c1[nH]c(=O)[nH]c(=O)c1N=C1C(=O)NC(=O)NC1=O
+Muscarine	muscarin, l-(+)-muscarine, muskarin, (+)-muscarine, muscarine (alkaloid)	C[C@@H]1O[C@H](C[N+](C)(C)C)C[C@H]1O
+Muscimol	5-(aminomethyl)-1,2-oxazol-3-one, pantherine, agarin, agarine	NCc1cc(=O)[nH]o1
+Muscone	3-methylcyclopentadecan-1-one, 3-methylcyclopentadecanone, muskone, methylexaltone	CC1CC(=O)CCCCCCCCCCCC1
+Mycophenolic acid	melbex, mycophenolate, myfortic, mycophenolsaeure	COc1c(C/C=C(\C)/CCC(O)=O)c(O)c2c(COC2=O)c1C
+Myrcene	7-methyl-3-methylidene-octa-1,6-diene, beta-myrcene, 7-methyl-3-methylene-1,6-octadiene, 7-methyl-3-methyleneocta-1,6-diene	CC(C)=CCCC(=C)C=C
+Myricetin	cannabiscetin, myricetol, myricitin, 3,3',4',5,5',7-hexahydroxyflavone	Oc1cc2oc(-c3cc(O)c(O)c(O)c3)c(O)c(=O)c2c(O)c1
+Myristic acid	tetradecanoic acid, n-tetradecanoic acid, n-tetradecoic acid, crodacid	CCCCCCCCCCCCCC(O)=O
+N,N-Diisopropylethylamine	dipea, hunig base, n-ethyl-n-propan-2-yl-propan-2-amine, ethyldiisopropylamine, n-ethyldiisopropylamine	CCN(C(C)C)C(C)C
+N,N-Dimethylacetamide	dmac, n,n-dimethylethanamide, dimethylacetamide, acetdimethylamide	CC(=O)N(C)C
+N,N-Dimethylaniline	dimethylaniline, dimethylphenylamine, (dimethylamino)benzene	CN(C)c1ccccc1
+N,N-Dimethylformamide	dmf, n,n-dimethylmethanamide, dimethylformamide, n-formyldimethylamine	CN(C)C=O
+NAD+	coenzyme i, nadide, beta-nad, beta-nad+, enzopride	NC(=O)c1c[n+](ccc1)[C@@H]1O[C@H](COP([O-])(=O)OP(O)(=O)OC[C@H]2O[C@H]([C@H](O)[C@@H]2O)[n]2c[n]c3c2[n]c[n]c3N)[C@@H](O)[C@H]1O
+NADH		NC(=O)C1CC=CN(C=1)[C@@H]1O[C@H](COP(O)(=O)OP(O)(=O)OC[C@H]2O[C@H]([C@H](O)[C@@H]2O)[n]2c[n]c3c2[n]c[n]c3N)[C@@H](O)[C@H]1O
+NADP	cozymase ii, codehydrogenase ii, tpn (nucleotide), triphosphopyridine nucleotide, codehydrase ii	NC(=O)c1c[n+](ccc1)[C@@H]1O[C@H](COP([O-])(=O)OP(O)(=O)OC[C@H]2O[C@H]([C@H](OP(O)(O)=O)[C@@H]2O)[n]2c[n]c3c2[n]c[n]c3N)[C@@H](O)[C@H]1O
+Naloxone	l-naloxone, n-allylnoroxymorphone, naloxona, naloxonum, narcanti	C=CCN1CC[C@@]23[C@H]4Oc5c2c(C[C@@H]1[C@]3(O)CCC4=O)ccc5O
+Naltrexone	celupan, vivitrex, vivitrol, revia, depade	O[C@]12CCC(=O)[C@@H]3Oc4c5c(C[C@H]1N(CC1CC1)CC[C@]253)ccc4O
+Nandrolone	19-nortestosterone, 19-norandrostenolone, norandrostenolone, menidrabol, nortestonate	C[C@]12CC[C@@H]3[C@H]4CCC(=O)C=C4CC[C@H]3[C@@H]1CC[C@@H]2O
+Naphthalene	naphthalin, albocarbon, camphor tar, white tar	c1cccc2ccccc21
+2-Naphthol	naphthalen-2-ol, 2-naphthalenol, beta-naphthol, betanaphthol	Oc1cc2ccccc2cc1
+1-Naphthol	naphthalen-1-ol, 1-naphthalenol, alpha-naphthol, 1-hydroxynaphthalene	Oc1cccc2ccccc21
+1,4-Naphthoquinone	naphthalene-1,4-dione, 1,4-naphthalenedione, naphthoquinone, p-naphthoquinone	O=C1C=CC(=O)c2ccccc12
+2-Naphthylamine	naphthalen-2-amine, 2-naphthalenamine, 2-aminonaphthalene, beta-naphthylamine	Nc1cc2ccccc2cc1
+1-Naphthylamine	naphthalen-1-amine, 1-aminonaphthalene, 1-naphthalenamine, alpha-naphthylamine	Nc1cccc2ccccc21
+1,8-Naphthyridine	1,8-diazanaphthalene, naphthyridine, 1,8-diazanapthalene	c1cc[n]c2[n]cccc21
+Naproxen	naproxene, (s)-naproxen, naproxenum, naprosyn	COc1cc2ccc(cc2cc1)[C@H](C)C(O)=O
+Naringenin	naringetol, pelargidanon, salipurpol, salipurol, asahina	Oc1cc(O)cc2O[C@@H](CC(=O)c12)c1ccc(O)cc1
+Neopentane	2,2-dimethylpropane, tert-pentane, tetramethylmethane	CC(C)(C)C
+Nerol	3,7-dimethylocta-2,6-dien-1-ol, 2,6-dimethyl-2,6-octadien-8-ol	CC(C)=CCC/C(/C)=C\CO
+Nerolidol	trans-nerolidol, 3,7,11-trimethyldodeca-1,6,10-trien-3-ol, .beta.-nerolidol, .alpha.-nerolidol, nerolidol (natural)	CC(C)=CCC/C(/C)=C/CCC(C)(O)C=C
+Neutral red	toluylene red, neutral red w, c.i. basic red 5	Cl.Cc1cc2[n]c3ccc(cc3[n]c2cc1N)N(C)C
+Nicotinamide	pyridine-3-carboxamide, niacinamide, 3-pyridinecarboxamide, vitamin pp, nicotinic acid amide	NC(=O)c1ccc[n]c1
+Nicotine		CN1CCC[C@H]1c1c[n]ccc1
+Nicotinic acid	vitamin b3, niacin, pyridine-3-carboxylic acid, 3-pyridinecarboxylic acid, apelagrin	OC(=O)c1ccc[n]c1
+Nifedipine	procardia, adalat, procardia xl, corinfar	CC1NC(C)=C(C(C=1C(=O)OC)c1ccccc1[N+]([O-])=O)C(=O)OC
+Nile blue	nile blue chloride, basic blue 12, nile blue a, cresol fast violet, cresyl fast violet	[Cl-].CCN(CC)c1cc2oc3cc(=[NH2+])c4ccccc4c3[n]c2cc1
+Nile red	nile blue a oxazone	CCN(CC)c1cc2oc3cc(=O)c4ccccc4c3[n]c2cc1
+Ninhydrin	2,2-bis(oxidanyl)indene-1,3-dione, ninhydrin hydrate, 1,2,3-indantrione monohydrate, 2,2-dihydroxy-1h-indene-1,3(2h)-dione	OC1(O)C(=O)c2ccccc2C1=O
+Nitric acid	salpetersaeure, acidum nitricum	[O-][N+](O)=O
+4-Nitroaniline	p-nitroaniline, p-nitraniline, p-nitrophenylamine	Nc1ccc(cc1)[N+]([O-])=O
+Nitrobenzene	nitrobenzol, oil of mirbane, nitro-benzene, essence of mirbane	[O-][N+](=O)c1ccccc1
+Nitroethane	1-nitroethane, nitroetan	CC[N+]([O-])=O
+Nitrofurantoin	macrodantin, 5-nitrofurantoin, nitrofuradantin, nitrofurantoina	[O-][N+](=O)c1ccc(/C=N/N2CC(=O)NC2=O)o1
+Nitroglycerin	1,3-dinitrooxypropan-2-yl nitrate, glyceryl trinitrate, nitrostat, trinitroglycerin, nitro-dur	[O-][N+](=O)OC(CO[N+]([O-])=O)CO[N+]([O-])=O
+Nitromethane	nitrocarbol, nitrometan	C[N+]([O-])=O
+4-Nitrophenol	p-nitrophenol, niphen, paranitrophenol, 4-hydroxynitrobenzene	[O-][N+](=O)c1ccc(O)cc1
+4-Nitrophenyl phosphate	(4-nitrophenyl) dihydrogen phosphate, (4-nitrophenoxy)phosphonic acid, 4-nitrophenyl dihydrogen phosphate, alkaline phosphatase yellow, mono(4-nitrophenyl) phosphate	[O-][N+](=O)c1ccc(cc1)OP(O)(O)=O
+Nitrosobenzene	nitroso-benzene, nob	O=Nc1ccccc1
+Nitrous acid	nitrosyl hydroxide, hno2, kyselina dusite, dioxonitric acid	ON=O
+Nitrous oxide	laughing gas, dinitrogen monoxide, dinitrogen oxide, nitrogen oxide (n2o), factitious air	N#[N+][O-]
+Nonane	nonane-5-c12, shellsol 140, n-nonane, nonyl hydride	CCCCCCCCC
+Norbornane	norbornylane, norcamphane, norfenchane, norsantane	C1C2CCC1CC2
+Norbornene	norbornylene, 2-norbornene, norcamphene	C1C2CCC1C=C2
+Norepinephrine	noradrenaline, levarterenol, arterenol, levophed, (-)-norepinephrine	NC[C@H](O)c1cc(O)c(O)cc1
+Octamethylcyclotetrasiloxane	oktamethylcyklotetrasiloxan, omcts, cyclic dimethylsiloxane tetramer	C[Si]1(C)O[Si](C)(C)O[Si](C)(C)O[Si](C)(C)O1
+Octane	n-octane, oktan, oktanen, ottani	CCCCCCCC
+Octanoic acid	caprylic acid, n-octanoic acid, n-caprylic acid, octylic acid, n-octylic acid	CCCCCCCC(O)=O
+1-Octanol	octan-1-ol, octanol, capryl alcohol, octyl alcohol, n-octanol	CCCCCCCCO
+Octopamine	4-(2-azanyl-1-oxidanyl-ethyl)phenol, norsynephrine, 4-(2-amino-1-hydroxyethyl)phenol, octopaminum, octapamine	NCC(O)c1ccc(O)cc1
+Olanzapine	zyprexa, zyprexa zydis, olansek, symbyax	CN1CCN(CC1)C1Nc2ccccc2N=C2SC(C)=CC=12
+Oleanolic acid	oleanic acid, caryophyllin, astrantiagenin c, giganteumgenin c, virgaureagenin b	CC1(C)C[C@H]2C3=CC[C@H]4[C@@](C)(CC[C@@H]5[C@]4(C)CC[C@H](O)C5(C)C)[C@]3(C)CC[C@]2(CC1)C(O)=O
+Oleic acid	(z)-octadec-9-enoic acid, cis-9-octadecenoic acid, cis-oleic acid, elaidoic acid, metaupon	CCCCCCCC/C=C\CCCCCCCC(O)=O
+Omeprazole		Cc1c[n]c(CS(=O)c2[nH]c3cc(ccc3[n]2)OC)c(C)c1OC
+Ondansetron	zofran, zophren, zudan, zofran odt	C[n]1c2ccccc2c2c1CCC(C[n]1cc[n]c1C)C2=O
+Orange II	acid orange 7, acid orange ii, acid orange a, c.i. acid orange 7, colacid orange	[Na+].[O-]S(=O)(=O)c1ccc(cc1)N=Nc1c(O)ccc2ccccc21
+L-Ornithine	(2s)-2,5-bis(azanyl)pentanoic acid, ornithine, (s)-ornithine, (s)-2,5-diaminopentanoic acid, (s)-alpha,delta-diaminovaleric acid	NCCC[C@H](N)C(O)=O
+Ouabain	g-strophanthin, ouabaine, strodival, acocantherin, purostrophan	C[C@]12C[C@@H](O)[C@H]3[C@@H](CC[C@]4(O)C[C@H](C[C@@H](O)[C@@]43CO)O[C@@H]3O[C@@H](C)[C@H](O)[C@@H](O)[C@H]3O)[C@@]1(O)CC[C@@H]2C1COC(=O)C=1
+1,3,4-Oxadiazole	1-oxa-3,4-diazacyclopentadiene, 1,3,4-oxdiazole, 1,4-oxadiazole	c1[n][n]co1
+Oxalic acid	ethanedioic acid, aktisal, aquisal, oxiric acid	OC(=O)C(O)=O
+Oxaloacetic acid	2-oxidanylidenebutanedioic acid, oxalacetic acid, ketosuccinic acid, 2-oxobutanedioic acid, 2-oxosuccinic acid	OC(=O)C(=O)CC(O)=O
+Oxalyl chloride	ethanedioyl dichloride, oxalyl dichloride, oxaloyl chloride, oxalic dichloride	O=C(Cl)C(=O)Cl
+Oxazole	1,3-oxazole	c1[n]cco1
+Oxetane	trimethylene oxide, 1,3-propylene oxide, oxacyclobutane, cyclooxabutane	C1CCO1
+Oxindole	1,3-dihydroindol-2-one, indolin-2-one, 2-indolinone, 1,3-dihydro-2h-indol-2-one, 2-oxindole	O=C1Cc2ccccc2N1
+Oxycodone	dihydrohydroxycodeinone, dihydrone, diphydrone, oxycodeinone	COc1ccc2C[C@H]3N(C)CC[C@@]45[C@@H](Oc1c42)C(=O)CC[C@]53O
+Ozone	triatomic oxygen, ozon, ozone heavy work, ozone light work	[O-][O+]=O
+Paclitaxel	taxol, paxene, abraxane, onxol, taxol a	CC1(C)C2[C@@H](OC(C)=O)C(=O)[C@@]3(C)[C@H]([C@H](OC(=O)c4ccccc4)[C@]1(O)C[C@H](OC(=O)[C@H](O)[C@@H](NC(=O)c1ccccc1)c1ccccc1)C=2C)[C@@]1(CO[C@@H]1C[C@@H]3O)OC(C)=O
+Palmitic acid	hexadecanoic acid, cetylic acid, palmitate, n-hexadecanoic acid, hexadecylic acid	CCCCCCCCCCCCCCCC(O)=O
+Pantothenic acid	vitamin b5, d-pantothenic acid, pantothenate, chick antidermatitis factor, (r)-pantothenate	CC(C)(CO)[C@@H](O)C(=O)NCCC(O)=O
+Papaverine	pavabid, cerespan, papanerine, papaverin, robaxapap	COc1ccc(Cc2[n]ccc3cc(OC)c(cc32)OC)cc1OC
+Paracetamol	acetaminophen, n-(4-hydroxyphenyl)ethanamide, 4-acetamidophenol, tylenol, apap	CC(=O)Nc1ccc(O)cc1
+Paraquat	dimethyl viologen, 1,1'-dimethyl-4,4'-bipyridinium, starfire	C[n+]1ccc(cc1)-c1cc[n+](C)cc1
+Parathion	alkron, paraphos, thiophos	CCOP(=S)(Oc1ccc(cc1)[N+]([O-])=O)OCC
+Paroxetine	paxil, aropax, seroxat, paxil cr, pexeva	Fc1ccc(cc1)[C@@H]1CCNC[C@H]1COc1cc2OCOc2cc1
+Penicillin G	benzylpenicillin, pfizerpen, benzylpenicillinic acid, pencillin g, free penicillin ii	CC1(C)S[C@@H]2[C@H](NC(=O)Cc3ccccc3)C(=O)N2[C@H]1C(O)=O
+Penicillin V	fenospen, oracillin, phenoxymethylpenicillin, penicillin phenoxymethyl, v-cillin	CC1(C)S[C@@H]2[C@H](NC(=O)COc3ccccc3)C(=O)N2[C@H]1C(O)=O
+Pentacene	lin-dibenzanthracene, lin-naphthoanthracene, 2,3:6,7-dibenzanthracene	c1c2cc3cc4ccccc4cc3cc2cc2ccccc21
+Pentachlorophenol	2,3,4,5,6-pentakis(chloranyl)phenol, chlorophen, lauxtol, pentachlorophenate, dowicide 7	Oc1c(Cl)c(Cl)c(Cl)c(Cl)c1Cl
+Pentaerythritol	2,2-bis(hydroxymethyl)propane-1,3-diol, pentek, pentaerythrite, auxinutril, maxinutril	OCC(CO)(CO)CO
+Pentane	n-pentane	CCCCC
+1-Pentanol	pentan-1-ol, amyl alcohol, pentyl alcohol, n-amyl alcohol, n-pentanol	CCCCCO
+2-Pentanone	pentan-2-one, methyl propyl ketone, ethyl acetone, pentanone	CCCC(C)=O
+3-Pentanone	pentan-3-one, diethyl ketone, propione	CCC(=O)CC
+Pentobarbital	pentobarbitone, mebubarbital, mebumal, nembutal, ethaminal	CCC1(C(C)CCC)C(=O)NC(=O)NC1=O
+Peracetic acid	ethaneperoxoic acid, peroxyacetic acid, estosteril, acetic peroxide, peroxoacetic acid	CC(=O)OO
+Perchloric acid	perchlorsaeure, ueberchlorsaeure	OCl(=O)(=O)=O
+Perfluorooctanesulfonic acid	pfos, perfluorooctane sulfonic acid, perfluorooctane sulfonate, perfluorooctylsulfonic acid	OS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+Perfluorooctanoic acid	pfoa, pentadecafluorooctanoic acid, perfluorocaprylic acid	OC(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F
+Permethrin	transpermethrin, permethrine,c&t, 1rs,cis-permethrin, 1rs-trans-permethrin, (+)-trans-permethrin	CC1(C)C(C1C=C(Cl)Cl)C(=O)OCc1cccc(c1)Oc1ccccc1
+Perylene	peri-dinaphthalene, perilene, alpha-perylene	c1ccc2c3c(cccc31)c1cccc3cccc2c31
+PETN	pentaerythritol tetranitrate, nitropenta	[O-][N+](=O)OCC(CO[N+]([O-])=O)(CO[N+]([O-])=O)CO[N+]([O-])=O
+Phenacetin	n-(4-ethoxyphenyl)ethanamide, acetophenetidin, n-(4-ethoxyphenyl)acetamide, acetophenetin, acetphenetidin	CC(=O)Nc1ccc(cc1)OCC
+Phenanthrene	phenanthren, phenanthrin, phenanthracene, ravatite	c1cc2ccccc2c2ccccc21
+1,10-Phenanthroline	o-phenanthroline, 4,5-diazaphenanthrene, 1,10-o-phenanthroline, 2-phenanthroline	c1cc2ccc[n]c2c2[n]cccc21
+Phenazine	azophenylene, dibenzopyrazine, dibenzoparadiazine, 9,10-diazaanthracene	c1cccc2[n]c3ccccc3[n]c21
+Phencyclidine	1-(1-phenylcyclohexyl)piperidine, angel dust, dust, sernyl, fenciclidina	C1CCCCN1C1(CCCCC1)c1ccccc1
+Phenethylamine	2-phenylethanamine, 2-phenylethylamine, benzeneethanamine, 2-phenethylamine, phenylethylamine	NCCc1ccccc1
+Phenobarbital	luminal, phenobarbitol, phenobarbitone, phenobarbituric acid, phenylethylbarbiturate	CCC1(c2ccccc2)C(=O)NC(=O)NC1=O
+Phenol	carbolic acid, hydroxybenzene, phenic acid, oxybenzene, phenylic acid	Oc1ccccc1
+Phenol red	phenolsulfonphthalein, fenolipuna, sulfonphthal, sulphental, sulphonthal	Oc1ccc(cc1)C1(OS(=O)(=O)c2ccccc12)c1ccc(O)cc1
+Phenolphthalein	phthalimetten, chocolax, espotabs, euchessina	Oc1ccc(cc1)C1(OC(=O)c2ccccc12)c1ccc(O)cc1
+Phenothiazine	10h-phenothiazine, thiodiphenylamine, feeno, dibenzothiazine	c1cccc2Nc3ccccc3Sc21
+Phenoxazine	10h-phenoxazine, phenazoxine, 5,4-oxazine, phenotazine	c1cccc2Nc3ccccc3Oc21
+Phenyl acetate	phenyl ethanoate, phenol acetate, acetic acid phenyl ester	CC(=O)Oc1ccccc1
+Phenyl isocyanate	isocyanatobenzene, phenylcarbimide, carbanil, phenyl carbonimide	O=C=Nc1ccccc1
+Phenylacetic acid	2-phenylethanoic acid, benzeneacetic acid, 2-phenylacetic acid, alpha-toluic acid, phenylacetate	OC(=O)Cc1ccccc1
+Phenylacetylene	ethynylbenzene, phenylethyne, phenylacetylide	C#Cc1ccccc1
+L-Phenylalanine	(2s)-2-azanyl-3-phenyl-propanoic acid, phenylalanine, 3-phenyl-l-alanine, beta-phenyl-l-alanine, 3-phenylalanine	N[C@@H](Cc1ccccc1)C(O)=O
+Phenylboronic acid	benzeneboronic acid, phenylboric acid, dihydroxyphenylborane	OB(O)c1ccccc1
+p-Phenylenediamine	benzene-1,4-diamine, 1,4-benzenediamine, 1,4-diaminobenzene, 4-aminoaniline, 1,4-phenylenediamine	Nc1ccc(N)cc1
+o-Phenylenediamine	benzene-1,2-diamine, 1,2-benzenediamine, 1,2-phenylenediamine, 1,2-diaminobenzene, 2-aminoaniline	Nc1ccccc1N
+2-Phenylethanol	phenethyl alcohol, benzeneethanol, benzyl carbinol, phenylethyl alcohol, phenethanol	OCCc1ccccc1
+Phenylhydrazine	phenyldiazane, hydrazinobenzene, 1-phenylhydrazine, monophenylhydrazine	NNc1ccccc1
+Phenytoin	5,5-diphenylimidazolidine-2,4-dione, 5,5-diphenylhydantoin, dilantin, diphenylhydantoin, phenytoine	O=C1NC(=O)C(N1)(c1ccccc1)c1ccccc1
+Phloroglucinol	benzene-1,3,5-triol, 1,3,5-benzenetriol, 1,3,5-trihydroxybenzene, phloroglucin	Oc1cc(O)cc(O)c1
+Phosgene	carbonyl dichloride, carbonic dichloride, carbonyl chloride, carbon oxychloride, chloroformyl chloride	O=C(Cl)Cl
+Phosphine	phosphane, phosphine (ph3), hydrogen phosphide, phosphorus hydride, phosphorus hydride (ph3)	P
+Phosphoenolpyruvic acid	2-phosphonooxyprop-2-enoic acid, phosphoenolpyruvate, phosphopyruvic acid	C=C(OP(O)(O)=O)C(O)=O
+Phosphoric acid	orthophosphoric acid, phosphorsaeure, sonac, acidum phosphoricum	OP(O)(O)=O
+Phthalazine	2,3-benzodiazine, 2,3-diazanaphthalene, beta-phenodiazine	c1[n][n]cc2ccccc21
+Phthalic acid	1,2-benzenedicarboxylic acid, o-phthalic acid, o-dicarboxybenzene, o-benzenedicarboxylic acid	OC(=O)c1ccccc1C(O)=O
+Phthalic anhydride	2-benzofuran-1,3-dione, 1,3-isobenzofurandione, isobenzofuran-1,3-dione, 1,3-dioxophthalan, 1,3-phthalandione	O=C1OC(=O)c2ccccc12
+Phthalimide	isoindole-1,3-dione, 1h-isoindole-1,3(2h)-dione, o-phthalic imide, benzoimide	O=C1NC(=O)c2ccccc12
+Phthalocyanine	29h,31h-phthalocyanine, pigment blue 16, phthalocyanin, heliogen blue g, polymon blue g	c1cccc2-c3[n]c4[nH]c([n]c5[nH]c([n]c6[n]c([n]c([n]3)-c21)-c1ccccc1-6)c1ccccc15)c1ccccc14
+Phylloquinone	vitamin k, vitamin k1	CC(C)CCC[C@@H](C)CCC[C@@H](C)CCC/C(/C)=C/CC1C(=O)c2ccccc2C(=O)C=1C
+Physostigmine	eserine, antilirium, physostol, esromiotin, ezerin	CN1CC[C@]2(C)[C@H]1N(C)c1ccc(cc21)OC(=O)NC
+4-Picoline	4-methylpyridine, p-picoline, p-methylpyridine	Cc1cc[n]cc1
+3-Picoline	3-methylpyridine, beta-picoline, m-picoline	Cc1c[n]ccc1
+2-Picoline	2-methylpyridine, o-picoline, picoline	Cc1cccc[n]1
+Picric acid	2,4,6-trinitrophenol, trinitrophenol, melinite, carbazotic acid, picronitric acid	[O-][N+](=O)c1cc(c(O)c(c1)[N+]([O-])=O)[N+]([O-])=O
+Pilocarpine	isoptocarpine, pilocarpin, pilokarpin, pilokarpol, salagen	CC[C@H]1[C@H](COC1=O)Cc1c[n]c[n]1C
+Pimelic acid	heptanedioic acid, pimelate, pileric acid, heptandioic acid	OC(=O)CCCCCC(O)=O
+beta-Pinene	pseudopinene, nopinene, terebenthene, .beta.-pinene, 2(10)-pinene	CC1(C)C2CC1CCC2=C
+alpha-Pinene	2-pinene, .alpha.-pinene, pinene isomer, acintene a	CC1=CCC2CC1C2(C)C
+Piperazine	diethylenediamine, hexahydropyrazine, piperazidine, antiren	C1CNCCN1
+Piperidine	hexahydropyridine, azacyclohexane, cyclopentimine, pentamethylenimine, pentamethyleneimine	C1CCCCN1
+Piperine	1-piperoylpiperidine, piperin, bioperine, piperoylpiperidine	O=C(/C=C/C=C/c1cc2OCOc2cc1)N1CCCCC1
+Piperonal	1,3-benzodioxole-5-carbaldehyde, piperonyl aldehyde, heliotropine, 1,3-benzodioxole-5-carboxaldehyde, heliotropin	O=Cc1cc2OCOc2cc1
+Pivalic acid	2,2-dimethylpropanoic acid, trimethylacetic acid, neopentanoic acid, 2,2-dimethylpropionic acid	CC(C)(C)C(O)=O
+Podophyllotoxin	podofilox, condylox, podophyllotoxin 7, condyline, wartec	COc1c(cc(cc1OC)[C@H]1[C@@H]2[C@H](COC2=O)[C@@H](O)c2cc3OCOc3cc21)OC
+Porphine	21,22-dihydroporphyrin, 21h,23h-porphine, porphin, 21h,23h-porphin, pentaporphyrin i	c1c2C=Cc(cc3ccc(cc4ccc(cc5C=Cc1[n]5)[nH]4)[nH]3)[n]2
+Praziquantel	biltricide, droncit, cesol, pyquiton	O=C(C1CCCCC1)N1CC2c3ccccc3CCN2C(=O)C1
+Prednisone	meticorten, dehydrocortisone, decortin, deltasone, orasone	C[C@]12CC(=O)[C@H]3[C@@H](CCC4=CC(=O)C=C[C@@]43C)[C@@H]1CC[C@]2(O)C(=O)CO
+Primaquine	neo-quipenyl, primachin, primaquin, primachinum	COc1cc(NC(C)CCCN)c2[n]cccc2c1
+Procaine	2-(diethylamino)ethyl 4-azanylbenzoate, novocaine, vitamin h3, novocain, duracaine	CCN(CCOC(=O)c1ccc(N)cc1)CC
+Progesterone	agolutin, crinone, luteohormone, cyclogest, utrogestan	CC(=O)[C@H]1CC[C@H]2[C@@H]3CCC4=CC(=O)CC[C@]4(C)[C@H]3CC[C@@]21C
+L-Proline	(2s)-pyrrolidine-2-carboxylic acid, proline, l-(-)-proline, (-)-proline, (-)-(s)-proline	OC(=O)[C@@H]1CCCN1
+Propane	dimethylmethane, propyl hydride, purifrigor p 2, purifrigor p 2.5	CCC
+1,3-Propanediol	propane-1,3-diol, trimethylene glycol, 1,3-dihydroxypropane, 2-deoxyglycerol	OCCCO
+1-Propanol	propan-1-ol, propanol, propyl alcohol, n-propanol, ethylcarbinol	CCCO
+Propargyl alcohol	prop-2-yn-1-ol, 2-propyn-1-ol, ethynyl carbinol, propynyl alcohol, 1-propyn-3-ol	C#CCO
+beta-Propiolactone	oxetan-2-one, 2-oxetanone, propiolactone, propanolide, 3-propanolide	O=C1CCO1
+Propiolic acid	prop-2-ynoic acid, 2-propynoic acid, propargylic acid, propynoic acid, acetylenecarboxylic acid	C#CC(O)=O
+Propionaldehyde	propanal, propaldehyde, methylacetaldehyde, propionic aldehyde, propanaldehyde	CCC=O
+Propionic acid	propanoic acid, ethylformic acid, methylacetic acid, ethanecarboxylic acid, pseudoacetic acid	CCC(O)=O
+Propionitrile	propanenitrile, ethyl cyanide, propiononitrile, propylnitrile, cyanoethane	CCC#N
+Propiophenone	1-phenylpropan-1-one, ethyl phenyl ketone, propionylbenzene	CCC(=O)c1ccccc1
+Propofol	2,6-di(propan-2-yl)phenol, 2,6-diisopropylphenol, diprivan, disoprofol, disoprivan	CC(C)c1cccc(C(C)C)c1O
+Propranolol	propanolol, beta-propranolol, propanalol, dociton, inderal	CC(C)NCC(O)COc1cccc2ccccc12
+Propyl acetate	propyl ethanoate, n-propyl acetate, n-propyl ethanoate	CCCOC(C)=O
+Propylamine	propan-1-amine, 1-propanamine, 1-aminopropane, n-propylamine, monopropylamine	CCCN
+Propylene	propene, prop-1-ene, 1-propene, methylethylene, methylethene	CC=C
+Propylene carbonate	4-methyl-1,3-dioxolan-2-one, 1,2-propylene carbonate, 1,2-propanediol cyclic carbonate	CC1COC(=O)O1
+Propylene glycol	propane-1,2-diol, 1,2-propanediol, 1,2-propylene glycol, methylethylene glycol, 2-hydroxypropanol	CC(O)CO
+Propylene oxide	2-methyloxirane, 1,2-epoxypropane, propene oxide	CC1CO1
+Propyne	prop-1-yne, methylacetylene, 1-propyne, allylene, methyl acetylene	CC#C
+Prostaglandin E2	dinoprostone, pge2, prostin e2, prepidil, cervidil	CCCCC[C@H](O)/C=C/[C@@H]1[C@@H](C/C=C\CCCC(O)=O)C(=O)C[C@H]1O
+Pseudoephedrine	d-pseudoephedrine, sudafed, d-isoephedrine, (+)-pseudoephedrine, trans-ephedrine	C[C@H](NC)[C@@H](O)c1ccccc1
+Psilocin	psilocyn, 4-hydroxy-n,n-dimethyltryptamine, psilocine, psilotsin	CN(C)CCc1c[nH]c2cccc(O)c12
+Psilocybin	psilocybine, indocybin, psilocibin, psilocybinum, psilotsibin	CN(C)CCc1c[nH]c2cccc(OP(O)(O)=O)c12
+Pteridine	azinepurine, 1,3,5,8-tetraazanaphthalene, pyrimido(4,5-b)pyrazine	c1[n]c[n]c2[n]cc[n]c21
+Pulegone	p-menth-4(8)-en-3-one, (+-)-pulegone, 4(8)-p-menthen-3-one	CC(C)=C1CCC(C)CC1=O
+Purine	7h-purine, 9h-purine, 1h-purine, isopurine	c1[n]c[n]c2[n]c[nH]c21
+Putrescine	butane-1,4-diamine, 1,4-diaminobutane, 1,4-butanediamine, tetramethylenediamine, putrescin	NCCCCN
+Pyrazinamide	pyrazine-2-carboxamide, pyrazinecarboxamide, pyrazinoic acid amide, aldinamide	NC(=O)c1c[n]cc[n]1
+Pyrazine	1,4-diazine, p-diazine, paradiazine, piazine	c1c[n]cc[n]1
+Pyrazole	1h-pyrazole, 1,2-diazole, diazole, pyrazol	c1cc[n][nH]1
+Pyrene	pyren, beta-pyrene, .beta.-pyrene	c1cc2cccc3ccc4cccc1c4c32
+Pyridazine	orthodiazine, 1,2-diazine, o-diazine, 1,2-diazabenzene	c1ccc[n][n]1
+Pyridine	azabenzene, azine, pyridin, piridina	c1cccc[n]1
+Pyridine N-oxide	1-oxidanidylpyridin-1-ium, pyridine-n-oxide, pyridine oxide, pyridine 1-oxide	[O-][n+]1ccccc1
+Pyridoxal phosphate	codecarboxylase, biosechs, pyridoxal 5-phosphate, vitazechs, pyridoxal p	Cc1[n]cc(COP(O)(O)=O)c(C=O)c1O
+Pyridoxine	vitamin b6, pyridoxol, pyridoxin, gravidox, hydoxin	Cc1[n]cc(CO)c(CO)c1O
+Pyrimidine	1,3-diazine, m-diazine, metadiazine, miazine	c1[n]ccc[n]1
+Pyrogallol	benzene-1,2,3-triol, 1,2,3-trihydroxybenzene, pyrogallic acid, 1,2,3-benzenetriol	Oc1c(O)cccc1O
+Pyromellitic dianhydride	pyromellitic anhydride, pyromellitic acid anhydride, pyromellitic acid dianhydride	O=c1oc(=O)c2cc3c(cc12)c(=O)oc3=O
+Pyrrole	1h-pyrrole, divinylenimine, imidole, azole, pyrrol	c1ccc[nH]1
+Pyrrolidine	azacyclopentane, tetrahydropyrrole, tetrahydro pyrrole, azolidine	C1CCCN1
+2-Pyrrolidone	pyrrolidin-2-one, 2-pyrrolidinone, butyrolactam, pyrrolidone, 2-oxopyrrolidine	O=C1CCCN1
+Pyruvic acid	2-oxidanylidenepropanoic acid, 2-oxopropanoic acid, pyroracemic acid, acetylformic acid, 2-oxopropionic acid	CC(=O)C(O)=O
+Quercetin	sophoretin, meletin, xanthaurine, quercetine, quercetol	Oc1cc2oc(-c3cc(O)c(O)cc3)c(O)c(=O)c2c(O)c1
+Quetiapine	seroquel, quetiapine fumarate, quetiapina, quetiapinum	OCCOCCN1CCN(CC1)C1=Nc2ccccc2Sc2ccccc21
+Quinazoline	phenmiazine, 1,3-benzodiazine, 5,6-benzopyrimidine, 1,3-diazanaphthalene	c1[n]c[n]c2ccccc21
+Quinic acid	d-(-)-quinic acid, chinic acid, kinic acid, chinasaure	OC1[C@H](O)CC(O)(C[C@H]1O)C(O)=O
+Quinine		COc1ccc2[n]ccc([C@@H](O)[C@@H]3C[C@@H]4CCN3C[C@@H]4C=C)c2c1
+Quinoline	1-azanaphthalene, 1-benzazine, chinoline, benzopyridine	c1cccc2[n]cccc21
+Quinoxaline	benzoparadiazine, 1,4-benzodiazine, benzopyrazine, phenopiazine	c1c[n]c2ccccc2[n]1
+Quinuclidine	1,4-ethanopiperidine, 1,4-ethylenepiperidine	C1CN2CCC1CC2
+Ranitidine	gastrosedol, ptinolin, ranidine, rantacid, coralen	CN/C(=C\[N+]([O-])=O)/NCCSCc1ccc(CN(C)C)o1
+Raspberry ketone	4-(4-hydroxyphenyl)butan-2-one, 4-(4-hydroxyphenyl)-2-butanone, 4-hydroxybenzylacetone, frambinone	CC(=O)CCc1ccc(O)cc1
+RDX	cyclonite, hexogen, 1,3,5-trinitro-1,3,5-triazinane	[O-][N+](=O)N1CN(CN(C1)[N+]([O-])=O)[N+]([O-])=O
+Reserpine	serpalan, serpasil, hiserpia, serpanray, serpivite	COC(=O)[C@@H]1[C@@H](OC)[C@@H](C[C@@H]2CN3CCc4c([nH]c5cc(ccc45)OC)[C@H]3C[C@@H]21)OC(=O)c1cc(OC)c(OC)c(c1)OC
+Resorcinol	benzene-1,3-diol, 1,3-benzenediol, resorcin, 1,3-dihydroxybenzene, m-hydroquinone	Oc1cc(O)ccc1
+Resveratrol	trans-resveratrol, 3,4',5-trihydroxystilbene, 3,5,4'-trihydroxystilbene, resvida	Oc1ccc(cc1)/C=C/c1cc(O)cc(O)c1
+Retinal	all-trans-retinal, vitamin a aldehyde, retinaldehyde, retinene, axerophthal	CC1CCCC(C)(C)C=1/C=C/C(/C)=C/C=C/C(/C)=C/C=O
+Retinoic acid	tretinoin, vitamin a acid, trans-retinoic acid, all-trans-retinoic acid, atra	CC1CCCC(C)(C)C=1/C=C/C(/C)=C/C=C/C(/C)=C/C(O)=O
+Retinol	vitamin a, all-trans-retinol, vitamin a1, alphalin, axerophthol	CC1CCCC(C)(C)C=1/C=C/C(/C)=C/C=C/C(/C)=C/CO
+L-Rhamnose	6-deoxy-l-mannose, l-rha, locaose, l-mannomethylose	C[C@H](O)[C@H](O)[C@@H](O)[C@@H](O)C=O
+Rhodamine 6G	rhq	Cc1cc2c(c3cc(C)c(cc3oc2cc1=[NH+]CC)NCC)-c1ccccc1C(=O)OCC
+Rhodamine B	basic violet 10, brilliant pink b, tetraethylrhodamine, rhodamine o, rhodamine	[Cl-].CCN(CC)c1cc2oc3cc(ccc3c(-c3ccccc3C(O)=O)c2cc1)=[N+](CC)CC
+Riboflavin	vitamin b2	Cc1cc2c(cc1C)[n]c1c([n]c(=O)[nH]c1=O)[n]2C[C@H](O)[C@H](O)[C@H](O)CO
+D-Ribose		OC[C@H]1OC(O)[C@H](O)[C@@H]1O
+Ricinoleic acid	(e,12s)-12-oxidanyloctadec-9-enoic acid, 12s-home(9e), 12s-hydroxy-9e-octadecenoic acid	CCCCCC[C@H](O)C/C=C/CCCCCCCC(O)=O
+Rotenone	paraderil, barbasco, dactinol, rotocide, tubatoxin	CC(=C)[C@H]1Cc2c3O[C@@H]4COc5cc(OC)c(cc5[C@@H]4C(=O)c3ccc2O1)OC
+Rubrene	5,6,11,12-tetraphenyltetracene, 5,6,11,12-tetraphenylnaphthacene, rubren	c1ccccc1-c1c2c(c3ccccc3c(c2c(c2ccccc21)-c1ccccc1)-c1ccccc1)-c1ccccc1
+Rutin	rutoside, birutan, sophorin, eldrin, phytomelin	C[C@@H]1O[C@@H](OC[C@H]2O[C@@H](Oc3c(=O)c4c(cc(O)cc4O)oc3-c3cc(O)c(O)cc3)[C@H](O)[C@@H](O)[C@@H]2O)[C@H](O)[C@H](O)[C@H]1O
+S-Adenosylmethionine	ademetionine, adomet, donamet, s-adenosyl-l-methionine, same	C[S+](CC[C@H](N)C([O-])=O)C[C@H]1O[C@H]([C@H](O)[C@@H]1O)[n]1c[n]c2c1[n]c[n]c2N
+Saccharin	o-sulfobenzimide, o-benzoic sulfimide, saccharine, benzosulfimide, saccharimide	O=C1NS(=O)(=O)c2ccccc12
+Safrole	5-prop-2-enyl-1,3-benzodioxole, safrol, 5-allyl-1,3-benzodioxole, shikimole	C=CCc1ccc2OCOc2c1
+Salbutamol	albuterol, proventil, aerolin, asthalin, salamol	CC(C)(C)NCC(O)c1ccc(O)c(CO)c1
+Salicin	salicoside, salicine, salicyl alcohol glucoside, saligenin beta-d-glucopyranoside	O[C@@H]1[C@@H](O)[C@@H](O[C@H](CO)[C@H]1O)Oc1ccccc1CO
+Salicylaldehyde	2-oxidanylbenzaldehyde, 2-hydroxybenzaldehyde, o-hydroxybenzaldehyde, salicylal	Oc1ccccc1C=O
+Salicylic acid	2-oxidanylbenzoic acid, 2-hydroxybenzoic acid, o-hydroxybenzoic acid, o-carboxyphenol, 2-carboxyphenol	Oc1ccccc1C(O)=O
+Salmeterol	serevent, astmerole, aeromax, salmeterolum	Oc1ccc(cc1CO)C(O)CNCCCCCCOCCCCc1ccccc1
+Sarcosine	n-methylglycine, 2-(methylamino)ethanoic acid, sarcosinic acid, methylglycine, n-methylaminoacetic acid	CNCC(O)=O
+Saxitoxin	saxitoxin hydrate, gonyaulax catenella poison, saxidomus giganteus poison, mytilus californianus poison	NC(=O)OC[C@@H]1N=C(N)N2CCC(O)(O)[C@]32N=C(N)N[C@H]31
+Semicarbazide	1-azanylurea, hydrazinecarboxamide, aminourea, carbamylhydrazine, carbazamide	NNC(N)=O
+L-Serine	(2s)-2-azanyl-3-oxidanyl-propanoic acid, serine, beta-hydroxyalanine, (s)-serine, l-ser	N[C@@H](CO)C(O)=O
+Serotonin	3-(2-azanylethyl)-1h-indol-5-ol, 5-hydroxytryptamine, enteramine, 3-(2-aminoethyl)-1h-indol-5-ol, antemovis	NCCc1c[nH]c2ccc(O)cc21
+Sevoflurane	sevofluran, ultane, sevofluranum, sevoflurano, sevorane	FCOC(C(F)(F)F)C(F)(F)F
+Shogaol	6-shogaol, (6)-shogaol	CCCCC/C=C/C(=O)CCc1ccc(O)c(c1)OC
+Silane	monosilane (sih4), silicane	[SiH4]
+Sildenafil		CN1CCN(CC1)S(=O)(=O)c1cc(-c2[nH]c(=O)c3c([n]2)c(CCC)[n][n]3C)c(cc1)OCC
+beta-Sitosterol	sitosterol, quebrachol, cinchol, cupreol, rhamnol	CC(C)[C@@H](CC[C@@H](C)[C@H]1CC[C@H]2[C@@H]3CC=C4C[C@@H](O)CC[C@]4(C)[C@H]3CC[C@]12C)CC
+Skatole	3-methyl-1h-indole, 3-methylindole, scatole	Cc1c[nH]c2ccccc21
+Sodium dodecyl sulfate	sds, sodium lauryl sulfate, irium, anticerumen, neutrazyme	[Na+].CCCCCCCCCCCCOS([O-])(=O)=O
+Sorbic acid	(2e,4e)-hexa-2,4-dienoic acid, 2,4-hexadienoic acid, panosorb, sorbistat, hexadienoic acid	C/C=C/C=C/C(O)=O
+Sorbitol	(2r,3r,4r,5s)-hexane-1,2,3,4,5,6-hexol, d-sorbitol, d-glucitol, glucitol, l-gulitol	O[C@H](CO)[C@@H](O)[C@H](O)[C@@H](O)CO
+Spermidine	n'-(3-azanylpropyl)butane-1,4-diamine, 1,5,10-triazadecane, 4-azaoctamethylenediamine, spermidin, n-(3-aminopropyl)butane-1,4-diamine	NCCCCNCCCN
+Spermine	n,n'-bis(3-azanylpropyl)butane-1,4-diamine, gerontine, musculamine, neuridine, spermin	NCCCNCCCCNCCCN
+Spironolactone	aldactone, verospiron, spiroctan, spiresis, spirolactone	CC(=O)S[C@@H]1CC2=CC(=O)CC[C@]2(C)[C@H]2CC[C@@]3(C)[C@@H](CC[C@]43CCC(=O)O4)[C@@H]21
+Squalane	2,6,10,15,19,23-hexamethyltetracosane, cosbiol, perhydrosqualene, robane	CC(C)CCCC(C)CCCC(C)CCCCC(C)CCCC(C)CCCC(C)C
+Squalene	spinacene, agn-pc-00ez64	CC(C)=CCC/C(/C)=C/CC/C(/C)=C/CC/C=C(\C)/CC/C=C(\C)/CCC=C(C)C
+Stanozolol	winstrol, androstanazole, stromba, androstanazol, stanazolol	C[C@]12CC[C@H]3[C@@H](CC[C@H]4Cc5[nH][n]cc5C[C@@]43C)[C@@H]1CC[C@]2(C)O
+Stearic acid	octadecanoic acid, stearophanic acid, n-octadecanoic acid, pearl stearic	CCCCCCCCCCCCCCCCCC(O)=O
+Stigmasterol	5,22-stigmastadien-3|a-ol, 3|a-hydroxy-24-ethyl-5,22-cholestadiene	CC(C)[C@H](CC)/C=C/[C@@H](C)[C@H]1CC[C@H]2[C@@H]3CC=C4C[C@@H](O)CC[C@]4(C)[C@H]3CC[C@]12C
+Stilbene	1,2-diphenylethene, 1,2-diphenylethylene, 1-(2-phenylethenyl)benzene	c1ccccc1/C=C/c1ccccc1
+Streptomycin	streptomycin a, streptomycin (tn)	C[C@@H]1O[C@@H](O[C@@H]2[C@@H](NC(N)=N)[C@H](O)[C@@H](NC(N)=N)[C@H](O)[C@H]2O)[C@H](O[C@@H]2O[C@@H](CO)[C@H](O)[C@@H](O)[C@@H]2NC)[C@@]1(O)C=O
+Styrene	ethenylbenzene, vinylbenzene, styrol, phenylethylene	C=Cc1ccccc1
+Styrene oxide	2-phenyloxirane, phenyloxirane, epoxystyrene, phenylethylene oxide	C1OC1c1ccccc1
+Succinic acid	butanedioic acid, asuccin, amber acid, katasuccin, bernsteinsaure	OC(=O)CCC(O)=O
+Succinic anhydride	oxolane-2,5-dione, dihydro-2,5-furandione, succinyl oxide, 2,5-diketotetrahydrofuran	O=C1CCC(=O)O1
+Succinimide	pyrrolidine-2,5-dione, 2,5-pyrrolidinedione, butanimide, succinic acid imide, 2,5-diketopyrrolidine	O=C1CCC(=O)N1
+Sucralose	acucar light, aspasvit	OC[C@H]1O[C@H](O[C@]2(CCl)O[C@H](CCl)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@H]1Cl
+Sucrose		O[C@H]1[C@H](O[C@H](CO)[C@@H](O)[C@@H]1O)O[C@]1(CO)O[C@H](CO)[C@@H](O)[C@@H]1O
+Sudan I		Oc1ccc2ccccc2c1N=Nc1ccccc1
+Sulfamethoxazole	sulfisomezole, gantanol, sulphamethoxazole, sulfamethoxazol	Cc1cc(NS(=O)(=O)c2ccc(N)cc2)[n]o1
+Sulfanilamide	4-azanylbenzenesulfonamide, 4-aminobenzenesulfonamide, sulphanilamide, sulfamine, bacteramid	Nc1ccc(cc1)S(N)(=O)=O
+Sulfanilic acid	4-azanylbenzenesulfonic acid, 4-aminobenzenesulfonic acid, sulphanilic acid, p-aminobenzenesulfonic acid, aniline-4-sulfonic acid	Nc1ccc(cc1)S(O)(=O)=O
+Sulfolane	thiolane 1,1-dioxide, tetramethylene sulfone, tetrahydrothiophene 1,1-dioxide, sulfolan, sulpholane	O=S1(=O)CCCC1
+Sulforaphane		CS(=O)CCCCN=C=S
+Sulfur dioxide	sulfurous anhydride, sulphur dioxide, schwefeldioxid, sulfurous oxide, sulfurous acid anhydride	O=S=O
+Sulfur trioxide	sulfan, sulphur trioxide, oxosulfane dioxide, sulfonylideneoxidane	O=S(=O)=O
+Sulfuric acid	sulphuric acid, oil of vitriol, schwefelsaeure, mattling acid	OS(O)(=O)=O
+Sulfurous acid	sulphurous acid, acide sulfureux	OS(O)=O
+Sumatriptan	imitrex, sumatran, sumax, imigran, sumatriptanum	CNS(=O)(=O)Cc1cc2c(cc1)[nH]cc2CCN(C)C
+Syringaldehyde	3,5-dimethoxy-4-oxidanyl-benzaldehyde, 4-hydroxy-3,5-dimethoxybenzaldehyde, 3,5-dimethoxy-4-hydroxybenzaldehyde, syringic aldehyde, syringylaldehyde	COc1cc(C=O)cc(OC)c1O
+Tamoxifen	crisafeno, citofen, oncomox, soltamox, tamizam	CC/C(=C(/c1ccc(cc1)OCCN(C)C)\c1ccccc1)/c1ccccc1
+Tartaric acid	2,3-bis(oxidanyl)butanedioic acid, 2,3-dihydroxysuccinic acid, dl-tartaric acid, racemic acid, uvic acid	OC(=O)C(O)C(O)C(O)=O
+Taurine	2-azanylethanesulfonic acid, 2-aminoethanesulfonic acid, l-taurine, tauphon, 2-aminoethylsulfonic acid	NCCS(O)(=O)=O
+TCNQ	7,7,8,8-tetracyanoquinodimethane, tetracyanoquinodimethan, tetracyanoquinodimethane, tetracyano-p-quinodimethane	N#CC(C#N)=C1C=CC(C=C1)=C(C#N)C#N
+TEMPO		CC1(C)CCCC(C)(C)N1[O]
+Terephthalic acid	1,4-benzenedicarboxylic acid, p-dicarboxybenzene, p-benzenedicarboxylic acid, benzene-1,4-dicarboxylic acid	OC(=O)c1ccc(cc1)C(O)=O
+Terpineol	2-(4-methylcyclohex-3-en-1-yl)propan-2-ol, alpha-terpineol, p-menth-1-en-8-ol, dl-alpha-terpineol, 1-p-menthen-8-ol	CC1CCC(CC=1)C(C)(C)O
+2,2':6',2''-Terpyridine	2,6-dipyridin-2-ylpyridine, tripyridyl, tripyridine, 2,6-bis(2-pyridyl)pyridine, 2,2',2''-terpyridine	c1ccc[n]c1-c1cccc([n]1)-c1cccc[n]1
+Testosterone	androderm, testoderm, testosteron, andropatch, mertestate	C[C@]12CC[C@H]3[C@@H](CCC4=CC(=O)CC[C@@]43C)[C@@H]1CC[C@@H]2O
+Tetrabromobisphenol A	bromdian, 3,3',5,5'-tetrabromobisphenol a, 4,4'-isopropylidenebis(2,6-dibromophenol), firemaster bp 4a	CC(C)(c1cc(Br)c(O)c(Br)c1)c1cc(Br)c(O)c(Br)c1
+Tetrabutylammonium bromide	tetra-n-butylammonium bromide, tbab, tetrabutylazanium bromide, ipc-tba-br	[Br-].CCCC[N+](CCCC)(CCCC)CCCC
+Tetracene	naphthacene, 2,3-benzanthracene, benz(b)anthracene, rubene	c1c2cc3ccccc3cc2cc2ccccc21
+2,3,7,8-Tetrachlorodibenzodioxin	tcdd, dioxin, tetradioxin, 2,3,7,8-tetrachlorodibenzo-p-dioxin, tetrachlorodibenzodioxin	Clc1cc2Oc3cc(Cl)c(Cl)cc3Oc2cc1Cl
+Tetrachloroethylene	1,1,2,2-tetrakis(chloranyl)ethene, perchloroethylene, tetrachloroethene, perc	ClC(Cl)=C(Cl)Cl
+Tetracyanoethylene	ethene-1,1,2,2-tetracarbonitrile, tetracyanoethene, tcne, ethenetetracarbonitrile, ethylenetetracarbonitrile	N#CC(C#N)=C(C#N)C#N
+Tetracycline	deschlorobiomycin, achromycin, tetracyclinum, tsiklomitsin, abramycin	C[C@]1(O)[C@H]2C[C@H]3[C@@H](C(O)=C(C(N)=O)C(=O)[C@@]3(O)C(O)=C2C(=O)c2c1cccc2O)N(C)C
+Tetraethyl orthosilicate	teos, tetraethyl silicate, tetraethoxysilane, silicon ethoxide	CCO[Si](OCC)(OCC)OCC
+Tetrafluoroethylene	tfe, 1,1,2,2-tetrakis(fluoranyl)ethene, tetrafluoroethene, perfluoroethylene, perfluoroethene	FC(F)=C(F)F
+Tetrahydrocannabinol	thc, dronabinol, marinol, delta9-tetrahydrocannabinol, deltanyne	CC1CC[C@@H]2[C@@H](C=1)c1c(O)cc(CCCCC)cc1OC2(C)C
+Tetrahydrofuran	thf, oxolane, furanidine, butylene oxide	C1CCCO1
+Tetrahydrofurfuryl alcohol	oxolan-2-ylmethanol, tetrahydro-2-furanmethanol, tetrahydro-2-furanylmethanol	OCC1CCCO1
+Tetrahydropyran	oxane, oxacyclohexane, tetrahydro-2h-pyran, pentamethylene oxide	C1CCCCO1
+Tetrahydrothiophene	thiolane, thiophane, tetramethylene sulfide, thiacyclopentane	C1CCCS1
+Tetralin	1,2,3,4-tetrahydronaphthalene, bacticin, benzocyclohexane, tetrahydronaphthalene	C1CCCc2ccccc21
+Tetramethylammonium chloride	tetramine chloride, tetramethyl ammonium chloride, usaf an-8, n,n,n-trimethylmethanaminium chloride	[Cl-].C[N+](C)(C)C
+Tetramethylsilane	tms, tetramethylsilicane, tetramethyl silane	C[Si](C)(C)C
+Tetraphenylporphyrin	tetraphenylporphine, 5,10,15,20-tetraphenylporphyrin, meso-tetraphenylporphine, meso-tetraphenylporphyrin	c1cc2[nH]c1c(c1ccc([nH]1)c(c1C=Cc([n]1)c(c1C=Cc([n]1)c2-c1ccccc1)-c1ccccc1)-c1ccccc1)-c1ccccc1
+Tetrathiafulvalene	ttf, 2-(1,3-dithiol-2-ylidene)-1,3-dithiole, delta-2:2'-bis(1,3-dithiazole)	C1=CSC(S1)=C1SC=CS1
+Tetrazole	2h-1,2,3,4-tetrazole, 1h-tetrazole, 2h-tetrazole, tetraazacyclopentadiene, 1-h-tetrazole	c1[n][n][nH][n]1
+Thalidomide	thalomid, distaval, softenon, talimol	O=C1CCC(C(=O)N1)N1C(=O)c2ccccc2C1=O
+Thebaine	paramorphine, 3-o-methyl-oripavin, thebain	CN1CC[C@@]23[C@H]4Oc5c2c(C[C@@H]1C3=CC=C4OC)ccc5OC
+Theobromine	3,7-dimethylpurine-2,6-dione, 3,7-dimethylxanthine, diurobromine, teobromin, theosalvose	C[n]1c2[n]c[n](C)c2c(=O)[nH]c1=O
+Theophylline	1,3-dimethyl-7h-purine-2,6-dione, 1,3-dimethylxanthine, elixophyllin, theolair, theophyllin	C[n]1c(=O)c2[nH]c[n]c2[n](C)c1=O
+Thiamine	vitamin b1, thiamin, aneurin, antiberiberi factor, thiadoxine	Cc1[n]c(N)c(C[n+]2c[s]c(CCO)c2C)c[n]1
+Thiamine pyrophosphate	thiamine diphosphate, thiamin diphosphate, thpp, thiamin pyrophosphate, thiamine-ppi	Cc1c(CCOP(O)(=O)OP(O)(O)=O)[s]c[n+]1Cc1c[n]c(C)[n]c1N
+Thianthrene	thianthren, thiaanthrene, 9,10-dithiaanthracene, diphenylene disulfide	c1cccc2Sc3ccccc3Sc21
+Thiazole	1,3-thiazole, thiazol, 5h-thiazol-1-ium	c1[n]cc[s]1
+Thioacetamide	ethanethioamide, acetothioamide, thiacetamide	CC(N)=S
+Thioacetic acid	ethanethioic s-acid, ethanethioic acid, thiacetic acid, thioacetic s-acid	CC(=O)S
+Thioanisole	methylsulfanylbenzene, methyl phenyl sulfide, (methylthio)benzene, thioanisol	CSc1ccccc1
+Thionyl chloride	thionyl dichloride, sulfinyl chloride, sulfurous oxychloride, sulfur oxychloride	O=S(Cl)Cl
+Thiopental	thiopentone, penthiobarbital, thiomebumal, thionembutal, pentothiobarbital	CCC1(C(C)CCC)C(=O)NC(=S)NC1=O
+Thiophene	thiofuran, thiole, thiacyclopentadiene, thiophen	c1ccc[s]1
+Thiophenol	benzenethiol, mercaptobenzene, phenyl mercaptan, phenylmercaptan, phenylthiol	Sc1ccccc1
+Thiourea	thiocarbamide, 2-thiourea, pseudothiourea	NC(N)=S
+L-Threonine	(2s,3r)-2-azanyl-3-oxidanyl-butanoic acid, threonine, threonin, (s)-threonine, l-(-)-threonine	C[C@@H](O)[C@H](N)C(O)=O
+Thymidine	2'-deoxythymidine, thymidin, 5-methyldeoxyuridine, deoxythymidine	Cc1c[n]([C@H]2C[C@H](O)[C@@H](CO)O2)c(=O)[nH]c1=O
+Thymine	5-methyl-1h-pyrimidine-2,4-dione, 5-methyluracil, thymin, 2,4-dihydroxy-5-methylpyrimidine, thymine anhydrate	Cc1c[nH]c(=O)[nH]c1=O
+Thymol	5-methyl-2-propan-2-yl-phenol, 2-isopropyl-5-methylphenol, 5-methyl-2-isopropylphenol, 6-isopropyl-m-cresol, 3-p-cymenol	Cc1ccc(C(C)C)c(O)c1
+Thymol blue	thymolsulfonephthalein, thymolsulfophthalein, thymosulfonphthalein, thymolsulphonphthalein	Cc1cc(O)c(cc1C1(OS(=O)(=O)c2ccccc12)c1cc(C(C)C)c(O)cc1C)C(C)C
+L-Thyroxine	levothyroxine, synthroid, thyrax, thyroxin, levothyroxin	N[C@@H](Cc1cc(I)c(Oc2cc(I)c(O)c(I)c2)c(I)c1)C(O)=O
+TMEDA	n,n,n',n'-tetramethylethane-1,2-diamine, temed, n,n,n',n'-tetramethylethylenediamine, 1,2-bis(dimethylamino)ethane	CN(C)CCN(C)C
+alpha-Tocopherol	vitamin e, d-alpha-tocopherol, (+)-alpha-tocopherol, 5,7,8-trimethyltocol, aquasol e	CC(C)CCC[C@@H](C)CCC[C@@H](C)CCC[C@]1(C)CCc2c(O1)c(C)c(C)c(O)c2C
+Toluene	methylbenzene, toluol, methacide, methylbenzol	Cc1ccccc1
+p-Toluenesulfonic acid	4-methylbenzenesulfonic acid, 4-toluenesulfonic acid, p-toluenesulphonic acid	Cc1ccc(cc1)S(O)(=O)=O
+p-Toluidine	4-methylaniline, 4-toluidine, 4-aminotoluene	Cc1ccc(N)cc1
+o-Toluidine	2-methylaniline, 2-aminotoluene, 2-toluidine, o-tolylamine	Cc1ccccc1N
+Tosyl chloride	4-methylbenzenesulfonyl chloride, p-toluenesulfonyl chloride, p-tosyl chloride	Cc1ccc(cc1)S(=O)(=O)Cl
+Tramadol	ultram, tramal, ralivia flashtab, ralivia er, tridural	COc1cc(ccc1)[C@@]1(O)CCCC[C@@H]1CN(C)C
+Tranexamic acid	cyklokapron, trans amcha, tranexamsaeure, transamin, amstat	NC[C@@H]1CC[C@H](CC1)C(O)=O
+Trehalose	alpha,alpha-trehalose, mycose, ergot sugar, d-trehalose, alpha-d-trehalose	O[C@H]1[C@H](O[C@H](CO)[C@@H](O)[C@@H]1O)O[C@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O
+Triacetin	2,3-diacetyloxypropyl ethanoate, glyceryl triacetate, glycerol triacetate, enzactin	CC(=O)OC(COC(C)=O)COC(C)=O
+1,3,5-Triazine	s-triazine, sym-triazine, cyanidine, vedita	c1[n]c[n]c[n]1
+1,2,4-Triazole	1h-1,2,4-triazole, s-triazole, pyrrodiazole, 4h-1,2,4-triazole	c1[nH][n]c[n]1
+1,2,3-Triazole	2h-1,2,3-triazole, 1h-1,2,3-triazole, 1,2,3-1h-triazole, triazol	c1c[n][nH][n]1
+Tributyl phosphate	tri-n-butyl phosphate, butyl phosphate, phosphoric acid tributyl ester, tributylphosphate	CCCCOP(=O)(OCCCC)OCCCC
+Tributylphosphine	tributylphosphane, tri-n-butylphosphine, tris(butyl)phosphine	CCCCP(CCCC)CCCC
+Trichloroacetic acid	2,2,2-tris(chloranyl)ethanoic acid, trichloroethanoic acid, aceto-caustin, trichloressigsaeure	OC(=O)C(Cl)(Cl)Cl
+1,1,1-Trichloroethane	1,1,1-tris(chloranyl)ethane, methylchloroform, trichloroethane, inhibisol, chlorothene nu	CC(Cl)(Cl)Cl
+Trichloroethylene	1,1,2-tris(chloranyl)ethene, trichloroethene, 1,1,2-trichloroethene, ethinyl trichloride	ClC=C(Cl)Cl
+Trichlorofluoromethane	trichloro(fluoro)methane, algofrene type 1, asahifron 11, chladone 11	FC(Cl)(Cl)Cl
+Triclosan	5-chloro-2-(2,4-dichlorophenoxy)phenol, triclosanum, 2,4,4'-trichloro-2'-hydroxydiphenyl ether, cloxifenolum	Oc1cc(Cl)ccc1Oc1ccc(Cl)cc1Cl
+Triethanolamine	trolamine, 2,2',2''-nitrilotriethanol, daltogen, sterolamide, tris(2-hydroxyethyl)amine	OCCN(CCO)CCO
+Triethyl phosphate	triethylphosphate, tris(ethyl) phosphate, triethoxyphosphine oxide	CCOP(=O)(OCC)OCC
+Triethylamine	n,n-diethylethanamine, (diethylamino)ethane, triaethylamin	CCN(CC)CC
+Triethylborane	triethylborine, triethylboron, boron triethyl	CCB(CC)CC
+Triflic acid	tris(fluoranyl)methanesulfonic acid, trifluoromethanesulfonic acid, perfluoromethanesulfonic acid, trifluoromethanesulphonic acid, tfmsa	OS(=O)(=O)C(F)(F)F
+Trifluoroacetic acid	tfa, 2,2,2-tris(fluoranyl)ethanoic acid, perfluoroacetic acid, trifluoracetic acid, trifluoroethanoic acid	OC(=O)C(F)(F)F
+Trifluoroacetic anhydride	trifluoroacetic acid anhydride, bis(trifluoroacetic) anhydride, tfaa, perfluoroacetic anhydride	O=C(OC(=O)C(F)(F)F)C(F)(F)F
+2,2,2-Trifluoroethanol	2,2,2-tris(fluoranyl)ethanol, trifluoroethanol, trifluoroethyl alcohol, fluorinol 85	OCC(F)(F)F
+Trimesic acid	benzene-1,3,5-tricarboxylic acid, 1,3,5-benzenetricarboxylic acid, trimesinic acid, trimesitinic acid	OC(=O)c1cc(cc(c1)C(O)=O)C(O)=O
+Trimethoprim	proloprim, trimpex, monotrim, bactramin	COc1c(cc(Cc2c[n]c(N)[n]c2N)cc1OC)OC
+Trimethyl borate	trimethoxyborane, methyl borate, trimethoxyboron	COB(OC)OC
+Trimethyl phosphite	trimethoxyphosphine, methyl phosphite, trimethylphosphite	COP(OC)OC
+Trimethylamine	n,n-dimethylmethanamine, n-trimethylamine, dimethylmethaneamine	CN(C)C
+Trimethylphosphine	trimethylphosphane, trimethylphosphorus, pme3	CP(C)C
+Trimethylsilyl chloride	tmscl, chloranyl(trimethyl)silane, chlorotrimethylsilane, trimethylchlorosilane, tmcs	C[Si](C)(C)Cl
+2,4,6-Trinitrotoluene	tnt, 2-methyl-1,3,5-trinitro-benzene, trinitrotoluene, trotyl, tolite	Cc1c(cc(cc1[N+]([O-])=O)[N+]([O-])=O)[N+]([O-])=O
+Triphenyl phosphate	disflamoll tp, celluflex tpp, phosflex tpp	O=P(Oc1ccccc1)(Oc1ccccc1)Oc1ccccc1
+Triphenylamine	n,n-diphenylaniline, triphenyl amine	c1ccccc1N(c1ccccc1)c1ccccc1
+1,3,5-Triphenylbenzene	triphenylbenzene, s-triphenylbenzene, 5'-phenyl-m-terphenyl	c1c(cc(cc1-c1ccccc1)-c1ccccc1)-c1ccccc1
+Triphenylene	isochrysene, 9,10-benzophenanthrene, benzo(l)phenanthrene	c1cccc2c1c1ccccc1c1ccccc12
+Triphenylmethane	(diphenylmethyl)benzene, tritane, benzhydrylbenzene, 1,1',1''-methanetriyltribenzene	c1ccccc1C(c1ccccc1)c1ccccc1
+Triphenylmethanol	trityl alcohol, triphenylcarbinol, tritanol	OC(c1ccccc1)(c1ccccc1)c1ccccc1
+Triphenylphosphine	pph3, triphenylphosphane, triphenyl phosphine, triphenylphosphorus	c1ccccc1P(c1ccccc1)c1ccccc1
+Triphenylphosphine oxide	diphenylphosphorylbenzene, triphenyl phosphorus oxide, triphenylphosphane oxide, triphenyl phosphine oxide	O=P(c1ccccc1)(c1ccccc1)c1ccccc1
+Triphosgene	bis(trichloromethyl) carbonate, tri-phosgene	O=C(OC(Cl)(Cl)Cl)OC(Cl)(Cl)Cl
+Tris	tromethamine, 2-azanyl-2-(hydroxymethyl)propane-1,3-diol, trometamol, tris(hydroxymethyl)aminomethane, tham	NC(CO)(CO)CO
+Trypan blue	dianil blue, niagara blue 3b, direct blue 14, trianol direct blue 3b, diamineblue	[Na+].[Na+].[Na+].[Na+].Cc1cc(ccc1N=Nc1c(cc2cc(cc(N)c2c1O)S([O-])(=O)=O)S([O-])(=O)=O)-c1cc(C)c(cc1)N=Nc1c(cc2cc(cc(N)c2c1O)S([O-])(=O)=O)S([O-])(=O)=O
+Tryptamine	2-(1h-indol-3-yl)ethanamine, 3-(2-aminoethyl)indole, 1h-indole-3-ethanamine, 2-(3-indolyl)ethylamine	NCCc1c[nH]c2ccccc21
+L-Tryptophan	tryptophan, (s)-tryptophan, tryptophane, l-tryptophane, l-beta-3-indolylalanine	N[C@@H](Cc1c[nH]c2ccccc21)C(O)=O
+Tubocurarine	d-tubocurarine, tubocurarin, (+)-tubocurarine, tubarine, delacurarine	COc1cc2CCN(C)[C@H]3Cc4ccc(cc4)Oc4c5[C@@H](Cc6cc(Oc1cc23)c(O)cc6)[N+](C)(C)CCc5cc(OC)c4O
+Tyramine	4-(2-azanylethyl)phenol, 4-(2-aminoethyl)phenol, p-tyramine, uteramine, 4-hydroxyphenethylamine	NCCc1ccc(O)cc1
+L-Tyrosine	tyrosine, (s)-tyrosine, p-tyrosine, l-p-tyrosine, 4-hydroxy-l-phenylalanine	N[C@@H](Cc1ccc(O)cc1)C(O)=O
+Uracil	1h-pyrimidine-2,4-dione, 2,4-dihydroxypyrimidine, 2,4(1h,3h)-pyrimidinedione, 2,4-pyrimidinediol, 2,4-pyrimidinedione	O=c1cc[nH]c(=O)[nH]1
+Urea	carbamide, isourea, carbonyldiamide, carbonyldiamine, ureophil	NC(N)=O
+Uric acid	7,9-dihydro-3h-purine-2,6,8-trione, urate, 2,6,8-trioxypurine, lithic acid, 2,6,8-trihydroxypurine	O=c1[nH]c(=O)[nH]c2[nH]c(=O)[nH]c12
+Uridine	uridin, 1-beta-d-ribofuranosyluracil, uracil riboside, beta-uridine	OC[C@H]1O[C@H]([C@H](O)[C@@H]1O)[n]1ccc(=O)[nH]c1=O
+Ursolic acid	malol, prunol, urson, 3beta-hydroxyurs-12-en-28-oic acid	CC1(C)[C@@H]2CC[C@]3(C)[C@H](CC=C4[C@@H]5[C@@H](C)[C@H](C)CC[C@@]5(CC[C@@]34C)C(O)=O)[C@@]2(C)CC[C@@H]1O
+Valeric acid	pentanoic acid, n-valeric acid, valerianic acid, n-pentanoic acid, 1-butanecarboxylic acid	CCCCC(O)=O
+gamma-Valerolactone	5-methyloxolan-2-one, 4-valerolactone, 4-pentanolide, 4-hydroxypentanoic acid lactone	CC1CCC(=O)O1
+delta-Valerolactone	oxan-2-one, 5-valerolactone, tetrahydro-2h-pyran-2-one, .delta.-valerolactone	O=C1CCCCO1
+L-Valine	(2s)-2-azanyl-3-methyl-butanoic acid, valine, (s)-valine, 2-amino-3-methylbutyric acid, (s)-2-amino-3-methylbutanoic acid	CC(C)[C@H](N)C(O)=O
+Valproic acid	2-propylpentanoic acid, depakine, depakene, dipropylacetic acid, valproate	CCCC(CCC)C(O)=O
+Vanillic acid	3-methoxy-4-oxidanyl-benzoic acid, 4-hydroxy-3-methoxybenzoic acid, acide vanillique, p-vanillic acid	COc1cc(ccc1O)C(O)=O
+Vanillin	3-methoxy-4-oxidanyl-benzaldehyde, 4-hydroxy-3-methoxybenzaldehyde, vanillaldehyde, vanillic aldehyde, lioxin	COc1cc(C=O)ccc1O
+Venlafaxine		COc1ccc(cc1)C(CN(C)C)C1(O)CCCCC1
+Verapamil	iproveratril, isoptin, calan, cordilox, dilacoran	CN(CCc1cc(OC)c(cc1)OC)CCCC(C#N)(C(C)C)c1cc(OC)c(cc1)OC
+Veratrole	1,2-dimethoxybenzene, veratrol, pyrocatechol dimethyl ether	COc1ccccc1OC
+Vinyl acetate	ethenyl ethanoate, acetic acid ethenyl ester, ethenyl acetate, acetic acid vinyl ester	CC(=O)OC=C
+Vinyl chloride	chloranylethene, chloroethylene, chloroethene, monochloroethene, monochloroethylene	C=CCl
+Warfarin	coumafene, coumadin, prothromadin, coumafen, zoocoumarin	CC(=O)CC(c1c(O)c2ccccc2oc1=O)c1ccccc1
+Water	oxidane, distilled water, hydrogen oxide (h2o)	O
+X-Gal	indoxyl-gal	OC[C@H]1O[C@@H](Oc2c[nH]c3ccc(Br)c(Cl)c23)[C@H](O)[C@@H](O)[C@H]1O
+Xanthine	3,7-dihydropurine-2,6-dione, 2,6-dihydroxypurine, 2,6-dioxopurine, xanthin, pseudoxanthine	O=c1[nH]c2[n]c[nH]c2c(=O)[nH]1
+Xanthone	xanthen-9-one, 9h-xanthen-9-one, 9-xanthenone, genicide	O=c1c2ccccc2oc2ccccc21
+p-Xylene	1,4-dimethylbenzene, para-xylene, p-methyltoluene, 1,4-xylene, p-dimethylbenzene	Cc1ccc(C)cc1
+m-Xylene	1,3-dimethylbenzene, m-xylol, 1,3-xylene, m-dimethylbenzene	Cc1cc(C)ccc1
+o-Xylene	1,2-dimethylbenzene, xylene, 1,2-xylene, o-methyltoluene, ortho-xylene	Cc1ccccc1C
+Xylenol orange	cresol phthalexon s, cresol red da	Cc1cc(cc(CN(CC(O)=O)CC(O)=O)c1O)C1(OS(=O)(=O)c2ccccc12)c1cc(C)c(O)c(CN(CC(O)=O)CC(O)=O)c1
+D-Xylose		O[C@@H]1COC(O)[C@H](O)[C@H]1O
+Yohimbine	yohimbin, corynine, quebrachin, quebrachine, yohimex	COC(=O)[C@H]1[C@@H](O)CC[C@H]2CN3CCc4c5ccccc5[nH]c4[C@@H]3C[C@@H]21
+Zeaxanthin	anchovyxanthin, zeaxanthol, xanthophyll 3, beta,beta-carotene-3,3'-diol	CC1(C)C[C@H](O)CC(C)=C1/C=C/C(/C)=C/C=C/C(/C)=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/C1=C(C)C[C@@H](O)CC1(C)C
+Zingerone	4-(3-methoxy-4-oxidanyl-phenyl)butan-2-one, vanillylacetone, zingiberone, 4-(4-hydroxy-3-methoxyphenyl)butan-2-one, gingerone	CC(=O)CCc1cc(OC)c(O)cc1
+Zolpidem	zolpidemum, lorex	CN(C)C(=O)Cc1c([n]c2ccc(C)c[n]21)-c1ccc(C)cc1

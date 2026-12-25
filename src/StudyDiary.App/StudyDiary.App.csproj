@@ -8,8 +8,8 @@
     <!-- The product's name, which the downloaded file has. The code keeps its own (ARCHITECTURE). -->
     <AssemblyName>Inse</AssemblyName>
     <ApplicationIcon>logo.ico</ApplicationIcon>
-    <Version>0.22.0</Version>
-    <!-- For Pdfium.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
+    <Version>0.23.0</Version>
+    <!-- For Pdfium.cs, Indigo.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -20,17 +20,31 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <PackageReference Include="bblanchon.PDFium.Linux" Version="162.0.8230" />
     <PackageReference Include="bblanchon.PDFium.Win32" Version="162.0.8230" />
+    <!-- Without its .NET part, which needs System.Drawing.Common, and that is for Windows. -->
+    <PackageReference Include="Indigo.Net" Version="1.49.0" IncludeAssets="native" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <PackageReference Include="RaTeX.Avalonia" Version="1.0.0" />
   </ItemGroup>
+
+  <!-- What draws molecules. The package has three more libraries, for pictures, InChI and databases,
+       and Microsoft's C++ runtime. The app has no use for them, and they would double the download. -->
+  <Target Name="TakeOnlyWhatDrawsMolecules" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)"
+                            Condition="'%(NuGetPackageId)' == 'Indigo.Net' and '%(Filename)' != 'libindigo' and '%(Filename)' != 'indigo'" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(NuGetPackageId)' == 'Indigo.Net' and '%(Filename)' != 'libindigo' and '%(Filename)' != 'indigo'" />
+    </ItemGroup>
+  </Target>
 
   <!-- The logo, made from packaging/logo.svg. -->
   <ItemGroup>
     <AvaloniaResource Include="logo.ico;logo.png" />
   </ItemGroup>
 
-  <!-- Data under a licence of its own, which stands at its top. -->
+  <!-- Data from others. Where it is from and under which licence stands at its top. -->
   <ItemGroup>
+    <EmbeddedResource Include="molecules.txt" LogicalName="molecules.txt" />
     <EmbeddedResource Include="symbol-drawings.txt" LogicalName="symbol-drawings.txt" />
   </ItemGroup>
 

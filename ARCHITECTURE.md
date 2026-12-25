@@ -45,6 +45,13 @@
   and imports no network function: `objdump -p pdfium.dll | grep "DLL Name"` gives only `KERNEL32`,
   `ADVAPI32`, `GDI32` and `USER32`, and `nm -D --undefined-only libpdfium.so` has no `socket`, `connect`
   or `getaddrinfo` (checked 2026-12, 162.0.8230).
+- **Molecules: Indigo** — reads SMILES codes and places the atoms, a native library in C++ from EPAM,
+  Apache-2.0 and still maintained. Only the main library of the package `Indigo.Net` goes into the app,
+  15 MB on Linux and 9 MB on Windows. Its renderer and its .NET code are left out: the app calls the functions
+  it needs itself and draws the lines (§6). RDKit does as much and is several times larger, and NCDK is all C#
+  but has had no release since 2021. It imports no network function, looked up as for PDFium (checked 2026-12, 1.49.0).
+  **A new version may write other codes** for the same molecule, and `KnownMoleculeShould` then fails: the codes
+  in `molecules.txt` have to be written again with it.
 - **Solution format: `.slnx`** — the newer XML solution format, default in .NET 10. Some tooling
   still expects the older `.sln`; if a tool can't find the projects, this is a prime suspect.
 - **Internal/code name: `StudyDiary`** — solution, projects, namespace root and the data folder. The
@@ -162,6 +169,7 @@ Windows lacks, and the promise is nothing to install. Shipping Microsoft's file 
 licence question; one compiler switch, `crt-static`, puts the few functions needed inside the library.
 `packaging/windows/build-ratex.ps1` does it and stops if the result still needs the file. The formula
 tests then run against it. A local build on Windows uses the package's own library.
+`packaging/windows/build-indigo.ps1` does the same for molecules, with CMake's `MultiThreaded` runtime.
 
 **`packaging/THIRD-PARTY-NOTICES.txt` goes with every release,** because the licences of what is inside
 the files ask for it. A new dependency adds its own text.
@@ -1031,6 +1039,21 @@ under a figure with a clear background, choosing white or dark by what is drawn 
 theme. `AttachedImage` reads its file on another thread each time it comes on
 screen, keeps nothing after it leaves, and looks for a missing file again when the window is returned
 to.
+
+**`MoleculeReader` is the only class that calls the chemistry engine.** `Indigo` declares its functions with
+`LibraryImport`, as `Pdfium` does. A code becomes a `Molecule`, which is atoms with places and the bonds between
+them, or the reason it can't be drawn in plain words. The engine has one session behind one lock, and gives text
+back in a buffer it uses again, so a text is copied before the next call. `CodeFor` gives the one code that a
+molecule always has. That is how a molecule put together by hand is recognised in `KnownMolecule`, which reads the
+names from `molecules.txt`.
+
+**Building is functions from a molecule to a molecule.** `MoleculeBuilding` adds a piece, changes an atom or takes
+one away, or says why it can't. `MoleculeViewModel` is the sheet: the search, what is chosen, and the steps to go
+back. It knows places on the page in bond lengths and never pixels, which `MoleculeCanvas` turns clicks into.
+`MoleculeDrawing` works out the lines, wedges and letters, and `MoleculePicture` and `MoleculeCanvas` draw them.
+
+**In the text a molecule is an image with `smiles:` for its address** (`MoleculeText`), so the tag in the writing
+box, the cursor that steps over it and the label come from what images have already.
 
 **Hidden parts of a figure are text, read into a value.** They stand in the image's markdown title, as
 FORMAT.md describes. `HiddenPart` is one of them in percent of the figure, `HiddenPartsText` reads and

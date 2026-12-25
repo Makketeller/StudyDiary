@@ -1030,7 +1030,7 @@ it. Plain text is valid markdown, so nothing written before markdown lands needs
 | Syntax-highlighted code blocks | **MVP** | Fenced markdown code with per-language highlighting, for code and pseudocode entries. |
 | Visual (WYSIWYG) maths editor | **Deferred** | A project in itself. The insertion palette is the stepping stone. |
 | Papers (PDF) | **Decided** | Read inside the app, with entries made straight from the page. See below. |
-| Chemical structure diagrams | **Deferred** | Benzene rings and similar, e.g. from SMILES. Use an image for now. |
+| Drawn molecules | **Decided** | Benzene rings and similar: by name, by clicking, or from a SMILES code. See below. |
 
 ### Formatting is markdown + a toolbar, not WYSIWYG (DECIDED)
 
@@ -1106,7 +1106,7 @@ same one again takes the block away. Its key does what fits the text without ask
   wrong.
 - **It has as many symbols as the app can draw,** and opens with the everyday ones. The search looks
   through all of them, and a button under the everyday ones shows the rest. Chemistry is there by name
-  too: arrows, states, bonds, constants and units. Drawn structures are not (§11).
+  too: arrows, states, bonds, constants and units. Drawn molecules have a sheet of their own, below.
 - **A symbol can be drawn,** for when someone knows its look and not its name. The panel shows the six
   that look most like the drawing, and a click writes one. Single symbols only, never a whole equation:
   that needs a large model, and a small one gives wrong code with confidence. Under the six stands how
@@ -1130,6 +1130,25 @@ same one again takes the block away. Its key does what fits the text without ask
   theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
   answer, like the rest of the question.
+
+### Drawn molecules (DECIDED)
+
+- **Nobody has to know chemistry's codes.** A molecule is found by its name, with over a thousand in the app,
+  or put together by clicking. Pasting a SMILES code, which Wikipedia gives for most, is the third way and
+  never the only one. All three work without the network.
+- **To put one together, click the molecule and then pick what to add.** Only then are the pieces shown, and
+  only those that go there. The other way round, a tool first and then the place, is how chemistry programs
+  do it, and has to be learned.
+- **The app keeps the chemistry right.** Hydrogens follow by themselves, and an atom that has no room for
+  another bond says so. A molecule the app knows gets its name, however it was made.
+- **The entry keeps the code and not a picture,** so the drawing is sharp, follows the theme, and can be read
+  by any chemistry program. The app places the atoms each time. One put together by hand can therefore be
+  turned another way in the entry than it was in the sheet.
+- **While writing, it is a small tag with its name,** as an image is. The preview has a button to change it.
+- **Its name is never on the page beside it,** not in review and not for a screen reader, since the name may be
+  what is asked. The diary's list names it only when an entry has no words at all. The search finds it by name.
+- **Metal complexes stay images,** since they come out in loose pieces. Molecules whose rings bridge each other,
+  such as morphine, can be crowded.
 
 ### Hidden parts of a figure (DECIDED)
 
@@ -1392,8 +1411,7 @@ of what mixing subjects trains (§4) is seeing for yourself which one a question
 - **Sync / merge** of divergent review histories across machines (conflict resolution).
 - **Encryption-at-rest + optional per-profile password.**
 - Extra ladder steps if the retention curve wants them (trivial — the ladder is data).
-- **Chemical structure diagrams** (e.g. SMILES → 2D rendering). LaTeX/mhchem covers *notation*;
-  structures are a separate rendering problem.
+- **Drawn reactions and metal complexes.** Single molecules are drawn (§9), and `\ce{…}` writes reactions.
 - **Separate wording for a save that fails outside the app** (a full disk, a denied permission),
   told apart from bugs by each system's error codes (§7).
 

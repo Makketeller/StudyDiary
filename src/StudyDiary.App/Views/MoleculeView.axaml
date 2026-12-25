@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.MoleculeView"
+             x:DataType="vm:MoleculeViewModel">
+    <UserControl.Resources>
+        <!-- What each button adds, as it is drawn. On a square of 24. -->
+        <StreamGeometry x:Key="PieceBond">M4,17 L20,7</StreamGeometry>
+        <StreamGeometry x:Key="PieceDouble">M4,15 L19,6 M6,19 L21,10</StreamGeometry>
+        <StreamGeometry x:Key="PieceTriple">M3,13 L18,4 M5,16.5 L20,7.5 M7,20 L22,11</StreamGeometry>
+        <StreamGeometry x:Key="PieceBenzene">M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M12,6.5 L17,9.3 M17,14.7 L12,17.5 M7,14.7 V9.3</StreamGeometry>
+        <StreamGeometry x:Key="PieceSix">M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="PieceFive">M12,3.5 L20.5,9.7 L17.3,19.7 H6.7 L3.5,9.7 Z</StreamGeometry>
+        <StreamGeometry x:Key="PieceFront">M4,18 L18,4 L22,9 Z</StreamGeometry>
+        <StreamGeometry x:Key="PieceBack">M5,17.5 L6,19 M8.2,14.2 L10.2,17 M11.4,10.9 L14.4,15 M14.6,7.6 L18.6,13 M17.8,4.3 L22.8,11</StreamGeometry>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.piece">
+            <Setter Property="Height" Value="58" />
+            <Setter Property="Padding" Value="2,6" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <!-- What was clicked in the drawing stays what it is about. -->
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.piece StackPanel"><Setter Property="Spacing" Value="2" /></Style>
+        <Style Selector="Button.piece Path"><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+        <Style Selector="Button.piece TextBlock">
+            <Setter Property="LineHeight" Value="18" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.element">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.element.on /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Soft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+    </UserControl.Styles>
+    <!-- Over the writing sheet (DESIGN §9). -->
+    <Panel>
+        <Border Background="{DynamicResource Page}" Opacity="0.82" />
+        <Border Classes="sheet" MaxWidth="1040" MaxHeight="760" Margin="24" KeyboardNavigation.TabNavigation="Cycle">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="28,20,28,0">
+                    <TextBlock Text="Molecule" Classes="heading" VerticalAlignment="Center" Margin="0,0,20,0" />
+                    <Border x:Name="SearchFrame" Classes="search">
+                        <TextBox x:Name="SearchBox" Text="{Binding Words}" Padding="4,8,12,8"
+                                 PlaceholderText="Find a molecule by its name, or paste its SMILES code"
+                                 AutomationProperties.Name="Find a molecule by its name, or paste its SMILES code">
+                            <TextBox.InnerLeftContent>
+                                <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0" Stroke="{DynamicResource Muted}" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                    </Border>
+                </DockPanel>
+                <Border DockPanel.Dock="Bottom" Padding="28,14"
+                        BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                            <Button Content="Undo" Command="{Binding Undo}" IsVisible="{Binding CanUndo}" Classes="quiet" />
+                            <Button Content="Start over" Command="{Binding Clear}" IsVisible="{Binding !IsEmpty}" Classes="quiet" />
+                            <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
+                            <Button Content="Put in the text" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="300"
+                                       IsVisible="{Binding Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Text="{Binding Formula}" Classes="muted" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Panel Margin="28,16,28,20">
+                    <DockPanel>
+                        <ScrollViewer DockPanel.Dock="Right" Width="264" Margin="20,0,0,0">
+                            <Panel>
+                                <StackPanel Spacing="8" IsVisible="{Binding IsEmpty}">
+                                    <TextBlock Text="Or start with" FontWeight="SemiBold" />
+                                    <UniformGrid Columns="2" Margin="-3,0">
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Benzene}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBenzene}" /><TextBlock Text="Benzene" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.SixRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceSix}" /><TextBlock Text="Six-ring" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.FiveRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceFive}" /><TextBlock Text="Five-ring" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Bond}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBond}" /><TextBlock Text="One bond" /></StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                </StackPanel>
+                                <StackPanel Spacing="8" IsVisible="{Binding HasNothingChosen}">
+                                    <TextBlock Text="Click an atom or a bond" FontWeight="SemiBold" />
+                                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                                               Text="Atoms are the corners and the ends of the lines. You then see what can be added there." />
+                                </StackPanel>
+                                <StackPanel Spacing="8" IsVisible="{Binding HasAtom}">
+                                    <TextBlock Text="{Binding AddTitle}" FontWeight="SemiBold" />
+                                    <UniformGrid Columns="3" Margin="-3,0">
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Bond}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBond}" /><TextBlock Text="Bond" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.DoubleBond}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceDouble}" /><TextBlock Text="Double" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Hydroxyl}"
+                                                Content="OH" ToolTip.Tip="An oxygen with a hydrogen" />
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Oxygen}"
+                                                Content="=O" ToolTip.Tip="An oxygen with a double bond" />
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Amine}"
+                                                Content="NH₂" ToolTip.Tip="A nitrogen with two hydrogens" />
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Acid}"
+                                                Content="COOH" ToolTip.Tip="An acid group" />
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Benzene}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBenzene}" /><TextBlock Text="Benzene" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.SixRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceSix}" /><TextBlock Text="Six-ring" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.FiveRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceFive}" /><TextBlock Text="Five-ring" /></StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <TextBlock Text="Or change it to" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                    <ItemsControl ItemsSource="{Binding Elements}" Margin="-3,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ElementChoice">
+                                                <Button Classes="element" Classes.on="{Binding IsOn}" Content="{Binding Symbol}" Click="OnElementClick"
+                                                        ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="Remove it" Command="{Binding Remove}" Focusable="False" Margin="0,8,0,0" ToolTip.Tip="Del" />
+                                </StackPanel>
+                                <StackPanel Spacing="8" IsVisible="{Binding HasBond}">
+                                    <TextBlock Text="Make this bond" FontWeight="SemiBold" />
+                                    <UniformGrid Columns="3" Margin="-3,0">
+                                        <Button Classes="piece" Command="{Binding MakeSingle}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBond}" /><TextBlock Text="Single" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Command="{Binding MakeDouble}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceDouble}" /><TextBlock Text="Double" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Command="{Binding MakeTriple}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceTriple}" /><TextBlock Text="Triple" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Command="{Binding TiltToFront}" ToolTip.Tip="Towards you, out of the page. Again to turn it round">
+                                            <StackPanel><Path Classes="icon solid" Data="{StaticResource PieceFront}" /><TextBlock Text="Forward" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Command="{Binding TiltToBack}" ToolTip.Tip="Away from you, behind the page. Again to turn it round">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBack}" /><TextBlock Text="Back" /></StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <TextBlock Text="Add a ring here" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                    <UniformGrid Columns="3" Margin="-3,0">
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.Benzene}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceBenzene}" /><TextBlock Text="Benzene" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.SixRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceSix}" /><TextBlock Text="Six-ring" /></StackPanel>
+                                        </Button>
+                                        <Button Classes="piece" Click="OnPieceClick" Tag="{x:Static vm:MoleculePiece.FiveRing}">
+                                            <StackPanel><Path Classes="icon" Data="{StaticResource PieceFive}" /><TextBlock Text="Five-ring" /></StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <Button Content="Remove it" Command="{Binding Remove}" Focusable="False" Margin="0,8,0,0" ToolTip.Tip="Del" />
+                                </StackPanel>
+                            </Panel>
+                        </ScrollViewer>
+                        <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                                CornerRadius="10" ClipToBounds="True">
+                            <Panel>
+                                <TextBlock Text="Search above, or start with a ring" Classes="muted" IsHitTestVisible="False"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
+                                <views:MoleculeCanvas x:Name="Canvas" Mark="{DynamicResource Soft}" MarkEdge="{DynamicResource Accent}" Focusable="True"
+                                                      AutomationProperties.Name="The molecule" />
+                                <Border Classes="said" VerticalAlignment="Bottom" Margin="14" IsHitTestVisible="False"
+                                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </DockPanel>
+                    <!-- Over the drawing, right under the search box. -->
+                    <Border VerticalAlignment="Top" Margin="0,-8,0,0" Padding="6" CornerRadius="8" BoxShadow="0 8 24 0 #30000000"
+                            Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                            IsVisible="{Binding IsSearching}">
+                        <Panel>
+                            <TextBlock Text="{Binding NothingFound}" Classes="muted" TextWrapping="Wrap" Margin="10,8"
+                                       IsVisible="{Binding NothingFound, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ItemsControl ItemsSource="{Binding Found}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MoleculeChoice">
+                                        <Button Classes="found" Click="OnChoiceClick">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Formula}" Classes="muted" Margin="16,0,0,0" />
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock Text="{Binding ByName}" Classes="muted"
+                                                               IsVisible="{Binding ByName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Panel>
+                    </Border>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>
