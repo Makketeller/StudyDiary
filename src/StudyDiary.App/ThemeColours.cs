@@ -183,6 +183,7 @@ internal static class ThemeColours
         Fill("OnAccent", theme.OnAccent, AvaloniaOnAccent);
         Fill("Soft", theme.Soft, AvaloniaSoft);
         Fill("Card", theme.Card, AvaloniaCard);
+        Fill("Ring", theme.Ring, []);
         Fill("CodeKeyword", theme.Code.Keyword, []);
         Fill("CodeText", theme.Code.Text, []);
         Fill("CodeNumber", theme.Code.Number, []);

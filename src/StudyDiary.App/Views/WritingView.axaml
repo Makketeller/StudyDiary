@@ -85,11 +85,11 @@
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
                 <Panel x:Name="BarRoom">
                     <Panel x:Name="PuffPlace"><views:Puff Pose="Writing" Margin="0,0,28,0" /></Panel>
-                    <StackPanel x:Name="FormatBar" Orientation="Horizontal" Spacing="2" Margin="22,12">
+                    <StackPanel x:Name="FormatBar" views:GuideRing.Marks="Toolbar" Orientation="Horizontal" Spacing="2" Margin="22,12">
                         <StackPanel.Styles>
                             <Style Selector=":is(Button)"><Setter Property="Focusable" Value="False" /></Style>
                         </StackPanel.Styles>
-                        <Button x:Name="BoldButton" Classes="format" Content="B" FontWeight="Bold" />
+                        <Button x:Name="BoldButton" views:GuideRing.Marks="Bold" Classes="format" Content="B" FontWeight="Bold" />
                         <!-- A slanted letter leans out of its own box, which would cut it. -->
                         <Button x:Name="ItalicButton" Classes="format"><TextBlock Text="I" FontStyle="Italic" Padding="4,0" /></Button>
                         <Button x:Name="HeadingButton" Classes="format" Content="H" FontWeight="SemiBold" />
@@ -98,35 +98,35 @@
                         <Button x:Name="NumbersButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconNumbers}" /></Button>
                         <Border Classes="divider" />
                         <Button x:Name="LinkButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconLink}" /></Button>
-                        <Button x:Name="CodeButton" Classes="format">
+                        <Button x:Name="CodeButton" views:GuideRing.Marks="Code" Classes="format">
                             <StackPanel Orientation="Horizontal" Margin="8,0,6,0">
                                 <Path Classes="icon" Data="{StaticResource IconCode}" />
                                 <Path Classes="icon" Data="{StaticResource IconDownSmall}" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="ImageButton" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
+                        <Button x:Name="ImageButton" views:GuideRing.Marks="Image" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
                         <Border Classes="divider" />
-                        <ToggleButton x:Name="SymbolsButton" Classes="format named"
+                        <ToggleButton x:Name="SymbolsButton" views:GuideRing.Marks="Symbols" Classes="format named"
                                       IsChecked="{Binding Symbols.IsOpen}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Path Classes="icon" Data="{StaticResource IconSymbols}" />
                                 <TextBlock Text="Symbols" />
                             </StackPanel>
                         </ToggleButton>
-                        <Button x:Name="GraphButton" Classes="format named">
+                        <Button x:Name="GraphButton" views:GuideRing.Marks="Graph" Classes="format named">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Path Classes="icon" Data="{StaticResource IconGraph}" />
                                 <TextBlock Text="Graph" />
                             </StackPanel>
                         </Button>
-                        <ToggleButton x:Name="ConstantsButton" Classes="format named"
+                        <ToggleButton x:Name="ConstantsButton" views:GuideRing.Marks="Constants" Classes="format named"
                                       IsChecked="{Binding Constants.IsOpen}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Path Classes="icon" Data="{StaticResource IconConstant}" />
                                 <TextBlock Text="Constants" />
                             </StackPanel>
                         </ToggleButton>
-                        <Button x:Name="MoleculeButton" Classes="format named">
+                        <Button x:Name="MoleculeButton" views:GuideRing.Marks="Molecule" Classes="format named">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Path Classes="icon" Data="{StaticResource IconMolecule}" />
                                 <TextBlock Text="Molecule" />
@@ -142,7 +142,7 @@
                      a double click there must not land on Save. -->
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                     <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
-                    <Button Content="Save" Command="{Binding Save}" Classes="accent" IsEnabled="{Binding CanSave}" />
+                    <Button Content="Save" Command="{Binding Save}" views:GuideRing.Marks="Save" Classes="accent" IsEnabled="{Binding CanSave}" />
                 </StackPanel>
             </Border>
             <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding ImageProblem}" TextWrapping="Wrap" Margin="28,12,28,0"
@@ -168,7 +168,7 @@
                                TabIndex="1" KeyboardNavigation.TabNavigation="Local">
                         <views:SourcePickerView DockPanel.Dock="Bottom" DataContext="{Binding Source}" IsVisible="{Binding HasChoices}"
                                                 Margin="0,12,0,0" TabIndex="3" KeyboardNavigation.TabNavigation="Local" />
-                        <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" PlaceholderText="Tags, such as chemistry exam-january"
+                        <TextBox DockPanel.Dock="Bottom" Text="{Binding Tags}" views:GuideRing.Marks="EntryTags" PlaceholderText="Tags, such as chemistry exam-january"
                                  MinHeight="24" Margin="0,8,0,0" TabIndex="2" />
                         <!-- So that nobody takes the tags for the question. -->
                         <Line DockPanel.Dock="Bottom" Classes="dashed" Margin="0,10,0,0" />

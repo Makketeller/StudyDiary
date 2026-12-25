@@ -33,7 +33,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                         <Button Content="Start over" Click="OnClearClick" IsVisible="{Binding !IsEmpty}" Classes="quiet" />
                         <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
-                        <Button Content="Put in the text" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" />
+                        <Button Content="Put in the text" views:GuideRing.Marks="PutInText" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" />
                     </StackPanel>
                 </Border>
                 <DockPanel Margin="28,14,28,18">

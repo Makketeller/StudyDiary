@@ -46,12 +46,12 @@
                                 </MultiBinding>
                             </Button.IsVisible>
                         </Button>
-                        <Button Content="Choose a folder…" Command="{Binding ChooseBackupFolder}" Classes="accent"
+                        <Button Content="Choose a folder…" Command="{Binding ChooseBackupFolder}" views:GuideRing.Marks="BackupFolder" Classes="accent"
                                 IsVisible="{Binding !AutomaticBackup.IsOn}" />
                         <Button Content="Back up now…" Command="{Binding BackUp}" Classes.accent="{Binding AutomaticBackup.IsWell}"
                                 IsEnabled="{Binding CanAct}"
                                 ToolTip.Tip="One file with everything in it, to put where you like" />
-                        <Button Content="Backup settings" Command="{Binding OpenBackupSettings}"
+                        <Button Content="Backup settings" Command="{Binding OpenBackupSettings}" views:GuideRing.Marks="BackupFolder"
                                 IsVisible="{Binding AutomaticBackup.IsOn}" />
                     </WrapPanel>
                 </Grid>
@@ -163,7 +163,7 @@
             </Border>
 
             <StackPanel IsVisible="{Binding ShowsOverview}">
-                <Button Command="{Binding OpenCopies}" Classes="line">
+                <Button Command="{Binding OpenCopies}" views:GuideRing.Marks="EarlierCopy" Classes="line">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Path Classes="icon muted" Data="{StaticResource IconLookBack}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1">
@@ -173,7 +173,7 @@
                         <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
-                <Button Command="{Binding OpenLostEntries}" Classes="line">
+                <Button Command="{Binding OpenLostEntries}" views:GuideRing.Marks="LostEntries" Classes="line">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Path Classes="icon muted" Data="{StaticResource IconUndo}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1">
@@ -183,7 +183,7 @@
                         <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
-                <Button Command="{Binding OpenTextFiles}" Classes="line">
+                <Button Command="{Binding OpenTextFiles}" views:GuideRing.Marks="TextFiles" Classes="line">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Path Classes="icon muted" Data="{StaticResource IconPaper}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1">
@@ -193,7 +193,7 @@
                         <Path Grid.Column="2" Classes="icon muted" Data="{StaticResource IconForward}" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
-                <Button Command="{Binding OpenFolders}" Classes="line">
+                <Button Command="{Binding OpenFolders}" views:GuideRing.Marks="Folders" Classes="line">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                         <Path Classes="icon muted" Data="{StaticResource IconData}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1">

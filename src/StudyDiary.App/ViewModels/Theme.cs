@@ -37,6 +37,13 @@ public sealed record Theme(
 {
     public CodeColours Code => IsDark ? CodeColours.OnDark : CodeColours.OnLight;
 
+    /// <summary>
+    /// The ring around what a guide says to press. The same orange in every
+    /// light theme and in every dark one, because an accent of the theme's own
+    /// would not stand out from the buttons that have it.
+    /// </summary>
+    public string Ring => IsDark ? "#FF8A3D" : "#C2571A";
+
     /// <summary>The theme of a new diary (DESIGN §10).</summary>
     public static Theme Default { get; } = new(
         "Sage", IsDark: false, "#F6FAF8", "#E8F1ED", "#D2DFDA", "#15211E", "#50625C", "#0B6B57", "#FFFFFF", "#D6EAE3", "#FFFFFF");

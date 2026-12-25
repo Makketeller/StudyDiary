@@ -20,7 +20,7 @@
                                   Stroke="{DynamicResource Muted}" />
                         </TextBox.InnerLeftContent>
                     </TextBox>
-                    <Button Command="{Binding Add}" HorizontalAlignment="Stretch">
+                    <Button Command="{Binding Add}" views:GuideRing.Marks="AddPaper" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
@@ -49,7 +49,7 @@
                     <Panel IsVisible="{Binding !HasPapers}"><views:Puff Classes="large" Pose="Reading" /></Panel>
                     <TextBlock Text="{Binding EmptyPageText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
                     <!-- The one above the list, while there is no list. -->
-                    <Button Command="{Binding Add}" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
+                    <Button Command="{Binding Add}" views:GuideRing.Marks="AddPaper" Classes="accent" HorizontalAlignment="Center" IsVisible="{Binding !HasPapers}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Add a paper or PDF" />
@@ -80,7 +80,7 @@
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
                                     <WrapPanel>
-                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0">
+                                        <Button Command="{Binding ReadPdf}" views:GuideRing.Marks="ReadPaper" Classes="accent" Padding="20,0" Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                                 <TextBlock Text="Read" />

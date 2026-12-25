@@ -33,6 +33,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private readonly IThemeKeeper _themes;
     private readonly IPaperOpener _opener;
     private readonly IQuickCapture _quickCapture;
+    private readonly IGuideKeeper _guides;
     private readonly NewEntryViewModel _newEntry;
 
     // The sheets begun on a paper's page, which keep their words too. One for
@@ -74,6 +75,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IPaperOpener opener,
         IShownDays shownDays,
         IQuickCapture quickCapture,
+        IGuideKeeper guides,
         string? notice,
         IAppMenu? appMenu,
         IEnumerable<Entry> newestFirst,
@@ -90,6 +92,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _themes = themes;
         _opener = opener;
         _quickCapture = quickCapture;
+        _guides = guides;
         _notice = notice;
         AppMenu = appMenu is null ? null : new AppMenuViewModel(appMenu);
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
@@ -139,6 +142,12 @@ public sealed class DiaryViewModel : ViewModelBase
         DailyLog.PropertyChanged += FollowForPuff;
         Papers.PropertyChanged += FollowForPuff;
         LookBack.PropertyChanged += FollowForPuff;
+
+        // Someone who has used the app before has found the way in already.
+        if (!guides.WasWelcomed && Entries.Count == 0 && !DailyLog.HasPosts && !Papers.HasPapers)
+            _place = Place.Welcome;
+        Guide = new GuideViewModel(this, guides);
+        Help = new HelpViewModel(Guide, guides);
     }
 
     /// <param name="notice">
@@ -157,6 +166,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IPaperOpener opener,
         IShownDays shownDays,
         IQuickCapture quickCapture,
+        IGuideKeeper guides,
         string? notice = null,
         IAppMenu? appMenu = null)
     {
@@ -171,11 +181,12 @@ public sealed class DiaryViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(shownDays);
         ArgumentNullException.ThrowIfNull(quickCapture);
+        ArgumentNullException.ThrowIfNull(guides);
 
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, notice, appMenu,
+            quickCapture, guides, notice, appMenu,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -594,7 +605,8 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     // What stands beside the navigation: the entries, the daily log, the
-    // papers, the search, an old day or "Your data"
+    // papers, the search, an old day, "Your data" or Help. In a new diary also
+    // the welcome, and where the quick start ends
 
     private enum Place
     {
@@ -604,6 +616,9 @@ public sealed class DiaryViewModel : ViewModelBase
         Search,
         LookBack,
         YourData,
+        Help,
+        Welcome,
+        EndOfQuickStart,
     }
 
     public DailyLogViewModel DailyLog { get; }
@@ -625,6 +640,18 @@ public sealed class DiaryViewModel : ViewModelBase
     public bool ShowsLookBack => _place == Place.LookBack;
 
     public bool ShowsYourData => _place == Place.YourData;
+
+    public bool ShowsHelp => _place == Place.Help;
+
+    public bool ShowsWelcome => _place == Place.Welcome;
+
+    public bool ShowsEndOfQuickStart => _place == Place.EndOfQuickStart;
+
+    /// <summary>
+    /// Whether "Diary" is where the menu says we are: the welcome stands where
+    /// the entries will be.
+    /// </summary>
+    public bool IsAtTheDiary => ShowsEntries || ShowsWelcome || ShowsEndOfQuickStart;
 
     public void OpenDailyLog() => LeaveTheEntriesFor(Place.DailyLog);
 
@@ -702,6 +729,8 @@ public sealed class DiaryViewModel : ViewModelBase
         Place.LookBack => LookBack.HasDay ? PuffPose.LookingBack : null,
         // Whatever the backups do: it never looks worried (DESIGN §5).
         Place.YourData => PuffPose.Asleep,
+        Place.Help => PuffPose.Reading,
+        Place.Welcome or Place.EndOfQuickStart => null,
         _ => throw new UnreachableException($"Unknown place: {_place}"),
     };
 
@@ -715,8 +744,13 @@ public sealed class DiaryViewModel : ViewModelBase
 
     private void GoTo(Place place)
     {
+        var isFromTheWelcome = ShowsWelcome;
         if (!SetField(ref _place, place))
             return;
+
+        // Every way on from there is an answer, the menu's too.
+        if (isFromTheWelcome)
+            _ = _guides.RememberWelcomeAsync();
 
         OnPropertyChanged(nameof(ShowsEntries));
         OnPropertyChanged(nameof(ShowsDailyLog));
@@ -724,6 +758,10 @@ public sealed class DiaryViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowsSearch));
         OnPropertyChanged(nameof(ShowsLookBack));
         OnPropertyChanged(nameof(ShowsYourData));
+        OnPropertyChanged(nameof(ShowsHelp));
+        OnPropertyChanged(nameof(ShowsWelcome));
+        OnPropertyChanged(nameof(ShowsEndOfQuickStart));
+        OnPropertyChanged(nameof(IsAtTheDiary));
         OnPropertyChanged(nameof(MenuPuff));
 
         // Begun afresh the next time. One still at work, such as on a long
@@ -939,6 +977,10 @@ public sealed class DiaryViewModel : ViewModelBase
 
     // Free practice
 
+    // The one just written, while the quick start shows what practice is.
+    private Entry? EntryOfTheQuickStart =>
+        Guide.IsQuickStart ? Entries.FirstOrDefault(entry => entry.HasQuestion) : null;
+
     /// <summary>
     /// The question before free practice, over the diary, or null.
     /// </summary>
@@ -955,6 +997,12 @@ public sealed class DiaryViewModel : ViewModelBase
     public void AskHowToPractise()
     {
         PutAsideForASession();
+        if (EntryOfTheQuickStart is { } justWritten)
+        {
+            Practise([justWritten], PracticeOrder.NewestFirst, filter: null);
+            return;
+        }
+
         PracticeStart = new PracticeStartViewModel(
             Filter.Description, canStart: EntriesShown().Any(entry => entry.HasQuestion),
             start: StartPractice,
@@ -964,16 +1012,18 @@ public sealed class DiaryViewModel : ViewModelBase
 
     private void StartPractice(PracticeOrder order)
     {
-        // Handed no scheduler: practice must not be able to move a box
-        // (DESIGN §4).
+        Practise(EntriesShown(), order, Filter.Description);
+        PracticeStart = null;
+    }
+
+    // Handed no scheduler: practice must not be able to move a box (DESIGN §4).
+    private void Practise(IReadOnlyCollection<Entry> entries, PracticeOrder order, string? filter) =>
         Session = new PracticeViewModel(
-            EntriesShown(), order, Filter.Description, _store, _clock, _random,
+            entries, order, filter, _store, _clock, _random,
             logOf: DailyLog.PostsOf,
             sources: Papers,
             tagged: RedrawRow,
             finished: () => Session = null);
-        PracticeStart = null;
-    }
 
     // As they are now: a session goes through the same entries to its end,
     // also when tagging one takes it out of the filter.
@@ -1082,10 +1132,43 @@ public sealed class DiaryViewModel : ViewModelBase
         ? new SettingsViewModel(_themes, AppMenu, finished: CloseSettings)
         : null;
 
+    public void OpenSettings()
+    {
+        if (Settings is null)
+            ToggleSettings();
+    }
+
     public void CloseSettings() => Settings = null;
 
     /// <summary>Inse in the computer's app menu, or null where it can't be.</summary>
     public AppMenuViewModel? AppMenu { get; }
+
+    // The guides, and Help
+
+    /// <summary>The guide's box, which lies over everything else.</summary>
+    public GuideViewModel Guide { get; }
+
+    public HelpViewModel Help { get; }
+
+    public void OpenHelp()
+    {
+        Help.OpenOverview();
+        LeaveTheEntriesFor(Place.Help);
+    }
+
+    public void OpenFullGuide()
+    {
+        Help.OpenFullGuide();
+        LeaveTheEntriesFor(Place.Help);
+    }
+
+    public void OpenShortcuts()
+    {
+        Help.OpenShortcuts();
+        LeaveTheEntriesFor(Place.Help);
+    }
+
+    internal void ShowTheEndOfQuickStart() => LeaveTheEntriesFor(Place.EndOfQuickStart);
 
     // Quick capture (DESIGN §9)
 

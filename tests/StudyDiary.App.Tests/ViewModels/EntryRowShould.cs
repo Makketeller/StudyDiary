@@ -72,7 +72,7 @@ public class EntryRowShould
         var diary = await DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([entry]), new ManualTimeProvider(Now), new LeitnerScheduler(),
             LeitnerLadder.Default, new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(),
-            new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeGuideKeeper());
 
         return Assert.Single(diary.Rows);
     }

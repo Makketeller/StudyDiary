@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.GuidedDiaryView"
+             x:DataType="vm:DiaryViewModel">
+    <!-- The guides point at everything in the diary, and stay in sight over all of it. -->
+    <Panel>
+        <views:DiaryView x:Name="Diary" />
+        <views:GuideRing Target="{Binding Guide.Line.Target, FallbackValue={x:Null}}" Stroke="{DynamicResource Ring}" />
+        <views:GuideView x:Name="Box" DataContext="{Binding Guide}" IsVisible="{Binding IsShown}"
+                         HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+    </Panel>
+</UserControl>

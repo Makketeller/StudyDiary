@@ -235,7 +235,7 @@ public class GraphViewModelShould
         var clock = new ManualTimeProvider(new(2026, 12, 24, 9, 0, 0, TimeSpan.FromHours(1)));
         var diary = await DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([]), clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
-            new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture());
+            new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeGuideKeeper());
         diary.StartNewEntry();
         return diary.Writing!;
     }

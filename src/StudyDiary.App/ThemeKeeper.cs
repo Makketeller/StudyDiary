@@ -19,7 +19,7 @@ namespace StudyDiary.App;
 internal sealed class ThemeKeeper : IThemeKeeper
 {
     // Look.axaml hides every Puff by it.
-    private const string ShowsPuffResource = "ShowsPuff";
+    internal const string ShowsPuffResource = "ShowsPuff";
 
     private readonly Application _app;
     private readonly AppSettings _settings;

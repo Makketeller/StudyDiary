@@ -14,7 +14,7 @@
                 </TextBox.InnerLeftContent>
             </TextBox>
         </Border>
-        <ToggleButton DockPanel.Dock="Top" Content="Draw a symbol" IsChecked="{Binding IsDrawing}" Focusable="False"
+        <ToggleButton DockPanel.Dock="Top" Content="Draw a symbol" IsChecked="{Binding IsDrawing}" views:GuideRing.Marks="DrawSymbol" Focusable="False"
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="16,0,16,12" />
         <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsDrawing}" Spacing="6" Margin="16,0,16,12">
             <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1"

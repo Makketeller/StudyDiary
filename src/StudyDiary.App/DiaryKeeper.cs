@@ -31,6 +31,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private readonly IPaperOpener _opener;
     private readonly IShownDays _shownDays;
     private readonly IQuickCapture _quickCapture;
+    private readonly IGuideKeeper _guides;
     private readonly IAppMenu? _appMenu;
 
     private IProfileStore? _store;
@@ -52,6 +53,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _opener = new PaperOpener(settings);
         _shownDays = new ShownDays(settings);
         _quickCapture = quickCapture;
+        _guides = new GuideKeeper(settings);
         _appMenu = appMenu;
         DiaryFolder = diaryFolder;
     }
@@ -261,7 +263,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         var taken = await store.TakeInCapturedAsync();
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
-            keeper: this, _files, _themes, _opener, _shownDays, _quickCapture,
+            keeper: this, _files, _themes, _opener, _shownDays, _quickCapture, _guides,
             notice: Joined(notice, NoticeOf(taken.Unreadable)), appMenu: _appMenu);
         _window.ShowDiary(_diary);
         _isInUse = true;
