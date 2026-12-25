@@ -216,7 +216,7 @@ public sealed class GuideViewModel : ViewModelBase
         [
             _diary, _diary.Filter, _diary.DailyLog, _diary.Papers, _diary.LookBack,
             _diary.Writing, _diary.Writing?.Symbols, _diary.Writing?.Constants,
-            _diary.Session, _diary.YourData,
+            _diary.Session, _diary.YourData, _diary.Reader?.Writing,
         ];
         var following = open.OfType<INotifyPropertyChanged>().ToList();
 
@@ -267,5 +267,6 @@ public sealed class GuideViewModel : ViewModelBase
             diary.ShowsYourData && diary.YourData is { ShowsOverview: true },
             (diary.Writing, diary.Writing?.IsCoveredBySheet, diary.Writing?.Symbols.IsOpen,
                 diary.Writing?.Constants.IsOpen),
-            (diary.PaperSheet, diary.PracticeStart, diary.Session, diary.Reader, diary.Settings));
+            (diary.PaperSheet, diary.PracticeStart, diary.Session, diary.Settings),
+            (diary.Reader, diary.Reader?.Writing.HasPassage, diary.Reader?.Writing.Use));
 }

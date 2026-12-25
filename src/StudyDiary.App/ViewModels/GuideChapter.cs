@@ -109,6 +109,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.Open("Press Papers.", GuideTarget.Papers, diary => diary.ShowsPapers),
             new(AddAPaper),
             new(ReadAPaper),
+            GuideSteps.Tell(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture),
             GuideSteps.Tell(
                 "An entry from a paper has the paper's name under its question. Press that, and the paper opens on "
                     + "the same page."),
@@ -240,7 +241,8 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
     }
 
     private static Func<GuideLine?> ReadAPaper(DiaryViewModel diary) => () =>
-        diary.Reader is not null
+        diary.Reader?.Writing.HasPassage == true ? null
+        : diary.Reader is not null
             ? new GuideLine(
                 "Click a paragraph or an equation, or drag around a figure. It goes into a new entry at the side.",
                 Button: "Next")

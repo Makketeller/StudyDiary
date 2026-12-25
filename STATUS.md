@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-25 · **Version:** 0.22.0 released, 0.23.0 to 0.27.0 built · **Tests:** 5277 green · **Repo:** 815 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.22.0 released, 0.23.0 to 0.27.0 built · **Tests:** 5284 green · **Repo:** 815 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -107,7 +107,7 @@ diary, makes the menu open that one until the usual one is started again.
 **0.27.0** (2026-12-25, built on 0.26.0 and released after it) guides newcomers. The rules are in DESIGN §10, and how it is
 built is in ARCHITECTURE §6:
 
-- **A quick start, eight chapters, six tips and Help,** all over the real app. The first start of an empty diary offers them.
+- **A quick start, eight chapters, seven tips and Help,** all over the real app. The first start of an empty diary offers them.
 - **Help lists every keyboard shortcut** in one table, `ShortcutGroup.All`. The views give the shortcuts their work, so
   one that is added or changed there has to be written there too.
 - **No new dependency.**

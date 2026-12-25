@@ -28,7 +28,7 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
                             <Button Content="Text" Command="{Binding UseText}" Classes="choice" Classes.on="{Binding UsesText}"
                                     IsVisible="{Binding CanUseText}" />
-                            <Button Content="Picture" Command="{Binding UsePicture}" Classes="choice" Classes.on="{Binding UsesPicture}" />
+                            <Button Content="Picture" Command="{Binding UsePicture}" views:GuideRing.Marks="PassagePicture" Classes="choice" Classes.on="{Binding UsesPicture}" />
                             <Button Content="Leave out" Command="{Binding LeaveOut}" Classes="choice" Classes.on="{Binding LeavesOut}" />
                         </StackPanel>
                         <TextBlock Text="From the paper" Classes="muted" FontSize="13" VerticalAlignment="Center" />

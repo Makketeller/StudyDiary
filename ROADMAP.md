@@ -1013,8 +1013,10 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 - **The full guide waits,** in Help and at the end of the quick start. Two guides in a row would be the manual
   that nobody asked for.
-- **Six tips:** writing, symbols, the daily log, papers, search and looking back. A page that is empty already
+- **Seven tips:** writing, symbols, the daily log, papers, text picked from a paper, search and looking back. A page that is empty already
   says what it is for, so it gives none.
+- **That wrong text from a paper can be saved as a picture is said three times:** in the chapter on papers, in Help, and
+  as a tip the first time text is picked. Formulas are where text goes wrong, and the button is easily missed.
 - **No length is printed on the full guide.** It has not been measured on someone who has never seen the app.
 - **The drawings came first,** and the app follows them. One sentence differs: the box for drawing a symbol is
   behind a button, so the guide says to press it.

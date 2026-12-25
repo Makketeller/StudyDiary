@@ -176,6 +176,13 @@ public sealed record HelpTopic(
             + "it came from.",
         "pdf article quote figure source", diary => diary.OpenPapers(), GuideTarget.ReadPaper);
 
+    // Nowhere to go for it: the button is there once something is picked.
+    public static HelpTopic KeepAPassageAsAPicture { get; } = new(
+        "Fix wrong text from a paper",
+        "If the text comes out wrong, as formulas can, press Picture above it. That part of the page is then saved "
+            + "as an image, just as it is printed.",
+        "equation garbled letters missing symbols pdf passage screenshot", Target: GuideTarget.PassagePicture);
+
     // Your data
 
     public static HelpTopic BackUp { get; } = new(
@@ -223,7 +230,7 @@ public sealed record HelpTopic(
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
-        AddAPaper, WriteFromAPaper,
+        AddAPaper, WriteFromAPaper, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
         ChangeTheColours, KeyboardShortcuts,
     ];

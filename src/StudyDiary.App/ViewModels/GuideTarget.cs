@@ -53,6 +53,7 @@ public enum GuideTarget
     LogRead,
     AddPaper,
     ReadPaper,
+    PassagePicture,
     BackupFolder,
     EarlierCopy,
     LostEntries,

@@ -25,6 +25,8 @@ public sealed record Tip(string Key, HelpTopic Topic, Func<DiaryViewModel, bool>
             diary => diary is { IsBrowsing: true, ShowsDailyLog: true, DailyLog: { HasPosts: true, IsReading: false } }),
         new("papers", HelpTopic.WriteFromAPaper,
             diary => diary is { IsBrowsing: true, ShowsPapers: true, Papers.HasPapers: true }),
+        new("passage", HelpTopic.KeepAPassageAsAPicture,
+            diary => diary.Reader?.Writing is { CanUseText: true, UsesText: true }),
         new("search", HelpTopic.SearchInPapers, diary => diary is { IsBrowsing: true, ShowsSearch: true }),
         new("lookBack", HelpTopic.SeeAnOldDay,
             diary => diary is { IsBrowsing: true, ShowsLookBack: true, LookBack.HasDay: true }),
