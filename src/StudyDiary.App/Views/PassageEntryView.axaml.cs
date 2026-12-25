@@ -8,6 +8,7 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -48,6 +49,9 @@ public partial class PassageEntryView : UserControl
             ShowPicture();
         else if (e.PropertyName is nameof(PassageEntryViewModel.Hidden))
             ShowHidden();
+        // The figure lay over it all, and took the keyboard with it.
+        else if (e.PropertyName is nameof(PassageEntryViewModel.Hiding) && _writing is { Hiding: null, HasPassage: true })
+            FocusOnce.Shown(HideButton, NavigationMethod.Tab);
     }
 
     private void ShowHidden()
