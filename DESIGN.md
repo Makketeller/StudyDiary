@@ -1454,8 +1454,12 @@ belong together, or that a page of a paper can become an entry.
 - **They stand over the real app, never a slideshow.** A small box says one thing at a time, a ring goes round the
   button it speaks of, and the box follows what is done. What is written along the way is a real entry in the user's own
   diary, and it can be cancelled.
-- **Nothing is blocked and nothing nags.** The app works as usual beside the box, every step can be skipped, and
-  no guide begins by itself. Only the quick start counts its steps, since it shows how short it is. A chapter that was
+- **While a guide runs, only what it asks for can be used.** The rest is dimmed, and a click there, or a shortcut, only
+  makes the box and the ring stand out for a moment. With everything open, a beginner pressed around and lost the guide.
+- **A step goes on when the right thing is pressed or written.** *Next* is only for a line that has nothing to do in it.
+- **It is never a trap.** *Skip* or *Stop here* ends it at once. Where what it asks for is out of sight, nothing is held
+  back and the box has a *Next*. A tip and a line from Help hold nothing: the app works as usual beside them.
+- **Nothing nags.** No guide begins by itself. Only the quick start counts its steps, since it shows how short it is. A chapter that was
   finished has a check mark, and nothing says what is left (§5).
 - **The first start asks once,** in a diary with nothing in it: the quick start, the full guide, or looking around alone.
   Leaving the page in any way is an answer.

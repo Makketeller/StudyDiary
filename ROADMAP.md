@@ -998,7 +998,8 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 - **Over the real app, never a slideshow.** Pictures of screens go stale with every release and teach
   nothing. A small panel beside the real buttons is enough, so no tutorial framework is added.
-- **Nothing is blocked.** Every step can be skipped, and the app works as usual beside the panel.
+- **A guide leads firmly, and can always be left.** Only what it asks for can be used, and doing it is what goes on to
+  the next step. Beside a tip the app works as usual.
 - **Nothing nags about what is left.** The quick start says "step 2 of 4", to show how short it is, and a
   finished chapter has a check mark. There is no bar at 25 percent, no reminder of an unfinished guide, and
   no mark on the menu (DESIGN §5).
@@ -1012,6 +1013,8 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 **Settled while building** (the rules are in DESIGN §10):
 
+- **The first plan was that nothing is blocked.** Tried by hand, it was too easy to press around and lose the guide. So
+  the rest of the app is dimmed and held back while a guide runs, the keyboard too.
 - **The full guide waits,** in Help and at the end of the quick start. Two guides in a row would be the manual
   that nobody asked for.
 - **Seven tips:** writing, symbols, the daily log, papers, text picked from a paper, search and looking back. A page that is empty already

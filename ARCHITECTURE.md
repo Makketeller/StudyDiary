@@ -1382,7 +1382,13 @@ an *attached property*, a value that one class defines and any control can carry
 the marked controls that are in sight and can be pressed. So no guide knows a view, and a test fails when
 a target has no mark.
 
-**`GuidedDiaryView` lays the ring and the box over the diary,** which knows nothing of them. It puts the box clear of what is
+**While a guide runs, `GuideVeil` lies over the diary** with holes where something may be used. A `GuideLine` says what that
+is: its target, and `Uses` for what else is needed, such as the text while it is written. The veil is one control that
+is hit everywhere but in its holes (`ICustomHitTest`), so no view has to switch its buttons off. The keyboard does not
+go through it, so `GuidedDiaryView` hears keys on the way in and `GuideKeys` says which may pass. A line that `IsFree`
+holds nothing, for a sheet with too many ways through it. Where a target can't be found on screen the veil lifts.
+
+**`GuidedDiaryView` lays the veil, the ring and the box over the diary,** which knows nothing of them. It puts the box clear of what is
 under it, and hides the other Puff by setting the resource that shows it for `DiaryView` alone: a resource
 is looked for from the control upwards, so the nearest one counts.
 
