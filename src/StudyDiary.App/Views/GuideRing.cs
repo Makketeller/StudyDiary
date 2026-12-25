@@ -8,6 +8,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
@@ -95,13 +96,30 @@ public sealed class GuideRing : Control
         foreach (var control in parent.GetVisualDescendants().OfType<Control>())
         {
             if (GetMarks(control) != target || control is not { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }
-                || control.TranslatePoint(default, this) is not { } corner)
+                || InSight(control) is not { } place)
                 continue;
 
-            var place = new Rect(corner, control.Bounds.Size);
             around = around?.Union(place) ?? place;
         }
 
         return around;
     }
+
+    // Where the control is, without what is scrolled out of sight.
+    private Rect? InSight(Control control)
+    {
+        if (PlaceOf(control) is not { } place)
+            return null;
+
+        foreach (var scrolled in control.GetVisualAncestors().OfType<ScrollContentPresenter>())
+        {
+            if (PlaceOf(scrolled) is { } window)
+                place = place.Intersect(window);
+        }
+
+        return place is { Width: > 0, Height: > 0 } ? place : null;
+    }
+
+    private Rect? PlaceOf(Control control) =>
+        control.TranslatePoint(default, this) is { } corner ? new Rect(corner, control.Bounds.Size) : null;
 }

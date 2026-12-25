@@ -97,6 +97,8 @@
                     </StackPanel>
                 </Button>
                 <TextBlock Text="Keyboard shortcuts" Classes="title" />
+                <TextBlock Text="A shortcut does the same as a button. Ctrl+N means: hold Ctrl and press N." Classes="muted" FontSize="17"
+                           LineHeight="26" TextWrapping="Wrap" Margin="0,0,0,4" />
                 <ItemsControl ItemsSource="{Binding Shortcuts}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="24" /></ItemsPanelTemplate>

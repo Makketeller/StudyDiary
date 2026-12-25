@@ -21,7 +21,7 @@ public partial class GuidedDiaryView : UserControl
     // Where the box stands: clear of what is at the bottom right already.
     private const double Edge = 24;
     private const double OverButtons = 100;
-    private const double UnderTheTopRow = 72;
+    private const double UnderUndo = 88;
     private const double WritingSheetWidth = 1240;
     private const double SidePanelOfWriting = 260;
     private const double SidePanelOfReader = 360;
@@ -112,12 +112,13 @@ public partial class GuidedDiaryView : UserControl
             : hasSidePanel ? Math.Max(Edge, (Bounds.Width - WritingSheetWidth) / 2) + SidePanelOfWriting + Edge
             : 2 * Edge;
 
-        // The page after the last entry has its buttons in the middle, and a small
-        // window has no room below them.
-        var isAtTheTop = diary.Session is { IsSessionOver: true };
-        Box.VerticalAlignment = isAtTheTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-        Box.Margin = isAtTheTop
-            ? new Thickness(0, UnderTheTopRow, right, 0)
+        // Where the buttons are in the middle, a small window has no room below them.
+        double? fromTheTop = diary.Session is { IsSessionOver: true } ? UnderUndo
+            : diary.PaperSheet is not null || diary.PracticeStart is not null ? Edge
+            : null;
+        Box.VerticalAlignment = fromTheTop is null ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        Box.Margin = fromTheTop is { } top
+            ? new Thickness(0, top, right, 0)
             : new Thickness(0, 0, right, diary.IsBrowsing ? Edge : OverButtons);
     }
 }

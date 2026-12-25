@@ -139,8 +139,8 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.Tell(HelpTopic.WriteFromAnotherProgram.How, GuideTarget.QuickCapture),
             GuideSteps.Tell(diary => new GuideLine(diary.CaptureKeys is { } keys
                 ? $"{keys} opens it from any program, also while Inse is closed. The window has a button to change "
-                    + "the keys."
-                : "The window has a button to choose keys for it. They then open it from any program, also while "
+                    + "that."
+                : "The window has a button to choose a keyboard shortcut. That opens it from any program, also while "
                     + "Inse is closed.")),
             GuideSteps.Tell(
                 "It can take a screenshot too, for a figure or an equation you have in front of you."),
@@ -226,7 +226,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             if (diary.PaperSheet is not null)
             {
                 hasOpened = true;
-                return new GuideLine("Choose a PDF from your computer and press Add, or cancel it.");
+                return new GuideLine("Choose a PDF from your computer, write its title and press Add. Or cancel it.");
             }
 
             return hasOpened ? null

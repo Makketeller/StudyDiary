@@ -84,12 +84,13 @@ public sealed record HelpTopic(
 
     public static HelpTopic ChangeAnEntry { get; } = new(
         "Change an entry",
-        "Choose it in the diary and press Edit. When it comes back stays the same.",
+        "Choose it in the diary and press Edit. That never changes when it is asked.",
         "edit correct fix rewrite", InTheDiary, GuideTarget.Edit);
 
     public static HelpTopic WriteFromAnotherProgram { get; } = new(
         "Write from another program",
-        "Press Quick capture, or its keys anywhere. A small window opens for an entry or a line in the daily log.",
+        "Press Quick capture, or use its shortcut in any program. A small window opens for an entry or a line in the "
+            + "daily log.",
         "screenshot shortcut window fast thought", InTheDiary, GuideTarget.QuickCapture);
 
     // Remembering
@@ -113,6 +114,11 @@ public sealed record HelpTopic(
         "Practise only one subject",
         "Press its tag in the menu, so that the diary shows only that. Then press Free practice.",
         "tag course filter exam review", InTheDiary, GuideTarget.Tags);
+
+    public static HelpTopic ChooseHowLongAReviewIs { get; } = new(
+        "Choose how long a review is",
+        "Press Settings in the menu and pick how many entries a review has at a time.",
+        "session size number short", diary => diary.OpenSettings());
 
     // Reading and finding
 
@@ -169,12 +175,12 @@ public sealed record HelpTopic(
 
     public static HelpTopic BringBackAnEntry { get; } = new(
         "Bring back a deleted entry",
-        "It comes back with its review history, from the copies Inse keeps.",
+        "A deleted entry comes back with its review history, from the copies Inse keeps.",
         "restore undo lost backup removed", diary => diary.OpenYourData(), GuideTarget.LostEntries);
 
     public static HelpTopic GoBackToACopy { get; } = new(
         "Go back to how the diary was",
-        "Choose a copy, and the whole diary becomes as it was then. What you have now is kept as a copy first.",
+        "Choose an earlier copy, and the whole diary becomes as it was then. What you have now is kept as a copy first.",
         "restore undo backup earlier version", diary => diary.OpenYourData(), GuideTarget.EarlierCopy);
 
     public static HelpTopic SaveAsText { get; } = new(
@@ -184,7 +190,7 @@ public sealed record HelpTopic(
 
     public static HelpTopic SeeTheFolder { get; } = new(
         "See where everything is kept",
-        "All of it is in one folder on this computer. Nothing is sent anywhere.",
+        "Your whole diary is in one folder on this computer. Nothing is sent anywhere.",
         "privacy cloud location files disk", diary => diary.OpenYourData(), GuideTarget.Folders);
 
     // The app itself
@@ -196,7 +202,7 @@ public sealed record HelpTopic(
 
     public static HelpTopic KeyboardShortcuts { get; } = new(
         "Keyboard shortcuts",
-        "Every key, on one page.",
+        "A shortcut does the same as a button: hold Ctrl and press N, and a new entry opens. They are all on one page.",
         "keys hotkeys", diary => diary.OpenShortcuts());
 
     /// <summary>Every topic, in the order of the Help page.</summary>
@@ -204,7 +210,7 @@ public sealed record HelpTopic(
     [
         WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
-        Review, PractiseWithoutWaiting, PractiseOneSubject, UndoAnAnswer,
+        Review, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,

@@ -55,12 +55,17 @@ public partial class HelpView : UserControl
         TakeTheKeyboard();
     }
 
-    private void TakeTheKeyboard() => FocusOnce.Shown(InputElement? () => _help switch
+    // Words from last time are typed over.
+    private void TakeTheKeyboard()
     {
-        { ShowsFullGuide: true } => BackFromGuide,
-        { ShowsShortcuts: true } => ShortcutsPage,
-        _ => WordsBox,
-    });
+        WordsBox.SelectAll();
+        FocusOnce.Shown(InputElement? () => _help switch
+        {
+            { ShowsFullGuide: true } => BackFromGuide,
+            { ShowsShortcuts: true } => ShortcutsPage,
+            _ => WordsBox,
+        });
+    }
 
     // What was found is read from its top.
     private void OnHelpChanged(object? sender, PropertyChangedEventArgs e)
