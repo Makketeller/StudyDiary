@@ -1,9 +1,9 @@
-**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 to 0.26.0 built · **Tests:** 5200 green · **Repo:** 854 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.24.0 released, 0.25.0 and 0.26.0 built · **Tests:** 5205 green · **Repo:** 862 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the last settings and keys (0.26.0) in ROADMAP.
-- The golden profiles of 0.24.0 to 0.26.0. They need nothing special: no key of the diary's files changed.
+- The golden profiles of 0.25.0 and 0.26.0. They need nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -118,7 +118,7 @@ keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in A
 - **Tried on Linux** with an empty diary, an example diary and in the smallest window. On Windows only the tests
   have run.
 
-**0.25.0** (2026-12-25, built on 0.24.0 and released after it) draws five more kinds of graph: polar, path, 2D
+**0.25.0** (2026-12-25, built on 0.24.0 and released after 0.24.1) draws five more kinds of graph: polar, path, 2D
 map, 3D surface and vectors. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
 
 - **All six kinds are in one window,** settled on mockups, with sliders for letters and logarithmic axes.
@@ -135,8 +135,8 @@ the toolbar in groups. The rules are in DESIGN §9, and how it is built is in AR
 - **No new dependency.** The app reads the formulas and draws the curves itself. The constants are CODATA's of 2022.
 - **`schemaVersion` is 24.** A graph stands in an entry's text, and an older version shows it as typed. A constant
   is an ordinary formula, which older versions show too.
-- **Tried on Linux** in a light and a dark theme, in review and in the smallest window. On Windows only the tests
-  have run.
+- **The published Linux file is tried on screen:** it opens diaries from 0.1.0, 0.11.0 and 0.23.0, copies them
+  first, and puts a graph and a constant in an answer. On Windows only the tests have run.
 
 **0.23.0** (2026-12-24, built on 0.22.0 and released after it) draws molecules. The rules are in DESIGN §9, and
 how it is built is in ARCHITECTURE §6:

@@ -49,11 +49,20 @@ jobs:
           dotnet restore StudyDiary.slnx
           ./packaging/windows/build-ratex.ps1
           dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*FormulaReaderShould"
-      # The same for molecules.
+      # The molecule engine takes over ten minutes to build, so GitHub keeps the finished file. The key
+      # is the script's own hash, and the script holds the version and every setting: change it, and the
+      # library is built anew. A pull request can't leave a file here that a release on main would use.
+      - name: Fetch the molecule engine if it was built before
+        if: matrix.rid == 'win-x64'
+        uses: actions/cache@v6
+        with:
+          path: kept/indigo.dll
+          key: indigo-win-x64-${{ hashFiles('packaging/windows/build-indigo.ps1') }}
+      # The same for molecules. The tests run against a kept file too.
       - name: Build the molecule engine so that it needs nothing installed
         if: matrix.rid == 'win-x64'
         run: |
-          ./packaging/windows/build-indigo.ps1
+          ./packaging/windows/build-indigo.ps1 -Kept kept/indigo.dll
           dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*MoleculeReaderShould" -class "*KnownMoleculeShould"
       # Self-contained: .NET travels inside the file, so the user installs nothing.
       - run: >

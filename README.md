@@ -5,7 +5,7 @@
 A free, local-first desktop study diary with spaced-repetition review.
 No cloud, no telemetry, no login. Your data is a file on your machine.
 
-Status: early development. Version 0.23.0 is out for Linux and Windows.
+Status: early development. Version 0.24.0 is out for Linux and Windows.
 
 ## Write what you learn. Still know it in five years.
 
@@ -73,7 +73,7 @@ back what you lost. Next comes a tutorial.
 
 ## Download
 
-Version 0.23.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
+Version 0.24.0 is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases): one
 file per platform, with nothing to install and no admin rights needed.
 
 **Windows:** download `Inse.exe` and double-click it. The file isn't signed, so Windows
