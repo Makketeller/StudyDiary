@@ -37,7 +37,7 @@ public partial class WritingView : UserControl
     // Searching for a symbol takes the focus from it, but not its cursor.
     private TextBox _box;
 
-    // The text and cursor as the last symbol left them.
+    // The text and cursor as the last symbol or constant left them.
     private SelectedText? _afterSymbol;
 
     public WritingView()
@@ -152,10 +152,11 @@ public partial class WritingView : UserControl
     {
         var isRounded = DataContext is not WritingViewModel { Constants.IsRounded: false };
         TextEditing.Apply(_box, text => FormulaWriting.Insert(text, constant, isRounded));
-        _afterSymbol = null;
+        _afterSymbol = TextEditing.TextIn(_box);
     }
 
-    // A letter typed right after "\alpha" would become part of its name. Only
+    // A letter typed right after "\alpha" would become part of its name, and a
+    // digit right after a constant would end its being a formula. Only
     // there: elsewhere someone may be typing a command by hand.
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
