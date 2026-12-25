@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-25 · **Version:** 0.27.0 released. 0.27.1 holds the fixes from the safety check.
+**Last updated:** 2026-12-25 · **Version:** 0.27.1 released.
 
 ## Known defects in committed code
 
