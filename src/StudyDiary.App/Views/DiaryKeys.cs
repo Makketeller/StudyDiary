@@ -56,7 +56,7 @@ internal static class DiaryKeys
     public static void Tell(Control button, string name, KeyGesture gesture) =>
         ToolTip.SetTip(button, $"{name} ({Written(gesture)})");
 
-    private static string Written(KeyGesture gesture) => gesture.Key switch
+    internal static string Written(KeyGesture gesture) => gesture.Key switch
     {
         >= Key.D1 and <= Key.D9 => $"Ctrl+{gesture.Key - Key.D0}",
         Key.OemComma => "Ctrl+,",
