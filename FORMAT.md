@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 24. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 26. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -209,6 +209,8 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
 | `theme` | The name of the theme picked, or `null` for none. |
 | `showsPuff` | `false` when the bird is turned off. Without the key it shows. |
+| `sessionSize` | How many entries a review has at a time: 5, 10, 20 or 30. Without the key, or with another number, 10. |
+| `recoveryCopiesKept` | How many of the newest copies in `recovery/` are kept. Never fewer than 25, whatever it says. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
 | `hasAnsweredAppMenuOffer` | `true` once you said yes or no to having Inse in the app menu, so that it does not ask again. |
 | `window` | Where the app's window was last, below, or `null`. |

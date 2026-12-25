@@ -15,9 +15,8 @@ namespace StudyDiary.Data;
 /// </summary>
 internal static class CopyFolders
 {
-    // DESIGN §7's numbers: constants, not format, so changing them changes
-    // no file.
-    private const int NewestCopiesKept = 25;
+    // DESIGN §7's number: a constant, not format, so changing it changes no
+    // file.
     private const int DaysOfCopiesKept = 7;
 
     /// <summary>
@@ -76,11 +75,14 @@ internal static class CopyFolders
     /// have one (ARCHITECTURE). Only folders whose names are ours are ever
     /// deleted.
     /// </summary>
-    public static void PruneRecoveryCopies(string profileFolder)
+    /// <param name="newestKept">
+    /// How many of the newest, raised to <see cref="RecoveryDepth.Fewest"/>.
+    /// </param>
+    public static void PruneRecoveryCopies(string profileFolder, int newestKept)
     {
         var copies = RecoveryCopies(profileFolder);
 
-        var newest = copies.TakeLast(NewestCopiesKept);
+        var newest = copies.TakeLast(RecoveryDepth.AtLeastTheFewest(newestKept));
         var firstOfEachDay = copies
             .GroupBy(copy => copy.TakenAt.Date)
             .TakeLast(DaysOfCopiesKept)

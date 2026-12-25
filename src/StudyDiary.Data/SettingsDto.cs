@@ -25,6 +25,12 @@ internal sealed class SettingsDto
     /// <summary>Whether Puff, the bird, shows. It does until it is turned off.</summary>
     public bool? ShowsPuff { get; set; }
 
+    /// <summary>How many entries a review serves at a time.</summary>
+    public int? SessionSize { get; set; }
+
+    /// <summary>How many of the newest recovery copies are kept.</summary>
+    public int? RecoveryCopiesKept { get; set; }
+
     public WindowPlacementDto? Window { get; set; }
 
     /// <summary>Where each paper was left, by its id.</summary>

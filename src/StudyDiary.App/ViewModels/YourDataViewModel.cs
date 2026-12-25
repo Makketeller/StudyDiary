@@ -8,6 +8,8 @@
 
 using System.Globalization;
 
+using StudyDiary.Data;
+
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
@@ -191,6 +193,42 @@ public sealed class YourDataViewModel : ViewModelBase
     // Getting something back
 
     public CopiesViewModel Copies { get; }
+
+    /// <summary>What can be chosen for <see cref="OwnCopiesKept"/>.</summary>
+    public IReadOnlyList<int> OwnCopiesOffered => RecoveryDepth.Choices;
+
+    /// <summary>
+    /// How many of its own copies the app keeps, or null when the settings
+    /// can't be read.
+    /// </summary>
+    public int? OwnCopiesKept
+    {
+        get => _keeper.OwnCopiesKept;
+        // Bound to a list, which picks by setting: like a bound method it only
+        // starts the work (ARCHITECTURE).
+        set => KeepOwnCopies(value);
+    }
+
+    private async void KeepOwnCopies(int? copies) => await KeepOwnCopiesAsync(copies);
+
+    public async Task KeepOwnCopiesAsync(int? copies)
+    {
+        // A list says null while it is being taken down.
+        if (copies is not { } chosen || chosen == _keeper.OwnCopiesKept)
+            return;
+
+        OutMessage = null;
+        try
+        {
+            await _keeper.SetOwnCopiesKeptAsync(chosen);
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            OutMessage = $"Your choice couldn't be remembered. {e.Message}";
+        }
+
+        OnPropertyChanged(nameof(OwnCopiesKept));
+    }
 
     /// <summary>The deleted entries, or null until they are asked for.</summary>
     public LostEntriesViewModel? LostEntries
