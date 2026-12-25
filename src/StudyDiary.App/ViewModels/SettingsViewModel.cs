@@ -9,20 +9,24 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What can be set about the app itself: its theme, whether Puff shows, and
-/// whether the computer's app menu has it (DESIGN §10). A change is used at once and the settings stay open, so
+/// What can be set about the app itself: its theme, whether Puff shows,
+/// whether the computer's app menu has it (DESIGN §10), and how many entries a
+/// review has (DESIGN §4). A change is used at once and the settings stay open, so
 /// several themes can be tried on the diary behind them.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeKeeper _themes;
+    private readonly ISessionSize _sessionSize;
     private readonly Action _finished;
 
     private string? _problem;
 
-    internal SettingsViewModel(IThemeKeeper themes, AppMenuViewModel? appMenu, Action finished)
+    internal SettingsViewModel(
+        IThemeKeeper themes, ISessionSize sessionSize, AppMenuViewModel? appMenu, Action finished)
     {
         _themes = themes;
+        _sessionSize = sessionSize;
         AppMenu = appMenu;
         _finished = finished;
     }
@@ -43,6 +47,16 @@ public sealed class SettingsViewModel : ViewModelBase
         get => _themes.ShowsPuff;
         // Bound to the check box, like the theme.
         set => ShowPuff(value);
+    }
+
+    public IReadOnlyList<int> SessionSizesOffered => SessionSizes.Choices;
+
+    /// <summary>How many entries a review has before it offers to stop.</summary>
+    public int SessionSize
+    {
+        get => _sessionSize.Entries;
+        // Bound to the list, like the theme.
+        set => UseSessionSize(value);
     }
 
     /// <summary>Null where the app can't put itself in one.</summary>
@@ -72,6 +86,14 @@ public sealed class SettingsViewModel : ViewModelBase
     {
         if (shows != _themes.ShowsPuff)
             await RememberAsync("Your choice", _themes.ShowPuffAsync(shows), nameof(ShowsPuff));
+    }
+
+    private async void UseSessionSize(int entries) => await UseSessionSizeAsync(entries);
+
+    public async Task UseSessionSizeAsync(int entries)
+    {
+        if (entries != _sessionSize.Entries)
+            await RememberAsync("Your choice", _sessionSize.UseAsync(entries), nameof(SessionSize));
     }
 
     // It is in use before it is kept, so the change is announced first.

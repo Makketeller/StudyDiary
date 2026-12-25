@@ -22,9 +22,6 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public abstract class SessionViewModel : ViewModelBase
 {
-    /// <summary>The most a session serves, never shown (DESIGN §4).</summary>
-    private protected const int SessionCap = 10;
-
     private readonly TimeProvider _clock;
     private readonly Func<DateOnly, IReadOnlyList<DayLog>> _logOf;
     private readonly ISources _sources;
@@ -46,17 +43,20 @@ public abstract class SessionViewModel : ViewModelBase
     private string? _latestAnswer;
     private string? _sourceProblem;
 
+    /// <param name="size">The most it serves at a time.</param>
     /// <param name="logOf">What the daily log holds for a day.</param>
     /// <param name="sources">Where entries came from.</param>
     private protected SessionViewModel(
         IEntryStore store,
         TimeProvider clock,
+        int size,
         Func<DateOnly, IReadOnlyList<DayLog>> logOf,
         ISources sources,
         Action<Entry> tagged,
         Action finished)
     {
         Store = store;
+        Size = size;
         _clock = clock;
         _logOf = logOf;
         _sources = sources;
@@ -65,6 +65,12 @@ public abstract class SessionViewModel : ViewModelBase
     }
 
     private protected IEntryStore Store { get; }
+
+    /// <summary>
+    /// The most it serves before it offers a place to stop. Never shown in it
+    /// (DESIGN §4).
+    /// </summary>
+    private protected int Size { get; }
 
     /// <summary>
     /// What this session is, over the question, or null for the ordinary one:

@@ -39,12 +39,13 @@ public sealed class ReviewViewModel : SessionViewModel
         LeitnerLadder ladder,
         TimeProvider clock,
         Random random,
+        int size,
         Func<DateOnly, IReadOnlyList<DayLog>> logOf,
         ISources sources,
         Action<Entry> tagged,
         Action practise,
         Action finished)
-        : base(store, clock, logOf, sources, tagged, finished)
+        : base(store, clock, size, logOf, sources, tagged, finished)
     {
         _entries = entries;
         _scheduler = scheduler;
@@ -53,7 +54,7 @@ public sealed class ReviewViewModel : SessionViewModel
         _filter = filter;
         _practise = practise;
 
-        Serve(DrawSession(ReadyEntries().Count() > SessionCap ? FirstBatch : SessionCap));
+        Serve(DrawSession(ReadyEntries().Count() > Size ? FirstBatch : Size));
     }
 
     public override async Task AnswerAsync(ReviewOutcome outcome)
@@ -78,7 +79,7 @@ public sealed class ReviewViewModel : SessionViewModel
         await Store.UpdateAsync(entry);
     }
 
-    public override void KeepGoing() => Serve(DrawSession(SessionCap));
+    public override void KeepGoing() => Serve(DrawSession(Size));
 
     public override string? About => _filter;
 
