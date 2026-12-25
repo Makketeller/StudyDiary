@@ -1008,10 +1008,15 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 
 **Not in it:** videos, a sample diary, and badges for finishing.
 
-**Open until the drawings are settled:** the wording and order of the chapters, and whether the full guide
-follows the quick start at once or waits in Help.
+**Settled while building** (the rules are in DESIGN §10):
 
-**Mockups come first,** and no code before them.
+- **The full guide waits,** in Help and at the end of the quick start. Two guides in a row would be the manual
+  that nobody asked for.
+- **Six tips:** writing, symbols, the daily log, papers, search and looking back. A page that is empty already
+  says what it is for, so it gives none.
+- **No length is printed on the full guide.** It has not been measured on someone who has never seen the app.
+- **The drawings came first,** and the app follows them. One sentence differs: the box for drawing a symbol is
+  behind a button, so the guide says to press it.
 
 **Last before 1.0,** so that it is written once, about an app that has stopped changing.
 

@@ -1349,6 +1349,24 @@ their own handle them in their own view.
 and then back up (bubbling). A text box makes a line of Enter on the way up, so `SaveKeys` takes Ctrl+Enter on the
 way down. `ArrowReading` gives the arrow keys to pages that are only read, which Avalonia's `ScrollViewer` does not.
 
+**A guide is data, and a step is a function that looks at the diary.** Each time something changes, the step under way is
+asked what to say now, and answers with a `GuideLine` (the words, what they point at, the button) or `null` when it is
+done. So a step holds no list of events, and one that was done in another way than the guide thought of is done too.
+`GuideViewModel` listens to the diary and what is open in it, asks, and moves on. `QuickStart`, `GuideChapter`, `HelpTopic`
+and `Tip` hold the texts. A look that changes something is not looked at in the middle of itself, but once it is over.
+
+**A guide points with a `GuideTarget`, and a view marks a control with it:** `views:GuideRing.Marks="Save"` in XAML. That is
+an *attached property*, a value that one class defines and any control can carry, as with `Grid.Row`. `GuideRing` goes round
+the marked controls that are in sight and can be pressed. So no guide knows a view, and a test fails when
+a target has no mark.
+
+**`GuidedDiaryView` lays the ring and the box over the diary,** which knows nothing of them. It puts the box clear of what is
+under it, and hides the other Puff by setting the resource that shows it for `DiaryView` alone: a resource
+is looked for from the control upwards, so the nearest one counts.
+
+**`IGuideKeeper` is what is remembered of the guides,** in `settings.json` through `GuideKeeper`. Nothing there is worth a
+message when it cannot be saved: at worst a tip shows once more.
+
 **The size of a session is an interface.** `ISessionSize` is what the diary asks when a session starts and what the
 settings change. `SessionSizes` has the choices, and takes any other number in the file as the usual one. The tests
 hand in a size of their own.

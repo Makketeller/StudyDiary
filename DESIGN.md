@@ -1401,6 +1401,8 @@ its colours in every theme, as a logo does.
   session that is over looks the same whatever the answers were. Where nothing was asked it is asleep.
 - **It is not where something has gone wrong,** such as a diary that can't be opened. A happy bird
   has no place there.
+- **It stands on the guides' box, and the words there are the app's,** with no speech bubble. While it is there
+  it is nowhere else, so there are never two.
 - **It can be turned off,** once for every page, in the settings.
 
 ### The keyboard (DECIDED)
@@ -1421,6 +1423,32 @@ Nobody has to know a key, and nobody has to leave the keyboard.
 
 A page with nothing on it is the first that a new user sees of it. It says in a line what belongs there, and has the
 button that begins it when the menu has none.
+
+### The guides, the tips and Help (DECIDED)
+
+A stranger can use the core loop without a manual, and still not guess that writing, practising and the daily log
+belong together, or that a page of a paper can become an entry.
+
+- **They stand over the real app, never a slideshow.** A small box says one thing at a time, a ring goes round the
+  button it speaks of, and the box follows what is done. What is written along the way is a real entry in the user's own
+  diary, and it can be cancelled.
+- **Nothing is blocked and nothing nags.** The app works as usual beside the box, every step can be skipped, and
+  no guide begins by itself. Only the quick start counts its steps, since it shows how short it is. A chapter that was
+  finished has a check mark, and nothing says what is left (§5).
+- **The first start asks once,** in a diary with nothing in it: the quick start, the full guide, or looking around alone.
+  Leaving the page in any way is an answer.
+- **The quick start is a minute and four steps:** write an entry, see it, practise it, meet the daily log. It ends
+  with where the rest is.
+- **The full guide is in chapters, in any order.** One that was left is picked up where it was. Each ends by saying
+  that it was the end.
+- **A tip shows once, the first time something is opened,** and only when there is something there for it to speak of. What
+  a guide has explained gets no tip. There are few, and one switch turns them all off.
+- **Help is a place in the menu,** and F1. It has both guides, every keyboard shortcut, and what the app can do as
+  a list to search, each with a button that goes there.
+- **One text, one place.** The tips and the chapters take their sentences from Help's list, so that they cannot disagree.
+- **The box is in the page's colours the other way round,** so nobody takes it for a part of the page. It keeps
+  away from the buttons it speaks of. The ring has a colour of its own, with at least 3:1 against what is behind it.
+- **It says "keyboard shortcut", not "key".** Someone who has never used one cannot know what a key is.
 
 ### The app menu (DECIDED)
 
