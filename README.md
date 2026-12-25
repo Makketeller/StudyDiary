@@ -152,7 +152,7 @@ link in an entry opens in your own browser, and only when you click it.
 ## Does it keep its promises?
 
 Before 1.0, I asked Claude to find out: read the code, run the app, and try to break it. That was in
-December 2026, with version 0.27.0 on Linux.
+December 2026, on Linux, with version 0.27.0 and the changes made just after it.
 
 - **It doesn't connect to the internet.** Everything the app asked of the network was recorded while it was
   used, from writing and reviewing to PDFs, backups and quick capture. It never made a connection, or tried
