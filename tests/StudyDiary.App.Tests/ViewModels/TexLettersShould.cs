@@ -67,6 +67,10 @@ public class TexLettersShould
     [InlineData("CMTT10", '\u000B', '\u000B')]
     [InlineData("CMCSC10", '\u000B', '\u000B')]
     [InlineData("CMSY10", '\u0014', '\u0014')]
+    // Signs of formulas.
+    [InlineData("KBAAAA+CMSY7", '0', '′')]
+    [InlineData("OIEGKA+MSBM10", '~', 'ℏ')]
+    [InlineData("LSYOAG+CMEX10", 'p', '√')]
     [InlineData("ArialMT", '\u000B', '\u000B')]
     public void KnowTheFontsOfTex(string font, char number, char letter) =>
         Assert.Equal(letter, TexLetters.Read(TexLetters.Of(font), number));
