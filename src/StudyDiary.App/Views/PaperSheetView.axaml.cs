@@ -6,6 +6,7 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using Avalonia;
 using Avalonia.Controls;
 
 namespace StudyDiary.App.Views;
@@ -15,5 +16,12 @@ public partial class PaperSheetView : UserControl
     public PaperSheetView()
     {
         InitializeComponent();
+        SaveKeys.AddTo(this, SaveButton);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        FocusOnce.Shown(PdfButton);
     }
 }

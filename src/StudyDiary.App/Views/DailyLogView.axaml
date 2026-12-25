@@ -41,7 +41,7 @@
 
             <DockPanel Classes="page">
                 <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
-                    <Button DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
+                    <Button x:Name="WriteButton" DockPanel.Dock="Right" Command="{Binding Write}" Classes="accent" VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconNew}" />
                             <TextBlock Text="Write" />

@@ -14,7 +14,7 @@
             </Grid.ColumnDefinitions>
             <DockPanel Classes="list">
                 <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4" Spacing="8">
-                    <TextBox Text="{Binding Words}" PlaceholderText="Find a paper">
+                    <TextBox Classes="find" Text="{Binding Words}" PlaceholderText="Find a paper" ToolTip.Tip="Ctrl+F">
                         <TextBox.InnerLeftContent>
                             <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0,-6,0"
                                   Stroke="{DynamicResource Muted}" />
@@ -27,7 +27,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <ListBox Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                <ListBox x:Name="Papers" Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                          Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PaperRow">
@@ -80,7 +80,7 @@
                                 </StackPanel>
                                 <StackPanel Spacing="8" IsVisible="{Binding SelectedRow.HasPdf}">
                                     <WrapPanel>
-                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0">
+                                        <Button Command="{Binding ReadPdf}" Classes="accent" Padding="20,0" Margin="0,0,8,0" ToolTip.Tip="Enter, in the list">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
                                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                                 <TextBlock Text="Read" />

@@ -56,7 +56,7 @@
                         </Panel>
                     </Panel>
                     <StackPanel DockPanel.Dock="Top" Spacing="4">
-                        <Button Command="{Binding StartNewEntry}" Classes="accent">
+                        <Button x:Name="NewEntryButton" Command="{Binding StartNewEntry}" Classes="accent">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconNew}" />
                                 <TextBlock Text="New entry" />
@@ -81,38 +81,38 @@
                                 <TextBlock Text="Review" />
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding AskHowToPractise}">
+                        <Button x:Name="PracticeButton" Command="{Binding AskHowToPractise}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconPractice}" />
                                 <TextBlock Text="Free practice" />
                             </StackPanel>
                         </Button>
                         <TextBlock Classes="group" Text="Read" />
-                        <Button Classes.here="{Binding ShowsEntries}" Command="{Binding ShowWholeDiary}">
+                        <Button x:Name="DiaryButton" Classes.here="{Binding ShowsEntries}" Command="{Binding ShowWholeDiary}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconDiary}" />
                                 <TextBlock Text="Diary" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding ShowsDailyLog}" Command="{Binding OpenDailyLog}">
+                        <Button x:Name="LogButton" Classes.here="{Binding ShowsDailyLog}" Command="{Binding OpenDailyLog}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconLog}" />
                                 <TextBlock Text="Daily log" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding ShowsPapers}" Command="{Binding OpenPapers}">
+                        <Button x:Name="PapersButton" Classes.here="{Binding ShowsPapers}" Command="{Binding OpenPapers}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconPaper}" />
                                 <TextBlock Text="Papers" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}">
+                        <Button x:Name="LookBackButton" Classes.here="{Binding ShowsLookBack}" Command="{Binding OpenLookBack}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconLookBack}" />
                                 <TextBlock Text="Look back" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding ShowsSearch}" Command="{Binding OpenSearch}">
+                        <Button x:Name="SearchButton" Classes.here="{Binding ShowsSearch}" Command="{Binding OpenSearch}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconSearch}" />
                                 <TextBlock Text="Search" />
@@ -120,13 +120,13 @@
                         </Button>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Spacing="4">
-                        <Button Command="{Binding ToggleSettings}">
+                        <Button x:Name="SettingsButton" Command="{Binding ToggleSettings}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconSettings}" />
                                 <TextBlock Text="Settings" />
                             </StackPanel>
                         </Button>
-                        <Button Classes.here="{Binding ShowsYourData}" Command="{Binding OpenYourData}">
+                        <Button x:Name="YourDataButton" Classes.here="{Binding ShowsYourData}" Command="{Binding OpenYourData}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Path Classes="icon" Data="{StaticResource IconData}" />
                                 <TextBlock Text="Your data" />
@@ -201,7 +201,7 @@
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                     IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
                             <Panel IsVisible="{Binding !Entries.Count}"><views:Puff Classes="large" /></Panel>
-                            <TextBlock Text="{Binding EmptyPageText}" Classes="muted" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding EmptyPageText}" Classes="muted" MaxWidth="380" TextWrapping="Wrap" TextAlignment="Center" />
                         </StackPanel>
 
                         <DockPanel IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -217,12 +217,13 @@
                             <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"
                                             IsVisible="{Binding CanChooseAction}">
-                                    <Button Content="Edit" Command="{Binding StartEdit}" Classes="quiet" />
-                                    <Button Content="Delete" Command="{Binding AskToDeleteEntry}" Classes="quiet" />
+                                    <Button x:Name="EditButton" Content="Edit" Command="{Binding StartEdit}" Classes="quiet" />
+                                    <Button x:Name="DeleteButton" Content="Delete" Command="{Binding AskToDeleteEntry}" Classes="quiet" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding SelectedRow.Day}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </DockPanel>
-                            <ScrollViewer>
+                            <!-- The arrow keys read on in it. -->
+                            <ScrollViewer x:Name="EntryPage" Focusable="True" FocusAdorner="{x:Null}">
                                 <StackPanel Margin="40,20,40,104" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
                                     <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Title}" Look="title"
                                                      IsVisible="{Binding SelectedRow.HasTitle}" />
@@ -255,7 +256,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Text="Delete this entry and its review history?" VerticalAlignment="Center" Margin="12,0" />
                 <Button Content="Delete" Command="{Binding DeleteEntry}" />
-                <Button Content="Keep it" Command="{Binding CancelDelete}" Classes="accent" IsCancel="True" />
+                <Button x:Name="KeepButton" Content="Keep it" Command="{Binding CancelDelete}" Classes="accent" IsCancel="True" />
             </StackPanel>
         </Border>
 

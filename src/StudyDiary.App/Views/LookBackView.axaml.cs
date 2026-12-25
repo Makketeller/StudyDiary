@@ -19,6 +19,7 @@ public partial class LookBackView : UserControl
     public LookBackView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
     }
 
     protected override void OnDataContextChanged(EventArgs e)

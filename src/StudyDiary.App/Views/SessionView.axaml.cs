@@ -27,6 +27,7 @@ public partial class SessionView : UserControl
     public SessionView()
     {
         InitializeComponent();
+        ArrowReading.AddTo(Page);
         LiftButton.Click += (_, _) =>
         {
             LiftNext();
@@ -89,6 +90,10 @@ public partial class SessionView : UserControl
             case { Key: Key.D2 or Key.NumPad2 } or { PhysicalKey: PhysicalKey.Digit2 }
                 when session.CanAnswer:
                 session.Fail();
+                return true;
+
+            case { Key: Key.T } when session.CanAnswer:
+                session.StartTagging();
                 return true;
 
             case { Key: Key.U } when session.CanUndo:

@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -24,12 +25,24 @@ public partial class PapersView : UserControl
     {
         InitializeComponent();
         DiaryView.KeepPageInSight(Panes);
+        // Before the list takes Enter for choosing a row that is chosen already.
+        Papers.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
         CopyButton.Content = CopyText;
         _copied.Tick += (_, _) =>
         {
             _copied.Stop();
             CopyButton.Content = CopyText;
         };
+    }
+
+    private void OnListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e is not { Handled: false, Key: Key.Enter, KeyModifiers: KeyModifiers.None }
+            || DataContext is not PapersViewModel { SelectedRow.HasPdf: true, IsConfirmingDelete: false } papers)
+            return;
+
+        papers.ReadPdf();
+        e.Handled = true;
     }
 
     // The clipboard belongs to the window, so it is reached from here

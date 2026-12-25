@@ -12,7 +12,7 @@
                        Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />
         </StackPanel>
 
-        <ScrollViewer x:Name="Page" IsVisible="{Binding HasDay}">
+        <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}" IsVisible="{Binding HasDay}">
             <StackPanel MaxWidth="660" Margin="40,32,40,48" Spacing="24">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Command="{Binding ShowAnother}" VerticalAlignment="Top" Margin="20,2,0,0"

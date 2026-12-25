@@ -171,6 +171,15 @@
     <Style Selector="ListBox.rows ListBoxItem:selected Border.row">
         <Setter Property="Background" Value="{DynamicResource Soft}" />
     </Style>
+    <!-- Around the row alone, and not the day that stands over it. -->
+    <Style Selector="ListBox.rows ListBoxItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:focus-visible Border.row">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
 
     <!-- Text -->
 
@@ -616,12 +625,20 @@
         <Setter Property="Padding" Value="0,10" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
     </Style>
     <Style Selector="Button.line /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <!-- A ring would touch the words, which begin at the very edge. -->
+    <Style Selector="Button.line:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Setter Property="Padding" Value="0,10,0,9" />
     </Style>
     <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource Accent}" />

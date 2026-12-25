@@ -68,4 +68,8 @@ public sealed class EditViewModel : WritingViewModel
     }
 
     public override void Cancel() => _finished();
+
+    public override bool CancelLosesWords =>
+        Title != _entry.Title || Body != _entry.Body || Tags != TagText.Write(_entry.Tags)
+        || Source.Read() != _entry.Source;
 }

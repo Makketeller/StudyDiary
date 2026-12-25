@@ -48,4 +48,6 @@ public sealed class EditDayLogViewModel : WritingViewModel
     }
 
     public override void Cancel() => _finished();
+
+    public override bool CancelLosesWords => Body != _post.Body;
 }
