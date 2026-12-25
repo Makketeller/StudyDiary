@@ -42,6 +42,21 @@ internal sealed class SettingsDto
     /// <summary>True once the user said yes or no to the app menu.</summary>
     public bool? HasAnsweredAppMenuOffer { get; set; }
 
+    /// <summary>True once the first start's question has had an answer.</summary>
+    public bool? HasBeenWelcomed { get; set; }
+
+    /// <summary>Whether tips show. They do until they are turned off.</summary>
+    public bool? ShowsTips { get; set; }
+
+    /// <summary>The tips that have shown, by their keys.</summary>
+    public HashSet<string>? SeenTips { get; set; }
+
+    /// <summary>The chapters of the full guide left in the middle, each with its step, from 0.</summary>
+    public Dictionary<string, int>? GuideSteps { get; set; }
+
+    /// <summary>The chapters of the full guide that were finished.</summary>
+    public HashSet<string>? FinishedChapters { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? FromOtherVersions { get; set; }
 }

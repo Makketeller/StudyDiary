@@ -189,6 +189,59 @@ public sealed class AppSettings
         return SaveAsync();
     }
 
+    /// <summary>
+    /// Whether the first start's question has had an answer. It is asked once
+    /// (DESIGN §10).
+    /// </summary>
+    public bool HasBeenWelcomed => _settings.HasBeenWelcomed == true;
+
+    public Task RememberWelcomeAsync()
+    {
+        _settings.HasBeenWelcomed = true;
+        return SaveUnlessUnreadableAsync();
+    }
+
+    /// <summary>Whether a tip shows the first time something is opened.</summary>
+    public bool ShowsTips => _settings.ShowsTips != false;
+
+    public Task SetShowsTipsAsync(bool shows)
+    {
+        _settings.ShowsTips = shows;
+        return SaveAsync();
+    }
+
+    public bool HasSeenTip(string tip) => _settings.SeenTips?.Contains(tip) == true;
+
+    public Task RememberTipAsync(string tip)
+    {
+        (_settings.SeenTips ??= []).Add(tip);
+        return SaveUnlessUnreadableAsync();
+    }
+
+    /// <summary>The step a chapter of the full guide was left at, from 0.</summary>
+    public int GuideStepIn(string chapter) =>
+        Math.Max(0, _settings.GuideSteps?.GetValueOrDefault(chapter) ?? 0);
+
+    public bool HasFinishedChapter(string chapter) =>
+        _settings.FinishedChapters?.Contains(chapter) == true;
+
+    public Task RememberGuideStepAsync(string chapter, int step)
+    {
+        (_settings.GuideSteps ??= [])[chapter] = step;
+        return SaveUnlessUnreadableAsync();
+    }
+
+    public Task RememberFinishedChapterAsync(string chapter)
+    {
+        _settings.GuideSteps?.Remove(chapter);
+        (_settings.FinishedChapters ??= []).Add(chapter);
+        return SaveUnlessUnreadableAsync();
+    }
+
+    // For what the app remembers by itself: known until it closes, but a file
+    // that cannot be read is left alone (DESIGN §7).
+    private Task SaveUnlessUnreadableAsync() => CouldNotBeRead ? Task.CompletedTask : SaveAsync();
+
     private async Task SaveAsync()
     {
         await _turn.WaitAsync();
