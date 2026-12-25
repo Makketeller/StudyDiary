@@ -116,7 +116,7 @@ built is in ARCHITECTURE §6:
 - **Tried on Linux:** every chapter, the tips and Help, in light and dark themes and in the smallest window. On
   Windows only the tests have run.
 
-**0.26.0** (2026-12-25, built on 0.24.0 and released after 0.25.0) adds the last settings and runs the day from the
+**0.26.0** (2026-12-25, built on 0.25.0 and released after it) adds the last settings and runs the day from the
 keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in ARCHITECTURE §5 and §6:
 
 - **Two settings:** how many entries a review holds, and how many recovery copies are kept, never under 25.
