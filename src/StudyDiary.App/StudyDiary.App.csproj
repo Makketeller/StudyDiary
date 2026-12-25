@@ -8,7 +8,7 @@
     <!-- The product's name, which the downloaded file has. The code keeps its own (ARCHITECTURE). -->
     <AssemblyName>Inse</AssemblyName>
     <ApplicationIcon>logo.ico</ApplicationIcon>
-    <Version>0.24.0</Version>
+    <Version>0.24.1</Version>
     <!-- For Pdfium.cs, Indigo.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

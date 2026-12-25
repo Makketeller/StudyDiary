@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-25 · **Version:** 0.24.0 released · **Tests:** 4977 green · **Repo:** 827 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.24.0 released, 0.24.1 built · **Tests:** 5012 green · **Repo:** 838 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -6,11 +6,7 @@
 
 ## Known defects in committed code
 
-**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer only, with arXiv
-1002.3895, where "defined" is picked as "dened". The same paper reads well in tests and on another Linux
-system. Neither reading such letters from a font's numbers nor doing without the system's ICU library
-helped there. A picture of the passage is not affected. The search reads the same text, so it misses
-these words in that paper too.
+None known.
 
 ## Known limits
 
@@ -75,6 +71,13 @@ for posts.
 **What is an equation is a guess from the letters,** since a PDF does not say. One with many words in it is
 picked as text, and numbers in a table or a figure can be picked as an equation. A box works for all of them.
 
+**A formula within a sentence is a guess too.** Powers, indices and roots are written with signs of their
+own, but a fraction or an index in an index comes out flat, as "vF". *Picture* keeps it as it is set.
+
+**A paper saved with Firefox's "Save to PDF" can miss an "ff" or "fi" here and there.** Such a file has
+hidden signs in their place, and the letters are put back from the words around them, which are English. A
+word that gives no hint keeps its sign. An entry made before this keeps the text it has.
+
 **Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
 manuscript's line numbers.
 
@@ -102,6 +105,16 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.24.1** (2026-12-25, built on 0.24.0 and released after it) mends the text that is picked from a paper. The rules
+are in DESIGN §9, and how it is built is in ARCHITECTURE:
+
+- **"ff" and "fi" are put back in a paper that Firefox saved,** which has hidden signs in their place. It was a
+  known defect since 0.14.0, and is seen to work on the computer where it failed.
+- **A power, an index and a root within a sentence keep their meaning,** as "√(|q|² + m²)". The searched text
+  still says "m2".
+- **A tall root no longer cuts its paragraph,** so all of it is picked and marked.
+- **Nothing in the diary's files changed,** so 0.24.0 opens a diary that 0.24.1 has saved.
 
 **0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
 the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:

@@ -121,10 +121,32 @@ internal static unsafe partial class Pdfium
     [LibraryImport(Library)]
     public static partial int FPDFText_GetCharOrigin(nint text, int index, double* x, double* y);
 
+    // What is drawn
+
+    public const int IsAPath = 2;
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPage_CountObjects(nint page);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFPage_GetObject(nint page, int index);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObj_GetType(nint drawn);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFPageObj_GetBounds(nint drawn, float* left, float* bottom, float* right, float* top);
+
     // Fonts, links and the table of contents
 
     [LibraryImport(Library)]
     public static partial CULong FPDFText_GetFontInfo(nint text, int index, byte* name, CULong length, int* flags);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFText_GetTextObject(nint text, int index);
+
+    [LibraryImport(Library)]
+    public static partial nint FPDFTextObj_GetFont(nint textObject);
 
     [LibraryImport(Library)]
     public static partial int FPDFLink_Enumerate(nint page, int* position, nint* link);
