@@ -1,9 +1,8 @@
-**Last updated:** 2026-12-25 · **Version:** 0.26.0 released, 0.27.0 built · **Tests:** 5374 green · **Repo:** 912 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.27.0 released · **Tests:** 5379 green · **Repo:** 916 commits, public, GPLv3.
 
 ## Does not exist yet
 
 - Everything after the guides (0.27.0) in ROADMAP.
-- 0.27.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
