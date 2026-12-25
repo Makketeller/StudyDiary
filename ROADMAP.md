@@ -1035,18 +1035,29 @@ with nobody helping, in about a minute. They do one chapter of the full guide, c
 of another, and pick it up again from Help. They find in Help how to hide part of a figure. A tip that was
 closed does not come back, and with tips off none show.
 
-### Gate: storage decision point — before 1.0.0.
+### Gate: storage decision point — before 1.0.0. Decided: JSON stays.
 
-**Not a release.** Revisit JSON vs SQLite against real usage: file size, load time, and whether
-queries have started to hurt. If SQLite wins it lands as a second `IEntryStore` implementation
-plus a one-time importer, and the App layer does not change; if JSON is still fine, record that
-and move on. Either way the user sees nothing, which is why it is a gate rather than a minor —
-a MINOR is one user-visible capability and this has none.
+**Not a release.** JSON or SQLite was to be settled against real usage before 1.0.0 commits to the format.
+No diary is old enough yet, so made-up ones were measured in December 2026, with 0.27.0. They assume
+diligent use: 5 entries of some 1000 characters on each of 230 working days a year, each one reviewed
+within days of being ready, 290 log posts, 60 papers and 200 images a year.
 
-Deliberately placed before the format is committed to in 1.0.0's compatibility guarantee, and after
-the daily log and papers have added what they add. If SQLite does land, that is the one outcome here
-that is not additive: it needs its own minor and its own note about what happens to files written by
-earlier releases — and 0.4.0's backups and copies, which assume plain files, are checked against it.
+| Daily use | Entries | Reviews | `payload.json` | The window shows after | One save |
+|---|---|---|---|---|---|
+| 1 year | 1155 | 5000 | 3 MB | 1.0 s | 0.06 s |
+| 5 years | 5805 | 47 000 | 19 MB | 1.1 s | 0.3 s |
+| 10 years | 11 615 | 143 000 | 46 MB | 1.4 s | 0.5 s |
+
+- **Search and lists** answer at once or within a second, at ten years too.
+- **Answering a review** was the one thing that could be felt: the window stood still for two saves, half a second at
+  ten years. An answer is now one save, on another thread, and the next key is heard at once.
+- **Recovery copies** are whole copies, so they take the most room: up to 32 of them, 1.5 GB at ten years.
+- **Three times as much,** 35 000 entries and 130 MB, still opens and works, with waits of a few seconds and
+  2 GB of memory. The review history is more than half of the file by then.
+
+Measured on a cloud computer with a fast disk, so an older laptop is slower. Look at this again if a real
+`payload.json` passes 50 MB. SQLite would then be a second `IEntryStore` implementation with an importer, in a
+minor of its own, and 0.4.0's backups and copies, which assume plain files, would be checked against it.
 
 ### 1.0.0 — Release.
 
