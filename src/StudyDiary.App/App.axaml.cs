@@ -32,7 +32,11 @@ public partial class App : Application
     // refers to would be let go when the garbage collector finds it.
     private ProfileLock? _profileLock;
 
-    static App() => Tooltips.KeepClearOfTheMouse();
+    static App()
+    {
+        Tooltips.KeepClearOfTheMouse();
+        SpokenNames.ComeFromTheText();
+    }
 
     public override void Initialize()
     {
