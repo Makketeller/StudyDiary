@@ -63,10 +63,11 @@ search goes through the entries, the daily log and the text inside the papers. A
 called Look back shows an old day again, from about a year ago or from the last months. A small window opens
 from any program, to write something down or keep part of the screen. Parts of a
 figure can be hidden, to recall what is under them. A symbol for a
-formula can be found by drawing it or asking in words. The daily log can be read back
+formula can be found by drawing it or asking in words. Molecules are drawn as chemists draw them,
+found by name or put together by clicking. The daily log can be read back
 as one text, day after day. Puff, a small bird, keeps you company, and never says
 a word about the days you missed. One calm page says whether your diary is backed up, and brings
-back what you lost. Next come molecules, drawn as lines.
+back what you lost. Next come graphs from a formula, and physical constants to look up.
 [ROADMAP.md](ROADMAP.md) has the order and the reasoning.
 
 ## Download
@@ -125,7 +126,7 @@ telemetry promise by saying I had read every line. Now it rests on something you
 yourself: the source is public, and nothing in Inse's own code connects to a network. A
 link in an entry opens in your own browser, and only when you click it. The dependencies are few
 and open source: .NET, Avalonia, Markdig, which reads the Markdown, RaTeX, which draws the formulas,
-and PDFium, which reads and draws the pages of papers.
+PDFium, which reads and draws the pages of papers, and Indigo, which works out how a molecule is drawn.
 The app you download sends nothing. If you build it from source, the .NET and Avalonia build tools
 send their makers anonymous usage data; [ARCHITECTURE.md](ARCHITECTURE.md) says how to turn that
 off.

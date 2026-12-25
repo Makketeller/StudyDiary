@@ -148,6 +148,19 @@ public static partial class Formatting
             ? plain
             : $"{plain[..^1]} \"{HiddenPartsText.Write(hidden)}\")";
 
+    /// <summary>What stands in a body for a drawn molecule.</summary>
+    public static string MoleculeReference(string label, string code) => ImageReference(label, MoleculeText.AddressOf(code));
+
+    /// <summary>The text with another molecule wherever this one was.</summary>
+    public static string ChangeMolecule(string text, string code, string reference)
+    {
+        // From the last to the first, so the places of the others hold.
+        foreach (var place in MarkdownReader.ImagesIn(text).Where(place => place.IsMolecule && place.Name == code).Reverse())
+            text = text[..place.Open] + reference + text[place.End..];
+
+        return text;
+    }
+
     /// <summary>
     /// The text with these parts of one of its images hidden, and no others.
     /// Everything else in it stays as it was typed.

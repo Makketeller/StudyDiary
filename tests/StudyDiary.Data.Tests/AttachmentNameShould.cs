@@ -42,6 +42,15 @@ public class AttachmentNameShould
         Assert.Equal("a and b", AttachmentName.WithoutReferences(
             "![a](a3f2c9d1b07e.png) and ![b](000000000000.gif \"hidden: 1 2 3 4\")"));
 
+    // Or the name of an exported file would begin with a molecule's code.
+    [Theory]
+    [InlineData("What is ![Toluene](smiles:Cc1ccccc1)?", "What is Toluene?")]
+    [InlineData("![Aspirin](smiles:CC(=O)Oc1ccccc1C(=O)O) and (more)", "Aspirin and (more)")]
+    [InlineData("![1](smiles:C(C(C)C)N) ![2](smiles:C/C=C\\\\C)", "1 2")]
+    [InlineData("![Odd](smiles:C(C)", "![Odd](smiles:C(C)")]
+    public void LeaveOnlyTheLabelOfAMoleculeToo(string text, string expected) =>
+        Assert.Equal(expected, AttachmentName.WithoutReferences(text));
+
     [Theory]
     [InlineData("![Screenshot](a3f2c9d1b07e.png)", true)]
     [InlineData("![A \\[odd\\] label](a3f2c9d1b07e.png)", true)]

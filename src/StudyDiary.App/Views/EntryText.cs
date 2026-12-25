@@ -12,6 +12,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using StudyDiary.App.ViewModels;
 using StudyDiary.Data;
@@ -78,6 +79,9 @@ public sealed class EntryText : Decorator
     /// <summary>Whether that button is only on images that have hidden parts already.</summary>
     internal bool OnlyChangesHiddenParts { get; set; }
 
+    /// <summary>What the button on each molecule does, or null for none.</summary>
+    internal Action<MoleculePart>? ChangeMolecule { get; set; }
+
     /// <summary>Lifts the first cover still on. False when none is.</summary>
     internal bool LiftNext() => Images.Any(image => image.LiftNext());
 
@@ -142,6 +146,7 @@ public sealed class EntryText : Decorator
         FormulaPart formula => FormulaOnItsOwn(formula),
         // Drawn again as soon as it is known where the images are.
         ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
+        MoleculePart molecule => Molecule(molecule),
         RulePart => new Border { Classes = { "rule" } },
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No control draws this part."),
     };
@@ -217,6 +222,32 @@ public sealed class EntryText : Decorator
                 new TextBlock { Classes = { "muted", "problem" }, Text = LinkedText.CannotDraw(problem) },
             },
         };
+    }
+
+    // One whose code is wrong is shown as its code, and why.
+    private Control Molecule(MoleculePart part)
+    {
+        if (MoleculePicture.TryDraw(part.Code, out var problem) is not { } picture)
+            return new StackPanel
+            {
+                Classes = { "problem" },
+                Children =
+                {
+                    Code(new CodePart(part.Code)),
+                    new TextBlock { Classes = { "muted", "problem" }, Text = $"This molecule can't be drawn. {problem}" },
+                },
+            };
+
+        picture.Classes.Add("molecule");
+        if (ChangeMolecule is not { } change)
+            return picture;
+
+        var button = new Button { Classes = { "onPicture" }, Content = "Change" };
+        button.Click += (_, _) => change(part);
+        ToolTip.SetTip(button, "Change this molecule");
+        // Beside it, since a molecule has no empty corner to lie on.
+        DockPanel.SetDock(button, Dock.Right);
+        return new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { button, picture } };
     }
 
     // Code and formulas keep their lines: a long one is scrolled to, never

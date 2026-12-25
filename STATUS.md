@@ -1,8 +1,9 @@
-**Last updated:** 2026-12-24 · **Version:** 0.22.0 released · **Tests:** 4550 green · **Repo:** 790 commits, public, GPLv3.
+**Last updated:** 2026-12-24 · **Version:** 0.22.0 released, 0.23.0 built · **Tests:** 4740 green · **Repo:** 806 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- Everything after the calmer data page (0.22.0) in ROADMAP.
+- Everything after chemical structures (0.23.0) in ROADMAP.
+- 0.23.0's golden profile. It needs nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -102,6 +103,15 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.23.0** (2026-12-24, built on 0.22.0 and released after it) draws molecules. The rules are in DESIGN §9, and
+how it is built is in ARCHITECTURE §6:
+
+- **By name, by clicking or by code,** all without the network. Clicking was settled on mockups: the molecule
+  first, then what to add.
+- **One new dependency, Indigo,** of which only the main library goes into the app.
+- **`schemaVersion` is 23.** A molecule stands in an entry's text, and an older version shows it as typed.
+- **Tried on Linux** in a light and a dark theme, and in review. On Windows only the tests have run.
 
 **0.22.0** (2026-12-24, built on 0.18.0 and released after 0.21.0) sorts "Your data". The rules are in DESIGN
 §7, and how it is built is in ARCHITECTURE §6:

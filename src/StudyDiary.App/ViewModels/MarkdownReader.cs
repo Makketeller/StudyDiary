@@ -90,7 +90,7 @@ public static class MarkdownReader
     }
 
     /// <summary>
-    /// Where the diary's own images are, from first to last. One whose name
+    /// Where the diary's own images and molecules are, from first to last. One whose name
     /// stands elsewhere in the text, as markdown allows, is not among them.
     /// </summary>
     public static IEnumerable<ImagePlace> ImagesIn(string text)
@@ -108,12 +108,15 @@ public static class MarkdownReader
         }
 
         return document.Descendants<LinkInline>()
-            .Where(link => link.IsImage && AttachmentName.IsOne(link.Url)
+            .Where(link => link.IsImage && (AttachmentName.IsOne(link.Url) || MoleculeText.CodeIn(link.Url) is not null)
                 && link.Reference is null && text[link.Span.End] == ')')
             .OrderBy(link => link.Span.Start)
-            .Select(link => new ImagePlace(
-                link.Url!, Reading.LabelOf(link), HiddenPartsText.Read(link.Title),
-                link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
+            .Select(link => MoleculeText.CodeIn(link.Url) is { } code
+                ? new ImagePlace(code, Reading.LabelOf(link, "Molecule"), [], link.Span.Start, link.UrlSpan.End + 1, link.Span.End)
+                    { IsMolecule = true }
+                : new ImagePlace(
+                    link.Url!, Reading.LabelOf(link, "Image"), HiddenPartsText.Read(link.Title),
+                    link.Span.Start, link.UrlSpan.End + 1, link.Span.End));
     }
 
     /// <summary>The images of which review covers a part, wherever they stand in the text.</summary>
@@ -135,8 +138,8 @@ public static class MarkdownReader
 
     /// <summary>
     /// The lines that have something on them, without the marks that make them
-    /// a heading or a list: what the diary's list shows of an entry. Images are
-    /// named only when there is nothing else.
+    /// a heading or a list: what the diary's list shows of an entry. Images and
+    /// molecules are named only when there is nothing else.
     /// </summary>
     public static IEnumerable<ImmutableArray<TextPiece>> Lines(string body)
     {
@@ -145,19 +148,26 @@ public static class MarkdownReader
 
         return lines.Count > 0
             ? lines
-            : parts.OfType<ImagePart>().Select(image => ImmutableArray.Create(new TextPiece(image.Label)));
+            : parts.Select(LabelOf).OfType<string>().Select(label => ImmutableArray.Create(new TextPiece(label)));
     }
+
+    private static string? LabelOf(TextBlockPart part) => part switch
+    {
+        ImagePart image => image.Label,
+        MoleculePart molecule => molecule.Label,
+        _ => null,
+    };
 
     /// <summary>
     /// Everything there is to read in a text, without the marks: what a search
-    /// goes through. Images are there by name, and formulas as typed.
+    /// goes through. Images and molecules are there by name, and formulas as typed.
     /// </summary>
     public static ImmutableArray<TextPiece> AllWords(string body)
     {
         var words = ImmutableArray.CreateBuilder<TextPiece>();
         foreach (var part in Read(body).SelectMany(WithPartsInside))
         {
-            var pieces = part is ImagePart image ? [new TextPiece(image.Label)] : PiecesOf(part);
+            var pieces = LabelOf(part) is { } label ? [new TextPiece(label)] : PiecesOf(part);
             if (pieces.All(piece => piece.Text.Length == 0))
                 continue;
 
@@ -266,7 +276,7 @@ public static class MarkdownReader
                 .SelectMany(block => block is LinkReferenceDefinitionGroup group ? group.AsEnumerable() : [block])
                 .OrderBy(block => block.Span.Start);
 
-        // One part, or several when there are images among the words.
+        // One part, or several when there are images or molecules among the words.
         private IEnumerable<TextBlockPart> Parts(Block block) => block switch
         {
             HeadingBlock heading => Parts(heading.Inline, words => new HeadingPart(heading.Level, words)),
@@ -284,7 +294,7 @@ public static class MarkdownReader
         private ListItemPart Item(ListBlock list, ListItemBlock item) =>
             new(list.IsOrdered ? $"{item.Order}{list.OrderedDelimiter}" : "•", Parts(item));
 
-        // An image stands on its own, so the words around it are cut there.
+        // An image or a molecule stands on its own, so the words around it are cut there.
         private List<TextBlockPart> Parts(
             ContainerInline? words, Func<ImmutableArray<TextPiece>, TextBlockPart> around)
         {
@@ -346,7 +356,12 @@ public static class MarkdownReader
 
                         case LinkInline { IsImage: true } image when AttachmentName.IsOne(image.Url):
                             EndWords();
-                            parts.Add(new ImagePart(image.Url!, LabelOf(image)) { Hidden = HiddenPartsText.Read(image.Title) });
+                            parts.Add(new ImagePart(image.Url!, LabelOf(image, "Image")) { Hidden = HiddenPartsText.Read(image.Title) });
+                            break;
+
+                        case LinkInline { IsImage: true } image when MoleculeText.CodeIn(image.Url) is { } code:
+                            EndWords();
+                            parts.Add(new MoleculePart(code, LabelOf(image, "Molecule")));
                             break;
 
                         case LinkInline { IsImage: false, FirstChild: not null } link when WebAddress.Read(link.Url) is { } to:
@@ -383,7 +398,7 @@ public static class MarkdownReader
             }
         }
 
-        public static string LabelOf(LinkInline image)
+        public static string LabelOf(LinkInline image, string without)
         {
             var label = string.Concat(image.Descendants().Select(part => part switch
             {
@@ -395,7 +410,7 @@ public static class MarkdownReader
                 _ => "",
             }));
 
-            return string.IsNullOrWhiteSpace(label) ? "Image" : label.Trim();
+            return string.IsNullOrWhiteSpace(label) ? without : label.Trim();
         }
 
         private string HalfOf(LinkInline link)

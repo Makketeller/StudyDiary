@@ -835,10 +835,21 @@ complexes stay images. A code that is wrong is refused with a reason.
   sides, which is the hard part.
 - **Its "generic" aromaticity setting has to be on.** Without it, caffeine's usual code cannot be drawn.
 
-**Open before building this:** how a molecule is built by clicking, on mockups first. If that turns out too
-large, this release is the names and the code, and building comes later. Also where the names come from: a
-free list with a licence that fits, and how many molecules are worth having. And Windows, where the trial
-was not run.
+**Settled on mockups:** click an atom or a bond, and then pick what to add. The other way tried was to pick a
+tool first, as chemistry programs do.
+
+**Settled while building:**
+
+- The names are 1,149 molecules chosen from "chemicals", a free Python package with PubChem's data (MIT). The
+  codes that were wrong or odd were put right by hand. Every structure was then compared with an independent
+  source: mostly OPSIN, a program from Cambridge that works a structure out from a systematic name, and two
+  published lists of molecules. That found butane, pentane, hexane and heptane one hydrogen short, some
+  hydrogens in unusual places, and about 70 other names that belong to something else. The other names,
+  which the search uses, were read through but not each looked up.
+- A molecule built by hand or pasted is recognised, and gets its name.
+- The library in the package needs Microsoft's C++ runtime on Windows, so releases build it from its source.
+- Rings that bridge each other, as in morphine, come out crowded. The engine's other way of placing
+  atoms is no better.
 
 **After the data page,** because it adds nothing to it, **and before the tutorial** like the rest.
 

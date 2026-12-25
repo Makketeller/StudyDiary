@@ -33,10 +33,10 @@ jobs:
       matrix:
         # A runtime identifier (RID) is .NET's name for a target system.
         include:
-          - { rid: linux-x64, os: ubuntu-latest, file: Inse-linux.tar.gz }
-          - { rid: win-x64, os: windows-latest, file: Inse.exe }
+          - { rid: linux-x64, os: ubuntu-latest, file: Inse-linux.tar.gz, libraries: libratex_ffi.so libpdfium.so libindigo.so }
+          - { rid: win-x64, os: windows-latest, file: Inse.exe, libraries: ratex_ffi.dll pdfium.dll indigo.dll }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 45 # Indigo is a large library to build
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -49,11 +49,24 @@ jobs:
           dotnet restore StudyDiary.slnx
           ./packaging/windows/build-ratex.ps1
           dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*FormulaReaderShould"
+      # The same for molecules.
+      - name: Build the molecule engine so that it needs nothing installed
+        if: matrix.rid == 'win-x64'
+        run: |
+          ./packaging/windows/build-indigo.ps1
+          dotnet run --project tests/StudyDiary.App.Tests -c Release -- -class "*MoleculeReaderShould" -class "*KnownMoleculeShould"
       # Self-contained: .NET travels inside the file, so the user installs nothing.
       - run: >
           dotnet publish src/StudyDiary.App -c Release -r ${{ matrix.rid }} --self-contained
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:DebugType=none -o out
+      # Without one of these the app starts, and only fails once a formula, a paper or a molecule is opened.
+      - name: Check that the libraries are inside the file
+        shell: bash
+        run: |
+          for library in ${{ matrix.libraries }}; do
+            grep -aqF "$library" out/Inse* || { echo "$library is not inside"; ls -l out; exit 1; }
+          done
       # A download may never be run by itself on Linux. An archive keeps the permission, so
       # the file it holds opens with a double click.
       - name: Pack the Linux file
