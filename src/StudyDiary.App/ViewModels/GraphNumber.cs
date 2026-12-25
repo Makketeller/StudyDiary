@@ -30,6 +30,14 @@ internal static class GraphNumber
         return text.Replace('-', '−');
     }
 
+    /// <summary>With three digits that count, for a place somebody points at.</summary>
+    public static string ToRead(double number) =>
+        number == 0 ? "0" : ToShow(number, Math.Pow(10, Math.Floor(Math.Log10(Math.Abs(number)) + 1e-9) - 2));
+
+    /// <summary>A power of ten, for an axis that goes by them.</summary>
+    public static string PowerOfTen(int power) =>
+        Math.Abs(power) < 3 ? ToShow(Math.Pow(10, power), Math.Pow(10, power)) : "10" + Raised(power);
+
     // 15 is all that a double holds.
     private static int Decimals(int wanted) => Math.Clamp(wanted, 0, 15);
 

@@ -40,6 +40,7 @@ internal static class ThemeColours
         "ToggleButtonBorderBrushPressed", "CalendarDatePickerBorderBrush",
         "CalendarDatePickerBorderBrushPointerOver", "CalendarDatePickerBorderBrushPressed",
         "ComboBoxDropDownBorderBrush", "CalendarViewBorderBrush",
+        "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed",
     ];
 
     private static readonly string[] AvaloniaInk =
@@ -96,6 +97,8 @@ internal static class ThemeColours
         "CheckBoxCheckBackgroundFillCheckedPressed",
         "CheckBoxCheckBackgroundStrokeCheckedPointerOver",
         "CheckBoxCheckBackgroundStrokeCheckedPressed", "ComboBoxBackgroundBorderBrushFocused",
+        "SliderTrackValueFill", "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed",
+        "SliderThumbBackground", "SliderThumbBackgroundPointerOver", "SliderThumbBackgroundPressed",
         "CalendarViewTodayForeground", "CalendarViewSelectedBorderBrush",
         "CalendarViewSelectedHoverBorderBrush", "CalendarViewSelectedPressedBorderBrush",
     ];

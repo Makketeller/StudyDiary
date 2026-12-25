@@ -15,11 +15,24 @@
             <Setter Property="Focusable" Value="False" />
         </Style>
         <Style Selector="Button.start">
-            <Setter Property="Width" Value="146" />
-            <Setter Property="Height" Value="92" />
+            <Setter Property="Width" Value="158" />
+            <Setter Property="Height" Value="136" />
             <Setter Property="Margin" Value="5" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <!-- What kind of graph, beside each other over the sheet. -->
+        <Style Selector="RadioButton.kind">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="RadioButton.kind > StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="7" />
+            <Setter Property="Margin" Value="11,0" />
+        </Style>
+        <Style Selector="RadioButton.kind TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>
     <!-- Over the writing sheet (DESIGN §9). -->
@@ -27,7 +40,45 @@
         <Border Background="{DynamicResource Page}" Opacity="0.82" />
         <Border Classes="sheet" MaxWidth="1040" MaxHeight="690" Margin="24" KeyboardNavigation.TabNavigation="Cycle">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Graph" Classes="heading" Margin="28,20,28,0" />
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="28,16,28,0">
+                    <TextBlock Text="Graph" Classes="heading" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsCurve}" AutomationProperties.Name="Curve">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconGraph}" />
+                            <TextBlock Text="Curve" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsPolar}" AutomationProperties.Name="Polar">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconPolar}" />
+                            <TextBlock Text="Polar" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsPath}" AutomationProperties.Name="Path">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconTrace}" />
+                            <TextBlock Text="Path" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsMap}" AutomationProperties.Name="2D map">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconMap}" />
+                            <TextBlock Text="2D map" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsSurface}" AutomationProperties.Name="3D surface">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconSurface}" />
+                            <TextBlock Text="3D surface" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Classes="choice kind" IsChecked="{Binding IsVectors}" AutomationProperties.Name="Vectors">
+                        <StackPanel>
+                            <Path Classes="icon" Data="{StaticResource IconVectors}" />
+                            <TextBlock Text="Vectors" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
                 <Border DockPanel.Dock="Bottom" Padding="28,14"
                         BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -37,24 +88,25 @@
                     </StackPanel>
                 </Border>
                 <DockPanel Margin="28,14,28,18">
-                    <ScrollViewer DockPanel.Dock="Right" Width="284" Margin="20,0,0,0">
-                        <StackPanel Spacing="8">
+                    <ScrollViewer DockPanel.Dock="Right" Width="296" Margin="20,0,-12,0">
+                        <!-- Room for the scroll bar, which would lie on the boxes. -->
+                        <StackPanel Spacing="8" Margin="0,0,12,0">
                             <TextBlock Text="Formula" FontWeight="SemiBold" />
                             <ItemsControl x:Name="Formulas" ItemsSource="{Binding Rows}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:GraphRow">
                                         <StackPanel Spacing="4" Margin="0,0,0,8">
                                             <DockPanel>
-                                                <views:CurveLine DockPanel.Dock="Left" Number="{Binding Number}" Width="28" Height="10" Margin="0,0,8,0" />
-                                                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0"><Run Text="y" FontStyle="Italic" /><Run Text=" =" /></TextBlock>
+                                                <views:CurveLine DockPanel.Dock="Left" Number="{Binding Number}" IsVisible="{Binding HasLine}" Width="28" Height="10" Margin="0,0,8,0" />
+                                                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0"><Run Text="{Binding Label, Mode=OneWay}" FontStyle="Italic" /><Run Text=" =" /></TextBlock>
                                                 <Button DockPanel.Dock="Right" Classes="quiet" Click="OnRemoveClick" IsVisible="{Binding CanBeRemoved}"
                                                         Padding="6,0" MinHeight="38" ToolTip.Tip="Remove this curve" AutomationProperties.Name="Remove this curve">
                                                     <Path Classes="icon" Data="{StaticResource IconClose}" Width="16" Height="16" Stretch="Uniform" />
                                                 </Button>
-                                                <TextBox Classes="framed" Text="{Binding Text}" PlaceholderText="sin(x)/x" FontFeatures="-calt"
-                                                         AutomationProperties.Name="A formula of x" />
+                                                <TextBox Classes="framed" Text="{Binding Text}" PlaceholderText="{Binding Hint}" FontFeatures="-calt"
+                                                         AutomationProperties.Name="{Binding Label, StringFormat='The formula for {0}'}" />
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="14" Margin="28,0,0,0"
+                                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="14"
                                                        AutomationProperties.LiveSetting="Polite"
                                                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                         </StackPanel>
@@ -67,7 +119,7 @@
                                     <TextBlock Text="Add a curve" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <ItemsControl x:Name="Keys" Margin="-3,0">
+                            <ItemsControl ItemsSource="{Binding Kind.Buttons}" Margin="-3,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
@@ -78,29 +130,78 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock FontWeight="SemiBold" Margin="0,8,0,0"><Run Text="Show " /><Run Text="x" FontStyle="Italic" /><Run Text=" from" /></TextBlock>
-                            <Grid ColumnDefinitions="*,Auto,*">
-                                <TextBox Classes="framed" Text="{Binding From}" AutomationProperties.Name="The first x" />
-                                <TextBlock Grid.Column="1" Text="to" VerticalAlignment="Center" Margin="10,0" />
-                                <TextBox Grid.Column="2" Classes="framed" Text="{Binding To}" AutomationProperties.Name="The last x" />
+                            <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasSliders}">
+                                <TextBlock Text="Sliders" FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding Sliders}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:GraphSlider">
+                                            <Grid ColumnDefinitions="Auto,*,72" MinHeight="44">
+                                                <TextBlock Text="{Binding Letter}" FontStyle="Italic" MinWidth="12" VerticalAlignment="Center" />
+                                                <Slider Grid.Column="1" Value="{Binding Number}" Minimum="{Binding Least}" Maximum="{Binding Most}"
+                                                        SmallChange="{Binding Step}" LargeChange="{Binding Step}" Margin="10,0" VerticalAlignment="Center"
+                                                        AutomationProperties.Name="{Binding Letter, StringFormat='A slider for {0}'}" />
+                                                <TextBox Grid.Column="2" Classes="framed" Text="{Binding Text}" Padding="8" VerticalAlignment="Center"
+                                                         AutomationProperties.Name="{Binding Letter, StringFormat='The value of {0}'}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <TextBlock Text="Show" FontWeight="SemiBold" Margin="0,8,0,0" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,*">
+                                <TextBlock Text="{Binding Kind.First}" FontStyle="Italic" VerticalAlignment="Center" MinWidth="12" Margin="0,0,10,0" />
+                                <TextBox Grid.Column="1" Classes="framed" Text="{Binding From}" AutomationProperties.Name="{Binding Kind.First, StringFormat='The first {0}'}" />
+                                <TextBlock Grid.Column="2" Text="to" VerticalAlignment="Center" Margin="10,0" />
+                                <TextBox Grid.Column="3" Classes="framed" Text="{Binding To}" AutomationProperties.Name="{Binding Kind.First, StringFormat='The last {0}'}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto,*" IsVisible="{Binding Kind.HasSecond}">
+                                <TextBlock Text="y" FontStyle="Italic" VerticalAlignment="Center" MinWidth="12" Margin="0,0,10,0" />
+                                <TextBox Grid.Column="1" Classes="framed" Text="{Binding FromY}" AutomationProperties.Name="The first y" />
+                                <TextBlock Grid.Column="2" Text="to" VerticalAlignment="Center" Margin="10,0" />
+                                <TextBox Grid.Column="3" Classes="framed" Text="{Binding ToY}" AutomationProperties.Name="The last y" />
                             </Grid>
                             <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="14" AutomationProperties.LiveSetting="Polite"
                                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Text="Names on the axes" FontWeight="SemiBold" Margin="0,8,0,0" />
-                            <Grid ColumnDefinitions="*,10,*">
-                                <TextBox Classes="framed" Text="{Binding Across}" PlaceholderText="Across" AutomationProperties.Name="The name under the graph" />
-                                <TextBox Grid.Column="2" Classes="framed" Text="{Binding Up}" PlaceholderText="Up" AutomationProperties.Name="The name beside the graph" />
-                            </Grid>
+                            <StackPanel Spacing="8" Margin="0,8,0,0" IsVisible="{Binding HasNames}">
+                                <TextBlock Text="Names on the axes" FontWeight="SemiBold" />
+                                <!-- It makes a column for each that is shown. -->
+                                <UniformGrid Rows="1" ColumnSpacing="8">
+                                    <TextBox Classes="framed" Text="{Binding Across}" PlaceholderText="Across" Padding="8" AutomationProperties.Name="The name of the axis across" />
+                                    <TextBox Classes="framed" Text="{Binding Up}" PlaceholderText="{Binding UpHint}" Padding="8" AutomationProperties.Name="The name of the second axis" />
+                                    <TextBox Classes="framed" Text="{Binding Third}" PlaceholderText="{Binding ThirdHint}" Padding="8" IsVisible="{Binding HasThird}"
+                                             AutomationProperties.Name="The name of the height" />
+                                </UniformGrid>
+                            </StackPanel>
+                            <StackPanel Margin="0,8,0,0" IsVisible="{Binding IsCurve}">
+                                <TextBlock Text="Logarithmic axis" FontWeight="SemiBold" />
+                                <StackPanel Orientation="Horizontal" Spacing="24">
+                                    <CheckBox Content="Across" IsChecked="{Binding IsLogAcross}" />
+                                    <CheckBox Content="Up" IsChecked="{Binding IsLogUp}" />
+                                </StackPanel>
+                            </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
                     <Panel>
-                        <views:GraphPicture Plot="{Binding Plot}" Across="{Binding Across}" Up="{Binding Up}" VerticalAlignment="Top" />
+                        <Grid RowDefinitions="*,Auto" VerticalAlignment="Top">
+                            <views:GraphPicture x:Name="Picture" Plot="{Binding Plot}" Across="{Binding Across}" Up="{Binding Up}" ThirdName="{Binding Third}"
+                                                Turn="{Binding Turn}" Tilt="{Binding Tilt}" />
+                            <DockPanel Grid.Row="1" MinHeight="38" LastChildFill="False">
+                                <CheckBox Content="Contour lines" IsChecked="{Binding HasContours}" IsVisible="{Binding IsMap}" />
+                                <TextBlock Text="Drag to turn it" Classes="muted" FontSize="14" VerticalAlignment="Center" IsVisible="{Binding IsSurface}" />
+                                <Button Content="Turn it back" Click="OnTurnBackClick" IsVisible="{Binding IsTurned}" Classes="quiet"
+                                        MinHeight="34" Padding="10,0" Margin="8,0,0,0" />
+                                <!-- Digits of one width, or it would shake as the mouse moves. -->
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding #Picture.Reading}" FontSize="14" FontFeatures="tnum" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Grid>
+                        <TextBlock Text="Write the other formula too" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding NeedsAnother}" />
                         <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10"
                                 IsVisible="{Binding IsEmpty}">
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="12">
                                 <TextBlock Text="Write a formula at the side, or start with one of these" Classes="muted"
                                            TextWrapping="Wrap" TextAlignment="Center" />
-                                <ItemsControl ItemsSource="{Binding Starts}">
+                                <ItemsControl x:Name="Starts" ItemsSource="{Binding Kind.Starts}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
@@ -108,7 +209,7 @@
                                         <DataTemplate x:DataType="vm:GraphStart">
                                             <Button Classes="start" Click="OnStartClick">
                                                 <StackPanel Spacing="8">
-                                                    <views:StartCurve Width="100" Height="40" Stroke="{DynamicResource Accent}" />
+                                                    <views:StartPicture Width="130" Height="92" Kind="{Binding #Starts.((vm:GraphViewModel)DataContext).Kind}" />
                                                     <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
