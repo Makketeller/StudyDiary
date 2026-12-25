@@ -114,7 +114,7 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
         ]),
         new("Reading a paper",
         [
-            new("Shift+Down", "Mark a paragraph, and then the next one. Shift+Up goes back"),
+            new("Shift+Down", "Mark a paragraph or an equation, and then the next one. Shift+Up goes back"),
             new("N", "Mark a figure: arrow keys move the box, with Shift they size it"),
             new("Enter", "Put what is marked into a new entry"),
             new("Ctrl+F", "Find in the paper. Enter goes to the next place, Shift+Enter to the one before"),

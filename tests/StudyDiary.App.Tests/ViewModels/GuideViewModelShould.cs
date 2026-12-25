@@ -223,6 +223,23 @@ public class GuideViewModelShould
         Assert.True(diary.Help.Chapters.Single(row => row.Name == Chapter(key).Name).IsFinished);
     }
 
+    [Fact]
+    public async Task GoOnOnceAnArrowChoseAnotherEntry()
+    {
+        var diary = await ADiary(AnEntry("One", daysAgo: 3), AnEntry("Two", daysAgo: 2));
+        diary.Guide.Start(Chapter("keyboard"));
+        while (diary.Guide.Line!.Button is null)
+            await DoAsAsked(diary);
+        var asked = diary.Guide.Line;
+        Assert.Contains("Press Down to try it.", asked.Text);
+
+        // What the list does with an arrow.
+        diary.SelectedEntry = diary.Entries.First(entry => entry != diary.SelectedEntry);
+
+        Assert.NotEqual(asked, diary.Guide.Line);
+        Assert.Contains("Space reveals", diary.Guide.Line.Text);
+    }
+
     private static async Task DoAsAsked(DiaryViewModel diary)
     {
         var line = diary.Guide.Line!;

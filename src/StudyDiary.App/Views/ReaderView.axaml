@@ -67,7 +67,7 @@
                         <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13"
                                    Text="Drag over text to pick only that. Hold Shift to draw a box that starts on text." />
                         <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13"
-                                   Text="With the keyboard: Shift and ↓ goes through the paragraphs, N draws a box, and Enter takes it." />
+                                   Text="With the keyboard: Shift and ↓ goes through the paragraphs and equations, N draws a box, and Enter takes it." />
                         <TextBlock TextWrapping="Wrap" FontWeight="Medium" Text="{Binding Hint}"
                                    IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <StackPanel IsVisible="{Binding HasEntries}" Margin="0,12,0,0">

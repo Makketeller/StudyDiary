@@ -183,6 +183,12 @@ public sealed record HelpTopic(
             + "as an image, just as it is printed.",
         "equation garbled letters missing symbols pdf passage screenshot", Target: GuideTarget.PassagePicture);
 
+    public static HelpTopic PickWithTheKeyboard { get; } = new(
+        "Pick text in a paper with the keyboard",
+        "Shift+Down marks a paragraph or an equation, and then hops to the next. Shift+Up goes back. Enter puts it in "
+            + "a new entry.",
+        "arrow keys shift hop select mark pdf without mouse", diary => diary.OpenPapers(), GuideTarget.ReadPaper);
+
     // Your data
 
     public static HelpTopic BackUp { get; } = new(
@@ -217,6 +223,11 @@ public sealed record HelpTopic(
         "Press Settings in the menu and pick a theme. Puff the bird can be turned off there too.",
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
+    public static HelpTopic UseOnlyTheKeyboard { get; } = new(
+        "Do everything without the mouse",
+        "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That is enough to get everywhere.",
+        "keyboard keys arrows navigate move", InTheDiary);
+
     public static HelpTopic KeyboardShortcuts { get; } = new(
         "Keyboard shortcuts",
         "A shortcut does the same as a button: hold Ctrl and press N, and a new entry opens. They are all on one page.",
@@ -230,9 +241,9 @@ public sealed record HelpTopic(
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
-        AddAPaper, WriteFromAPaper, KeepAPassageAsAPicture,
+        AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        ChangeTheColours, KeyboardShortcuts,
+        ChangeTheColours, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

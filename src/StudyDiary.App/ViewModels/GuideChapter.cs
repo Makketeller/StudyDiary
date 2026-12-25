@@ -153,6 +153,32 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             End("That was quick capture. What you write there is in your diary when you come back."),
         ]),
 
+        new("keyboard", "The keyboard", "Everything without the mouse",
+        [
+            GuideSteps.Open(
+                "Hold Ctrl and press N. That does the same as New entry. A button shows its shortcut when the mouse "
+                    + "rests on it.",
+                GuideTarget.NewEntry, diary => diary.Writing is { LogDay: null }),
+            GuideSteps.InEntry(writing => () => IsBold(writing)
+                ? null
+                : new GuideLine(
+                    "Write a word, and select it with Ctrl+Shift+Left. Then press Ctrl+B to make it bold.",
+                    GuideTarget.Bold)
+                {
+                    Uses = GuideSteps.TheText,
+                }),
+            GuideSteps.SaveOrCancel("Ctrl+Enter saves this entry, and Esc cancels it. Press one of them."),
+            GuideSteps.Open("Ctrl and a number opens a page in the menu. Press Ctrl+5 for Search.", GuideTarget.Search,
+                diary => diary.ShowsSearch),
+            GuideSteps.Open("Now press Ctrl+1, and you are back in the diary.", GuideTarget.Diary,
+                diary => diary.ShowsEntries),
+            new(ChooseWithTheArrows),
+            GuideSteps.Tell(
+                "In a review, Space reveals the answer. Then 1 is Pass and 2 is Fail, or choose with the arrow keys."),
+            GuideSteps.Tell("A paper can be read this way too. " + HelpTopic.PickWithTheKeyboard.How),
+            End("That was the keyboard. F1 opens Help from anywhere, and every shortcut is on one page there."),
+        ]),
+
         new("data", "Your data", "Backups, and getting something back",
         [
             GuideSteps.Open("Press Your data.", GuideTarget.YourData, diary => diary.ShowsYourData),
@@ -172,6 +198,19 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
     private static GuideStep OnYourData(HelpTopic topic, string more = "") =>
         GuideSteps.TellOn("Your data", GuideTarget.YourData, diary => diary.ShowsYourData,
             _ => new GuideLine(topic.How + more, topic.Target));
+
+    // Tried where there is another entry to go to, and otherwise only told. Next is
+    // there too, for one whose keyboard is somewhere else on the page.
+    private static Func<GuideLine?> ChooseWithTheArrows(DiaryViewModel diary)
+    {
+        var chosen = diary.SelectedEntry?.Id;
+        return () => GuideSteps.WayToTheMenu(diary)
+            ?? (!diary.ShowsEntries ? new GuideLine("Press Diary to go on.", GuideTarget.Diary)
+                : diary.SelectedEntry is { } now && now.Id != chosen ? null
+                : new GuideLine(
+                    HelpTopic.UseOnlyTheKeyboard.How + (diary.Entries.Count > 1 ? " Press Down to try it." : ""),
+                    Button: "Next"));
+    }
 
     private static bool IsBold(WritingViewModel writing) =>
         writing.Title.Contains("**", StringComparison.Ordinal) || writing.Body.Contains("**", StringComparison.Ordinal);
@@ -282,7 +321,8 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         diary.Reader?.Writing.HasPassage == true ? null
         : diary.Reader is not null
             ? new GuideLine(
-                "Click a paragraph or an equation, or drag around a figure. It goes into a new entry at the side.")
+                "Click a paragraph or an equation, or drag around a figure. It goes into a new entry at the side. With "
+                    + "the keyboard, Shift+Down hops from one to the next, and Enter takes it.")
             {
                 IsFree = true,
             }

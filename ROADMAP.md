@@ -986,7 +986,8 @@ up later. The whole takes as long as it takes, and its real length is measured b
 5. Papers, and entries made from them.
 6. Finding things: tags, the filter, search.
 7. Quick capture.
-8. Your data: where it is, backups, getting something back.
+8. The keyboard: shortcuts, the arrow keys, and picking text in a paper.
+9. Your data: where it is, backups, getting something back.
 
 **A tip the first time a page is opened,** one or two sentences long, such as "Draw a symbol to find it".
 Each shows once. One switch turns all of them off.
@@ -1021,6 +1022,8 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
   says what it is for, so it gives none.
 - **That wrong text from a paper can be saved as a picture is said three times:** in the chapter on papers, in Help, and
   as a tip the first time text is picked. Formulas are where text goes wrong, and the button is easily missed.
+- **The keyboard has a chapter of its own,** which is done with the shortcuts it speaks of. A list in
+  Help is only read by someone who already looks for a shortcut.
 - **No length is printed on the full guide.** It has not been measured on someone who has never seen the app.
 - **The drawings came first,** and the app follows them. One sentence differs: the box for drawing a symbol is
   behind a button, so the guide says to press it.
