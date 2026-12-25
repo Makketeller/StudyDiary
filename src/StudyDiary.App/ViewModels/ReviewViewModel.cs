@@ -73,10 +73,8 @@ public sealed class ReviewViewModel : SessionViewModel
             (outcome == ReviewOutcome.Pass ? "Passed. Back " : "Failed. Back ")
             + TimeText.Return(_ladder.IntervalForBox(after.Box)) + ".");
 
-        // History first, so a crash between the two costs a review rather
-        // than a record (ARCHITECTURE).
-        await Store.AppendReviewAsync(entry.Id, record);
-        await Store.UpdateAsync(entry);
+        // Box and history in one save, so a crash cannot part them.
+        await Store.RecordReviewAsync(entry, record);
     }
 
     public override void KeepGoing() => Serve(DrawSession(Size));

@@ -555,6 +555,7 @@ Task<IReadOnlyList<Entry>> GetAllAsync();
 Task AddAsync(Entry entry);
 Task UpdateAsync(Entry entry);
 Task DeleteAsync(Guid id);
+Task RecordReviewAsync(Entry entry, ReviewRecord record);
 Task AppendReviewAsync(Guid entryId, ReviewRecord record);
 Task UndoReviewAsync(Entry entry, ReviewRecord record);
 ```
@@ -568,20 +569,15 @@ memory and rewrite the file on every call; that it is hidden is the point.
 
 Asynchronous because `async` is contagious: a method that awaits must be `async`, and so must
 every caller above it. One word per signature now, against a refactor through the whole App layer
-later. For a sub-millisecond local write this is ceremony today and is accepted as such — the
-same trade as `isPractice` shipping in the first schema.
+later. It has paid for itself since: a save of a large diary runs on another thread (below).
 
-A review is two store calls, because it is two facts: `UpdateAsync` for what the entry's state is
-now, `AppendReviewAsync` for what happened to it. Data puts them in the same place on disk. Free
-practice makes the second call and not the first, and never calls the scheduler at all — DESIGN
-§4's enforcement-by-absence, with nothing added to enforce it.
+**A review is one store call,** `RecordReviewAsync`, though it is two facts: what the entry's state is now,
+and what happened to it. Both go in the same save, so a crash leaves no moved box without a record of why,
+which could not be backfilled (DESIGN §7). Free practice has only the second fact, so it calls
+`AppendReviewAsync` and never the scheduler: DESIGN §4's enforcement-by-absence, with nothing added to
+enforce it.
 
-**The history goes first.** A review appends its record, then updates the entry. If the app
-stops between the two, the record is true and the box has not moved, so the entry comes round
-again and earns a second record for a second review. The other order would leave a moved box
-with no record of why, and history cannot be backfilled (DESIGN §7).
-
-**Undoing a review is one store call,** `UndoReviewAsync`, though answering is two. It puts the entry
+**Undoing a review is one store call,** `UndoReviewAsync`. It puts the entry
 back and takes the record away in the same save, so a crash leaves the answer whole or undone and
 never a box without its record. It is the only way anything leaves a history (DESIGN §7), so it is
 narrow: it is handed the record to remove, and refuses with `InvalidOperationException` when that is
@@ -592,7 +588,7 @@ key is absent before `schemaVersion` 3 and reads as no tags. A name `Tag` refuse
 other value the Domain refuses.
 
 **An id the store does not hold is a bug in the caller, and so is an id it already holds.**
-`UpdateAsync`, `DeleteAsync` and `AppendReviewAsync` throw `KeyNotFoundException` for an entry
+`UpdateAsync`, `DeleteAsync`, `RecordReviewAsync` and `AppendReviewAsync` throw `KeyNotFoundException` for an entry
 the store does not hold; `AddAsync` throws `InvalidOperationException` for one it already does.
 Nothing changes the files while the app runs (DESIGN §7), so a wrong id can only come from App,
 and the store cannot tell a harmless race from a bug. Doing nothing would turn every such bug
@@ -710,6 +706,11 @@ bug in this app, not damage, so the save wraps the `JsonException` in an
 `InvalidOperationException` and lets it go. The target is not replaced, the temp file is left
 as evidence for the next save to overwrite, and no `JsonException` ever leaves a save, so a bug
 cannot be mistaken for a damaged file.
+
+**A save runs on another thread.** `SaveAsync` hands its work to `Task.Run`, because the whole diary is
+written, read back and copied each time, and the window would stand still meanwhile: about half a second
+for ten years of daily use. What is held in memory is changed before that, on the thread that
+asked and in its turn, and the next change waits for the turn, so the save never meets a half-made change.
 
 **A recovery copy is taken after every save, then older ones are pruned** (DESIGN §7). Once both
 renames are done, the two live files are copied into a new folder under `recovery/`, named by

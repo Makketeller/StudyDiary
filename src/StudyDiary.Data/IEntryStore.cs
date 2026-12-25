@@ -48,7 +48,20 @@ public interface IEntryStore
     /// </exception>
     Task DeleteAsync(Guid id);
 
-    /// <summary>Adds one review to the end of an entry's history.</summary>
+    /// <summary>
+    /// Keeps the answer to a review: replaces the held entry like
+    /// <see cref="UpdateAsync"/> and adds <paramref name="record"/> to the end
+    /// of its history, both in one save.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">
+    /// No entry with this id is held. Nothing is changed.
+    /// </exception>
+    Task RecordReviewAsync(Entry entry, ReviewRecord record);
+
+    /// <summary>
+    /// Adds one review to the end of an entry's history and leaves the entry
+    /// as it is, which is what free practice does.
+    /// </summary>
     /// <exception cref="KeyNotFoundException">
     /// No entry with this id is held. Nothing is changed.
     /// </exception>

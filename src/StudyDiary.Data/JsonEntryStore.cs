@@ -287,6 +287,21 @@ public sealed class JsonEntryStore : IProfileStore
         });
     }
 
+    public Task RecordReviewAsync(Entry entry, ReviewRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(record);
+
+        return InTurnAsync(async () =>
+        {
+            var index = IndexOfHeldEntry(entry.Id);
+
+            var history = _payload.Entries[index].ReviewHistory;
+            _payload.Entries[index] = EntryMapping.ToDto(entry, [.. history, EntryMapping.ToDto(record)]);
+            await SaveAsync();
+        });
+    }
+
     public Task UndoReviewAsync(Entry entry, ReviewRecord record)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -662,7 +677,16 @@ public sealed class JsonEntryStore : IProfileStore
     private static List<string> PdfsOf(IEnumerable<PaperDto> papers) =>
         [.. papers.Select(paper => paper.Pdf?.File).OfType<string>()];
 
-    private async Task SaveAsync()
+    // On another thread, since the window is what usually asks, and a diary of
+    // many years takes long enough to be felt (ARCHITECTURE). Nothing changes
+    // what is held meanwhile, because only one thing has its turn.
+    private Task SaveAsync()
+    {
+        var copiesKept = _copiesKept();
+        return Task.Run(() => SaveAsync(copiesKept));
+    }
+
+    private async Task SaveAsync(int? copiesKept)
     {
         var headerPath = DataLayout.HeaderPath(_profileFolder);
         var payloadPath = DataLayout.PayloadPath(_profileFolder);
@@ -702,7 +726,7 @@ public sealed class JsonEntryStore : IProfileStore
         // Only after both renames, so the newest copy is always a save that
         // passed the read-back (ARCHITECTURE).
         CopyFolders.CopyLiveFiles(_profileFolder, DataLayout.RecoveryFolderName, _clock);
-        if (_copiesKept() is { } newestKept)
+        if (copiesKept is { } newestKept)
             CopyFolders.PruneRecoveryCopies(_profileFolder, newestKept);
     }
 
