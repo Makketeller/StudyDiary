@@ -168,6 +168,11 @@ public sealed class PaperSheetViewModel : ViewModelBase
         _saved(paper);
     }
 
+    /// <summary>True when something was chosen or written that <see cref="Cancel"/> throws away.</summary>
+    public bool CancelLosesWords =>
+        _pickedPdf is not null || _keptPdf != _paper?.Pdf
+        || Title != (_paper?.Title ?? "") || BibTeX != (_paper?.BibTeX ?? "");
+
     // Also while a large PDF is still being copied.
     public void Cancel()
     {
