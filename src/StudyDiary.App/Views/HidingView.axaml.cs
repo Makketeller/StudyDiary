@@ -18,6 +18,9 @@ public partial class HidingView : UserControl
     public HidingView()
     {
         InitializeComponent();
+        // The keys that move a box are heard there.
+        AddButton.Click += (_, _) => Canvas.Focus();
+        RemoveButton.Click += (_, _) => Canvas.Focus();
     }
 
     // Escape and Enter belong to the Cancel and Done buttons.
@@ -38,6 +41,43 @@ public partial class HidingView : UserControl
                 hiding.Undo();
                 e.Handled = true;
                 break;
+
+            case { Key: Key.N, KeyModifiers: KeyModifiers.None }:
+                hiding.Add();
+                Canvas.Focus();
+                e.Handled = true;
+                break;
+
+            // From a button these go to the next button, or press it.
+            case { KeyModifiers: KeyModifiers.None or KeyModifiers.Shift } when Canvas.IsFocused:
+                e.Handled = DoToTheBox(hiding, e.Key, isSize: e.KeyModifiers == KeyModifiers.Shift);
+                break;
         }
+    }
+
+    private static bool DoToTheBox(HidingViewModel hiding, Key key, bool isSize)
+    {
+        if (key == Key.Space)
+        {
+            hiding.SelectNext();
+            return true;
+        }
+
+        (int Right, int Down)? step = key switch
+        {
+            Key.Left => (-1, 0),
+            Key.Right => (1, 0),
+            Key.Up => (0, -1),
+            Key.Down => (0, 1),
+            _ => null,
+        };
+        if (step is not var (right, down))
+            return false;
+
+        if (isSize)
+            hiding.GrowBy(right, down);
+        else
+            hiding.MoveBy(right, down);
+        return true;
     }
 }
