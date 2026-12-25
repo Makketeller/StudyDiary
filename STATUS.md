@@ -1,9 +1,10 @@
-**Last updated:** 2026-12-25 · **Version:** 0.22.0 released, 0.23.0, 0.24.0 and 0.26.0 built · **Tests:** 4989 green · **Repo:** 815 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.22.0 released, 0.23.0, 0.24.0, 0.26.0 and 0.27.0 built · **Tests:** 5084 green · **Repo:** 815 commits, public, GPLv3.
 
 ## Does not exist yet
 
-- The more advanced graphs (0.25.0), which are released before 0.26.0, and everything after 0.26.0 in ROADMAP.
-- The golden profiles of 0.23.0, 0.24.0 and 0.26.0. They need nothing special: no key of the diary's files changed.
+- The more advanced graphs (0.25.0), which are released before 0.26.0, the guides to them, and everything after
+  0.27.0 in ROADMAP.
+- The golden profiles of 0.23.0, 0.24.0, 0.26.0 and 0.27.0. They need nothing special: no key of the diary's files changed.
 
 ## Known defects in committed code
 
@@ -103,6 +104,18 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.27.0** (2026-12-25, built on 0.26.0 and released after it) guides newcomers. The rules are in DESIGN §10, and how it is
+built is in ARCHITECTURE §6:
+
+- **A quick start, eight chapters, six tips and Help,** all over the real app. The first start of an empty diary offers them.
+- **Help lists every keyboard shortcut** in one table, `ShortcutGroup.All`. The views give the shortcuts their work, so
+  one that is added or changed there has to be written there too.
+- **No new dependency.**
+- **`schemaVersion` is 27.** No key of the diary's files changed. `settings.json` has five new ones.
+- **Not measured yet:** how long the guides take someone who has never seen the app. That test is ROADMAP's *Done when*.
+- **Tried on Linux:** every chapter, the tips and Help, in light and dark themes and in the smallest window. On
+  Windows only the tests have run.
 
 **0.26.0** (2026-12-25, built on 0.24.0 and released after 0.25.0) adds the last settings and runs the day from the
 keyboard. The rules are in DESIGN §4, §7 and §10, and how it is built is in ARCHITECTURE §5 and §6:
