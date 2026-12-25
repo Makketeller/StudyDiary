@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 built · **Tests:** 4972 green · **Repo:** 821 commits, public, GPLv3.
+**Last updated:** 2026-12-25 · **Version:** 0.23.0 released, 0.24.0 and 0.24.1 built · **Tests:** 5007 green · **Repo:** 833 commits, public, GPLv3.
 
 ## Does not exist yet
 
@@ -106,6 +106,16 @@ of the app that a user has.
 diary, makes the menu open that one until the usual one is started again.
 
 ## Decided this session
+
+**0.24.1** (2026-12-25, built on 0.24.0 and released after it) mends the text that is picked from a paper. The rules
+are in DESIGN §9, and how it is built is in ARCHITECTURE:
+
+- **"ff" and "fi" are put back in a paper that Firefox saved,** which has hidden signs in their place. It was a
+  known defect since 0.14.0, and is seen to work on the computer where it failed.
+- **A power, an index and a root within a sentence keep their meaning,** as "√(|q|² + m²)". The searched text
+  still says "m2".
+- **A tall root no longer cuts its paragraph,** so all of it is picked and marked.
+- **Nothing in the diary's files changed,** so 0.24.0 opens a diary that 0.24.1 has saved.
 
 **0.24.0** (2026-12-24, built on 0.23.0 and released after it) draws graphs, looks up physical constants and puts
 the toolbar in groups. The rules are in DESIGN §9, and how it is built is in ARCHITECTURE §6:
