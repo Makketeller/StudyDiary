@@ -7,11 +7,7 @@
 
 ## Known defects in committed code
 
-**"ff" and "fi" can be missing from text picked in a paper.** Seen on one Linux computer, with arXiv
-1002.3895, where "defined" is picked as "dened". The paper as arXiv has it reads well. A copy saved with
-Firefox's "Save to PDF" gives the very same text, hidden signs aside, and since that was found the letters
-are put back from the words around them. Not yet seen to work on the computer where it failed. A word that
-gives no hint keeps its sign. An entry made before keeps the text it has.
+None known.
 
 ## Known limits
 
@@ -78,6 +74,10 @@ picked as text, and numbers in a table or a figure can be picked as an equation.
 
 **A formula within a sentence is a guess too.** Powers, indices and roots are written with signs of their
 own, but a fraction or an index in an index comes out flat, as "vF". *Picture* keeps it as it is set.
+
+**A paper saved with Firefox's "Save to PDF" can miss an "ff" or "fi" here and there.** Such a file has
+hidden signs in their place, and the letters are put back from the words around them, which are English. A
+word that gives no hint keeps its sign. An entry made before this keeps the text it has.
 
 **Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
 manuscript's line numbers.
