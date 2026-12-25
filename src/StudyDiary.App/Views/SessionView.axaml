@@ -25,20 +25,20 @@
                                IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding WrittenOn}" Classes="muted"
                                IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
+                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
                                      x:Name="Question" AreCovered="{Binding !IsRevealed}" />
                     <!-- Part of the question, whichever box they were put in (DESIGN §9). -->
-                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
+                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
                                      x:Name="Figures" AreCovered="True" IsVisible="{Binding HasCoveredParts}" />
 
                     <!-- The same size for every entry: its height must not hint
                          at the answer. -->
-                    <Button Command="{Binding Reveal}" Classes="cover" Height="300"
+                    <Button Command="{Binding Reveal}" views:GuideRing.Marks="Question" Classes="cover" Height="300"
                             HorizontalAlignment="Stretch" Focusable="False"
                             Content="The answer is under here" IsVisible="{Binding HasCoveredAnswer}" />
 
                     <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding Answer}"
+                        <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Answer}"
                                          IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                             <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"

@@ -17,11 +17,17 @@ public partial class GuideView : UserControl
         InitializeComponent();
     }
 
+    /// <summary>A line around it for a moment, for someone who clicked beside it.</summary>
+    internal bool IsCalled
+    {
+        set => Frame.Classes.Set("called", value);
+    }
+
     /// <summary>
     /// Takes the keyboard to the button that goes on. Only when asked: the box
     /// never takes it from where someone is writing.
     /// </summary>
     public void TakeFocus() =>
-        new[] { NextButton, SkipButton, StopButton }.FirstOrDefault(button => button.IsEffectivelyVisible)?.Focus(
+        new[] { NextButton, StopButton }.FirstOrDefault(button => button.IsEffectivelyVisible)?.Focus(
             Avalonia.Input.NavigationMethod.Tab);
 }

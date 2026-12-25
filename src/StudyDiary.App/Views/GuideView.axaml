@@ -5,13 +5,17 @@
              x:Class="StudyDiary.App.Views.GuideView"
              x:DataType="vm:GuideViewModel"
              Width="320" ClipToBounds="False" AutomationProperties.Name="Guide">
+    <UserControl.Styles>
+        <Style Selector="Border#Frame"><Setter Property="BorderBrush" Value="Transparent" /></Style>
+        <Style Selector="Border#Frame.called"><Setter Property="BorderBrush" Value="{DynamicResource Ring}" /></Style>
+    </UserControl.Styles>
     <!-- The colours of the page the other way round, so that nobody takes it for
          a part of the page it lies over. -->
     <StackPanel>
         <Panel IsVisible="{Binding HasPuff}">
             <views:Puff Margin="0,0,20,0" />
         </Panel>
-        <Border Background="{DynamicResource Ink}" CornerRadius="14" Padding="18,14,14,12"
+        <Border x:Name="Frame" Background="{DynamicResource Ink}" BorderThickness="4" CornerRadius="14" Padding="14,10,10,8"
                 BoxShadow="0 10 30 0 #47000000" TextElement.Foreground="{DynamicResource Page}">
             <StackPanel Spacing="4">
                 <TextBlock Text="{Binding Heading}" FontSize="13" Foreground="{DynamicResource Page}" Opacity="0.8" />
@@ -20,8 +24,6 @@
                 <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,6,0,0">
                     <Button x:Name="StopButton" Content="{Binding StopText}" Command="{Binding Stop}" Classes="guide quiet"
                             IsVisible="{Binding StopText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button x:Name="SkipButton" Content="Next" Command="{Binding Next}" Classes="guide quiet"
-                            IsVisible="{Binding CanSkipStep}" />
                     <Button x:Name="NextButton" Content="{Binding Line.Button, FallbackValue={x:Null}}" Command="{Binding Next}" Classes="guide"
                             IsVisible="{Binding Line.Button, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                 </StackPanel>

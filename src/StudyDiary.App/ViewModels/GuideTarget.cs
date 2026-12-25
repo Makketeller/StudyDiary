@@ -9,7 +9,7 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What a guide can point at. The views say which of their controls is which
+/// What a guide can point at, or leave to be used. The views say which of their controls is which
 /// (ARCHITECTURE).
 /// </summary>
 public enum GuideTarget
@@ -28,20 +28,25 @@ public enum GuideTarget
     Tags,
 
     // Writing
+    EntryText,
     Toolbar,
     Bold,
     Code,
     Image,
     Symbols,
+    SymbolPanel,
     DrawSymbol,
     Graph,
     Constants,
+    ConstantPanel,
     Molecule,
     EntryTags,
     PutInText,
     Save,
+    Cancel,
 
     // A review
+    Question,
     Reveal,
     Answer,
     Undo,
@@ -51,8 +56,11 @@ public enum GuideTarget
     FilterMenu,
     LogWrite,
     LogRead,
+    SearchWords,
     AddPaper,
+    PaperList,
     ReadPaper,
+    LeaveReader,
     PassagePicture,
     BackupFolder,
     EarlierCopy,

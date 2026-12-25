@@ -8,7 +8,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
@@ -34,9 +33,11 @@ public sealed class GuideRing : Control
         AvaloniaProperty.Register<GuideRing, IBrush?>(nameof(Stroke));
 
     private const double Thickness = 3;
+    private const double CalledThickness = 6;
     private const double Gap = 2;
 
     private Rect? _around;
+    private bool _isCalled;
 
     static GuideRing()
     {
@@ -58,6 +59,17 @@ public sealed class GuideRing : Control
         set => SetValue(StrokeProperty, value);
     }
 
+    /// <summary>Broader for a moment, for someone who clicked beside it.</summary>
+    internal bool IsCalled
+    {
+        get => _isCalled;
+        set
+        {
+            _isCalled = value;
+            InvalidateVisual();
+        }
+    }
+
     public static GuideTarget? GetMarks(Control control) => control.GetValue(MarksProperty);
 
     public static void SetMarks(Control control, GuideTarget? value) => control.SetValue(MarksProperty, value);
@@ -65,7 +77,10 @@ public sealed class GuideRing : Control
     public override void Render(DrawingContext context)
     {
         if (_around is { } around && Stroke is { } stroke)
-            context.DrawRectangle(null, new Pen(stroke, Thickness), around.Inflate(Gap + Thickness / 2), 9, 9);
+        {
+            var thickness = _isCalled ? CalledThickness : Thickness;
+            context.DrawRectangle(null, new Pen(stroke, thickness), around.Inflate(Gap + thickness / 2), 9, 9);
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -87,39 +102,8 @@ public sealed class GuideRing : Control
     }
 
     // One target can be two buttons side by side, such as Pass and Fail.
-    private Rect? Find()
-    {
-        if (Target is not { } target || this.GetVisualParent() is not { } parent)
-            return null;
-
-        Rect? around = null;
-        foreach (var control in parent.GetVisualDescendants().OfType<Control>())
-        {
-            if (GetMarks(control) != target || control is not { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }
-                || InSight(control) is not { } place)
-                continue;
-
-            around = around?.Union(place) ?? place;
-        }
-
-        return around;
-    }
-
-    // Where the control is, without what is scrolled out of sight.
-    private Rect? InSight(Control control)
-    {
-        if (PlaceOf(control) is not { } place)
-            return null;
-
-        foreach (var scrolled in control.GetVisualAncestors().OfType<ScrollContentPresenter>())
-        {
-            if (PlaceOf(scrolled) is { } window)
-                place = place.Intersect(window);
-        }
-
-        return place is { Width: > 0, Height: > 0 } ? place : null;
-    }
-
-    private Rect? PlaceOf(Control control) =>
-        control.TranslatePoint(default, this) is { } corner ? new Rect(corner, control.Bounds.Size) : null;
+    private Rect? Find() =>
+        Target is { } target && this.GetVisualParent() is { } parent
+            ? GuidePlaces.Of(target, parent, seenFrom: this).Aggregate((Rect?)null, (around, place) => around?.Union(place) ?? place)
+            : null;
 }

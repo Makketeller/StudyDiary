@@ -27,7 +27,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <ListBox x:Name="Papers" Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                <ListBox x:Name="Papers" views:GuideRing.Marks="PaperList" Classes="bare rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                          Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:PaperRow">

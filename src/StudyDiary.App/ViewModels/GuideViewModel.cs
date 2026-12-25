@@ -13,7 +13,8 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>
 /// The guide's box, beside whatever is open: the quick start, a chapter of the
 /// full guide, a line of Help, or a tip. One at a time. It watches the diary and
-/// says what fits there, but never holds anything back (ROADMAP).
+/// says what fits there. The two guides also hold back what they did not ask for
+/// (DESIGN §10).
 /// </summary>
 public sealed class GuideViewModel : ViewModelBase
 {
@@ -54,7 +55,7 @@ public sealed class GuideViewModel : ViewModelBase
 
             OnPropertyChanged(nameof(Heading));
             OnPropertyChanged(nameof(StopText));
-            OnPropertyChanged(nameof(CanSkipStep));
+            OnPropertyChanged(nameof(Holds));
             OnPropertyChanged(nameof(HasPuff));
             if (wasShown != IsShown)
                 OnPropertyChanged(nameof(IsShown));
@@ -81,10 +82,10 @@ public sealed class GuideViewModel : ViewModelBase
     };
 
     /// <summary>
-    /// True where the step waits for something to be done, which nobody has to
-    /// do. The quick start has no such button: its steps need each other.
+    /// True while only what the guide asks for can be used, so that nobody ends
+    /// up somewhere it does not speak of. A tip and a line of Help ask nothing.
     /// </summary>
-    public bool CanSkipStep => _guide?.Kind == GuideKind.Chapter && Line is { Button: null };
+    public bool Holds => _guide?.Kind is GuideKind.QuickStart or GuideKind.Chapter && Line is { IsFree: false };
 
     /// <summary>
     /// Puff stands on the box, except in a session, where nothing may distract
@@ -125,6 +126,10 @@ public sealed class GuideViewModel : ViewModelBase
 
     private void Begin(Guide guide, int step)
     {
+        // They would lie in the way, with nothing to close them by.
+        if (guide.Kind is GuideKind.QuickStart or GuideKind.Chapter)
+            _diary.CloseSettings();
+
         _guide = guide;
         _step = step;
         _look = guide.Steps[step].Begin(_diary);
@@ -201,6 +206,7 @@ public sealed class GuideViewModel : ViewModelBase
                 // The same words can belong to the next step, or be said in a session.
                 OnPropertyChanged(nameof(Heading));
                 OnPropertyChanged(nameof(HasPuff));
+                OnPropertyChanged(nameof(Holds));
                 return;
             }
 

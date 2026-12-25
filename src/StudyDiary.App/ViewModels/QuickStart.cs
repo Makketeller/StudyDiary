@@ -35,7 +35,7 @@ internal static class QuickStart
             var isSaved = diary.Entries.Any(IsNew);
             return diary.Writing switch
             {
-                { LogDay: null, IsCoveredBySheet: false } writing => InTheSheet(writing),
+                { LogDay: null, IsCoveredBySheet: false } writing => InTheSheet(writing) with { Uses = GuideSteps.TheText },
                 null when isSaved && diary.SelectedEntry is { } selected && IsNew(selected) =>
                     GuideSteps.WayToTheMenu(diary) ?? new GuideLine(
                         "It is saved, but without a question it is never asked. Press Edit to give it one.",
@@ -85,11 +85,17 @@ internal static class QuickStart
                 : diary.Session switch
                 {
                     PracticeViewModel { CanReveal: true } =>
-                        new GuideLine("Say the answer to yourself first. Then press Reveal.", GuideTarget.Reveal),
+                        new GuideLine("Say the answer to yourself first. Then press Reveal.", GuideTarget.Reveal)
+                        {
+                            Uses = GuideSteps.TheQuestion,
+                        },
                     PracticeViewModel { IsSessionOver: false } => new GuideLine(
                         "Did you know it? Press Pass or Fail. Practice changes nothing, and in a review Fail only "
                             + "means you see it again sooner.",
-                        GuideTarget.Answer),
+                        GuideTarget.Answer)
+                    {
+                        Uses = GuideSteps.TheQuestion,
+                    },
                     _ => GuideSteps.WayToTheMenu(diary)
                         ?? new GuideLine("Press Free practice to go on.", GuideTarget.FreePractice),
                 };

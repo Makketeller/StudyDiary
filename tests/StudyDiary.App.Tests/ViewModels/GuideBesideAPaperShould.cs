@@ -65,13 +65,25 @@ public class GuideBesideAPaperShould : PaperTests
     {
         var diary = await AReadingDiary();
         diary.Guide.Start(GuideChapter.All.Single(chapter => chapter.Key == "papers"));
-        while (!diary.Guide.Line!.Text.StartsWith("Click a paragraph", StringComparison.Ordinal))
-            diary.Guide.Next();
+        diary.Reader!.Close();
+        diary.OpenPapers();
+        diary.Papers.Add();
+        diary.PaperSheet!.Cancel();
+        await diary.Papers.ReadPdfAsync();
+        Assert.StartsWith("Click a paragraph", diary.Guide.Line!.Text);
 
         PickText(diary);
 
         Assert.Equal(HelpTopic.KeepAPassageAsAPicture.How, diary.Guide.Line.Text);
         Assert.Equal(GuideTarget.PassagePicture, diary.Guide.Line.Target);
+
+        // Pressing it goes on: to the entry, and then out of the paper.
+        diary.Reader!.Writing.UsePicture();
+        Assert.Equal(GuideTarget.Save, diary.Guide.Line.Target);
+        diary.Reader.Writing.Cancel();
+        Assert.Equal([GuideTarget.LeaveReader], diary.Guide.Line.InUse);
+        diary.Reader.Close();
+        Assert.StartsWith("An entry from a paper has", diary.Guide.Line.Text);
     }
 
     [Theory]

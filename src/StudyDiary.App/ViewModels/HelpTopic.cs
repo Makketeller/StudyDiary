@@ -39,7 +39,7 @@ public sealed record HelpTopic(
 
     public static HelpTopic AddAPicture { get; } = new(
         "Add a picture",
-        "Paste it into an entry, drop it there, or press Image in the toolbar.",
+        "Paste a picture into an entry, drop it there, or press Image in the toolbar.",
         "image photo screenshot figure insert", InNewEntry, GuideTarget.Image);
 
     public static HelpTopic HidePartOfAFigure { get; } = new(

@@ -25,6 +25,13 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
     private static readonly GuideStep SaveOrCancel =
         GuideSteps.SaveOrCancel("Save this entry, or cancel it if it was only a try.");
 
+    private static readonly GuideTarget[] TheSymbols = [GuideTarget.SymbolPanel, GuideTarget.EntryText];
+    private static readonly GuideTarget[] TheConstants = [GuideTarget.ConstantPanel];
+    private static readonly GuideTarget[] TheSearchBox = [GuideTarget.SearchWords];
+    private static readonly GuideTarget[] QuickCapture = [GuideTarget.QuickCapture];
+    private static readonly GuideTarget[] TheUndo = [GuideTarget.Undo];
+    private static readonly GuideTarget[] AnyPaper = [GuideTarget.PaperList, GuideTarget.ReadPaper];
+
     // Below the steps it is made of: static fields are set from the top down.
     public static IReadOnlyList<GuideChapter> All { get; } =
     [
@@ -34,7 +41,10 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.TellInEntry(HelpTopic.WriteAnEntry.How),
             GuideSteps.InEntry(writing => () => IsBold(writing)
                 ? null
-                : new GuideLine("Write a few words, select one of them, and press B.", GuideTarget.Bold)),
+                : new GuideLine("Write a few words, select one of them, and press B.", GuideTarget.Bold)
+                {
+                    Uses = GuideSteps.TheText,
+                }),
             GuideSteps.TellInEntry(
                 "The other buttons work the same way: headings, lists, links and code. On the right you see how it "
                     + "will look.",
@@ -52,10 +62,9 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         [
             OpenAnEntry,
             GuideSteps.InEntry(writing => () => writing.Symbols.IsOpen
-                ? null
+                ? new GuideLine(HelpTopic.DrawASymbol.How, GuideTarget.DrawSymbol, "Next") { Uses = TheSymbols }
                 : new GuideLine("Press Symbols. They build formulas, and you never need to know a code.",
                     GuideTarget.Symbols)),
-            GuideSteps.TellInEntry(HelpTopic.DrawASymbol.How, GuideTarget.DrawSymbol),
             GuideSteps.SheetInEntry(
                 HelpTopic.DrawAGraph.How, GuideTarget.Graph, writing => writing.Graph is not null,
                 "Pick a kind of graph at the top. Type a formula, or click a ready-made one. Then press Put in the "
@@ -63,11 +72,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.TellInEntry(HelpTopic.TryOtherNumbers.How + " " + HelpTopic.TurnASurface.How),
             GuideSteps.TellInEntry(
                 "The entry keeps the formula, not a picture. Change, under a graph, opens it again."),
-            GuideSteps.InEntry(writing => () => writing.Constants.IsOpen
-                ? null
-                : new GuideLine("Press Constants for numbers such as the mass of an electron.",
-                    GuideTarget.Constants)),
-            GuideSteps.TellInEntry("Press one to put it in the text, with its unit."),
+            GuideSteps.InEntry(PutInAConstant),
             GuideSteps.SheetInEntry(
                 HelpTopic.DrawAMolecule.How, GuideTarget.Molecule, writing => writing.Molecule is not null,
                 "Try a name, such as caffeine. Click an atom to add something to it. Then press Put in the text."),
@@ -78,12 +83,12 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         new("reviewing", "Reviewing", "Pass, Fail, hiding parts of a figure",
         [
             new(TryAReview),
-            GuideSteps.Tell(
-                "Each time you know an entry, it waits longer before it comes back: days at first, then weeks, then "
-                    + "months. You don't have to keep track of any of it."),
+            new(SayWhatPassDoes),
             GuideSteps.Tell(
                 "Nothing here is ever late. What is ready waits for you, also after a long holiday."),
-            GuideSteps.Tell(HelpTopic.PractiseWithoutWaiting.How + " Good before an exam.", GuideTarget.FreePractice),
+            GuideSteps.Tell(
+                "Free practice asks without waiting, and never changes when an entry comes back. Good before an exam.",
+                GuideTarget.FreePractice),
             GuideSteps.Tell(
                 "A figure can be asked too. " + HelpTopic.HidePartOfAFigure.How),
             End("That was reviewing. A few minutes when you have them is enough."),
@@ -109,7 +114,9 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.Open("Press Papers.", GuideTarget.Papers, diary => diary.ShowsPapers),
             new(AddAPaper),
             new(ReadAPaper),
-            GuideSteps.Tell(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture),
+            new(KeepItAsAPicture),
+            new(KeepThePassage),
+            new(diary => () => diary.Reader is null ? null : GuideSteps.WayToTheMenu(diary)),
             GuideSteps.Tell(
                 "An entry from a paper has the paper's name under its question. Press that, and the paper opens on "
                     + "the same page."),
@@ -118,13 +125,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
 
         new("finding", "Finding things", "Tags, the filter, search",
         [
-            GuideSteps.TellOn("Diary", GuideTarget.Diary, diary => diary.ShowsEntries, diary =>
-                diary.Filter.HasTags
-                    ? new GuideLine(
-                        "Press a tag in the menu to see only its entries, and press it again to see them all.",
-                        GuideTarget.Tags)
-                    : new GuideLine("Your entries have no tags yet. Once they have, the tags are in the menu, and "
-                        + "pressing one shows only its entries.")),
+            new(TryATag),
             GuideSteps.TellOn("Diary", GuideTarget.Diary, diary => diary.ShowsEntries, _ =>
                 new GuideLine(HelpTopic.NarrowTheList.How, GuideTarget.FilterMenu)),
             GuideSteps.TellOn("Diary", GuideTarget.Diary, diary => diary.ShowsEntries, _ => new GuideLine(
@@ -133,13 +134,16 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.Open("Press Search. It looks through everything at once.", GuideTarget.Search,
                 diary => diary.ShowsSearch),
             GuideSteps.TellOn("Search", GuideTarget.Search, diary => diary.ShowsSearch, _ => new GuideLine(
-                HelpTopic.SearchInPapers.How + " Try a word from one of your entries.")),
+                HelpTopic.SearchInPapers.How + " Try a word from one of your entries.") { Uses = TheSearchBox }),
             End("That was finding things."),
         ]),
 
         new("capture", "Quick capture", "From any program",
         [
-            GuideSteps.Tell(HelpTopic.WriteFromAnotherProgram.How, GuideTarget.QuickCapture),
+            GuideSteps.Tell(_ => new GuideLine(HelpTopic.WriteFromAnotherProgram.How, GuideTarget.QuickCapture)
+            {
+                Uses = QuickCapture,
+            }),
             GuideSteps.Tell(diary => new GuideLine(diary.CaptureKeys is { } keys
                 ? $"{keys} opens it from any program, also while Inse is closed. The window has a button to change "
                     + "that."
@@ -173,6 +177,17 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
     private static bool IsBold(WritingViewModel writing) =>
         writing.Title.Contains("**", StringComparison.Ordinal) || writing.Body.Contains("**", StringComparison.Ordinal);
 
+    // Over once a constant is in the text. Only the panel can be used until then,
+    // so nothing else can have changed it.
+    private static Func<GuideLine?> PutInAConstant(WritingViewModel writing)
+    {
+        var before = (writing.Title, writing.Body);
+        return () => (writing.Title, writing.Body) != before ? null
+            : writing.Constants.IsOpen
+                ? new GuideLine("Press one to put it in the text, with its unit.") { Uses = TheConstants }
+                : new GuideLine("Press Constants for numbers such as the mass of an electron.", GuideTarget.Constants);
+    }
+
     // A real review of what is ready, which in a young diary may be nothing. Going
     // back to the diary from there is as good an answer as Next.
     private static Func<GuideLine?> TryAReview(DiaryViewModel diary)
@@ -185,21 +200,42 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             return diary.Session switch
             {
                 ReviewViewModel { LatestAnswer: not null } => new GuideLine(
-                    "That is all of it. If you pressed the wrong one, Undo takes it back.", GuideTarget.Undo, "Next"),
+                    "That is all of it. If you pressed the wrong one, Undo takes it back.", GuideTarget.Undo, "Next")
+                {
+                    Uses = TheUndo,
+                },
                 ReviewViewModel { IsSessionOver: true } => new GuideLine(
                     "Nothing is ready right now, and that is fine. Entries come back by themselves, each in its own "
                         + "time.",
                     Button: "Next"),
                 ReviewViewModel { CanReveal: true } =>
-                    new GuideLine("Say the answer to yourself first. Then press Reveal.", GuideTarget.Reveal),
+                    new GuideLine("Say the answer to yourself first. Then press Reveal.", GuideTarget.Reveal)
+                    {
+                        Uses = GuideSteps.TheQuestion,
+                    },
                 ReviewViewModel => new GuideLine(
                     "Press Pass if you knew it, and it waits longer. Press Fail if not, and it comes back sooner.",
-                    GuideTarget.Answer),
+                    GuideTarget.Answer)
+                {
+                    Uses = GuideSteps.TheQuestion,
+                },
                 _ when hasSeenIt => null,
                 _ => GuideSteps.WayToTheMenu(diary) ?? new GuideLine(
                     "Press Review. It asks what is ready to come back, one entry at a time.", GuideTarget.Review),
             };
         };
+    }
+
+    // The rest is about the diary, so the review is put away. What it did not get
+    // to stays ready.
+    private static Func<GuideLine?> SayWhatPassDoes(DiaryViewModel diary)
+    {
+        diary.Session?.Finish();
+
+        return () => new GuideLine(
+            "Each time you know an entry, it waits longer before it comes back: days at first, then weeks, then "
+                + "months. You don't have to keep track of any of it.",
+            Button: "Next");
     }
 
     private static Func<GuideLine?> WriteInTheLog(DiaryViewModel diary)
@@ -210,7 +246,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             if (diary.Writing is { LogDay: not null })
             {
                 hasOpened = true;
-                return new GuideLine("Write a line about today and press Save, or cancel it.", GuideTarget.Save);
+                return GuideSteps.SaveOrCancelLine("Write a line about today and press Save, or cancel it.");
             }
 
             return hasOpened ? null
@@ -229,7 +265,10 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             if (diary.PaperSheet is not null)
             {
                 hasOpened = true;
-                return new GuideLine("Choose a PDF from your computer, write its title and press Add. Or cancel it.");
+                return new GuideLine("Choose a PDF from your computer, write its title and press Add. Or cancel it.")
+                {
+                    IsFree = true,
+                };
             }
 
             return hasOpened ? null
@@ -244,14 +283,58 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         diary.Reader?.Writing.HasPassage == true ? null
         : diary.Reader is not null
             ? new GuideLine(
-                "Click a paragraph or an equation, or drag around a figure. It goes into a new entry at the side.",
-                Button: "Next")
+                "Click a paragraph or an equation, or drag around a figure. It goes into a new entry at the side.")
+            {
+                IsFree = true,
+            }
             : GuideSteps.WayToTheMenu(diary)
             ?? (!diary.ShowsPapers ? new GuideLine("Press Papers to go on.", GuideTarget.Papers)
                 : diary.Papers.HasPapers
                     ? new GuideLine("Choose a paper with a PDF and press Read.", GuideTarget.ReadPaper, "Next")
+                    {
+                        Uses = AnyPaper,
+                    }
                 : new GuideLine(
                     "With a PDF here, Read opens it beside a place to write. Click a paragraph, and it goes into a "
                         + "new entry.",
                     Button: "Next"));
+
+    // Tried where there is text to try it on, and otherwise only told.
+    private static Func<GuideLine?> KeepItAsAPicture(DiaryViewModel diary) => () =>
+        diary.Reader?.Writing is { CanUseText: true } writing
+            ? writing.UsesText
+                ? new GuideLine(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture) { Uses = GuideSteps.TheText }
+                : null
+            : new GuideLine(HelpTopic.KeepAPassageAsAPicture.How, GuideTarget.PassagePicture, "Next");
+
+    private static Func<GuideLine?> KeepThePassage(DiaryViewModel diary) => () =>
+        diary.Reader?.Writing.HasPassage == true
+            ? GuideSteps.SaveOrCancelLine("Write what it should ask you and press Save, or cancel it.")
+            : null;
+
+    private static Func<GuideLine?> TryATag(DiaryViewModel diary)
+    {
+        var hasPressed = false;
+        return () =>
+        {
+            if (GuideSteps.WayToTheMenu(diary) is { } way)
+                return way;
+            if (!diary.ShowsEntries)
+                return new GuideLine("Press Diary to go on.", GuideTarget.Diary);
+            if (!diary.Filter.HasTags)
+                return new GuideLine(
+                    "Your entries have no tags yet. Once they have, the tags are in the menu, and pressing one shows "
+                        + "only its entries.",
+                    Button: "Next");
+
+            if (diary.Filter.Tags.Any(tag => tag.IsWanted))
+            {
+                hasPressed = true;
+                return new GuideLine("Now only its entries show. Press it again to see them all.", GuideTarget.Tags);
+            }
+
+            return hasPressed ? null
+                : new GuideLine("Press a tag in the menu to see only its entries.", GuideTarget.Tags);
+        };
+    }
 }

@@ -74,7 +74,7 @@ public class GuideViewModelShould
         guide.StartQuickStart();
         Assert.Equal("Quick start, step 1 of 4", guide.Heading);
         Assert.Equal("Skip", guide.StopText);
-        Assert.False(guide.CanSkipStep);
+        Assert.True(guide.Holds);
         var writing = diary.Writing!;
         Assert.Null(guide.Line!.Target);
 
@@ -197,25 +197,176 @@ public class GuideViewModelShould
 
     public static TheoryData<string> Chapters => [.. GuideChapter.All.Select(chapter => chapter.Key)];
 
-    // Nothing is ever in the way of someone who only presses the button.
+    // A guide holds back what it does not ask for (DESIGN §10), so whatever it
+    // says, there has to be a way on. This does only what it asks, and each line
+    // must either have a button or point at something to press.
     [Theory]
     [MemberData(nameof(Chapters))]
-    public async Task ComeToTheEndOfAChapterByPressingNextOnly(string key)
+    public async Task LeadToTheEndOfAChapterByWhatItAsksFor(string key)
     {
-        var diary = await ADiary();
+        var tagged = AnEntry("Q", daysAgo: 30);
+        tagged.SetTags(TagText.Read("physics"));
+        var diary = await ADiary(tagged);
         diary.Guide.Start(Chapter(key));
 
-        for (var presses = 0; diary.Guide.IsShown; presses++)
+        for (var done = 0; diary.Guide.IsShown; done++)
         {
-            Assert.True(presses < Chapter(key).Steps.Length);
-            Assert.True(diary.Guide.Line!.Button is not null || diary.Guide.CanSkipStep);
-            diary.Guide.Next();
+            Assert.True(done < 30, diary.Guide.Line!.Text);
+            await DoAsAsked(diary);
         }
 
-        Assert.False(diary.Guide.IsShown);
         Assert.True(diary is { ShowsHelp: true, Help.ShowsFullGuide: true });
         Assert.Contains(key, _keeper.Finished);
         Assert.True(diary.Help.Chapters.Single(row => row.Name == Chapter(key).Name).IsFinished);
+    }
+
+    private static async Task DoAsAsked(DiaryViewModel diary)
+    {
+        var line = diary.Guide.Line!;
+        if (line.Button is not null)
+        {
+            diary.Guide.Next();
+            return;
+        }
+
+        if (diary.Writing is { Graph: { } graph })
+        {
+            graph.Cancel();
+            return;
+        }
+
+        if (diary.Writing is { Molecule: { } molecule })
+        {
+            molecule.Cancel();
+            return;
+        }
+
+        if (diary.PaperSheet is { } paper)
+        {
+            paper.Cancel();
+            return;
+        }
+
+        Assert.True(diary.Guide.Holds, line.Text);
+        switch (line.InUse.First())
+        {
+            case GuideTarget.NewEntry: diary.StartNewEntry(); break;
+            case GuideTarget.Bold: diary.Writing!.Body = "**Bold**"; break;
+            case GuideTarget.Save: diary.Writing!.Cancel(); break;
+            case GuideTarget.Symbols: diary.Writing!.Symbols.IsOpen = true; break;
+            case GuideTarget.Graph: diary.Writing!.StartGraph(_ => { }); break;
+            case GuideTarget.Constants: diary.Writing!.Constants.IsOpen = true; break;
+            case GuideTarget.ConstantPanel: diary.Writing!.Body += "$c$"; break;
+            case GuideTarget.Molecule: diary.Writing!.StartMolecule(_ => { }); break;
+            case GuideTarget.Review: diary.StartReview(); break;
+            case GuideTarget.Reveal: diary.Session!.Reveal(); break;
+            case GuideTarget.Answer: await diary.Session!.AnswerAsync(ReviewOutcome.Pass); break;
+            case GuideTarget.DailyLog: diary.OpenDailyLog(); break;
+            case GuideTarget.LogWrite: diary.DailyLog.Write(); break;
+            case GuideTarget.LookBack: diary.OpenLookBack(); break;
+            case GuideTarget.Papers: diary.OpenPapers(); break;
+            case GuideTarget.AddPaper: diary.Papers.Add(); break;
+            case GuideTarget.Diary: diary.ShowWholeDiary(); break;
+            case GuideTarget.Tags: diary.Filter.Tags[0].ToggleAlone(); break;
+            case GuideTarget.Search: diary.OpenSearch(); break;
+            case GuideTarget.YourData: diary.OpenYourData(); break;
+            case var other: Assert.Fail($"{other}: {line.Text}"); break;
+        }
+
+        Assert.NotEqual(line, diary.Guide.Line);
+    }
+
+    // What is asked for, and the text of the entry, but no other button.
+    [Fact]
+    public async Task LetOnlyWhatItAsksForBeUsed()
+    {
+        var diary = await ADiary();
+        var guide = diary.Guide;
+        guide.Start(Chapter("writing"));
+        Assert.True(guide.Holds);
+        Assert.Equal([GuideTarget.NewEntry], guide.Line!.InUse);
+
+        diary.StartNewEntry();
+        Assert.Equal([GuideTarget.EntryText], guide.Line.InUse);
+        guide.Next();
+        Assert.Equal([GuideTarget.Bold, GuideTarget.EntryText], guide.Line.InUse);
+
+        // A sheet over the entry is left alone.
+        diary.Writing!.StartGraph(_ => { });
+        Assert.False(guide.Holds);
+        diary.Writing.Graph!.Cancel();
+        Assert.True(guide.Holds);
+
+        guide.Stop();
+        Assert.False(guide.Holds);
+    }
+
+    // A line with a button points at things that are not to be pressed now.
+    [Fact]
+    public void OnlyPointAtTheTargetOfALineWithAButton()
+    {
+        Assert.Empty(new GuideLine("Free practice asks this too.", GuideTarget.FreePractice, "Next").InUse);
+        Assert.Equal([GuideTarget.Undo],
+            new GuideLine("Undo takes it back.", GuideTarget.Undo, "Next") { Uses = [GuideTarget.Undo] }.InUse);
+    }
+
+    [Fact]
+    public async Task HoldNothingForATipOrALineOfHelp()
+    {
+        _keeper.ShowsTips = true;
+        var diary = await ADiary();
+        diary.StartNewEntry();
+        Assert.Equal("Tip", diary.Guide.Heading);
+        Assert.False(diary.Guide.Holds);
+
+        diary.Writing!.Cancel();
+        diary.Guide.GoTo(HelpTopic.Review);
+        Assert.True(diary.Guide.IsShown);
+        Assert.False(diary.Guide.Holds);
+    }
+
+    [Fact]
+    public async Task PutTheSettingsAwayWhichNothingCouldCloseThen()
+    {
+        var diary = await ADiary();
+        diary.OpenSettings();
+
+        diary.Guide.Start(Chapter("writing"));
+
+        Assert.Null(diary.Settings);
+    }
+
+    [Fact]
+    public async Task LeaveTheReviewBeforeItSpeaksOfTheDiary()
+    {
+        var diary = await ADiary(AnEntry("One", daysAgo: 30), AnEntry("Two", daysAgo: 30));
+        diary.Guide.Start(Chapter("reviewing"));
+        diary.StartReview();
+        diary.Session!.Reveal();
+        await diary.Session.AnswerAsync(ReviewOutcome.Pass);
+
+        diary.Guide.Next();
+
+        Assert.Null(diary.Session);
+        Assert.StartsWith("Each time you know an entry", diary.Guide.Line!.Text);
+    }
+
+    [Fact]
+    public async Task HaveATagTriedBothWays()
+    {
+        var entry = AnEntry("Q");
+        entry.SetTags(TagText.Read("physics"));
+        var diary = await ADiary(entry);
+        diary.Guide.Start(Chapter("finding"));
+        // From Help, where the menu has the tags but no entries to narrow.
+        diary.ShowWholeDiary();
+        Assert.StartsWith("Press a tag", diary.Guide.Line!.Text);
+
+        diary.Filter.Tags[0].ToggleAlone();
+        Assert.StartsWith("Now only its entries show.", diary.Guide.Line.Text);
+        diary.Filter.Tags[0].ToggleAlone();
+
+        Assert.Equal(HelpTopic.NarrowTheList.How, diary.Guide.Line.Text);
     }
 
     [Fact]
@@ -287,9 +438,10 @@ public class GuideViewModelShould
         guide.Next();
         guide.Next();
 
+        Assert.Equal(GuideTarget.Constants, guide.Line.Target);
         writing.Constants.IsOpen = true;
         Assert.StartsWith("Press one", guide.Line.Text);
-        guide.Next();
+        writing.Body += "$c$";
 
         Assert.Equal(GuideTarget.Molecule, guide.Line.Target);
         writing.StartMolecule(_ => { });

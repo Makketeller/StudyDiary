@@ -15,7 +15,18 @@ namespace StudyDiary.App.ViewModels;
 internal static class GuideSteps
 {
     private const string Next = "Next";
-    private const string FinishThis = "Finish this first, or cancel it, to go on.";
+
+    /// <summary>What an entry can always be written in, whatever the step is about.</summary>
+    internal static readonly GuideTarget[] TheText = [GuideTarget.EntryText];
+
+    private static readonly GuideTarget[] TheTextAndCancel = [GuideTarget.EntryText, GuideTarget.Cancel];
+
+    /// <summary>What is asked is read, uncovered and answered, and nothing else.</summary>
+    internal static readonly GuideTarget[] TheQuestion = [GuideTarget.Question];
+
+    // A sheet the step knows nothing of, so it leaves all of it alone.
+    private static readonly GuideLine FinishThis =
+        new("Finish this first, or cancel it, to go on.") { IsFree = true };
 
     /// <summary>Something to press in the menu, until its page is open.</summary>
     public static GuideStep Open(string text, GuideTarget target, Func<DiaryViewModel, bool> isOpen) =>
@@ -33,8 +44,12 @@ internal static class GuideSteps
     /// Something to know while a new entry is open. A sheet over the entry is
     /// finished first.
     /// </summary>
-    public static GuideStep TellInEntry(string text, GuideTarget? target = null) =>
-        InEntry(_ => () => new GuideLine(text, target, Next));
+    /// <param name="target">What it is about, which can be tried.</param>
+    public static GuideStep TellInEntry(string text, GuideTarget? target = null)
+    {
+        GuideTarget[] uses = target is { } tried ? [tried, .. TheText] : TheText;
+        return InEntry(_ => () => new GuideLine(text, target, Next) { Uses = uses });
+    }
 
     /// <summary>
     /// A step in an open entry. Without one it asks for one, and begins again
@@ -52,7 +67,7 @@ internal static class GuideSteps
                     return WayToTheMenu(diary) ?? new GuideLine("Press New entry to go on.", GuideTarget.NewEntry);
 
                 if (open.IsCoveredBySheet && !mayBeCovered)
-                    return new GuideLine(FinishThis);
+                    return FinishThis;
 
                 if (open != writing)
                     (writing, look) = (open, begin(open));
@@ -75,7 +90,7 @@ internal static class GuideSteps
                     if (isOpen(writing))
                     {
                         wasOpen = true;
-                        return new GuideLine(there, GuideTarget.PutInText);
+                        return new GuideLine(there, GuideTarget.PutInText) { IsFree = true };
                     }
 
                     return wasOpen ? null : new GuideLine(open, button);
@@ -85,7 +100,10 @@ internal static class GuideSteps
 
     /// <summary>The end of a chapter that was about an entry.</summary>
     public static GuideStep SaveOrCancel(string text) =>
-        new(diary => () => diary.Writing is null ? null : new GuideLine(text, GuideTarget.Save));
+        new(diary => () => diary.Writing is null ? null : SaveOrCancelLine(text));
+
+    public static GuideLine SaveOrCancelLine(string text) =>
+        new(text, GuideTarget.Save) { Uses = TheTextAndCancel };
 
     /// <summary>
     /// Something to know on a page. Elsewhere it says how to get back there.
@@ -99,10 +117,10 @@ internal static class GuideSteps
     /// What must be closed before the menu can be used, or null when it can.
     /// </summary>
     public static GuideLine? WayToTheMenu(DiaryViewModel diary) =>
-        diary.Reader is { } reader ? new GuideLine($"Press {reader.BackText} at the top to go on.")
-        : diary.Session is not null ? new GuideLine("Press Esc to go on.")
+        diary.Reader is { } reader ? new GuideLine($"Press {reader.BackText} at the top to go on.", GuideTarget.LeaveReader)
+        : diary.Session is not null ? new GuideLine("Press Esc to go on.") { IsFree = true }
         : diary.IsBrowsing ? null
-        : new GuideLine(FinishThis);
+        : FinishThis;
 
     private static GuideLine WithNext(GuideLine line) => line with { Button = line.Button ?? Next };
 }
