@@ -74,6 +74,7 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
         new("Graphs, molecules and hidden parts",
         [
             new("Enter", "Done"),
+            new("Arrow keys", "Turn a 3D surface, once you clicked it"),
             new("Ctrl+Z", "Undo, for molecules and hidden parts"),
             new("Del", "Remove what is chosen"),
             new("Esc", "Cancel"),

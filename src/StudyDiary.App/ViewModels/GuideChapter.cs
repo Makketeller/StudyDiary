@@ -58,7 +58,9 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             GuideSteps.TellInEntry(HelpTopic.DrawASymbol.How, GuideTarget.DrawSymbol),
             GuideSteps.SheetInEntry(
                 HelpTopic.DrawAGraph.How, GuideTarget.Graph, writing => writing.Graph is not null,
-                "Write a formula, or start with one of the curves. Then press Put in the text."),
+                "Pick a kind of graph at the top. Type a formula, or click a ready-made one. Then press Put in the "
+                    + "text."),
+            GuideSteps.TellInEntry(HelpTopic.TryOtherNumbers.How + " " + HelpTopic.TurnASurface.How),
             GuideSteps.TellInEntry(
                 "The entry keeps the formula, not a picture. Change, under a graph, opens it again."),
             GuideSteps.InEntry(writing => () => writing.Constants.IsOpen

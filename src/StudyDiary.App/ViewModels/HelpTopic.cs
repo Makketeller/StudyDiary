@@ -64,8 +64,18 @@ public sealed record HelpTopic(
 
     public static HelpTopic DrawAGraph { get; } = new(
         "Draw a graph",
-        "Press Graph to draw a curve from a formula, such as sin(x)/x.",
-        "plot curve function diagram", InNewEntry, GuideTarget.Graph);
+        "Press Graph to draw one from a formula: a curve, a path, a map, a 3D surface or vectors.",
+        "plot curve function diagram polar contour field 2d", InNewEntry, GuideTarget.Graph);
+
+    public static HelpTopic TryOtherNumbers { get; } = new(
+        "Try other numbers in a graph",
+        "A letter such as the a in sin(a x) gets a slider, and the graph follows it.",
+        "slider parameter variable plot animate", InNewEntry, GuideTarget.Graph);
+
+    public static HelpTopic TurnASurface { get; } = new(
+        "Turn a 3D graph",
+        "Drag a 3D surface to turn it, also in the diary and in review.",
+        "rotate surface plot angle view", InNewEntry, GuideTarget.Graph);
 
     public static HelpTopic UseAConstant { get; } = new(
         "Put in a physical constant",
@@ -208,7 +218,8 @@ public sealed record HelpTopic(
     /// <summary>Every topic, in the order of the Help page.</summary>
     public static IReadOnlyList<HelpTopic> All { get; } =
     [
-        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, UseAConstant,
+        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, TryOtherNumbers, TurnASurface,
+        UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,

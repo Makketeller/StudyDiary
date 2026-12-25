@@ -42,6 +42,52 @@ public class GraphTextShould
             "![Graph of sin(x)/x](<graph:y=sin(x)/x;from=-15;to=15;across=x (rad)>)",
             Formatting.GraphReference(new(["sin(x)/x"], "-15", "15", "x (rad)")));
 
+    [Theory]
+    [MemberData(nameof(OfEveryKind))]
+    public void ComeBackWhateverKindTheyAre(Graph graph, string code)
+    {
+        Assert.Equal(code, GraphText.CodeOf(graph));
+        var read = GraphText.Read(code);
+
+        Assert.Equal(graph.Formulas, read.Formulas);
+        Assert.Equal(graph.Letters, read.Letters);
+        Assert.Equal(graph with { Formulas = read.Formulas, Letters = read.Letters }, read);
+        Assert.Equal(read.Letters, GraphText.Read(Assert.Single(MarkdownReader.Read(Formatting.GraphReference(graph)).OfType<GraphPart>()).Code).Letters);
+    }
+
+    public static TheoryData<Graph, string> OfEveryKind() => new()
+    {
+        { new(["a/x"], "1", "9") { Letters = [new('a', "2,5")], IsLogUp = true, IsLogAcross = true }, "y=a/x;from=1;to=9;with=a=2,5;log=across;log=up" },
+        { new(["θ", "1"], "0", "2π") { Kind = GraphKind.Polar }, "kind=polar;r=θ;r=1;from=0;to=2π" },
+        { new(["cos(t)", "sin(t)"], "0", "2π") { Kind = GraphKind.Path }, "kind=path;x=cos(t);y=sin(t);from=0;to=2π" },
+        {
+            new(["x y"], "-1", "1", "x", "y") { Kind = GraphKind.Map, FromY = "-2", ToY = "2", Third = "V", HasContours = false },
+            "kind=map;z=x y;from=-1;to=1;yfrom=-2;yto=2;across=x;up=y;third=V;contours=no"
+        },
+        {
+            new(["x y"], "-1", "1") { Kind = GraphKind.Surface, FromY = "-2", ToY = "2", Turn = 120, Tilt = 45 },
+            "kind=surface;z=x y;from=-1;to=1;yfrom=-2;yto=2;turn=120;tilt=45"
+        },
+        { new(["-y", "x"], "-1", "1") { Kind = GraphKind.Vectors, FromY = "-2", ToY = "2" }, "kind=vectors;u=-y;v=x;from=-1;to=1;yfrom=-2;yto=2" },
+    };
+
+    [Fact]
+    public void BeginEachKindWithItsUsualRange()
+    {
+        Assert.Equal(("0", "2π"), GraphText.Read("kind=polar;r=1") is var polar ? (polar.From, polar.To) : default);
+        Assert.Equal(("-5", "5"), GraphText.Read("kind=map;z=1") is var map ? (map.FromY, map.ToY) : default);
+    }
+
+    [Theory]
+    [InlineData("kind=;y=x")]
+    [InlineData("kind=globe;y=x")]
+    [InlineData("kind=unknown;y=x")]
+    public void SayWhenTheyDoNotKnowTheKind(string code) => Assert.Equal(GraphKind.Unknown, GraphText.Read(code).Kind);
+
+    [Fact]
+    public void PassOverDamagedLetters() =>
+        Assert.Equal([new('a', "1=2")], GraphText.Read("y=x;with=;with=ab=1;with=a;with=a=1=2;turn=far").Letters);
+
     [Fact]
     public void StandBetweenTheWordsAroundThem() =>
         Assert.Collection(MarkdownReader.Read("Is it ![Graph of x](<graph:y=x>) or not?"),

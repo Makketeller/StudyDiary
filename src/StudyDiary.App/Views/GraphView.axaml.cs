@@ -25,24 +25,25 @@ public partial class GraphView : UserControl
     public GraphView()
     {
         InitializeComponent();
-        Keys.ItemsSource = GraphKey.All;
         Formulas.AddHandler(GotFocusEvent, (_, e) => _box = e.Source as TextBox ?? _box);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        FocusLastSoon();
+        FocusSoon();
     }
 
-    // Once its box is there: a new line gets one when the window is next laid out.
-    private void FocusLastSoon() => Dispatcher.UIThread.Post(() =>
+    // The first formula that is not written yet, or the last one. Once its box
+    // is there: a new line gets one when the window is next laid out.
+    private void FocusSoon() => Dispatcher.UIThread.Post(() =>
     {
-        if (Boxes().LastOrDefault() is not { } last)
+        var boxes = Boxes().ToList();
+        if ((boxes.Find(box => string.IsNullOrEmpty(box.Text)) ?? boxes.LastOrDefault()) is not { } next)
             return;
 
-        last.Focus();
-        last.CaretIndex = last.Text?.Length ?? 0;
+        next.Focus();
+        next.CaretIndex = next.Text?.Length ?? 0;
     }, DispatcherPriority.Loaded);
 
     private IEnumerable<TextBox> Boxes() => Formulas.GetVisualDescendants().OfType<TextBox>();
@@ -66,13 +67,13 @@ public partial class GraphView : UserControl
             return;
 
         (DataContext as GraphViewModel)?.StartWith(start);
-        FocusLastSoon();
+        FocusSoon();
     }
 
     private void OnAddClick(object? sender, RoutedEventArgs e)
     {
         (DataContext as GraphViewModel)?.AddCurve();
-        FocusLastSoon();
+        FocusSoon();
     }
 
     private void OnRemoveClick(object? sender, RoutedEventArgs e)
@@ -81,14 +82,16 @@ public partial class GraphView : UserControl
             return;
 
         (DataContext as GraphViewModel)?.Remove(row);
-        FocusLastSoon();
+        FocusSoon();
     }
 
     private void OnClearClick(object? sender, RoutedEventArgs e)
     {
         (DataContext as GraphViewModel)?.Clear();
-        FocusLastSoon();
+        FocusSoon();
     }
+
+    private void OnTurnBackClick(object? sender, RoutedEventArgs e) => (DataContext as GraphViewModel)?.TurnBack();
 
     // Not IsDefault and IsCancel on the buttons, which hear the keys from the whole window.
     protected override void OnKeyDown(KeyEventArgs e)

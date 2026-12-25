@@ -283,6 +283,8 @@ public class GuideViewModelShould
         Assert.Equal(GuideTarget.PutInText, guide.Line.Target);
         writing.Graph!.Rows[0].Text = "sin(x)/x";
         writing.Graph.Done();
+        Assert.StartsWith(HelpTopic.TryOtherNumbers.How, guide.Line.Text);
+        guide.Next();
         guide.Next();
 
         writing.Constants.IsOpen = true;
