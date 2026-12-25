@@ -224,7 +224,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>What the page says while no entry is on it.</summary>
     public string EmptyPageText =>
-        Entries.Count == 0 ? "Your first entry starts with New entry."
+        Entries.Count == 0 ? "What you learn goes here, as a question and its answer. Inse asks you again later, so that it stays with you."
         : Rows.Count == 0 ? "No entry matches the filter."
         : "Choose an entry to read it here.";
 
