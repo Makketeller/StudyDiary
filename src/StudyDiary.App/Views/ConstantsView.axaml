@@ -3,7 +3,7 @@
              xmlns:vm="using:StudyDiary.App.ViewModels"
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.ConstantsView"
-             x:DataType="vm:ConstantsViewModel">
+             x:DataType="vm:ConstantsViewModel" Classes="panel">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Constants" FontWeight="SemiBold" Margin="16,24,16,10" />
         <Border DockPanel.Dock="Top" Classes="search" Margin="16,0,16,12">
@@ -14,10 +14,9 @@
                 </TextBox.InnerLeftContent>
             </TextBox>
         </Border>
-        <!-- Not focusable, like the constants: the text keeps its cursor. -->
         <UniformGrid DockPanel.Dock="Top" Columns="2" ColumnSpacing="6" Margin="16,0,16,8">
-            <RadioButton Classes="choice" Content="Rounded" IsChecked="{Binding IsRounded}" Focusable="False" />
-            <RadioButton Classes="choice" Content="All digits" IsChecked="{Binding HasAllDigits}" Focusable="False" />
+            <RadioButton Classes="choice" Content="Rounded" IsChecked="{Binding IsRounded}" />
+            <RadioButton Classes="choice" Content="All digits" IsChecked="{Binding HasAllDigits}" />
         </UniformGrid>
         <Panel>
             <TextBlock Text="No constant by that name." Classes="muted" TextWrapping="Wrap" Margin="16,4"
@@ -31,7 +30,7 @@
                                 <ItemsControl ItemsSource="{Binding Constants}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ConstantRow">
-                                            <Button Classes="constant" Click="OnConstantClick" Focusable="False"
+                                            <Button Classes="constant" Click="OnConstantClick"
                                                     AutomationProperties.Name="{Binding Constant.Name}">
                                                 <StackPanel Spacing="1">
                                                     <TextBlock Text="{Binding Constant.Name}" TextWrapping="Wrap" />

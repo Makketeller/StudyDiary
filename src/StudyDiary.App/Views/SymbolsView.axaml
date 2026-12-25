@@ -3,7 +3,7 @@
              xmlns:vm="using:StudyDiary.App.ViewModels"
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.SymbolsView"
-             x:DataType="vm:SymbolsViewModel">
+             x:DataType="vm:SymbolsViewModel" Classes="panel">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Symbols" FontWeight="SemiBold" Margin="16,24,16,10" />
         <Border DockPanel.Dock="Top" Classes="search" Margin="16,0,16,12">
@@ -14,7 +14,7 @@
                 </TextBox.InnerLeftContent>
             </TextBox>
         </Border>
-        <ToggleButton DockPanel.Dock="Top" Content="Draw a symbol" IsChecked="{Binding IsDrawing}" Focusable="False"
+        <ToggleButton DockPanel.Dock="Top" Content="Draw a symbol" IsChecked="{Binding IsDrawing}"
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="16,0,16,12" />
         <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsDrawing}" Spacing="6" Margin="16,0,16,12">
             <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
@@ -28,9 +28,9 @@
                 </Panel>
             </Border>
             <UniformGrid Columns="2" ColumnSpacing="6">
-                <Button Content="Undo" Click="OnUndoStrokeClick" Focusable="False" IsEnabled="{Binding HasStrokes}"
+                <Button Content="Undo" Click="OnUndoStrokeClick" IsEnabled="{Binding HasStrokes}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-                <Button Content="Clear" Click="OnClearClick" Focusable="False" IsEnabled="{Binding HasStrokes}"
+                <Button Content="Clear" Click="OnClearClick" IsEnabled="{Binding HasStrokes}"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
             </UniformGrid>
         </StackPanel>
@@ -44,15 +44,13 @@
                             <DataTemplate x:DataType="vm:SymbolGroup">
                                 <StackPanel Margin="0,0,0,12">
                                     <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" Margin="0,0,0,4" />
-                                    <!-- Not focusable, like the formatting buttons: the
-                                         search box is how the keyboard gets here. -->
                                     <ItemsControl ItemsSource="{Binding Symbols}" Margin="-3,0" IsVisible="{Binding ShowsNames}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:Symbol">
-                                                <Button Classes="symbol" Height="66" Click="OnSymbolClick" Focusable="False"
+                                                <Button Classes="symbol" Height="66" Click="OnSymbolClick"
                                                         ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
                                                     <DockPanel>
                                                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Name}" Classes="muted name" />
@@ -72,7 +70,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:Symbol">
-                                                <Button Classes="symbol" Height="38" Click="OnSymbolClick" Focusable="False"
+                                                <Button Classes="symbol" Height="38" Click="OnSymbolClick"
                                                         Content="{Binding Converter={x:Static views:SymbolsView.Drawing}}"
                                                         ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" />
                                             </DataTemplate>
@@ -83,13 +81,13 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <!-- All of it can be clicked: the words alone are a small target. -->
-                    <Button Classes="quiet" Click="OnSearchByNameClick" Focusable="False" IsVisible="{Binding HasStrokes}"
+                    <Button Classes="quiet" Click="OnSearchByNameClick" IsVisible="{Binding HasStrokes}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4" Margin="12,-16,12,8">
                         <TextBlock Classes="muted" FontSize="13" FontWeight="Normal" TextWrapping="Wrap"><Run Text="Not here? " /><Run
                             Text="{Binding KnownByDrawing, Mode=OneWay}" /><Run Text=" " /><Run Classes="link" Text="Search by name" /><Run
                             Text=" for the rest." /></TextBlock>
                     </Button>
-                    <Button Content="{Binding ShowsAllText}" Click="OnShowsAllClick" Focusable="False"
+                    <Button Content="{Binding ShowsAllText}" Click="OnShowsAllClick"
                             IsVisible="{Binding ShowsMoreButton}" HorizontalAlignment="Stretch" Margin="16,0,16,16" />
                 </StackPanel>
             </ScrollViewer>

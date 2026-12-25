@@ -10,6 +10,7 @@ using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
@@ -58,13 +59,29 @@ public partial class ConstantsView : UserControl
             case Key.Enter when (DataContext as ConstantsViewModel)?.BestMatch is { } constant:
                 Picked?.Invoke(constant);
                 break;
-            case Key.Escape:
-                Left?.Invoke();
+            // Into what was found, where the arrow keys go on.
+            case Key.Down when FirstFound() is { } first:
+                first.Focus(NavigationMethod.Directional);
                 break;
             default:
                 return;
         }
 
+        e.Handled = true;
+    }
+
+    private Button? FirstFound() =>
+        Scroller.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(button => button.Classes.Contains("constant") && button.IsEffectivelyVisible);
+
+    // Also from what was found.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e is not { Handled: false, Key: Key.Escape, KeyModifiers: KeyModifiers.None })
+            return;
+
+        Left?.Invoke();
         e.Handled = true;
     }
 }

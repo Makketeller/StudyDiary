@@ -33,6 +33,8 @@ public sealed class LinkedText : SelectableTextBlock
     // Where each formula stands. Drawn, it takes the place of one letter.
     private readonly List<(int Place, string Typed)> _formulas = [];
     private Uri? _pressed;
+    // The link the keyboard is on, by its place among the notes.
+    private int _chosen = -1;
 
     public LinkedText()
     {
@@ -97,7 +99,63 @@ public sealed class LinkedText : SelectableTextBlock
     private void AddNote(int start, int length, Uri? address)
     {
         if (address is not null)
+        {
             _notes.Add(new(start, start + length, address.OriginalString, address));
+            // The arrow keys pass other texts by (Look.axaml).
+            XYFocus.SetNavigationModes(this, XYFocusNavigationModes.Keyboard);
+        }
+    }
+
+    // With the keyboard: the arrow keys and Tab go to the text, sideways from
+    // link to link, and Enter opens the one whose words are selected.
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional)
+            ChooseLink(_notes.FindIndex(note => note.Address is not null));
+    }
+
+    private void ChooseLink(int note)
+    {
+        if (note < 0)
+            return;
+
+        _chosen = note;
+        SelectionStart = _notes[note].Start;
+        SelectionEnd = _notes[note].End;
+    }
+
+    private bool IsOnALink =>
+        _chosen >= 0 && SelectionStart == _notes[_chosen].Start && SelectionEnd == _notes[_chosen].End;
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || !IsOnALink)
+            return;
+
+        var next = e.Key switch
+        {
+            Key.Right => _notes.FindIndex(_chosen + 1, note => note.Address is not null),
+            Key.Left => _notes.FindLastIndex(_chosen, _chosen, note => note.Address is not null),
+            _ => -1,
+        };
+        if (e.Key is Key.Enter)
+            Open(_notes[_chosen].Address!);
+        else if (next >= 0)
+            ChooseLink(next);
+        else
+            return;
+
+        e.Handled = true;
+    }
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void Open(Uri address)
+    {
+        if (TopLevel.GetTopLevel(this) is { } window)
+            await window.Launcher.LaunchUriAsync(address);
     }
 
     // A formula is copied as it was written, so that it can be pasted into
@@ -142,8 +200,7 @@ public sealed class LinkedText : SelectableTextBlock
         base.OnPointerPressed(e);
     }
 
-    // An entry point, so it may be async void (ARCHITECTURE).
-    protected override async void OnPointerReleased(PointerReleasedEventArgs e)
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         var released = NoteAt(e.GetPosition(this)).Address;
         base.OnPointerReleased(e);
@@ -154,8 +211,7 @@ public sealed class LinkedText : SelectableTextBlock
         if (pressed is null || SelectionStart != SelectionEnd || released != pressed)
             return;
 
-        if (TopLevel.GetTopLevel(this) is { } window)
-            await window.Launcher.LaunchUriAsync(pressed);
+        Open(pressed);
     }
 
     // By where the words are drawn. A hit test on the text would also do, but
