@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.ConstantsView"
+             x:DataType="vm:ConstantsViewModel">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Constants" FontWeight="SemiBold" Margin="16,24,16,10" />
+        <Border DockPanel.Dock="Top" Classes="search" Margin="16,0,16,12">
+            <TextBox x:Name="SearchBox" Text="{Binding Words}" PlaceholderText="Find a constant"
+                     AutomationProperties.Name="Find a constant">
+                <TextBox.InnerLeftContent>
+                    <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0" Stroke="{DynamicResource Muted}" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+        </Border>
+        <!-- Not focusable, like the constants: the text keeps its cursor. -->
+        <UniformGrid DockPanel.Dock="Top" Columns="2" ColumnSpacing="6" Margin="16,0,16,8">
+            <RadioButton Classes="choice" Content="Rounded" IsChecked="{Binding IsRounded}" Focusable="False" />
+            <RadioButton Classes="choice" Content="All digits" IsChecked="{Binding HasAllDigits}" Focusable="False" />
+        </UniformGrid>
+        <Panel>
+            <TextBlock Text="No constant by that name." Classes="muted" TextWrapping="Wrap" Margin="16,4"
+                       IsVisible="{Binding FindsNothing}" />
+            <ScrollViewer x:Name="Scroller">
+                <ItemsControl ItemsSource="{Binding Groups}" Margin="8,0,8,12">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ConstantGroup">
+                            <StackPanel Margin="0,4,0,8">
+                                <TextBlock Text="{Binding Name}" Classes="muted" FontSize="13" Margin="8,0,8,2" />
+                                <ItemsControl ItemsSource="{Binding Constants}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ConstantRow">
+                                            <Button Classes="constant" Click="OnConstantClick" Focusable="False"
+                                                    AutomationProperties.Name="{Binding Constant.Name}">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{Binding Constant.Name}" TextWrapping="Wrap" />
+                                                    <!-- Smaller where all its digits would not fit. The margin is for
+                                                         low letters, whose edges the Viewbox would cut off. -->
+                                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                                        <ContentControl Margin="0,2" Content="{Binding Latex, Converter={x:Static views:ConstantsView.Drawing}}" />
+                                                    </Viewbox>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.GraphView"
+             x:DataType="vm:GraphViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.key">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <!-- The formula keeps its cursor for what the button writes. -->
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.start">
+            <Setter Property="Width" Value="146" />
+            <Setter Property="Height" Value="92" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+    </UserControl.Styles>
+    <!-- Over the writing sheet (DESIGN §9). -->
+    <Panel>
+        <Border Background="{DynamicResource Page}" Opacity="0.82" />
+        <Border Classes="sheet" MaxWidth="1040" MaxHeight="690" Margin="24" KeyboardNavigation.TabNavigation="Cycle">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Graph" Classes="heading" Margin="28,20,28,0" />
+                <Border DockPanel.Dock="Bottom" Padding="28,14"
+                        BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="Start over" Click="OnClearClick" IsVisible="{Binding !IsEmpty}" Classes="quiet" />
+                        <Button Content="Cancel" Command="{Binding Cancel}" Classes="quiet" />
+                        <Button Content="Put in the text" Command="{Binding Done}" IsEnabled="{Binding CanFinish}" Classes="accent" />
+                    </StackPanel>
+                </Border>
+                <DockPanel Margin="28,14,28,18">
+                    <ScrollViewer DockPanel.Dock="Right" Width="284" Margin="20,0,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Formula" FontWeight="SemiBold" />
+                            <ItemsControl x:Name="Formulas" ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GraphRow">
+                                        <StackPanel Spacing="4" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <views:CurveLine DockPanel.Dock="Left" Number="{Binding Number}" Width="28" Height="10" Margin="0,0,8,0" />
+                                                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0"><Run Text="y" FontStyle="Italic" /><Run Text=" =" /></TextBlock>
+                                                <Button DockPanel.Dock="Right" Classes="quiet" Click="OnRemoveClick" IsVisible="{Binding CanBeRemoved}"
+                                                        Padding="6,0" MinHeight="38" ToolTip.Tip="Remove this curve" AutomationProperties.Name="Remove this curve">
+                                                    <Path Classes="icon" Data="{StaticResource IconClose}" Width="16" Height="16" Stretch="Uniform" />
+                                                </Button>
+                                                <TextBox Classes="framed" Text="{Binding Text}" PlaceholderText="sin(x)/x" FontFeatures="-calt"
+                                                         AutomationProperties.Name="A formula of x" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="14" Margin="28,0,0,0"
+                                                       AutomationProperties.LiveSetting="Polite"
+                                                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="quiet" Click="OnAddClick" IsVisible="{Binding CanAdd}" Padding="8,0" MinHeight="34" Margin="-8,-8,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Path Classes="icon" Data="{StaticResource IconNew}" />
+                                    <TextBlock Text="Add a curve" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <ItemsControl x:Name="Keys" Margin="-3,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GraphKey">
+                                        <Button Classes="key" Content="{Binding Text}" Click="OnKeyClick"
+                                                ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock FontWeight="SemiBold" Margin="0,8,0,0"><Run Text="Show " /><Run Text="x" FontStyle="Italic" /><Run Text=" from" /></TextBlock>
+                            <Grid ColumnDefinitions="*,Auto,*">
+                                <TextBox Classes="framed" Text="{Binding From}" AutomationProperties.Name="The first x" />
+                                <TextBlock Grid.Column="1" Text="to" VerticalAlignment="Center" Margin="10,0" />
+                                <TextBox Grid.Column="2" Classes="framed" Text="{Binding To}" AutomationProperties.Name="The last x" />
+                            </Grid>
+                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontSize="14" AutomationProperties.LiveSetting="Polite"
+                                       IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="Names on the axes" FontWeight="SemiBold" Margin="0,8,0,0" />
+                            <Grid ColumnDefinitions="*,10,*">
+                                <TextBox Classes="framed" Text="{Binding Across}" PlaceholderText="Across" AutomationProperties.Name="The name under the graph" />
+                                <TextBox Grid.Column="2" Classes="framed" Text="{Binding Up}" PlaceholderText="Up" AutomationProperties.Name="The name beside the graph" />
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Panel>
+                        <views:GraphPicture Plot="{Binding Plot}" Across="{Binding Across}" Up="{Binding Up}" VerticalAlignment="Top" />
+                        <Border Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10"
+                                IsVisible="{Binding IsEmpty}">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="12">
+                                <TextBlock Text="Write a formula at the side, or start with one of these" Classes="muted"
+                                           TextWrapping="Wrap" TextAlignment="Center" />
+                                <ItemsControl ItemsSource="{Binding Starts}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:GraphStart">
+                                            <Button Classes="start" Click="OnStartClick">
+                                                <StackPanel Spacing="8">
+                                                    <views:StartCurve Width="100" Height="40" Stroke="{DynamicResource Accent}" />
+                                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Panel>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>

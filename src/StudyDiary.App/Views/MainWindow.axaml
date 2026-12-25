@@ -24,6 +24,7 @@
         <DataTemplate DataType="vm:SourcingViewModel"><views:SourcingView /></DataTemplate>
         <DataTemplate DataType="vm:WritingViewModel"><views:WritingView /></DataTemplate>
         <DataTemplate DataType="vm:HidingViewModel"><views:HidingView /></DataTemplate>
+        <DataTemplate DataType="vm:GraphViewModel"><views:GraphView /></DataTemplate>
         <DataTemplate DataType="vm:MoleculeViewModel"><views:MoleculeView /></DataTemplate>
         <DataTemplate DataType="vm:FilterViewModel"><views:FilterView /></DataTemplate>
         <!-- Used twice in a filter: for the day written and the day edited. -->

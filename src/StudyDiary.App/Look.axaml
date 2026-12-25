@@ -42,6 +42,9 @@
         <StreamGeometry x:Key="IconLink">M10,14 A4,4 0 0 0 16,14 L19,11 A4,4 0 0 0 13,5 L12,6 M14,10 A4,4 0 0 0 8,10 L5,13 A4,4 0 0 0 11,19 L12,18</StreamGeometry>
         <StreamGeometry x:Key="IconCode">M8,7 L3,12 L8,17 M16,7 L21,12 L16,17 M13.5,5 L10.5,19</StreamGeometry>
         <StreamGeometry x:Key="IconImage">M5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 V6 A2,2 0 0 1 5,4 Z M3,17 L9,11 L14,16 M12.5,14.5 L16,11 L21,16 M8.5,8 H8.51</StreamGeometry>
+        <StreamGeometry x:Key="IconSymbols">M17,7 V5 H6 L12,12 L6,19 H17 V17</StreamGeometry>
+        <StreamGeometry x:Key="IconGraph">M4,4 V20 H20 M7,16 C10,16 10,7 13,7 C16,7 16,13 20,13</StreamGeometry>
+        <StreamGeometry x:Key="IconConstant">M8,3.5 V20 M8,13 C8,8 17,7.5 17,13 V20 M5,9 L12,5</StreamGeometry>
         <StreamGeometry x:Key="IconMolecule">M10,5 L17,9 V17 L10,21 L3,17 V9 Z M10,8.5 L14,10.8 M14,15.2 L10,17.5 M6,15.2 V10.8 M17,9 L21.5,6.4</StreamGeometry>
         <StreamGeometry x:Key="IconCheck">M5,12.5 L10,17.5 L19,7</StreamGeometry>
         <StreamGeometry x:Key="IconWarning">M12,4 L21,20 H3 Z M12,10 V14.5 M12,17.2 V17.3</StreamGeometry>
@@ -400,6 +403,24 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Margin" Value="0,4" />
     </Style>
+    <!-- Curves in the colours that code has, which every theme keeps apart. -->
+    <Style Selector="views|GraphPicture">
+        <Setter Property="First" Value="{DynamicResource Accent}" />
+        <Setter Property="Second" Value="{DynamicResource CodeNumber}" />
+        <Setter Property="Third" Value="{DynamicResource CodeKeyword}" />
+        <Setter Property="Grid" Value="{DynamicResource Line}" />
+        <Setter Property="Axis" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="views|GraphPicture.graph">
+        <Setter Property="MaxWidth" Value="480" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,4" />
+    </Style>
+    <Style Selector="views|CurveLine">
+        <Setter Property="First" Value="{DynamicResource Accent}" />
+        <Setter Property="Second" Value="{DynamicResource CodeNumber}" />
+        <Setter Property="Third" Value="{DynamicResource CodeKeyword}" />
+    </Style>
     <Style Selector="Border.formula views|Formula">
         <!-- Room for the scroll bar, which would lie on the formula. -->
         <Setter Property="Margin" Value="0,2,0,12" />
@@ -503,6 +524,64 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- One with its name beside its icon, while there is room for the names. -->
+    <Style Selector=":is(Button).format.named">
+        <Setter Property="Padding" Value="9,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Button).format.named TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.narrow :is(Button).format.named TextBlock">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Margin" Value="7,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource Line}" />
+    </Style>
+
+    <!-- One of the constants: its name over its value. -->
+    <Style Selector="Button.constant">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.constant /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.constant ratex|FormulaControl">
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- One of a few choices beside each other. -->
+    <Style Selector="RadioButton.choice">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8">
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.choice:checked">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- One of the symbols: what it writes, over its name. -->
@@ -774,6 +853,10 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Button.onPicture.under">
+        <Setter Property="Margin" Value="0,8" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
     <Style Selector="Button.onPicture /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Card}" />

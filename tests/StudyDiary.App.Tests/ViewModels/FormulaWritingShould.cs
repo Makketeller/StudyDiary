@@ -130,6 +130,12 @@ public class FormulaWritingShould
     [InlineData(@"$\alpha¦$", "2", false)]
     [InlineData(@"$\alpha¦$", "", false)]
     [InlineData(@"$\sqrt{¦}$", "x", false)]
+    [InlineData("$h = 1$¦", "2", true)]
+    [InlineData("$h = 1$¦", "a", false)]
+    [InlineData("$h = 1$¦", ".", false)]
+    [InlineData("$¦^{2}$", "2", false)]
+    [InlineData("$$¦^{2}$$", "2", false)]
+    [InlineData("¦", "2", false)]
     public void KeepALetterApartFromTheCommandBeforeIt(string text, string typed, bool needsSpace) =>
         Assert.Equal(needsSpace, FormulaWriting.NeedsSpace(Read(text), typed));
 
@@ -165,6 +171,29 @@ public class FormulaWritingShould
                             rest.Dequeue();
                     Assert.Empty(rest);
                 }
+    }
+
+    [Theory]
+    [InlineData("With ¦", "With $V¦$")]
+    [InlineData("With¦ it", "With $V$¦ it")]
+    [InlineData("¦it", "$V$ ¦it")]
+    [InlineData("$x$¦", "$x$ $V$¦")]
+    [InlineData("¦$x$", "$V$ ¦$x$")]
+    [InlineData("a «b» c", "a b $V$¦ c")]
+    [InlineData("$E = ¦$", "$E = v¦$")]
+    [InlineData("$$E = ¦ f$$", "$$E = v¦ f$$")]
+    [InlineData("$¦$", "$v¦$")]
+    public void WriteAConstantWholeOrOnlyItsValueInAFormula(string before, string after)
+    {
+        var gas = ConstantShould.Named("Gas constant");
+        foreach (var isRounded in new[] { true, false })
+        {
+            var expected = after
+                .Replace("V¦$", "V$¦").Replace("V", isRounded ? gas.Rounded : gas.Full)
+                .Replace("v", isRounded ? gas.RoundedValue : gas.FullValue);
+
+            Assert.Equal(Read(expected), FormulaWriting.Insert(Read(before), gas, isRounded));
+        }
     }
 
     private static Symbol Named(string name) =>

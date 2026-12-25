@@ -26,9 +26,9 @@ public sealed class NewDayLogViewModel : WritingViewModel
     private DateOnly _day;
 
     internal NewDayLogViewModel(
-        IDayLogStore store, IAttachments attachments, IFilePicker files, TimeProvider clock, SymbolsViewModel symbols,
+        IDayLogStore store, IAttachments attachments, IFilePicker files, TimeProvider clock, WritingPanels panels,
         Action<DayLog> added, Action closed)
-        : base(attachments, files, title: "", body: "", tags: "", SourcePickerViewModel.Empty(), symbols)
+        : base(attachments, files, title: "", body: "", tags: "", SourcePickerViewModel.Empty(), panels)
     {
         _store = store;
         _clock = clock;
