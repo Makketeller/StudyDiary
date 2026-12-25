@@ -280,6 +280,7 @@ internal sealed partial class PdfiumDocument : IPdfDocument
             var count = Pdfium.FPDFText_CountChars(text);
             var letters = ImmutableArray.CreateBuilder<PageLetter>(Math.Max(0, count));
             var fonts = new Fonts(text);
+            List<PageRect>? bars = null;
             for (var i = 0; i < count; i++)
             {
                 var isHyphen = Pdfium.FPDFText_IsHyphen(text, i) == 1;
@@ -303,8 +304,12 @@ internal sealed partial class PdfiumDocument : IPdfDocument
                     : "\uFFFD";
                 PageRect? ink = null;
                 double left, right, bottom, top;
-                if (font.IsMath && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
+                var isRoot = characters[0] is FormulaInText.Root;
+                if ((font.IsMath || isRoot) && Pdfium.FPDFText_GetCharBox(text, i, &left, &right, &bottom, &top) != 0)
                     ink = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
+                // Its bar is no letter, but a line that is drawn after it.
+                if (isRoot && ink is { } sign && (bars ??= Bars(page, toShown)).Find(bar => IsBarOf(sign, bar)) is { Width: > 0 } bar)
+                    ink = sign.Union(bar);
                 var fontNumber = JoinedLetters.CanBe(characters[0]) ? fonts.NumberAt(i) : 0;
                 foreach (var character in characters)
                     letters.Add(new(character, place, baseline, BreaksWord: isHyphen, font.IsMath, ink, fontNumber));
@@ -326,6 +331,31 @@ internal sealed partial class PdfiumDocument : IPdfDocument
             Pdfium.FPDFText_ClosePage(text);
         }
     }
+
+    // The thin lines that lie flat on a page.
+    private static unsafe List<PageRect> Bars(nint page, Placing toShown)
+    {
+        const double Thickest = 2;
+        var bars = new List<PageRect>();
+        var count = Pdfium.FPDFPage_CountObjects(page);
+        for (var i = 0; i < count; i++)
+        {
+            var drawn = Pdfium.FPDFPage_GetObject(page, i);
+            float left, bottom, right, top;
+            if (Pdfium.FPDFPageObj_GetType(drawn) != Pdfium.IsAPath
+                || Pdfium.FPDFPageObj_GetBounds(drawn, &left, &bottom, &right, &top) == 0)
+                continue;
+
+            var bar = PageRect.Between(toShown.Place(left, top), toShown.Place(right, bottom));
+            if (bar.Height < Thickest && bar.Width > Thickest)
+                bars.Add(bar);
+        }
+
+        return bars;
+    }
+
+    private static bool IsBarOf(PageRect root, PageRect bar) =>
+        Math.Abs(bar.Left - root.Right) < 0.2 * root.Height && Math.Abs(bar.CentreY - root.Top) < 0.2 * root.Height;
 
     // The fonts of TeX, Word and the publishers for signs and variables. Text
     // is never set in them, so they tell a formula from words.

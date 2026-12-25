@@ -25,6 +25,12 @@ internal static partial class TexLetters
     private const string InText = "ΓΔΘΛΞΠΣΥΦΨΩ\uFB00\uFB01\uFB02\uFB03\uFB04ij.......ßæœøÆŒØ";
     private const string InFormulas = "ΓΔΘΛΞΠΣΥΦΨΩαβγδϵζηθικλμνξπρστυϕχψωεϑϖϱςφ";
 
+    // The signs of formulas that the engine knows no name of: a prime, an h with
+    // a bar, and the sign of a root in its sizes.
+    private static readonly string InSigns = new string('.', '0') + "′";
+    private static readonly string InMoreSigns = new string('.', '}') + "ℏℏ";
+    private static readonly string InLargeSigns = new string('.', 'p') + "√√√√√";
+
     // Fonts with more letters, for more languages, have these five elsewhere.
     private const char FirstJoined = '\u000B', FirstJoinedInNewer = '\u001B';
     private const char LineEnd = '\r';
@@ -37,9 +43,14 @@ internal static partial class TexLetters
     [GeneratedRegex(@"(\A|\+)CMMIB?\d")]
     private static partial Regex FormulaFont();
 
+    [GeneratedRegex(@"(\A|\+)(CMB?SY|MSBM|CMEX)\d")]
+    private static partial Regex SignFont();
+
     /// <summary>All the letters of the font with this name, or null for one that is not known.</summary>
     public static string? Of(string font) =>
-        TextFont().IsMatch(font) ? InText : FormulaFont().IsMatch(font) ? InFormulas : null;
+        TextFont().IsMatch(font) ? InText : FormulaFont().IsMatch(font) ? InFormulas
+        : SignFont().Match(font) is not { Success: true } signs ? null
+        : signs.Groups[2].Value switch { "MSBM" => InMoreSigns, "CMEX" => InLargeSigns, _ => InSigns };
 
     /// <summary>What one of these fonts has at a number, or the number as it was.</summary>
     public static char Read(string? letters, char number) =>

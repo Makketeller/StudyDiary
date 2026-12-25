@@ -76,6 +76,9 @@ for posts.
 **What is an equation is a guess from the letters,** since a PDF does not say. One with many words in it is
 picked as text, and numbers in a table or a figure can be picked as an equation. A box works for all of them.
 
+**A formula within a sentence is a guess too.** Powers, indices and roots are written with signs of their
+own, but a fraction or an index in an index comes out flat, as "vF". *Picture* keeps it as it is set.
+
 **Counted rows in a table can lose their numbers,** when ten or more stand under each other like a
 manuscript's line numbers.
 

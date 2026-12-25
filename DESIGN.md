@@ -1249,6 +1249,9 @@ Settled on mockups before any of it was built.
   made whole, and signs that markdown would take for its own are written as plain ones.
 - **Equations are kept as pictures.** A PDF holds placed letters and not the equation, so as text a
   fraction comes out as scattered symbols. A click on one that has its own line picks the whole of it.
+- **A small formula within a sentence is written so that it means the same,** in the passage's text: "m²"
+  and not "m2", and a root with brackets around what stands under its bar. What has no small sign of its
+  own in Unicode stays as it was. The search still finds "m2", which is how it is typed.
 - **A click picks the whole paragraph,** also when it goes on in the next column or on the next page. The
   entry names the page the paragraph begins on. A manuscript's line numbers are left out of the text.
 - **A picture from a page is a little larger than in print,** so that its letters are as large as the

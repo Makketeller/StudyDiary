@@ -134,8 +134,9 @@ public sealed partial class PageText
     private static bool StandsInTheLine(ImmutableArray<PageLetter> letters, Line line, Line next)
     {
         var isMath = letters[next.Range.Start..next.Range.End].Any(letter => letter.IsMath);
-        // A root is drawn as one tall sign.
-        var isTallSign = isMath && next.Size > 1.5 * line.Size && next.Box.Width < 2 * line.Size
+        // A root is drawn as one tall sign, in a font that can say it is as high as any.
+        var isTallSign = (IsRoot(letters, next) || (isMath && next.Size > 1.5 * line.Size))
+            && next.Box.Width < 2 * line.Size
             && next.Box.Top < line.Box.Bottom && line.Box.Top < next.Box.Bottom;
         return (isTallSign
                 || (next.Size < 0.9 * line.Size
@@ -144,6 +145,10 @@ public sealed partial class PageText
             // Above a wide denominator, the top stands well to the right.
             && next.Box.Left < line.Box.Right + (isMath ? 4 : 1.5) * line.Size;
     }
+
+    private static bool IsRoot(ImmutableArray<PageLetter> letters, Line line) =>
+        letters[line.Range.Start..line.Range.End]
+            .All(letter => letter.Character == FormulaInText.Root || char.IsWhiteSpace(letter.Character));
 
     // What stands above or below a sum or an integral in a line: smaller
     // letters around one of the last signs of what came before them.
@@ -661,11 +666,13 @@ public sealed partial class PageText
 
     /// <summary>
     /// The text as it reads: words broken at the end of a line made whole,
-    /// lines joined, and an empty line between paragraphs.
+    /// lines joined, an empty line between paragraphs, and formulas as
+    /// <see cref="FormulaInText"/> writes them.
     /// </summary>
-    public string Read(TextRange range) => Read(range, "\n\n").Text.Trim();
+    public string Read(TextRange range) => Read(range, "\n\n", writesFormulas: true).Text.Trim();
 
-    private (string Text, ImmutableArray<int> LetterOf) Read(TextRange range, string paragraphBreak)
+    private (string Text, ImmutableArray<int> LetterOf) Read(
+        TextRange range, string paragraphBreak, bool writesFormulas = false)
     {
         var text = new StringBuilder();
         var letterOf = ImmutableArray.CreateBuilder<int>();
@@ -677,6 +684,10 @@ public sealed partial class PageText
             if (from >= to)
                 continue;
 
+            // Not in what is searched, where "m2" is typed as it is.
+            var written = writesFormulas
+                ? FormulaInText.Write(_letters, new(from, to), _lines[i].Baseline, _lines[i].Size)
+                : ImmutableDictionary<int, string>.Empty;
             for (var letter = from; letter < to; letter++)
             {
                 if (_letters[letter].BreaksWord)
@@ -686,7 +697,7 @@ public sealed partial class PageText
                 }
                 else
                 {
-                    Add(Plain(_letters[letter].Character), letter);
+                    Add(written.GetValueOrDefault(letter) ?? Plain(_letters[letter].Character), letter);
                 }
             }
 
@@ -732,7 +743,7 @@ public sealed partial class PageText
     // Letters that a font sets as one, and marks no reader sees. The letters are
     // written out: Normalize could take them apart too, but on Linux it asks a
     // library of the system's, which is not the same on every computer.
-    private static string Plain(char letter) => letter switch
+    internal static string Plain(char letter) => letter switch
     {
         '\uFB00' => "ff",
         '\uFB01' => "fi",

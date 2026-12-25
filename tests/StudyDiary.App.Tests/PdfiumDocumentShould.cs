@@ -56,6 +56,21 @@ public sealed class PdfiumDocumentShould : IDisposable
         Assert.Single((await ReadAsync(document, page: 2)).Find("two"));
     }
 
+    // The sign of a root is a letter, and its bar a line drawn beside it.
+    [Fact]
+    public async Task SeeHowFarARootReaches()
+    {
+        const string Table = "1 begincodespacerange <00> <FF> endcodespacerange\n1 beginbfchar <56> <221A> endbfchar";
+        var page = new SmallPdf.Page(
+            "BT /A 10 Tf 50 342 Td (V) Tj ET BT /F 10 Tf 56.7 342 Td (a+b is) Tj ET 56.7 349 17 0.4 re f",
+            "/Resources << /Font << /F 3 0 R /A << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R >> >> >>");
+        using var document = Assert.IsType<PdfOpening.Opened>(await OpenAsync(SmallPdf.Write(
+            [page], "", $"<< /Length {Table.Length} >>\nstream\n{Table}\nendstream"))).Document;
+
+        var text = await ReadAsync(document);
+        Assert.Equal("√(a+b) is", text.Read(text.ParagraphAt(0)));
+    }
+
     // As Firefox saves one: fonts without a name, with a table of what each
     // sign is, and in it the same sign for "fi" in one and "fl" in the other.
     [Fact]
