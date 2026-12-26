@@ -532,6 +532,18 @@ public class GuideViewModelShould
     }
 
     [Fact]
+    public async Task StandWithoutPuffWhereItWalks()
+    {
+        _keeper.ShowsTips = true;
+        var diary = await ADiary(new InMemoryEntryStore([AnEntry("Long ago", daysAgo: 365)]));
+
+        diary.OpenLookBack();
+
+        Assert.True(diary.Guide.IsShown);
+        Assert.False(diary.Guide.HasPuff);
+    }
+
+    [Fact]
     public async Task TakeATipAwayWithWhatItIsAbout()
     {
         _keeper.ShowsTips = true;

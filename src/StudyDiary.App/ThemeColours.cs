@@ -167,6 +167,9 @@ internal static class ThemeColours
 
     public static ThemeVariant VariantOf(Theme theme) => Variants[theme];
 
+    /// <summary>The theme that is drawn in, for a picture that mixes its colours.</summary>
+    public static Theme ThemeOf(ThemeVariant variant) => Theme.Named(variant.Key as string);
+
     private static ResourceDictionary ColoursOf(Theme theme)
     {
         var colours = new ResourceDictionary

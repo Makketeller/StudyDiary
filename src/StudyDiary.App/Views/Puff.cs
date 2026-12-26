@@ -15,14 +15,19 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// Puff, the bird of Inse (DESIGN §10): a drawing that never moves and is not
-/// in the way of a click. It keeps its colours in every theme, like the logo.
-/// Every pose is the same body with other wings, eyes and things to hold.
+/// Puff, the bird of Inse (DESIGN §10): a drawing that is not in the way of a
+/// click, and that moves only on memory lane (<see cref="MemoryLane"/>). It keeps
+/// its colours in every theme, like the logo. Every pose is the same body with
+/// other wings, eyes and things to hold.
 /// </summary>
 public sealed class Puff : Control
 {
     public static readonly StyledProperty<PuffPose> PoseProperty =
         AvaloniaProperty.Register<Puff, PuffPose>(nameof(Pose));
+
+    /// <summary>How it holds itself on its way somewhere, or null while it stands in its pose.</summary>
+    public static readonly StyledProperty<PuffStride?> StrideProperty =
+        AvaloniaProperty.Register<Puff, PuffStride?>(nameof(Stride));
 
     // What it is drawn on: the tuft begins just under the top, and the feet
     // stand on the bottom. Everything below is in these measures.
@@ -70,7 +75,7 @@ public sealed class Puff : Control
 
     static Puff()
     {
-        AffectsRender<Puff>(PoseProperty);
+        AffectsRender<Puff>(PoseProperty, StrideProperty);
         IsHitTestVisibleProperty.OverrideDefaultValue<Puff>(false);
     }
 
@@ -78,6 +83,12 @@ public sealed class Puff : Control
     {
         get => GetValue(PoseProperty);
         set => SetValue(PoseProperty, value);
+    }
+
+    public PuffStride? Stride
+    {
+        get => GetValue(StrideProperty);
+        set => SetValue(StrideProperty, value);
     }
 
     // As high as its width asks for.
@@ -91,6 +102,12 @@ public sealed class Puff : Control
         var scale = Bounds.Width / Paper.Width;
         using var _ = context.PushTransform(
             Matrix.CreateTranslation(-Paper.X, -Paper.Y) * Matrix.CreateScale(scale, scale));
+
+        if (Stride is { } stride)
+        {
+            DrawOnItsWay(context, stride);
+            return;
+        }
 
         switch (Pose)
         {
@@ -137,6 +154,42 @@ public sealed class Puff : Control
         }
     }
 
+    private static void DrawOnItsWay(DrawingContext context, PuffStride stride)
+    {
+        DrawLeg(context, 100, stride, stride.Step);
+        DrawLeg(context, 140, stride, stride.Step + Math.PI);
+
+        // It sways over its feet, and leans the way it flies.
+        var lean = 4 * stride.Walking * Math.Sin(stride.Step) + 8 * stride.Flying * stride.Turn;
+        var above = 5 * stride.Walking * Math.Abs(Math.Sin(stride.Step));
+        var spread = stride.Flying > 0.35 ? WingsAt(stride.Beat) : null;
+        using var _ = context.PushTransform(
+            Matrix.CreateTranslation(-120, -190) * Matrix.CreateRotation(Matrix.ToRadians(lean))
+            * Matrix.CreateTranslation(120, 190 - above));
+        DrawBird(
+            context, left: spread, right: spread, look: spread is null ? Look.Awake : Look.Happy,
+            aside: 20 * stride.Turn, turn: stride.Turn, stands: false);
+    }
+
+    private static void DrawLeg(DrawingContext context, double x, PuffStride stride, double step)
+    {
+        var forward = 13 * stride.Walking * Math.Sin(step) * (stride.Turn < 0 ? -1 : 1);
+        var up = 11 * stride.Walking * Math.Max(0, Math.Cos(step)) + 10 * stride.Flying;
+        var foot = new Point(x + forward, 208 - up);
+        var toes = foot + new Vector(7 * stride.Turn, 1);
+        context.DrawLine(Legs, foot - new Vector(0, 28), foot);
+        context.DrawLine(Legs, toes - new Vector(10, 0), toes + new Vector(10, 0));
+    }
+
+    // The spread wing, lower and higher about the shoulder.
+    private static Geometry WingsAt(double beat)
+    {
+        var wing = Spread.Clone();
+        wing.Transform = new MatrixTransform(
+            Matrix.CreateTranslation(0, -118) * Matrix.CreateScale(1, 0.35 + 0.65 * Math.Cos(beat)) * Matrix.CreateTranslation(0, 118));
+        return wing;
+    }
+
     private enum Look
     {
         Awake,
@@ -146,21 +199,26 @@ public sealed class Puff : Control
 
     /// <param name="aside">How far to the right it looks.</param>
     /// <param name="above">How far over its place it is.</param>
+    /// <param name="turn">How far its body is turned, from -1 for left to 1 for right.</param>
     private static void DrawBird(
         DrawingContext context, Geometry? left = null, Geometry? right = null,
-        Look look = Look.Awake, double aside = 0, double above = 0, bool stands = true)
+        Look look = Look.Awake, double aside = 0, double above = 0, bool stands = true, double turn = 0)
     {
         if (stands)
             context.DrawGeometry(null, Legs, Standing);
 
         using var _ = context.PushTransform(Matrix.CreateTranslation(0, -above));
-        context.DrawGeometry(Feathers, null, left ?? Down);
-        using (context.PushTransform(Matrix.CreateScale(-1, 1) * Matrix.CreateTranslation(Paper.Width, 0)))
-            context.DrawGeometry(Feathers, null, right ?? Down);
+        using (context.PushTransform(Matrix.CreateTranslation(7 * turn, 0)))
+        {
+            context.DrawGeometry(Feathers, null, left ?? Down);
+            using (context.PushTransform(Matrix.CreateScale(-1, 1) * Matrix.CreateTranslation(Paper.Width, 0)))
+                context.DrawGeometry(Feathers, null, right ?? Down);
+        }
 
-        context.DrawGeometry(Feathers, null, Tuft);
+        using (context.PushTransform(Matrix.CreateTranslation(-5 * turn, 0)))
+            context.DrawGeometry(Feathers, null, Tuft);
         context.DrawEllipse(Body, null, new Point(120, 124), 76, 76);
-        context.DrawEllipse(Belly, null, new Point(120, 156), 46, 38);
+        context.DrawEllipse(Belly, null, new Point(120 + 13 * turn, 156), 46, 38);
 
         foreach (var x in (double[])[92, 148])
             DrawEye(context, new Point(x + aside, 112), look);

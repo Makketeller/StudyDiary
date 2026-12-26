@@ -144,7 +144,6 @@ public sealed class DiaryViewModel : ViewModelBase
         };
         DailyLog.PropertyChanged += FollowForPuff;
         Papers.PropertyChanged += FollowForPuff;
-        LookBack.PropertyChanged += FollowForPuff;
 
         // Someone who has used the app before has found the way in already.
         if (!guides.WasWelcomed && Entries.Count == 0 && !DailyLog.HasPosts && !Papers.HasPapers)
@@ -722,8 +721,8 @@ public sealed class DiaryViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// What Puff does beside the app's name, or null on an empty page, where
-    /// the page has it in large (DESIGN §10).
+    /// What Puff does beside the app's name, or null where the page has it: in
+    /// large on an empty one, and walking on "Look back" (DESIGN §10).
     /// </summary>
     public PuffPose? MenuPuff => _place switch
     {
@@ -731,11 +730,10 @@ public sealed class DiaryViewModel : ViewModelBase
         Place.DailyLog => DailyLog.IsReading ? PuffPose.Reading : DailyLog.HasPosts ? PuffPose.Writing : null,
         Place.Papers => Papers.HasPapers ? PuffPose.Reading : null,
         Place.Search => PuffPose.Searching,
-        Place.LookBack => LookBack.HasDay ? PuffPose.LookingBack : null,
         // Whatever the backups do: it never looks worried (DESIGN §5).
         Place.YourData => PuffPose.Asleep,
         Place.Help => PuffPose.Reading,
-        Place.Welcome or Place.EndOfQuickStart => null,
+        Place.LookBack or Place.Welcome or Place.EndOfQuickStart => null,
         _ => throw new UnreachableException($"Unknown place: {_place}"),
     };
 
@@ -743,7 +741,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void FollowForPuff(object? place, PropertyChangedEventArgs change)
     {
         if (change.PropertyName is nameof(DailyLogViewModel.HasPosts) or nameof(DailyLogViewModel.IsReading)
-            or nameof(PapersViewModel.HasPapers) or nameof(LookBackViewModel.HasDay))
+            or nameof(PapersViewModel.HasPapers))
             OnPropertyChanged(nameof(MenuPuff));
     }
 

@@ -15,13 +15,17 @@ using StudyDiary.Domain.Scheduling;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// "Look back" (DESIGN §5): an old day with everything written on it, the ways
-/// to the days around it, and a few entries that are still known. It reports
-/// what happened and grades nothing. Beside the entries, like the daily log.
+/// "Look back" (DESIGN §5): memory lane, with an old day and everything written
+/// on it, the days around it as stones, and a few entries that are still known.
+/// It reports what happened and grades nothing. Beside the entries, like the
+/// daily log.
 /// </summary>
 public sealed class LookBackViewModel : ViewModelBase
 {
     private const int FewEntries = 3;
+
+    // More to each side than the widest screen shows.
+    private const int StonesToEachSide = 8;
 
     private readonly IEntryStore _store;
     private readonly TimeProvider _clock;
@@ -35,7 +39,9 @@ public sealed class LookBackViewModel : ViewModelBase
 
     private DateOnly _today;
     private DateOnly? _day;
+    private DayInWords _words = DayInWords.Of([]);
     private int _reviews;
+    private Entry? _remembered;
 
     /// <param name="entries">The diary's own collection, as it changes.</param>
     /// <param name="openEntry">Shows an entry in the diary.</param>
@@ -77,7 +83,8 @@ public sealed class LookBackViewModel : ViewModelBase
         _today = Today();
         var day = Days().ToOpenOn(_random);
         StillWithYou = PickStillKnown(except: day);
-        var remembering = ShowAsync(day);
+        _remembered = null;
+        var remembering = ShowAsync(day, isWay: false);
 
         await CountReviewsAsync();
         await remembering;
@@ -96,6 +103,7 @@ public sealed class LookBackViewModel : ViewModelBase
             return OpenAsync();
 
         _today = Today();
+        NoticeTheTime();
         return NoticeAnswersAsync();
     }
 
@@ -108,6 +116,12 @@ public sealed class LookBackViewModel : ViewModelBase
         _reviews = await _store.CountReviewsAsync();
         OnPropertyChanged(nameof(SinceText));
     }
+
+    /// <summary>The sky at this moment.</summary>
+    public SkyMoment Sky => SkyMoment.At(TimeOnly.FromDateTime(_clock.GetLocalNow().DateTime));
+
+    /// <summary>Lets the sun or the moon move on while the page is open.</summary>
+    internal void NoticeTheTime() => OnPropertyChanged(nameof(Sky));
 
     /// <summary>Keeps "today" true in an app left open past midnight.</summary>
     internal void NoticeANewDay()
@@ -137,7 +151,52 @@ public sealed class LookBackViewModel : ViewModelBase
             .Where(entry => _entries.Contains(entry) && StillKnown.IsTrueOf(entry.ReviewState, _ladder))
             .Select(StillKnownRow)]);
         EntriesOfTheDay = UnfoldingEntryRow.Updated(EntriesOfTheDay, RowsOfTheDay());
+        if ((Card == LookBackCard.StillWithYou && !HasStillWithYou) || (Card == LookBackCard.LearnedThatDay && !HasEntries))
+            BackToTheDay();
         AnnounceTheDay();
+    }
+
+    // The card
+
+    private LookBackCard _card;
+
+    /// <summary>What the card shows. The day, until someone asks for something else.</summary>
+    public LookBackCard Card
+    {
+        get => _card;
+        private set
+        {
+            if (SetField(ref _card, value))
+                AnnounceTheCard();
+        }
+    }
+
+    public bool ShowsLog => Card == LookBackCard.Day && HasPosts;
+
+    /// <summary>Whether the day's entries are listed. They are all there is on a day without a log.</summary>
+    public bool ListsEntries => HasEntries && (Card == LookBackCard.LearnedThatDay || (Card == LookBackCard.Day && !HasPosts));
+
+    public bool CanSeeLearned => ShowsLog && HasEntries;
+
+    public bool ShowsStillWithYou => Card == LookBackCard.StillWithYou;
+
+    /// <summary>Whether the card shows something other than what it opens on.</summary>
+    public bool CanGoBackToTheDay => Card != LookBackCard.Day;
+
+    // Bound to the buttons.
+    public void SeeLearned() => Card = LookBackCard.LearnedThatDay;
+
+    public void SeeStillWithYou() => Card = LookBackCard.StillWithYou;
+
+    public void BackToTheDay() => Card = LookBackCard.Day;
+
+    private void AnnounceTheCard()
+    {
+        OnPropertyChanged(nameof(ShowsLog));
+        OnPropertyChanged(nameof(ListsEntries));
+        OnPropertyChanged(nameof(CanSeeLearned));
+        OnPropertyChanged(nameof(ShowsStillWithYou));
+        OnPropertyChanged(nameof(CanGoBackToTheDay));
     }
 
     // The day
@@ -166,9 +225,15 @@ public sealed class LookBackViewModel : ViewModelBase
     /// The day's log. It cannot change while the page is open, since a post is
     /// only changed on the log's own page.
     /// </summary>
-    public ImmutableArray<LogPostText> Posts { get; private set; } = [];
+    public ImmutableArray<LogPostText> Posts => _words.Posts;
 
     public bool HasPosts => !Posts.IsEmpty;
+
+    /// <summary>The log's picture where it stands beside the words, or null (<see cref="DayInWords"/>).</summary>
+    public string? Picture => _words.Picture;
+
+    /// <summary>Whether the log is a single line, which stands in large letters.</summary>
+    public bool IsOneLine => _words.IsOneLine;
 
     private ImmutableArray<UnfoldingEntryRow> _entriesOfTheDay = [];
 
@@ -184,10 +249,53 @@ public sealed class LookBackViewModel : ViewModelBase
             _entriesOfTheDay = value;
             OnPropertyChanged(nameof(EntriesOfTheDay));
             OnPropertyChanged(nameof(HasEntries));
+            OnPropertyChanged(nameof(LearnedText));
+            AnnounceTheCard();
         }
     }
 
     public bool HasEntries => !EntriesOfTheDay.IsEmpty;
+
+    /// <summary>Such as "3 things you learned that day".</summary>
+    public string LearnedText => EntriesOfTheDay.Length == 1
+        ? "One thing you learned that day"
+        : $"{EntriesOfTheDay.Length} things you learned that day";
+
+    // The lane
+
+    private ImmutableArray<LaneStone> _stones = [];
+
+    /// <summary>The days written on around this one, from first to last.</summary>
+    public ImmutableArray<LaneStone> Stones
+    {
+        get => _stones;
+        private set
+        {
+            if (value.SequenceEqual(_stones))
+                return;
+
+            _stones = value;
+            OnPropertyChanged(nameof(Stones));
+        }
+    }
+
+    /// <summary>
+    /// Whether the shown day was gone to from another one on the page, so that
+    /// Puff goes there too. It stands on the first day already.
+    /// </summary>
+    public bool WasGoneTo { get; private set; }
+
+    /// <summary>Shows the day of a stone. The one Puff stands on leads back to its day.</summary>
+    public async void GoTo(DateOnly day) => await GoToAsync(day);
+
+    internal Task GoToAsync(DateOnly day)
+    {
+        if (day != _day)
+            return ShowAsync(day);
+
+        BackToTheDay();
+        return Task.CompletedTask;
+    }
 
     private DayStep? _earlier;
     private DayStep? _later;
@@ -218,14 +326,20 @@ public sealed class LookBackViewModel : ViewModelBase
 
     internal Task ShowAnotherAsync() => ShowAsync(Days().AnyBut(_day, _random) ?? _day);
 
-    private async Task ShowAsync(DateOnly? day)
+    private async Task ShowAsync(DateOnly? day, bool isWay = true)
     {
         _day = day;
-        Posts = day is { } written ? [.. _log.PostsOf(written).Select(post => new LogPostText(post))] : [];
+        WasGoneTo = isWay;
+        _words = DayInWords.Of(day is { } written ? _log.PostsOf(written) : []);
         EntriesOfTheDay = RowsOfTheDay();
+        BackToTheDay();
         AnnounceTheDay();
+        NoticeTheTime();
         OnPropertyChanged(nameof(Posts));
         OnPropertyChanged(nameof(HasPosts));
+        OnPropertyChanged(nameof(Picture));
+        OnPropertyChanged(nameof(IsOneLine));
+        AnnounceTheCard();
         OnPropertyChanged(nameof(Date));
         if (day is not { } shown)
             return;
@@ -243,6 +357,21 @@ public sealed class LookBackViewModel : ViewModelBase
     private DayStep? StepTo(DateOnly? day, DateOnly from) => day is not { } other
         ? null
         : new DayStep(other, TimeText.Step(from, other), FirstLineOf(other));
+
+    private ImmutableArray<LaneStone> StonesAround(DateOnly here, OldDays days)
+    {
+        var around = days.Around(here, StonesToEachSide);
+        var placeHere = around.FirstOrDefault(stone => stone.Day == here).Place;
+        return
+        [
+            .. around.Select(stone => new LaneStone(
+                stone.Day,
+                stone.Place,
+                TimeText.DayBeside(stone.Day, here),
+                stone.Day == here ? "" : $"{TimeText.Step(here, stone.Day)}: {string.Concat(FirstLineOf(stone.Day).Select(piece => piece.Text))}",
+                stone.Place - placeHere)),
+        ];
+    }
 
     private ImmutableArray<TextPiece> FirstLineOf(DateOnly day) =>
         _log.PostsOf(day) is [var first, ..]
@@ -262,6 +391,7 @@ public sealed class LookBackViewModel : ViewModelBase
         var days = Days();
         Earlier = _day is { } from ? StepTo(days.Before(from), from) : null;
         Later = _day is { } start ? StepTo(days.After(start), start) : null;
+        Stones = _day is { } here ? StonesAround(here, days) : [];
 
         OnPropertyChanged(nameof(HasDay));
         OnPropertyChanged(nameof(Heading));
@@ -289,10 +419,39 @@ public sealed class LookBackViewModel : ViewModelBase
             _stillWithYou = value;
             OnPropertyChanged(nameof(StillWithYou));
             OnPropertyChanged(nameof(HasStillWithYou));
+            AnnounceTheRemembered();
         }
     }
 
     public bool HasStillWithYou => !StillWithYou.IsEmpty;
+
+    /// <summary>The one of them on the card, or null when there is none.</summary>
+    public UnfoldingEntryRow? Remembered =>
+        StillWithYou.FirstOrDefault(row => row.Entry == _remembered) ?? StillWithYou.FirstOrDefault();
+
+    public bool HasOthersRemembered => StillWithYou.Length > 1;
+
+    /// <summary>What "still with you" says of it: the answers it goes by, and no more.</summary>
+    public string RememberedText => Remembered is { } row
+        ? $"You wrote this in {TimeText.Month(row.Entry.CreatedOn)}, and knew it the last time it came back."
+        : "";
+
+    // Bound to a button.
+    public void RememberAnother()
+    {
+        if (Remembered is not { } current)
+            return;
+
+        _remembered = StillWithYou[(StillWithYou.IndexOf(current) + 1) % StillWithYou.Length].Entry;
+        AnnounceTheRemembered();
+    }
+
+    private void AnnounceTheRemembered()
+    {
+        OnPropertyChanged(nameof(Remembered));
+        OnPropertyChanged(nameof(HasOthersRemembered));
+        OnPropertyChanged(nameof(RememberedText));
+    }
 
     // Not those of the day itself, which are on the page already.
     private ImmutableArray<UnfoldingEntryRow> PickStillKnown(DateOnly? except)

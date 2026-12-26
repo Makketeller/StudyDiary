@@ -12,70 +12,118 @@
                        Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" />
         </StackPanel>
 
-        <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}" IsVisible="{Binding HasDay}">
-            <StackPanel MaxWidth="660" Margin="40,32,40,48" Spacing="24">
-                <DockPanel>
-                    <Button x:Name="AnotherButton" DockPanel.Dock="Right" Command="{Binding ShowAnother}" VerticalAlignment="Top" Margin="20,2,0,0"
+        <Panel x:Name="Scene" Classes="arrows" IsVisible="{Binding HasDay}" ClipToBounds="True">
+            <views:SkyPicture x:Name="Sky" Moment="{Binding Sky}" />
+            <!-- The keyboard goes through what is here in this order, and what
+                 comes later lies on top. -->
+            <DockPanel x:Name="Middle" ZIndex="1">
+                <Panel DockPanel.Dock="Top" Margin="28,28,28,0">
+                    <StackPanel IsVisible="{Binding !ShowsStillWithYou}" HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock x:Name="HeadingText" Text="{Binding Heading}" Classes="question" TextAlignment="Center" />
+                        <TextBlock x:Name="DateText" Text="{Binding Date}" FontSize="16" TextAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowsStillWithYou}" HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Still with you" Classes="question" TextAlignment="Center" />
+                        <TextBlock x:Name="RememberedText" Text="{Binding RememberedText}" FontSize="16" TextAlignment="Center" />
+                    </StackPanel>
+                    <Button x:Name="AnotherButton" Command="{Binding ShowAnother}" Classes="onSky" HorizontalAlignment="Right" VerticalAlignment="Top"
                             IsVisible="{Binding CanShowAnother}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconPractice}" />
-                            <TextBlock Text="Another day" />
+                            <TextBlock Text="Surprise me" />
                         </StackPanel>
                     </Button>
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{Binding Heading}" Classes="question" />
-                        <TextBlock Text="{Binding Date}" Classes="muted" FontSize="15" />
-                    </StackPanel>
-                </DockPanel>
+                </Panel>
 
-                <ItemsControl ItemsSource="{Binding Posts}" IsVisible="{Binding HasPosts}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LogPostText">
-                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
-                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
-                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
-                                                 Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Border x:Name="Card" Classes="memory" Margin="0,20,0,0">
+                    <DockPanel Margin="0,0,0,20">
+                        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" ItemSpacing="10" LineSpacing="8" Margin="20,12,20,0">
+                            <Button x:Name="LearnedButton" Command="{Binding SeeLearned}" IsVisible="{Binding CanSeeLearned}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Classes="icon" Data="{StaticResource IconDiary}" />
+                                    <TextBlock Text="{Binding LearnedText}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Open in the diary" Command="{Binding Remembered.OpenInDiary, FallbackValue={x:Null}}"
+                                    IsVisible="{Binding ShowsStillWithYou}" />
+                            <Panel IsVisible="{Binding ShowsStillWithYou}">
+                                <Button Content="Another one" Command="{Binding RememberAnother}" IsVisible="{Binding HasOthersRemembered}" />
+                            </Panel>
+                            <Button x:Name="BackButton" Content="Back to the day" Command="{Binding BackToTheDay}" IsVisible="{Binding CanGoBackToTheDay}" />
+                        </WrapPanel>
 
-                <StackPanel IsVisible="{Binding HasEntries}">
-                    <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" />
-                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
-                                <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}">
+                            <Panel Margin="34,26,34,4" VerticalAlignment="Center">
+                                <Grid x:Name="Log" IsVisible="{Binding ShowsLog}" ColumnDefinitions="*,Auto">
+                                    <ItemsControl ItemsSource="{Binding Posts}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:LogPostText">
+                                                <views:EntryText Text="{Binding Body}" ToolTip.Tip="{Binding Time, StringFormat='Written at {0}'}"
+                                                                 Classes.alone="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).IsOneLine}"
+                                                                 Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <views:EntryText x:Name="Picture" Grid.Column="1" Text="{Binding Picture}" Attachments="{Binding Attachments}" Margin="32,0,0,0" VerticalAlignment="Center"
+                                                     IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </Grid>
+
+                                <StackPanel IsVisible="{Binding ListsEntries}">
+                                    <TextBlock Text="{Binding LearnedText}" Classes="muted" FontSize="13" />
+                                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
+                                                <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <Panel IsVisible="{Binding ShowsStillWithYou}">
+                                    <StackPanel DataContext="{Binding Remembered}" x:DataType="vm:UnfoldingEntryRow" Spacing="12">
+                                        <views:EntryText Text="{Binding Title}" Look="title" IsVisible="{Binding Title.Length}" Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                                        <views:EntryText Text="{Binding Body}" IsVisible="{Binding HasBody}" Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
+                                    </StackPanel>
+                                </Panel>
+                            </Panel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+
+            <views:MemoryLane x:Name="Lane" />
+
+            <TextBlock Text="{Binding SinceText}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24,0,170,16" IsHitTestVisible="False"
+                       TextTrimming="CharacterEllipsis" />
+            <Button x:Name="StillButton" Command="{Binding SeeStillWithYou}" Classes="flowers" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,14"
+                    IsVisible="{Binding HasStillWithYou}">
+                <StackPanel>
+                    <Image x:Name="Flowers" Width="120" Height="64" Stretch="None">
+                        <Image.Source>
+                            <DrawingImage>
+                                <DrawingImage.Drawing>
+                                    <DrawingGroup>
+                                        <GeometryDrawing Brush="Transparent" Geometry="M0,0 H120 V64 H0 Z" />
+                                        <GeometryDrawing Geometry="M28,64 V28"><GeometryDrawing.Pen><Pen Brush="#4E9A6B" Thickness="3" LineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                                        <GeometryDrawing Brush="#F7B7A3" Geometry="F1 M22.0,20.5 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M29.1,25.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M26.4,34.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M17.6,34.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M14.9,25.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z" />
+                                        <GeometryDrawing Brush="#F2A33A" Geometry="M23.5,28.0 a4.5,4.5 0 1 1 9.0,0 a4.5,4.5 0 1 1 -9.0,0 Z" />
+                                        <GeometryDrawing Geometry="M60,64 V18"><GeometryDrawing.Pen><Pen Brush="#4E9A6B" Thickness="3" LineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                                        <GeometryDrawing Brush="#8CC3F5" Geometry="F1 M54.0,10.5 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M61.1,15.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M58.4,24.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M49.6,24.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M46.9,15.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z" />
+                                        <GeometryDrawing Brush="#F2A33A" Geometry="M55.5,18.0 a4.5,4.5 0 1 1 9.0,0 a4.5,4.5 0 1 1 -9.0,0 Z" />
+                                        <GeometryDrawing Geometry="M92,64 V30"><GeometryDrawing.Pen><Pen Brush="#4E9A6B" Thickness="3" LineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                                        <GeometryDrawing Brush="#F7B7A3" Geometry="F1 M86.0,22.5 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M93.1,27.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M90.4,36.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M81.6,36.1 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z M78.9,27.7 a6,6 0 1 1 12,0 a6,6 0 1 1 -12,0 Z" />
+                                        <GeometryDrawing Brush="#F2A33A" Geometry="M87.5,30.0 a4.5,4.5 0 1 1 9.0,0 a4.5,4.5 0 1 1 -9.0,0 Z" />
+                                    </DrawingGroup>
+                                </DrawingImage.Drawing>
+                            </DrawingImage>
+                        </Image.Source>
+                    </Image>
+                    <Border HorizontalAlignment="Center"><TextBlock Text="Still with you" FontWeight="SemiBold" /></Border>
                 </StackPanel>
-
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                    <Button x:Name="EarlierButton" Command="{Binding ShowEarlier}" Content="{Binding Earlier}" Classes="step"
-                            IsVisible="{Binding Earlier, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <Button x:Name="LaterButton" Grid.Column="1" Command="{Binding ShowLater}" Content="{Binding Later}" Classes="step later"
-                            IsVisible="{Binding Later, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </Grid>
-
-                <StackPanel IsVisible="{Binding HasStillWithYou}" Margin="0,8,0,0">
-                    <TextBlock Text="Still with you" Classes="heading" />
-                    <TextBlock Text="The last time these came back, after a month or longer, you knew them."
-                               Classes="muted" TextWrapping="Wrap" Margin="0,4,0,4" />
-                    <ItemsControl ItemsSource="{Binding StillWithYou}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
-                                <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:LookBackViewModel)DataContext).Attachments}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-
-                <TextBlock Text="{Binding SinceText}" Classes="muted" TextWrapping="Wrap" />
-            </StackPanel>
-        </ScrollViewer>
+            </Button>
+        </Panel>
     </Panel>
 </UserControl>
