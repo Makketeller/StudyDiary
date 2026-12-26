@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using System.Reflection;
+using Avalonia.Controls;
 using Avalonia.Input;
 using StudyDiary.App.ViewModels;
 using StudyDiary.App.Views;
@@ -24,5 +25,15 @@ public class DiaryKeysShould
             .Select(field => DiaryKeys.Written((KeyGesture)field.GetValue(null)!).Replace("Delete", "Del"));
 
         Assert.All(keys, key => Assert.Contains(key, told));
+    }
+
+    [Fact]
+    public void SayMoreUnderTheKeyWhereThereIsMore()
+    {
+        var button = new Button();
+
+        DiaryKeys.Tell(button, "Review", DiaryKeys.Review, "How it is mixed.");
+
+        Assert.Equal("Review (Ctrl+R)\nHow it is mixed.", ToolTip.GetTip(button));
     }
 }

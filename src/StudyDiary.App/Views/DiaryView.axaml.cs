@@ -46,6 +46,7 @@ public partial class DiaryView : UserControl
         Offer(CaptureButton, "A small window for an entry or a line in the daily log", DiaryKeys.QuickCapture,
             diary => diary.OpenQuickCapture());
         Offer(ReviewButton, "Review", DiaryKeys.Review, diary => diary.StartReview());
+        DiaryKeys.Tell(ReviewButton, "Review", DiaryKeys.Review, HelpTopic.HowAReviewIsMixed);
         Offer(PracticeButton, "Free practice", DiaryKeys.Practice, diary => diary.AskHowToPractise());
         OfferPlace(DiaryButton, "Diary", Key.D1, diary => diary.ShowWholeDiary());
         OfferPlace(LogButton, "Daily log", Key.D2, diary => diary.OpenDailyLog());

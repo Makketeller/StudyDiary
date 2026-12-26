@@ -488,6 +488,9 @@ public class GuideViewModelShould
         // Going back to the diary is as good as pressing Next.
         empty.Session!.Finish();
         Assert.StartsWith("Each time you know an entry", empty.Guide.Line!.Text);
+
+        empty.Guide.Next();
+        Assert.Equal(HelpTopic.HowAReviewIsMixed, empty.Guide.Line!.Text);
     }
 
     [Fact]
@@ -529,6 +532,25 @@ public class GuideViewModelShould
         var later = await ADiary(AnEntry("Q"));
         later.OpenSearch();
         Assert.False(later.Guide.IsShown);
+    }
+
+    [Fact]
+    public async Task SayOverTheFirstReviewHowItIsMixed()
+    {
+        _keeper.ShowsTips = true;
+        var nothingReady = await ADiary(AnEntry("New"));
+        nothingReady.StartReview();
+        Assert.False(nothingReady.Guide.IsShown);
+
+        var diary = await ADiary(AnEntry("Q", daysAgo: 30));
+        diary.StartReview();
+        Assert.StartsWith(HelpTopic.HowAReviewIsMixed, diary.Guide.Line!.Text);
+        Assert.False(diary.Guide.HasPuff);
+        Assert.False(diary.Guide.Holds);
+
+        diary.Session!.Finish();
+        diary.StartReview();
+        Assert.False(diary.Guide.IsShown);
     }
 
     [Fact]
