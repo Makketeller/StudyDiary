@@ -61,6 +61,8 @@
                 <TextBlock Classes="muted" TextWrapping="Wrap"
                            Text="Choose a copy, and your whole diary becomes as it was then. What you have now is kept as a copy first, so you can always change your mind." />
                 <ContentControl Content="{Binding Copies}" />
+                <TextBlock Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap"
+                           Text="A backup you saved yourself is a .zip file. Press Use another file and choose it as it is, without extracting it." />
                 <DockPanel Margin="0,8,0,0">
                     <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding OwnCopiesOffered}" SelectedItem="{Binding OwnCopiesKept}"
                               MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Own copies to keep">

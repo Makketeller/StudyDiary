@@ -25,7 +25,7 @@ public sealed class AppMenuViewModel : ViewModelBase
         _menu = menu;
         _isOffered = menu.IsToBeOffered;
         _message = _isOffered
-            ? $"Would you like Inse in your {menu.Name}? Then it opens like your other apps."
+            ? $"Would you like Inse in your {menu.Name}? Then it opens like your other apps, whatever folder its file is in."
             : null;
     }
 
@@ -57,7 +57,8 @@ public sealed class AppMenuViewModel : ViewModelBase
         }
 
         IsOffered = false;
-        Message = $"Inse is in your {_menu.Name} now. You can take it out again in Settings.";
+        Message = $"Inse is in your {_menu.Name} now. You can keep its file in any folder: if you move it, open it there once, "
+            + $"and the {_menu.Name} finds it again. You can take it out in Settings.";
     }
 
     public async void Decline() => await DeclineAsync();
