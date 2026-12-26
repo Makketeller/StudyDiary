@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-26 · **Version:** 0.27.2 released. 0.28.0 makes "Look back" a memory lane.
+**Last updated:** 2026-12-26 · **Version:** 0.28.0 released.
 
 ## Known defects in committed code
 
@@ -131,6 +131,5 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Next, before 1.0.0
 
-- 0.28.0, "Look back" as a memory lane (ROADMAP).
 - 1.0.0 itself, with the written promise about the file format.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.
