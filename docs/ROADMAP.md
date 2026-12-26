@@ -1028,12 +1028,34 @@ line says how, and has a button that goes there. The keyboard shortcuts are here
 - **The drawings came first,** and the app follows them. One sentence differs: the box for drawing a symbol is
   behind a button, so the guide says to press it.
 
-**Last before 1.0,** so that it is written once, about an app that has stopped changing.
+**Late,** so that it is written once, about an app that has nearly stopped changing.
 
 *Done when:* someone who has never seen the app writes an entry, practises it and finds the daily log,
 with nobody helping, in about a minute. They do one chapter of the full guide, close the app in the middle
 of another, and pick it up again from Help. They find in Help how to hide part of a figure. A tip that was
 closed does not come back, and with tips off none show.
+
+### 0.28.0 — Memory lane.
+
+"Look back" worked, but everything on it ran into everything else, and it was not inviting to click. It is meant to be a trip
+down memory lane, so now it is one: Puff walks a path of days, under a sun and a moon that follow the clock. The rules
+are in DESIGN §5.
+
+**Before 1.0,** though it adds nothing the page could not do. It is a page people will remember the app by.
+
+**Settled while building:**
+
+- **Three ways were drawn first:** the diary as a book, a wall of memories, and the lane. The app follows the drawing of the
+  lane, except that the lettering is the app's own.
+- **The sun moves with the clock.** In the drawing it had four fixed places.
+- **The hours are fixed,** the same all year. Following the real sunset would mean knowing where the computer is.
+- **One thing at a time on the card.** The day's log first, what was learned that day and "Still with you" when asked for.
+- **Puff on foot to two stones away, and flying further.** A longer walk would be a wait.
+- **No new package.** The sky, the hills and the walk are drawn in code, as Puff is.
+
+*Done when:* the page is opened in the morning, by day, in the evening and at night, in a light and a dark theme, and every word on
+it can be read. Puff walks to the next day and flies to one far away. Everything on it is reached without the
+mouse, and fits in the smallest window. With animations turned off in the system, Puff is there at once.
 
 ### Gate: storage decision point — before 1.0.0. Decided: JSON stays.
 

@@ -1247,6 +1247,21 @@ short test. Chance comes in as a `Random` it is handed. `LookBackViewModel` hold
 under it. It changes nothing in the diary, and tells `IShownDays` which days it showed, which keeps them
 in `settings.json`.
 
+**Memory lane is worked out without Avalonia, and only drawn with it.** Each part is a small calculation that is tested by
+itself: `SkyMoment` says what time of day it is and where the sun or the moon stands, `SkyColours` mixes that with a
+`Theme`, `Lane` is the shape of the path, and `PuffWalk` says where Puff is at each moment of its way and how it holds
+itself. A test goes through all day in every theme and checks that text can be read on every sky.
+
+- **The view model says where the stones are in the diary, the view where on the page.** `LaneStone.Place` counts days
+  from the first one. `MemoryLane` puts a day further than seven stones away seven stones away, so that no flight takes
+  long. The hills and the path have no end, since `LanePicture` works out what is in sight at each frame.
+- **The view model hands out one list of stones and `WasGoneTo`,** and `MemoryLane` compares it with what it had. So whatever
+  changes the day, a button, a key or a stone, Puff follows.
+- **Frames come from `RequestAnimationFrame`,** only while Puff is on its way. The sky is looked at once a minute.
+- **The stones take the keyboard as a list does:** only the one of the shown day has it, and Left and Right choose another.
+- **`SystemMotion` asks the system whether to move at all,** since Avalonia 12.1 can't tell: `SystemParametersInfo` on
+  Windows, and `gsettings` in GNOME. Without an answer Puff moves.
+
 **"Your data" is a place beside the navigation too,** made afresh each time it is opened. `YourDataViewModel`
 holds which of its parts is open as a single private value, and each part looks up on disk what it shows
 when it opens. One that is still at work when someone leaves, such as on a long backup, is kept and shown
@@ -1281,7 +1296,8 @@ property and nothing is rebuilt. View models see `IThemeKeeper` and stay free of
 other wings, eyes and things to hold, so a change to the body is made once. View models say which pose:
 `DiaryViewModel.MenuPuff` follows the place, and `SessionViewModel.EndPose` only asks whether anything was
 answered. `ThemeKeeper` turns all of them off through one resource, `ShowsPuff`, which their style in
-`Look.axaml` reads. A page with a condition of its own puts that on a panel around the bird. The logo is
+`Look.axaml` reads. A page with a condition of its own puts that on a panel around the bird. On memory lane it has
+a `PuffStride` in place of a pose, which is one moment of a walk or a flight. The logo is
 `packaging/logo.svg`, and the `.ico` and `.png` in App are made from it.
 
 **The view decides which key, the view model whether.** `SessionView` listens on the window, so the

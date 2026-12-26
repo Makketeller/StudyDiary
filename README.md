@@ -26,7 +26,7 @@ half a year and a year. If you didn't, it comes back tomorrow.
 **3. Look back.** Write a line about your day too, if you like. Months later you see what you learned
 that day, and what else was going on.
 
-![Look back, in a dark theme: a snowy day a year ago, and what was learned on it](docs/images/look-back.png)
+![Look back, at night in a dark theme: Puff the bird on a path with a stone for each day, and a snowy day a year ago on a card](docs/images/look-back.png)
 
 ## No backlog, no guilt
 
