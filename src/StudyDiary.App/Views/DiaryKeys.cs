@@ -53,8 +53,9 @@ internal static class DiaryKeys
     private static KeyGesture Ctrl(Key key) => new(key, KeyModifiers.Control);
 
     /// <summary>Says on a button which key does the same.</summary>
-    public static void Tell(Control button, string name, KeyGesture gesture) =>
-        ToolTip.SetTip(button, $"{name} ({Written(gesture)})");
+    /// <param name="more">What else is worth knowing before it is pressed, on lines of its own.</param>
+    public static void Tell(Control button, string name, KeyGesture gesture, string? more = null) =>
+        ToolTip.SetTip(button, $"{name} ({Written(gesture)})" + (more is null ? "" : $"\n{more}"));
 
     internal static string Written(KeyGesture gesture) => gesture.Key switch
     {
