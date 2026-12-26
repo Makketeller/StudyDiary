@@ -1091,7 +1091,13 @@ screenshots that a stranger needs came just ahead of it, in December 2026.
 public product gets more expensive with every user. The code name `StudyDiary` stays whatever the
 product is called — namespaces are tedious to rename, a product is not (ARCHITECTURE).
 
-Otherwise nothing new; only the promise that what exists is stable.
+Otherwise nothing new; only the promise that what exists is stable. One sentence is added, for the stranger: the
+*Review* button's tooltip, a tip over the first review and the guide say how a review is put together, which only Help
+and the README did.
+
+*Done when:* the mouse over *Review* shows how a review is mixed. The first review has a tip that says the same, and the
+next one has none. The guide's chapter on reviewing says it too.
+A diary from 0.28.0 opens with everything in it, and `pre-upgrade/` holds a copy of it from before.
 
 # Beyond 1.0 — directions
 
