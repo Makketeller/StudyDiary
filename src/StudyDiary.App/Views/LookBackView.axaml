@@ -19,25 +19,25 @@
             <DockPanel x:Name="Middle" ZIndex="1">
                 <Panel DockPanel.Dock="Top" Margin="28,28,28,0">
                     <StackPanel IsVisible="{Binding !ShowsStillWithYou}" HorizontalAlignment="Center" Spacing="2">
-                        <TextBlock x:Name="HeadingText" Text="{Binding Heading}" Classes="question" TextAlignment="Center" />
+                        <TextBlock Text="{Binding Heading}" Classes="question" TextAlignment="Center" />
                         <TextBlock x:Name="DateText" Text="{Binding Date}" FontSize="16" TextAlignment="Center" />
                     </StackPanel>
                     <StackPanel IsVisible="{Binding ShowsStillWithYou}" HorizontalAlignment="Center" Spacing="2">
                         <TextBlock Text="Still with you" Classes="question" TextAlignment="Center" />
-                        <TextBlock x:Name="RememberedText" Text="{Binding RememberedText}" FontSize="16" TextAlignment="Center" />
+                        <TextBlock x:Name="RememberedText" Text="{Binding RememberedText}" FontSize="16" TextAlignment="Center" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button x:Name="AnotherButton" Command="{Binding ShowAnother}" Classes="onSky" HorizontalAlignment="Right" VerticalAlignment="Top"
                             IsVisible="{Binding CanShowAnother}">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Path Classes="icon" Data="{StaticResource IconPractice}" />
-                            <TextBlock Text="Surprise me" />
+                            <TextBlock x:Name="AnotherWords" Text="Surprise me" />
                         </StackPanel>
                     </Button>
                 </Panel>
 
                 <Border x:Name="Card" Classes="memory" Margin="0,20,0,0">
                     <DockPanel Margin="0,0,0,20">
-                        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" ItemSpacing="10" LineSpacing="8" Margin="20,12,20,0">
+                        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" ItemsAlignment="Center" ItemSpacing="10" LineSpacing="8" Margin="20,12,20,0">
                             <Button x:Name="LearnedButton" Command="{Binding SeeLearned}" IsVisible="{Binding CanSeeLearned}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <Path Classes="icon" Data="{StaticResource IconDiary}" />
@@ -96,7 +96,7 @@
 
             <views:MemoryLane x:Name="Lane" />
 
-            <TextBlock Text="{Binding SinceText}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24,0,170,16" IsHitTestVisible="False"
+            <TextBlock Text="{Binding SinceText}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24,0,146,16" IsHitTestVisible="False"
                        TextTrimming="CharacterEllipsis" />
             <Button x:Name="StillButton" Command="{Binding SeeStillWithYou}" Classes="flowers" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,14"
                     IsVisible="{Binding HasStillWithYou}">

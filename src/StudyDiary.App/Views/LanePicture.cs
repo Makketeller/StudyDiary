@@ -30,6 +30,9 @@ public sealed class LanePicture : Control
     public static readonly StyledProperty<double> ScaleProperty =
         AvaloniaProperty.Register<LanePicture, double>(nameof(Scale), 1);
 
+    public static readonly StyledProperty<double> LiftProperty =
+        AvaloniaProperty.Register<LanePicture, double>(nameof(Lift));
+
     /// <summary>How far over the bottom of the page the picture of the lane begins.</summary>
     internal const double LaneHeight = 240;
 
@@ -51,7 +54,7 @@ public sealed class LanePicture : Control
 
     static LanePicture()
     {
-        AffectsRender<LanePicture>(CameraProperty, ColoursProperty, ScaleProperty);
+        AffectsRender<LanePicture>(CameraProperty, ColoursProperty, ScaleProperty, LiftProperty);
         IsHitTestVisibleProperty.OverrideDefaultValue<LanePicture>(false);
     }
 
@@ -74,34 +77,42 @@ public sealed class LanePicture : Control
         set => SetValue(ScaleProperty, value);
     }
 
+    /// <summary>How much higher everything is than at the bottom of the page.</summary>
+    public double Lift
+    {
+        get => GetValue(LiftProperty);
+        set => SetValue(LiftProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         if (Colours is not { } colours || Bounds.Width == 0)
             return;
 
-        // From here on (0, 0) is the middle of the bottom edge, and lengths are the lane's own.
+        // From here on (0, 0) is the middle of the lane's bottom edge, and lengths are the lane's own.
         using var _ = context.PushTransform(
-            Matrix.CreateScale(Scale, Scale) * Matrix.CreateTranslation(Bounds.Width / 2, Bounds.Height));
+            Matrix.CreateScale(Scale, Scale) * Matrix.CreateTranslation(Bounds.Width / 2, Bounds.Height - Lift));
         var half = Bounds.Width / 2 / Scale;
 
         foreach (var (hill, colour) in new[] { (Far, colours.FarHill), (Middle, colours.MiddleHill), (Near, colours.NearHill) })
-            context.DrawGeometry(Fill(colour), null, Curve(half, x => hill.DepthAt(x, Camera), isFilled: true));
+            context.DrawGeometry(Fill(colour), null, Curve(half, x => hill.DepthAt(x, Camera), bottom: Lift / Scale));
 
         context.DrawGeometry(
             null, new ImmutablePen(Fill(colours.Path), LaneWidth),
-            Curve(half + LaneWidth, x => Lane.DepthAt(x + Camera) - LaneHeight, isFilled: false));
+            Curve(half + LaneWidth, x => Lane.DepthAt(x + Camera) - LaneHeight, bottom: null));
     }
 
-    private static StreamGeometry Curve(double half, Func<double, double> depthAt, bool isFilled)
+    /// <param name="bottom">Down to where it is filled, or null for only a line.</param>
+    private static StreamGeometry Curve(double half, Func<double, double> depthAt, double? bottom)
     {
         var curve = new StreamGeometry();
         using var draw = curve.Open();
-        draw.BeginFigure(new Point(-half, isFilled ? 0 : depthAt(-half)), isFilled);
+        draw.BeginFigure(new Point(-half, bottom ?? depthAt(-half)), isFilled: bottom is not null);
         for (var x = -half; x < half + BetweenPoints; x += BetweenPoints)
             draw.LineTo(new Point(x, depthAt(x)));
-        if (isFilled)
-            draw.LineTo(new Point(half + BetweenPoints, 0));
-        draw.EndFigure(isFilled);
+        if (bottom is { } depth)
+            draw.LineTo(new Point(half + BetweenPoints, depth));
+        draw.EndFigure(isClosed: bottom is not null);
         return curve;
     }
 

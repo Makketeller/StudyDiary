@@ -91,10 +91,13 @@ public sealed class Puff : Control
         set => SetValue(StrideProperty, value);
     }
 
+    /// <summary>How high it is when it is this wide.</summary>
+    internal static double HeightAt(double width) => width * Paper.Height / Paper.Width;
+
     // As high as its width asks for.
     protected override Size MeasureOverride(Size availableSize) =>
         double.IsFinite(availableSize.Width)
-            ? new Size(availableSize.Width, availableSize.Width * Paper.Height / Paper.Width)
+            ? new Size(availableSize.Width, HeightAt(availableSize.Width))
             : Paper.Size;
 
     public override void Render(DrawingContext context)

@@ -83,6 +83,17 @@ public sealed class MemoryLane : Panel
         }
     }
 
+    /// <summary>How much higher everything is than at the bottom of the page.</summary>
+    public double Lift
+    {
+        get => _picture.Lift;
+        set
+        {
+            _picture.Lift = value;
+            Place();
+        }
+    }
+
     public void Paint(SkyColours colours)
     {
         _colours = colours;
@@ -171,11 +182,10 @@ public sealed class MemoryLane : Panel
         Arrive();
     }
 
-    protected override Size ArrangeOverride(Size finalSize)
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
-        var size = base.ArrangeOverride(finalSize);
+        base.OnSizeChanged(e);
         Place();
-        return size;
     }
 
     // Where everything is at this moment. Moving what is drawn already is
@@ -183,12 +193,12 @@ public sealed class MemoryLane : Panel
     private void Place()
     {
         _picture.Camera = _now.Camera;
-        var top = Bounds.Height - LanePicture.LaneHeight * Scale;
+        var top = Bounds.Height - Lift - LanePicture.LaneHeight * Scale;
         _stones.RenderTransform = new TranslateTransform(Bounds.Width / 2 - _now.Camera * Scale, top);
         _puff.Stride = _walk is null ? null : _now.Stride;
         _puff.RenderTransform = new TranslateTransform(
             Bounds.Width / 2 + (_now.Place - _now.Camera - PuffWidth / 2) * Scale,
-            top + (Lane.DepthAt(_now.Place) - _now.Above) * Scale - _puff.Bounds.Height);
+            top + (Lane.DepthAt(_now.Place) - _now.Above) * Scale - Puff.HeightAt(PuffWidth * Scale));
     }
 
     // The stones

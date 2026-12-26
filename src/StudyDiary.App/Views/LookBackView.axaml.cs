@@ -29,15 +29,21 @@ public partial class LookBackView : UserControl
     private const double SmallestScale = 0.72;
     private const double LargestScale = 1.25;
 
-    // The sun stands beside the card, as long as there is room for both.
+    // The sun stands beside the card, smaller where there is less room.
     private const double RoomForTheSun = 126;
-    private const double NarrowestCard = 560;
+    private const double LeastRoomForTheSun = 56;
+    private const double CardWithASmallerSun = 560;
     private const double WidestCard = 740;
     private const double HighestCard = 460;
     private const double PartForThePicture = 0.42;
 
-    // In a narrower page the flowers would stand on the next day's date.
+    // In a narrower page the flowers would stand on the next day's date, and
+    // even the button alone needs the lane to be a little higher.
     private const double NarrowestWithFlowers = 800;
+    private const double RoomForTheButton = 26;
+
+    // And in this one the heading needs the room of what the button at the top says.
+    private const double NarrowestWithWords = 660;
 
     // Over the bottom of the page: the lane, with Puff on it.
     private const double UnderTheCard = 282;
@@ -57,7 +63,6 @@ public partial class LookBackView : UserControl
 
         Lane.Pressed += day => _lookBack?.GoTo(day);
         Lane.Stepped += Step;
-        Scene.SizeChanged += (_, e) => FitInto(e.NewSize);
         ActualThemeVariantChanged += (_, _) => Paint();
         _minute.Tick += (_, _) => _lookBack?.NoticeTheTime();
     }
@@ -163,17 +168,29 @@ public partial class LookBackView : UserControl
         e.Handled = true;
     }
 
+    // Before anything on the page is asked how large it is, so that it takes one layout.
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (double.IsFinite(availableSize.Width) && double.IsFinite(availableSize.Height))
+            FitInto(availableSize);
+        return base.MeasureOverride(availableSize);
+    }
+
     private void FitInto(Size page)
     {
         var scale = Math.Clamp(Math.Min(page.Width / Drawn.Width, page.Height / Drawn.Height), SmallestScale, LargestScale);
-        var card = Math.Clamp(page.Width - 2 * RoomForTheSun, NarrowestCard, WidestCard);
+        var room = Math.Clamp((page.Width - CardWithASmallerSun) / 2, LeastRoomForTheSun, RoomForTheSun);
+        var card = Math.Min(page.Width - 2 * room, WidestCard);
+        var isNarrow = page.Width < NarrowestWithFlowers;
         Card.Width = card;
         Card.MaxHeight = HighestCard;
         Picture.Width = card * PartForThePicture;
-        Middle.Margin = new Thickness(0, 0, 0, UnderTheCard * scale);
         Lane.Scale = scale;
-        Flowers.IsVisible = page.Width >= NarrowestWithFlowers;
-        Sky.Scale = Math.Min(scale, (page.Width - card) / 2 / RoomForTheSun);
+        Lane.Lift = isNarrow ? RoomForTheButton : 0;
+        Middle.Margin = new Thickness(0, 0, 0, UnderTheCard * scale + Lane.Lift);
+        Flowers.IsVisible = !isNarrow;
+        AnotherWords.IsVisible = page.Width >= NarrowestWithWords;
+        Sky.Scale = Math.Min(scale, room / RoomForTheSun);
         Sky.Side = (page.Width - card) / 2;
     }
 
