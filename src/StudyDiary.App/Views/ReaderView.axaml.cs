@@ -36,6 +36,9 @@ public partial class ReaderView : UserControl
     // True while the pages are moved from here, which is no scrolling to follow.
     private bool _isMoving;
 
+    // True from when the pages or their room change until they are laid out for it.
+    private bool _awaitsFit;
+
     /// <summary>How far a line of the table of contents is pushed in.</summary>
     public static readonly IValueConverter Indent =
         new FuncValueConverter<int, Thickness>(depth => new(14 * Math.Min(depth, 5), 0, 0, 0));
@@ -72,7 +75,7 @@ public partial class ReaderView : UserControl
 
         Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
         SizeChanged += (_, _) => MakeRoomForTheContents();
-        Scroller.SizeChanged += (_, _) => FitTheRoom();
+        Scroller.SizeChanged += (_, _) => FitTheRoomSoon();
         // Before the scroll viewer itself, which would scroll.
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnKeyDownFirst, RoutingStrategies.Tunnel);
@@ -223,15 +226,24 @@ public partial class ReaderView : UserControl
         if (_reader.Document is null)
             return;
 
-        // Once there is a size to fit them to.
-        Dispatcher.UIThread.Post(FitTheRoom, DispatcherPriority.Loaded);
+        FitTheRoomSoon();
         FocusOnce.Shown(Pages);
+    }
+
+    // Once the layout under way is done. Within it the scroll viewer can't
+    // measure the pages anew, and would cut a place far down to how long they
+    // were before.
+    private void FitTheRoomSoon()
+    {
+        _awaitsFit = true;
+        Dispatcher.UIThread.Post(FitTheRoom, DispatcherPriority.Loaded);
     }
 
     // The pages at their zoom, in the room there is, with the same place at
     // the top as before.
     private void FitTheRoom()
     {
+        _awaitsFit = false;
         if (_reader is { } reader)
             LayOut(() => new Vector(Middle(), Pages.Layout!.HeightOf(reader.Place.Page, reader.Place.Down)));
     }
@@ -264,7 +276,7 @@ public partial class ReaderView : UserControl
 
     private void FollowTheScrolling()
     {
-        if (_isMoving || _reader is null || Pages.Layout is not { } layout)
+        if (_isMoving || _awaitsFit || _reader is null || Pages.Layout is not { } layout)
             return;
 
         var (page, down) = layout.PlaceIn(Scroller.Offset.Y, Scroller.Viewport.Height);
