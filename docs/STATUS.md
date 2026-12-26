@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-26 · **Version:** 0.28.0 released. 1.0.0 is next.
+**Last updated:** 2026-12-26 · **Version:** 0.28.0 released.
 
 ## Known defects in committed code
 
