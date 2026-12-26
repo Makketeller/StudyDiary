@@ -62,7 +62,7 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
 
     public Task RemoveAsync() => TryAsync(() =>
     {
-        File.Delete(LinkFile);
+        Delete(LinkFile);
         return true;
     });
 
@@ -77,15 +77,47 @@ internal sealed partial class WindowsCaptureShortcut(string startMenu, string pr
         return true;
     });
 
+    // The link that is there is changed rather than written anew. Windows gives
+    // the old keys back only when it sees them go from the link that had them.
+    // With a new file in its place, both the old and the new keys would work
+    // until the next time someone signs in.
     private void Write(ushort code)
     {
-        var link = new WindowsLink(program) { Keys = code };
+        var link = ReadIfPossible(NewLinkFile) ?? new WindowsLink();
+        link.SetProgram(program);
         link.GiveArguments(Program.CaptureArgument);
         link.Describe("Write down a thought in Inse");
+        link.Keys = code;
         // Before the new one: Windows gives the same keys to one link only.
-        if (File.Exists(FormerLinkFile))
-            File.Delete(FormerLinkFile);
+        Delete(FormerLinkFile);
         link.Save(NewLinkFile);
+    }
+
+    // Without its keys first, for the same reason.
+    private static void Delete(string file)
+    {
+        if (ReadIfPossible(file) is { Keys: not 0 } link)
+        {
+            link.Keys = 0;
+            link.Save(file);
+        }
+
+        if (File.Exists(file))
+            File.Delete(file);
+    }
+
+    // Null for a damaged link too: it has no keys to give back, and must not
+    // stand in the way of a new one.
+    private static WindowsLink? ReadIfPossible(string file)
+    {
+        try
+        {
+            return File.Exists(file) ? WindowsLink.Read(file) : null;
+        }
+        catch (Exception e) when (e is COMException or IOException)
+        {
+            return null;
+        }
     }
 
     private static int KeyCode(ShortcutKeys keys) =>
