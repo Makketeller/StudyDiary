@@ -8,9 +8,9 @@
         <!-- As the diary's list and page. -->
         <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}" IsVisible="{Binding !IsReading}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" MinWidth="240" />
+                <ColumnDefinition Width="320" MinWidth="200" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" MinWidth="340" />
+                <ColumnDefinition Width="*" MinWidth="335" />
             </Grid.ColumnDefinitions>
             <DockPanel Classes="list">
                 <Button views:GuideRing.Marks="LogRead" DockPanel.Dock="Top" Command="{Binding Read}" ToolTip.Tip="Read on from this day (Enter, in the list)"
