@@ -163,16 +163,16 @@ GitHub runs two workflows, files in `.github/workflows/` that say what to do and
   release. Publishing stays a person's decision, because a published file can't be taken back from
   whoever downloaded it.
 
-**The formula engine's Windows library is built by the release itself,** from the same pinned source,
+**The formula engine's Windows library is built by the release workflow,** from the same pinned source,
 lock file and compiler as the one in the package. That one needs `VCRUNTIME140.dll`, which a fresh
 Windows lacks, and the promise is nothing to install. Shipping Microsoft's file beside a GPL app is a
 licence question; one compiler switch, `crt-static`, puts the few functions needed inside the library.
 `packaging/windows/build-ratex.ps1` does it and stops if the result still needs the file. The formula
 tests then run against it. A local build on Windows uses the package's own library.
 `packaging/windows/build-indigo.ps1` does the same for molecules, with CMake's `MultiThreaded` runtime.
-That build takes over ten minutes, so GitHub keeps the finished library until the script changes, and
-builds it anew if a week passes without a release needing it. The checks and the molecule tests run
-either way.
+That build takes over ten minutes and the formula one over a minute, so GitHub keeps each finished
+library until its script changes, and builds it anew if a week passes without a build needing it. The
+checks and the tests of both run either way.
 
 **`packaging/THIRD-PARTY-NOTICES.txt` goes with every release,** because the licences of what is inside
 the files ask for it. A new dependency adds its own text.
