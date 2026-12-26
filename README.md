@@ -37,6 +37,16 @@ Inse never counts what you haven't done. An entry is *ready*, never *overdue*. Y
 time, *Done for now* is always one click away, and stopping is never held against you. Puff, the small
 blue bird, keeps you company and never says a word about the days you missed.
 
+## When an entry comes back
+
+A new entry is asked the next day. Each time you know it, the wait grows: a week, a month, half a year, a
+year. When you don't, it starts again at one day. This is the Leitner system, which people have used with
+paper cards since the 1970s.
+
+A review is ten entries, or as many as you choose. Half of them are the ones that have waited longest, the
+rest are picked at random, and all are shuffled. After a longer break the first round is only two, because
+starting is the hard part.
+
 ## What you can put in it
 
 - **Pictures,** with parts of them covered when you are asked, such as the labels on a diagram.
@@ -57,7 +67,9 @@ nearly everything works from the keyboard.
 
 ## Download
 
-Inse is one file. There is nothing to install, and you don't need to be an administrator.
+Inse is one file. There is nothing to install, and you don't need to be an administrator. It works from any
+folder, so keep it where you like. If you move it later, open it once from its new place, and the Start menu
+and quick capture find it again.
 
 ### Windows
 

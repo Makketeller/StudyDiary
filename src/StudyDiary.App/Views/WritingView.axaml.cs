@@ -67,6 +67,7 @@ public partial class WritingView : UserControl
 
         ImagePasting.AddTo(TitleBox);
         ImagePasting.AddTo(BodyBox);
+        ImagePasting.TakeDropsOn(this, TitleBox, BodyBox);
 
         foreach (var (button, name, key) in new[] { (SymbolsButton, "Symbols", SymbolsKey), (ConstantsButton, "Constants", ConstantsKey) })
         {

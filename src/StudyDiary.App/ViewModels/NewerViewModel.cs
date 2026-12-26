@@ -11,11 +11,12 @@ namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// The screen for a diary saved by a newer version: refused, never offered
-/// a copy (DESIGN §7). The details carry both format numbers.
+/// a copy (DESIGN §7). The details carry both format numbers, and which Inse
+/// this is: a format's number is easily taken for a version of the app.
 /// </summary>
 public sealed class NewerViewModel(int fileSchemaVersion, int supportedSchemaVersion) : ViewModelBase
 {
     public string Details { get; } =
-        $"The file's format is version {fileSchemaVersion}. "
-        + $"This version of Inse reads up to version {supportedSchemaVersion}.";
+        $"This is Inse {typeof(NewerViewModel).Assembly.GetName().Version?.ToString(fieldCount: 3)}. "
+        + $"It reads diaries up to format {supportedSchemaVersion}, and this one is in format {fileSchemaVersion}.";
 }

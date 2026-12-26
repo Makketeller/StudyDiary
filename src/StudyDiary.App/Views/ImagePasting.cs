@@ -6,7 +6,9 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
@@ -16,7 +18,7 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// Lets images be pasted into a text box that belongs to a
+/// Lets images be pasted and dropped into a text box that belongs to a
 /// <see cref="WritingViewModel"/>, which keeps them.
 /// </summary>
 internal sealed class ImagePasting
@@ -34,6 +36,34 @@ internal sealed class ImagePasting
     }
 
     public static void AddTo(TextBox box) => _ = new ImagePasting(box);
+
+    /// <summary>
+    /// Takes image files that are dropped anywhere on a sheet: in the box they
+    /// are dropped on, or else in the last one.
+    /// </summary>
+    public static void TakeDropsOn(Control sheet, params TextBox[] boxes)
+    {
+        DragDrop.SetAllowDrop(sheet, true);
+        DragDrop.AddDragOverHandler(sheet, (_, e) =>
+        {
+            e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        });
+        DragDrop.AddDropHandler(sheet, (_, e) => Drop(e, boxes));
+    }
+
+    // An event handler, so it may be async void (ARCHITECTURE).
+    private static async void Drop(DragEventArgs e, TextBox[] boxes)
+    {
+        var box = Array.Find(boxes, box => box.IsEffectivelyVisible && new Rect(box.Bounds.Size).Contains(e.GetPosition(box)))
+            ?? boxes[^1];
+        if (box.DataContext is not WritingViewModel writing
+            || e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>().ToList() is not { Count: > 0 } files)
+            return;
+
+        e.Handled = true;
+        Insert(box, await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
+    }
 
     /// <summary>
     /// Writes what stands for the images. Nothing when the sheet has gone over

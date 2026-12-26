@@ -586,7 +586,7 @@
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="StackPanel.narrow :is(Button).format.named TextBlock">
+    <Style Selector="WrapPanel.narrow :is(Button).format.named TextBlock">
         <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Border.divider">
@@ -843,6 +843,15 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!-- What the diary is for, next to writing in it. -->
+    <Style Selector="Border.navigation Button.core">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.navigation Button.core /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
     </Style>
     <Style Selector="Border.navigation TextBlock.group">
         <Setter Property="Foreground" Value="{DynamicResource Muted}" />

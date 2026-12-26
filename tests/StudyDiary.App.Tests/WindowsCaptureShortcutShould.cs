@@ -72,6 +72,24 @@ public sealed class WindowsCaptureShortcutShould : IDisposable
     }
 
     [Fact(Skip = OnlyOnWindows, SkipUnless = nameof(IsWindows))]
+    public async Task GetPastADamagedLink()
+    {
+        await AShortcut().SetAsync(ShortcutKeys.Suggested);
+        var link = Assert.Single(Directory.GetFiles(_folder));
+
+        foreach (var damage in new[] { "", "not a link" })
+        {
+            await File.WriteAllTextAsync(link, damage, TestContext.Current.CancellationToken);
+            await AShortcut().SetAsync(ShortcutKeys.Suggested);
+            Assert.Equal(ShortcutKeys.Suggested, await AShortcut().FindAsync());
+
+            await File.WriteAllTextAsync(link, damage, TestContext.Current.CancellationToken);
+            await AShortcut().RemoveAsync();
+            Assert.Empty(Directory.GetFiles(_folder));
+        }
+    }
+
+    [Fact(Skip = OnlyOnWindows, SkipUnless = nameof(IsWindows))]
     public async Task FollowAProgramThatHasMoved()
     {
         await AShortcut().SetAsync(ShortcutKeys.Suggested);

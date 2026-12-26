@@ -108,6 +108,19 @@ public class ReviewViewModelShould
     }
 
     [Fact]
+    public async Task SayThatTheTinyBatchIsShortOnPurpose()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(40)));
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.StartsWith("The first round is a short one", review.EndText);
+
+        review.KeepGoing();
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        Assert.StartsWith("There is more ready", review.EndText);
+    }
+
+    [Fact]
     public async Task PutTheLongestReadyEntryInTheTinyBatch()
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));

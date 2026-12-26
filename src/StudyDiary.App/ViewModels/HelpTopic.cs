@@ -110,6 +110,13 @@ public sealed record HelpTopic(
         "Press Review. Say the answer to yourself, press Reveal, and then Pass or Fail.",
         "study learn repeat session", InTheDiary, GuideTarget.Review);
 
+    public static HelpTopic HowReviewingWorks { get; } = new(
+        "How Inse chooses what to ask",
+        "A new entry comes back the next day. Each Pass makes the wait longer: a week, a month, half a year, a year. A Fail "
+            + "starts it over at one day. Half of a review is what has waited longest and the rest is picked at random, all "
+            + "shuffled. When a lot is ready, the first round is only two entries, to make it easy to begin.",
+        "algorithm spaced repetition leitner schedule interval random order box when", InTheDiary, GuideTarget.Review);
+
     public static HelpTopic UndoAnAnswer { get; } = new(
         "Undo a wrong Pass or Fail",
         "Press U, or Undo in the corner. The entry is asked again as if nothing happened.",
@@ -204,7 +211,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic GoBackToACopy { get; } = new(
         "Go back to how the diary was",
-        "Choose an earlier copy, and the whole diary becomes as it was then. What you have now is kept as a copy first.",
+        "Choose an earlier copy, or a backup's zip file as it is, without extracting it. The whole diary becomes as it was "
+            + "then, and what you have now is kept as a copy first.",
         "restore undo backup earlier version", diary => diary.OpenYourData(), GuideTarget.EarlierCopy);
 
     public static HelpTopic SaveAsText { get; } = new(
@@ -240,7 +248,7 @@ public sealed record HelpTopic(
         WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, TryOtherNumbers, TurnASurface,
         UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
-        Review, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
+        Review, HowReviewingWorks, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,

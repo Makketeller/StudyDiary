@@ -8,7 +8,7 @@
         x:Class="StudyDiary.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Inse" Icon="avares://Inse/logo.ico"
-        Width="1200" Height="800" MinWidth="940" MinHeight="650"
+        Width="1200" Height="800" MinWidth="760" MinHeight="650"
         WindowStartupLocation="CenterScreen">
     <Window.DataTemplates>
         <DataTemplate DataType="vm:DiaryViewModel"><views:GuidedDiaryView /></DataTemplate>

@@ -18,6 +18,7 @@ public partial class CaptureSheetView : UserControl
         InitializeComponent();
         ImagePasting.AddTo(QuestionBox);
         ImagePasting.AddTo(BodyBox);
+        ImagePasting.TakeDropsOn(this, QuestionBox, BodyBox);
     }
 
     /// <summary>Puts the keyboard where the writing goes on: after what is there.</summary>

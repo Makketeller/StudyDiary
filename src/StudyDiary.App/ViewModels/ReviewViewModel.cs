@@ -29,6 +29,8 @@ public sealed class ReviewViewModel : SessionViewModel
     private readonly string? _filter;
     private readonly Action _practise;
 
+    private bool _isFirstBatch;
+
     /// <param name="filter">What the entries were narrowed by, or null.</param>
     /// <param name="practise">Goes over to free practice.</param>
     internal ReviewViewModel(
@@ -54,7 +56,8 @@ public sealed class ReviewViewModel : SessionViewModel
         _filter = filter;
         _practise = practise;
 
-        Serve(DrawSession(ReadyEntries().Count() > Size ? FirstBatch : Size));
+        _isFirstBatch = ReadyEntries().Count() > Size;
+        Serve(DrawSession(_isFirstBatch ? FirstBatch : Size));
     }
 
     public override async Task AnswerAsync(ReviewOutcome outcome)
@@ -77,7 +80,11 @@ public sealed class ReviewViewModel : SessionViewModel
         await Store.RecordReviewAsync(entry, record);
     }
 
-    public override void KeepGoing() => Serve(DrawSession(Size));
+    public override void KeepGoing()
+    {
+        _isFirstBatch = false;
+        Serve(DrawSession(Size));
+    }
 
     public override string? About => _filter;
 
@@ -86,7 +93,11 @@ public sealed class ReviewViewModel : SessionViewModel
         : _filter is null ? "Nothing is ready to review right now"
         : "Nothing here is ready right now";
 
-    public override string EndText => CanKeepGoing
+    // Two entries where the settings say ten look like a mistake to whoever
+    // isn't told (DESIGN §4).
+    public override string EndText => CanKeepGoing && _isFirstBatch
+        ? "The first round is a short one, to make it easy to begin. Keep going for a whole one, or leave it for another day."
+        : CanKeepGoing
         ? "There is more ready if you feel like it. It will also still be there another day."
         : "Each entry comes back by itself when its time comes round. "
             + "Free practice is always open, and it never changes your schedule.";
