@@ -42,6 +42,11 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
 
     public ShortcutKeys Suggested => ShortcutKeys.Suggested;
 
+    public string UseSuggestedText => $"Use {Suggested}";
+
+    /// <summary>True while other keys are asked for than the suggested ones, which are then one press away.</summary>
+    public bool CanGoBackToSuggested => IsAsking && Keys is not null && Keys != Suggested;
+
     /// <summary>What went wrong or what to do instead, or null.</summary>
     public string? Message
     {
@@ -173,5 +178,6 @@ public sealed class CaptureShortcutViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNone));
         OnPropertyChanged(nameof(HasKeys));
         OnPropertyChanged(nameof(LacksKeys));
+        OnPropertyChanged(nameof(CanGoBackToSuggested));
     }
 }

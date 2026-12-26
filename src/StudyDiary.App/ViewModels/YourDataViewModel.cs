@@ -186,7 +186,7 @@ public sealed class YourDataViewModel : ViewModelBase
                 return;
 
             await _keeper.BackUpAsync(file);
-            OutMessage = $"Your diary is backed up in {file}.";
+            OutMessage = $"Your diary is backed up in {file}. Keep it as one file: Inse opens it as it is, without extracting.";
         },
         failure => OutMessage = $"The backup didn't work. {failure}");
 

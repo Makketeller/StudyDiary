@@ -36,6 +36,9 @@ public partial class ReaderView : UserControl
     // True while the pages are moved from here, which is no scrolling to follow.
     private bool _isMoving;
 
+    // True from when the pages or their room change until they are laid out for it.
+    private bool _awaitsFit;
+
     /// <summary>How far a line of the table of contents is pushed in.</summary>
     public static readonly IValueConverter Indent =
         new FuncValueConverter<int, Thickness>(depth => new(14 * Math.Min(depth, 5), 0, 0, 0));
@@ -72,7 +75,7 @@ public partial class ReaderView : UserControl
 
         Scroller.ScrollChanged += (_, _) => FollowTheScrolling();
         SizeChanged += (_, _) => MakeRoomForTheContents();
-        Scroller.SizeChanged += (_, _) => FitTheRoom();
+        Scroller.SizeChanged += (_, _) => FitTheRoomSoon();
         // Before the scroll viewer itself, which would scroll.
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnKeyDownFirst, RoutingStrategies.Tunnel);
@@ -133,6 +136,8 @@ public partial class ReaderView : UserControl
         reader.Jumped += Jump;
         MakeRoomForTheContents();
         ShowDocument();
+        // A PDF is often refused before there is a view to hear of it.
+        FocusOnTheProblem();
     }
 
     private void OnReaderChanged(object? sender, PropertyChangedEventArgs e)
@@ -155,6 +160,10 @@ public partial class ReaderView : UserControl
                 Pages.Current = _reader!.Current;
                 break;
 
+            case nameof(ReaderViewModel.Problem):
+                FocusOnTheProblem();
+                break;
+
             case nameof(ReaderViewModel.IsLocked) when _reader!.IsLocked:
                 FocusOnce.Shown(PasswordBox);
                 break;
@@ -175,6 +184,13 @@ public partial class ReaderView : UserControl
                 Pages.Focus();
                 break;
         }
+    }
+
+    // Without it no key reaches this view, not even the one that leaves it.
+    private void FocusOnTheProblem()
+    {
+        if (_reader!.Problem is not null)
+            FocusOnce.Shown(OpenElsewhereButton);
     }
 
     private Button? WhereItIsInTheContents()
@@ -210,15 +226,24 @@ public partial class ReaderView : UserControl
         if (_reader.Document is null)
             return;
 
-        // Once there is a size to fit them to.
-        Dispatcher.UIThread.Post(FitTheRoom, DispatcherPriority.Loaded);
+        FitTheRoomSoon();
         FocusOnce.Shown(Pages);
+    }
+
+    // Once the layout under way is done. Within it the scroll viewer can't
+    // measure the pages anew, and would cut a place far down to how long they
+    // were before.
+    private void FitTheRoomSoon()
+    {
+        _awaitsFit = true;
+        Dispatcher.UIThread.Post(FitTheRoom, DispatcherPriority.Loaded);
     }
 
     // The pages at their zoom, in the room there is, with the same place at
     // the top as before.
     private void FitTheRoom()
     {
+        _awaitsFit = false;
         if (_reader is { } reader)
             LayOut(() => new Vector(Middle(), Pages.Layout!.HeightOf(reader.Place.Page, reader.Place.Down)));
     }
@@ -251,7 +276,7 @@ public partial class ReaderView : UserControl
 
     private void FollowTheScrolling()
     {
-        if (_isMoving || _reader is null || Pages.Layout is not { } layout)
+        if (_isMoving || _awaitsFit || _reader is null || Pages.Layout is not { } layout)
             return;
 
         var (page, down) = layout.PlaceIn(Scroller.Offset.Y, Scroller.Viewport.Height);
@@ -355,8 +380,23 @@ public partial class ReaderView : UserControl
     private void OnKeyDownFirst(object? sender, KeyEventArgs e)
     {
         // A figure whose parts are being hidden lies over all of it.
-        if (_reader is { Document: not null, Writing.Hiding: null } reader && !e.Handled)
-            e.Handled = DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
+        if (_reader is not { Writing.Hiding: null } reader || e.Handled)
+            return;
+
+        // Without pages, as when a PDF is damaged or locked, there is nothing
+        // to do but leave.
+        e.Handled = reader.Document is null
+            ? DoLeave(e, reader)
+            : DoLeave(e, reader) || DoAnywhere(e, reader) || (Pages.IsFocused && DoOnThePages(e, reader));
+    }
+
+    private static bool DoLeave(KeyEventArgs pressed, ReaderViewModel reader)
+    {
+        if (pressed is not { Key: Key.W, KeyModifiers: KeyModifiers.Control })
+            return false;
+
+        reader.Close();
+        return true;
     }
 
     private bool DoAnywhere(KeyEventArgs pressed, ReaderViewModel reader)
@@ -365,10 +405,6 @@ public partial class ReaderView : UserControl
         {
             case { Key: Key.F4, KeyModifiers: KeyModifiers.None }:
                 reader.ToggleOutline();
-                return true;
-
-            case { Key: Key.W, KeyModifiers: KeyModifiers.Control }:
-                reader.Close();
                 return true;
 
             case { Key: Key.Escape, KeyModifiers: KeyModifiers.None } when Contents.IsKeyboardFocusWithin:

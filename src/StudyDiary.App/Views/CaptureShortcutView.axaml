@@ -9,22 +9,24 @@
             <Button DockPanel.Dock="Right" Content="Done" Command="{Binding Close}" Classes="accent"
                     IsVisible="{Binding !IsAsking}" IsCancel="{Binding !IsAsking}" />
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNone}">
-                <Button Content="Use these keys" Command="{Binding UseSuggested}" />
+                <Button Content="{Binding UseSuggestedText}" Command="{Binding UseSuggested}" />
                 <Button Content="Choose other keys" Command="{Binding Ask}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasKeys}">
                 <Button Content="Change keys" Command="{Binding Ask}" />
                 <Button Content="Remove" Command="{Binding Remove}" Classes="quiet" />
             </StackPanel>
-            <Button Content="Cancel" Command="{Binding StopAsking}" HorizontalAlignment="Left"
-                    IsVisible="{Binding IsAsking}" IsCancel="{Binding IsAsking}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsAsking}">
+                <Button Content="Cancel" Command="{Binding StopAsking}" IsCancel="{Binding IsAsking}" />
+                <Button Content="{Binding UseSuggestedText}" Command="{Binding UseSuggested}" IsVisible="{Binding CanGoBackToSuggested}" />
+            </StackPanel>
             <Button Content="Copy the command" Click="CopyCommand" HorizontalAlignment="Left"
                     IsVisible="{Binding IsSetByHand}" />
         </DockPanel>
         <StackPanel Spacing="12">
             <TextBlock Text="Keys that open quick capture from any program" FontWeight="SemiBold" TextWrapping="Wrap" />
 
-            <Border Classes="keys" IsVisible="{Binding HasNone}"><TextBlock Text="{Binding Suggested}" /></Border>
+            <TextBlock Text="No keys open it now. It is still in Inse's menu." TextWrapping="Wrap" Classes="muted" IsVisible="{Binding HasNone}" />
             <Border Classes="keys" IsVisible="{Binding HasKeys}"><TextBlock Text="{Binding Keys}" /></Border>
 
             <StackPanel Spacing="12" IsVisible="{Binding IsAsking}">

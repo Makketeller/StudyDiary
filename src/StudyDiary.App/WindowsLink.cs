@@ -24,11 +24,11 @@ internal sealed class WindowsLink
 
     private readonly IShellLink _link = (IShellLink)new ShellLink();
 
-    public WindowsLink(string program) => _link.SetPath(program);
-
-    private WindowsLink()
+    public WindowsLink()
     {
     }
+
+    public WindowsLink(string program) => SetProgram(program);
 
     public static WindowsLink Read(string path)
     {
@@ -41,7 +41,7 @@ internal sealed class WindowsLink
     public ushort Keys
     {
         get => _link.GetHotkey();
-        init => _link.SetHotkey(value);
+        set => _link.SetHotkey(value);
     }
 
     public bool StartsProgram(string program)
@@ -51,6 +51,8 @@ internal sealed class WindowsLink
         return string.Equals(
             new string(target).TrimEnd('\0'), program, StringComparison.OrdinalIgnoreCase);
     }
+
+    public void SetProgram(string program) => _link.SetPath(program);
 
     public void GiveArguments(string arguments) => _link.SetArguments(arguments);
 

@@ -236,7 +236,8 @@ Two distinct mechanisms, kept separate on purpose.
   backlog. The session is then shuffled, so entries written together are not served together
   (interleaving, below). With no more ready than the cap, all of them are served, shuffled.
   "Ready longest" is the scheduler's next-review date, earliest first. The split is a serving
-  constant like the cap, and like it is never shown.
+  constant like the cap. The review screen never mentions it. Help explains it in a few sentences,
+  with the waits between reviews, so that nobody has to guess whether there is a system.
 - **"Done for now" is always available, and stopping is never noticed.** It sits on the review
   screen at every point. Stopping mid-session records nothing and counts nothing; what was not
   reached simply stays ready. A session is a finish line on offer, not a commitment that can be
@@ -260,6 +261,8 @@ Two distinct mechanisms, kept separate on purpose.
   trivial; the hard part of study is beginning, so we shrink the activation energy.
   - **Large means more than one session holds (DECIDED),** so no further number is needed to say
     when.
+  - **Its end says that it is short on purpose (DECIDED).** Two entries where the settings say ten
+    otherwise look like a mistake.
   - **"Keep going" after it is an ordinary session (DECIDED).** By then the starting is done, and
     a step size of its own would be one more number to explain. "Done for now" is there at every
     entry, so the larger session asks for nothing.
@@ -801,8 +804,9 @@ own integer rather than a copy of the app version, because minors restart at eve
   rather than loading a partial object and saving it back with the unknown fields dropped.
   Silent field-dropping on save is the one way a local-first app destroys data it was trusted
   with. The message says the file was saved by a newer version and asks the user to update.
-  Below it, collapsed like the details on a damaged file (below), sit the two format numbers:
-  the file's and the highest this app reads. Most users never need them. They are what shows
+  Below it, collapsed like the details on a damaged file (below), sit the version of this app and
+  the two format numbers: the file's and the highest this app reads. They are called formats, since
+  "version 27" is read as a version of the app. Most users never need them. They are what shows
   that a development build wrote the file, when no newer release exists to update to.
 - **Why every release, and not only the ones that change the file.** Both close the hole (§13),
   but bumping only on a format change needs a judgement at every release, and one missed
@@ -1261,6 +1265,7 @@ saves it and the window is gone.
   before the keys are known.
 - **The window says which keys open it,** and *Change* there takes the next keys pressed. Nobody has to
   know what a command is to use the app.
+- **Going back to Ctrl + Alt + N is one button** while other keys are asked for.
 - **A screenshot is one button in the window.** The window goes out of the way, the user marks a part of
   the screen, and it comes back with the picture. On Linux it is the desktop's own tool that opens, so
   it works as people know it. A picture can be pasted as well.
@@ -1497,7 +1502,8 @@ What people download is one file, and nobody should have to know what a menu ent
   it does not ask again, and the settings have a switch for it either way.
 - **It needs no admin rights,** and leaves nothing behind when it is taken back.
 - **The entry follows the app.** A file that was moved, or a newer one that was downloaded, is what the menu
-  opens after it has been started once.
+  opens after it has been started once. The app says so when it adds itself, since the file is often still
+  among the downloads then.
 - **It works the same on every Linux desktop and in Windows' Start menu.**
 
 ### Tags, not decks

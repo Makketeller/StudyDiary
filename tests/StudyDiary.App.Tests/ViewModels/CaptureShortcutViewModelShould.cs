@@ -90,6 +90,22 @@ public class CaptureShortcutViewModelShould
     }
 
     [Fact]
+    public async Task GoBackToTheSuggestedKeysWithOneClick()
+    {
+        _system.Keys = Other;
+        var shortcut = await AShortcut();
+        Assert.False(shortcut.CanGoBackToSuggested);
+        shortcut.Ask();
+        Assert.True(shortcut.CanGoBackToSuggested);
+
+        await shortcut.UseSuggestedAsync();
+
+        Assert.Equal(Suggested, _system.Keys);
+        Assert.False(shortcut.IsAsking);
+        Assert.False(shortcut.CanGoBackToSuggested);
+    }
+
+    [Fact]
     public async Task KeepAskingWhenThePressedKeysAreTaken()
     {
         _system.Keys = Suggested;
