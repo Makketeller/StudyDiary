@@ -105,6 +105,21 @@ internal sealed class OldDays
         .Select(other => (DateOnly?)other)
         .Min();
 
+    /// <summary>
+    /// The days with something on them from so many before this one to as many
+    /// after it, each with its place among them all. Not today, as in <see cref="After"/>.
+    /// </summary>
+    public IReadOnlyList<(DateOnly Day, int Place)> Around(DateOnly day, int count)
+    {
+        var days = _written.Keys.Where(other => other < _today).Order().ToList();
+        var here = days.IndexOf(day);
+        if (here < 0)
+            return [];
+
+        var first = Math.Max(0, here - count);
+        return [.. days.Skip(first).Take(here + count + 1 - first).Select((other, i) => (other, first + i))];
+    }
+
     private IEnumerable<DateOnly> OldEnough() =>
         _written.Keys.Where(day => day <= _today.AddDays(-YoungestInDays)).Order();
 

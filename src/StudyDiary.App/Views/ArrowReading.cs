@@ -21,6 +21,20 @@ internal static class ArrowReading
 {
     private const double Step = 60;
 
+    // An attached property: a value that one class keeps on another's control.
+    private static readonly AttachedProperty<Func<InputElement?>?> BesideProperty =
+        AvaloniaProperty.RegisterAttached<ScrollViewer, Func<InputElement?>?>("Beside", typeof(ArrowReading));
+
+    /// <summary>
+    /// The same for a page with what is done next outside of it.
+    /// </summary>
+    /// <param name="beside">Where the keyboard starts while there is no need to scroll and no button on the page.</param>
+    public static void AddTo(ScrollViewer page, Func<InputElement?> beside)
+    {
+        page.SetValue(BesideProperty, beside);
+        AddTo(page);
+    }
+
     public static void AddTo(ScrollViewer page) => page.KeyDown += (_, e) =>
     {
         // Not from a button or a list on the page.
@@ -46,7 +60,7 @@ internal static class ArrowReading
     /// more to read than is in sight, and otherwise on its first button.
     /// </summary>
     public static InputElement StartOn(ScrollViewer page) =>
-        LastOffset(page) > 0 ? page : FirstButtonOn(page) ?? page;
+        LastOffset(page) > 0 ? page : FirstButtonOn(page) ?? page.GetValue(BesideProperty)?.Invoke() ?? page;
 
     private static double LastOffset(ScrollViewer page) => Math.Max(0, page.Extent.Height - page.Viewport.Height);
 

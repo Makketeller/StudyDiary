@@ -17,9 +17,15 @@ namespace StudyDiary.App.ViewModels;
 public class LogPostText
 {
     internal LogPostText(DayLog post)
+        : this(post, post.Body)
+    {
+    }
+
+    /// <param name="body">What to show of its words, where a part stands elsewhere.</param>
+    internal LogPostText(DayLog post, string body)
     {
         Time = TimeText.TimeOfDay(post.CreatedAt);
-        Body = post.Body;
+        Body = body;
     }
 
     public string Time { get; }

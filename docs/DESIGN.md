@@ -406,8 +406,13 @@ ago today you wrote this, and here's what you journaled that day."
 A page called "Look back", in the navigation like any other. It is never opened for you, has no badge,
 and never shows on the review page. It reads the diary and changes nothing in it.
 
-- **It opens on one day, with everything written on it:** the log's posts, then the entries, each as a
-  line that unfolds in place.
+It is **memory lane**: a path over hills with a stone for every day written on, Puff on the stone of the day
+that is shown, and that day on a card in the sky. Until 0.27 everything was on one page under each other,
+and it was too much at once to be inviting. So the card shows **one thing at a time**.
+
+- **It opens on one day.** The card has the day's log. A single picture stands beside the words, and a day with one short
+  line has it in large letters. What was learned that day is behind a button, "3 things you learned that day",
+  each as a line that unfolds in place. A day without a log lists them at once.
 - **It does not depend on coming on the right date.** Of the seven days around the date a year ago it
   takes the one with most on it, since the day itself may have been empty or the app closed. With none
   there it goes on to two years ago and further, then to half a year, three months, a month and a week,
@@ -417,14 +422,24 @@ and never shows on the review page. It reads the diary and changes nothing in it
 - **Opening an entry from it is not leaving.** The entry has a small "Back to Look back" button, which leads
   to the page as it was left: the same day, what was unfolded, and the place on the page. "Look back" in
   the navigation does the same while that entry shows. From anywhere else it is a new visit.
-- **From the day two cards lead on,** to the written days before and after it. Each shows the first line
-  written there, so that going on is a choice and not scrolling. "Another day" jumps to any other.
+- **From the day the stones lead on,** to the days written on before and after it. The nearest two have their dates
+  under them, and each tells how far away it is and the first line written there when it is pointed at. "Surprise me"
+  jumps to any other day. All stones are equally far apart, so a time without writing is never seen as a gap.
+- **Puff goes there too:** on foot to a day close by, and on its wings to one further off, within three seconds
+  however many years away. The card has changed already, so nobody waits for it. Where the computer is set to show
+  less motion, Puff is there at once.
+- **The sky follows the clock.** The morning begins at 5, the day at 9, the evening at 17 and the night at 21, each going over
+  into the next. The sun comes up on the left at 5, is highest at 12, moves over to the right, and goes down at 21. The moon
+  goes the same way from 21 to 5. They keep to the sides, so nothing to read is ever over them. The hours are fixed: the
+  app does not know where it is, and will not ask. All of it is made of the theme's colours (§10), and
+  text on it is as readable as anywhere.
 - **Nothing younger than a week is an old day.** In the first week the page says what will come.
-- **"Still with you" names a few entries that are still known,** others each time. *Still known* means that
+- **"Still with you" shows a few entries that are still known,** one at a time behind a bed of flowers, and
+  others at each visit. *Still known* means that
   the latest scheduled answer was a pass, after a wait of a month or longer. This is the only claim about
-  memory the app makes. An entry that is failed leaves the list and nothing is said about it. How many
+  memory the app makes. An entry that is failed leaves them and nothing is said about it. How many
   are known is never shown, because that number can go down.
-- **Under it stand the first day and how many entries and reviews there are since.** They fall only when
+- **At the bottom stand the first day and how many entries and reviews there are since.** They fall only when
   someone deletes an entry or undoes an answer. Practice is not counted as a review. Days studied is
   left out, though it only grows: beside the first day it tells how many days were missed.
 
@@ -1396,7 +1411,7 @@ Settled on mockups before any of it was built. Which release brings which part i
   from a paper is listed there in the order of its pages.
 - **The search over everything is a place too,** with what it found grouped by where it is: entries, papers,
   daily log.
-- **Looking back is a place too,** one page wide enough to read (§5).
+- **Looking back is a place too,** a picture as large as the page with one card on it (§5).
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
@@ -1426,6 +1441,8 @@ its colours in every theme, as a logo does.
 - **It is on every page,** small, still, and standing on something: beside the name in the navigation, on a
   sheet's edge, on the box of quick capture. What it holds or does fits the page, such as a pencil where
   you write and glasses where you read.
+- **It moves in one place,** on memory lane (§5), where going from day to day is what the page is about. Everywhere
+  else movement would only pull at the eye.
 - **It is large only where nothing else is:** on a page that is empty, and when a session is over.
 - **It is not there while a question waits,** nor with the answer. Nothing may distract from recalling, and a
   face beside Pass and Fail would seem to judge.
@@ -1434,7 +1451,7 @@ its colours in every theme, as a logo does.
 - **It is not where something has gone wrong,** such as a diary that can't be opened. A happy bird
   has no place there.
 - **It stands on the guides' box, and the words there are the app's,** with no speech bubble. While it is there
-  it is nowhere else, so there are never two.
+  it is nowhere else, so there are never two. On memory lane it stays on the lane, and the box and the navigation go without.
 - **It can be turned off,** once for every page, in the settings.
 
 ### The keyboard (DECIDED)

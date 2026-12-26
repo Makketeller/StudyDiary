@@ -89,9 +89,9 @@ public sealed class GuideViewModel : ViewModelBase
 
     /// <summary>
     /// Puff stands on the box, except in a session, where nothing may distract
-    /// from the question (DESIGN §10).
+    /// from the question, and on "Look back", where it walks (DESIGN §10).
     /// </summary>
-    public bool HasPuff => IsShown && _diary.Session is null;
+    public bool HasPuff => IsShown && _diary is { Session: null } and not { ShowsLookBack: true, LookBack.HasDay: true };
 
     internal bool IsQuickStart => _guide?.Kind == GuideKind.QuickStart;
 

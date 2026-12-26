@@ -176,4 +176,21 @@ public class OldDaysShould
         Assert.Equal(D(2026, 12, 22), Days().After(D(2026, 12, 16)));
         Assert.Null(Days().After(D(2026, 12, 22)));
     }
+
+    // Around a day
+
+    [Fact]
+    public void ListTheDaysAroundOneWithTheirPlaces()
+    {
+        for (var day = 1; day <= 9; day++)
+            _written[D(2026, 5, day)] = 1;
+        _written[Today] = 1;
+
+        Assert.Equal(
+            [(D(2026, 5, 3), 2), (D(2026, 5, 4), 3), (D(2026, 5, 5), 4), (D(2026, 5, 6), 5), (D(2026, 5, 7), 6)],
+            Days().Around(D(2026, 5, 5), 2));
+        Assert.Equal([0, 1, 2], Days().Around(D(2026, 5, 1), 2).Select(day => day.Place));
+        Assert.Equal([D(2026, 5, 8), D(2026, 5, 9)], Days().Around(D(2026, 5, 9), 1).Select(day => day.Day));
+        Assert.Empty(Days().Around(D(2026, 5, 20), 2));
+    }
 }

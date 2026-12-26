@@ -45,6 +45,13 @@ internal static class TimeText
     public static string ShortDay(DateOnly day) =>
         day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// Such as "22 December", beside another day whose year is known, and with
+    /// its own year when that is another.
+    /// </summary>
+    public static string DayBeside(DateOnly day, DateOnly other) =>
+        day.Year == other.Year ? day.ToString("d MMMM", CultureInfo.InvariantCulture) : ShortDay(day);
+
     /// <summary>Such as "December 2026", over the days of one month.</summary>
     public static string Month(DateOnly day) =>
         day.ToString("MMMM yyyy", CultureInfo.InvariantCulture);

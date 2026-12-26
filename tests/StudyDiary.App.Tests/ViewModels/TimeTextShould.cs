@@ -47,4 +47,10 @@ public class TimeTextShould
     [InlineData("2027-12-22", "Two years later")]
     public void SayHowFarOneDayIsFromAnother(string to, string expected) =>
         Assert.Equal(expected, TimeText.Step(D("2025-12-22"), D(to)));
+
+    [Theory]
+    [InlineData("2025-12-26", "26 December")]
+    [InlineData("2026-01-14", "14 January 2026")]
+    public void NameTheYearBesideADayOfAnother(string day, string expected) =>
+        Assert.Equal(expected, TimeText.DayBeside(D(day), D("2025-12-22")));
 }

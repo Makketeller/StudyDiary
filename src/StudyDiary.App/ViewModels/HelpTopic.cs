@@ -167,7 +167,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic SeeAnOldDay { get; } = new(
         "See an old day again",
-        "Look back shows a day from a week, a month or years ago, another each time. Nothing in it is a test.",
+        "Look back shows a day from a week, a month or years ago, another each time. Press a stone for "
+            + "the days around it. Nothing in it is a test.",
         "memory past anniversary retrospect", diary => diary.OpenLookBack());
 
     // Papers

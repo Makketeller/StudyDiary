@@ -165,6 +165,105 @@ public class LookBackViewModelShould : PaperTests
         Assert.Equal(3, ShownDays.All.Count);
     }
 
+    // The lane
+
+    private static IEnumerable<string> Labels(LookBackViewModel page) => page.Stones.Select(stone => stone.Label);
+
+    [Fact]
+    public async Task LayAStoneForEachDayAroundIt()
+    {
+        var page = (await LookBackAt(
+            [AnEntry("Day", daysAgo: AYear), AnEntry("Too", daysAgo: AYear), AnEntry("Later", daysAgo: AYear - 14), AnEntry("New")],
+            APost("On a *Saturday*\n\nMore", AYear + 2))).LookBack;
+
+        Assert.Equal(["20 December", "22 December", "5 January 2026"], Labels(page));
+        Assert.Equal([-1, 0, 1], page.Stones.Select(stone => stone.StepsAway));
+        Assert.Equal([0, 1, 2], page.Stones.Select(stone => stone.Place));
+        Assert.Equal(["Two days earlier: On a Saturday", "", "Two weeks later: Later"], page.Stones.Select(stone => stone.Way));
+    }
+
+    [Fact]
+    public async Task GoToTheDayOfAStone()
+    {
+        var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear), .. Enumerable.Range(1, 30).Select(i => AnEntry($"#{i}", daysAgo: AYear - 10 * i))])).LookBack;
+        Assert.False(page.WasGoneTo);
+        Assert.Equal(9, page.Stones.Length);
+
+        page.GoTo(page.Stones[^1].Day);
+
+        Assert.True(page.WasGoneTo);
+        Assert.Equal(["#8"], Headlines(page.EntriesOfTheDay));
+        Assert.Equal(Enumerable.Range(0, 17), page.Stones.Select(stone => stone.Place));
+        Assert.Equal(8, page.Stones.Single(stone => stone.IsHere).Place);
+    }
+
+    [Fact]
+    public async Task StandOnItsDayAlreadyWhenSomeoneComes()
+    {
+        var diary = await LookBackAt([AnEntry("One", daysAgo: AYear), AnEntry("Two", daysAgo: 100)]);
+        diary.LookBack.ShowAnother();
+        Assert.True(diary.LookBack.WasGoneTo);
+
+        ComeBackLater(diary);
+
+        Assert.False(diary.LookBack.WasGoneTo);
+    }
+
+    [Fact]
+    public async Task HaveTheSkyOfTheComputersClock()
+    {
+        var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear)])).LookBack;
+        var announced = Announced(page);
+
+        page.NoticeTheTime();
+
+        Assert.Equal(SkyMoment.At(TimeOnly.FromDateTime(Now.DateTime)), page.Sky);
+        Assert.Equal([nameof(page.Sky)], announced);
+    }
+
+    // The card
+
+    [Fact]
+    public async Task ShowTheLogFirstAndTheEntriesOnceAskedFor()
+    {
+        var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear), AnEntry("Other", daysAgo: 100)], APost("Post", AYear))).LookBack;
+        Assert.True(page is { ShowsLog: true, ListsEntries: false, CanSeeLearned: true, CanGoBackToTheDay: false });
+        Assert.Equal("One thing you learned that day", page.LearnedText);
+
+        page.SeeLearned();
+        Assert.True(page is { ShowsLog: false, ListsEntries: true, CanSeeLearned: false, CanGoBackToTheDay: true });
+
+        page.BackToTheDay();
+        Assert.True(page.ShowsLog);
+
+        page.SeeLearned();
+        page.ShowAnother();
+        Assert.Equal(LookBackCard.Day, page.Card);
+    }
+
+    [Fact]
+    public async Task ListTheEntriesAtOnceOnADayWithoutALog()
+    {
+        var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear), AnEntry("Too", daysAgo: AYear)])).LookBack;
+
+        Assert.True(page is { ShowsLog: false, ListsEntries: true, CanSeeLearned: false, CanGoBackToTheDay: false });
+        Assert.Equal("2 things you learned that day", page.LearnedText);
+    }
+
+    [Fact]
+    public async Task GoBackToTheDayFromItsOwnStone()
+    {
+        var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear), AKnownEntry("Known")])).LookBack;
+        page.SeeStillWithYou();
+        var announced = Announced(page);
+
+        page.GoTo(page.Stones.Single(stone => stone.IsHere).Day);
+
+        Assert.Equal(LookBackCard.Day, page.Card);
+        // Or the view would have Puff go there again.
+        Assert.DoesNotContain(nameof(page.Date), announced);
+    }
+
     // An entry
 
     [Fact]
@@ -203,6 +302,7 @@ public class LookBackViewModelShould : PaperTests
         var page = diary.LookBack;
         page.EntriesOfTheDay[0].Toggle();
         page.StillWithYou[0].Toggle();
+        page.SeeLearned();
         var announced = Announced(page);
 
         diary.Entries.Insert(0, AnEntry("New"));
@@ -216,6 +316,8 @@ public class LookBackViewModelShould : PaperTests
         Assert.DoesNotContain(nameof(page.EntriesOfTheDay), announced);
         Assert.DoesNotContain(nameof(page.StillWithYou), announced);
         Assert.DoesNotContain(nameof(page.Later), announced);
+        Assert.DoesNotContain(nameof(page.Stones), announced);
+        Assert.DoesNotContain(nameof(page.Card), announced);
         Assert.Contains(nameof(page.SinceText), announced);
     }
 
@@ -393,6 +495,51 @@ public class LookBackViewModelShould : PaperTests
 
         Assert.Equal(["Known"], Headlines(page.EntriesOfTheDay));
         Assert.False(page.HasStillWithYou);
+    }
+
+    [Fact]
+    public async Task ShowOneOfThemAfterTheOther()
+    {
+        var page = (await LookBackAt(
+            [AnEntry("Day", daysAgo: AYear), AKnownEntry("Known"), AKnownEntry("Older", daysAgo: 300)])).LookBack;
+
+        page.SeeStillWithYou();
+        Assert.True(page is { ShowsStillWithYou: true, ShowsLog: false, ListsEntries: false, HasOthersRemembered: true });
+        Assert.Equal("Older", page.Remembered!.Title);
+        Assert.Equal("You wrote this in February 2026, and knew it the last time it came back.", page.RememberedText);
+
+        page.RememberAnother();
+        Assert.Equal("Known", page.Remembered!.Title);
+
+        page.RememberAnother();
+        Assert.Equal("Older", page.Remembered!.Title);
+    }
+
+    [Fact]
+    public async Task KeepTheOneOnTheCardWhenSomeoneComesBackFromIt()
+    {
+        var diary = await LookBackAt(
+            [AnEntry("Day", daysAgo: AYear), AKnownEntry("Known"), AKnownEntry("Older", daysAgo: 300)]);
+        diary.LookBack.SeeStillWithYou();
+        diary.LookBack.RememberAnother();
+        diary.LookBack.Remembered!.OpenInDiary();
+
+        diary.GoBackToLookBack();
+
+        Assert.True(diary.LookBack.ShowsStillWithYou);
+        Assert.Equal("Known", diary.LookBack.Remembered!.Title);
+    }
+
+    [Fact]
+    public async Task ShowTheDayOnceNoneOfThemIsLeft()
+    {
+        var known = AKnownEntry("Known");
+        var diary = await LookBackAt([AnEntry("Day", daysAgo: AYear), known]);
+        diary.LookBack.SeeStillWithYou();
+
+        diary.Entries.Remove(known);
+
+        Assert.Equal((LookBackCard.Day, null, ""), (diary.LookBack.Card, diary.LookBack.Remembered, diary.LookBack.RememberedText));
     }
 
     [Fact]

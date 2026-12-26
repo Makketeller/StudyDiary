@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-26 · **Version:** 0.27.1 released. 0.27.2 holds the fixes from the Windows test.
+**Last updated:** 2026-12-26 · **Version:** 0.27.2 released. 0.28.0 makes "Look back" a memory lane.
 
 ## Known defects in committed code
 
@@ -118,6 +118,8 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Not tried yet
 
+- **Memory lane on Windows (0.28.0),** and there with "Animation effects" turned off in the settings, where Puff should
+  be on the next stone at once.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published
   Windows file, 0.27.1, was gone through by hand on 2026-12-26. Backups to a folder on the desktop worked.
 - **Formulas on a Windows without Visual C++ installed.** The release builds their library so that it needs
@@ -129,5 +131,6 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Next, before 1.0.0
 
+- 0.28.0, "Look back" as a memory lane (ROADMAP).
 - 1.0.0 itself, with the written promise about the file format.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.

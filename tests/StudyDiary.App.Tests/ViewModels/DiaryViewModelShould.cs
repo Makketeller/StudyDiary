@@ -286,8 +286,9 @@ public class DiaryWindowViewModelShould
         Assert.Equal(PuffPose.Reading, diary.MenuPuff);
         diary.OpenPapers();
         Assert.Null(diary.MenuPuff);
+        // It walks on the page there.
         diary.OpenLookBack();
-        Assert.Equal(PuffPose.LookingBack, diary.MenuPuff);
+        Assert.Null(diary.MenuPuff);
         diary.OpenSearch();
         Assert.Equal(PuffPose.Searching, diary.MenuPuff);
         diary.OpenYourData();

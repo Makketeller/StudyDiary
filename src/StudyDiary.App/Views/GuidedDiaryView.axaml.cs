@@ -27,6 +27,7 @@ public partial class GuidedDiaryView : UserControl
     private const double UnderUndo = 88;
     private const double WritingSheetWidth = 1240;
     private const double GraphSheetWidth = 1040;
+    private const double Menu = 208;
     private const double SidePanelOfWriting = 260;
     private const double SidePanelOfReader = 360;
 
@@ -186,6 +187,15 @@ public partial class GuidedDiaryView : UserControl
             Box.HorizontalAlignment = HorizontalAlignment.Left;
             Box.VerticalAlignment = VerticalAlignment.Bottom;
             Box.Margin = new Thickness(Math.Max(Edge, (Bounds.Width - GraphSheetWidth) / 2) + Edge, 0, 0, Edge);
+            return;
+        }
+
+        // On memory lane at the days before, clear of Puff and of the buttons.
+        if (diary is { IsBrowsing: true, ShowsLookBack: true })
+        {
+            Box.HorizontalAlignment = HorizontalAlignment.Left;
+            Box.VerticalAlignment = VerticalAlignment.Bottom;
+            Box.Margin = new Thickness(Menu + Edge, 0, 0, Edge);
             return;
         }
 
