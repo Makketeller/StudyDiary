@@ -1,0 +1,29 @@
+name: Demo probe
+on:
+  push:
+    branches: [claude/project-thread-ngo7dx]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - shell: pwsh
+        run: |
+          curl.exe -sL -o Inse.exe https://github.com/Makketeller/StudyDiary/releases/latest/download/Inse.exe
+          $real = "$env:LOCALAPPDATA\studydiary"
+          "real before: $(Test-Path $real)"
+          $demo = "C:\demo home"
+          mkdir "$demo\AppData\Local","$demo\AppData\Roaming" | Out-Null
+          $old = $env:USERPROFILE
+          $env:USERPROFILE = $demo
+          powershell -NoProfile -Command "[Environment]::GetFolderPath('LocalApplicationData'); [Environment]::GetFolderPath('Programs'); [Environment]::GetFolderPath('MyDocuments')"
+          $p = Start-Process .\Inse.exe -PassThru
+          Start-Sleep 30
+          "running: $(-not $p.HasExited)"
+          $env:USERPROFILE = $old
+          "real after: $(Test-Path $real)"
+          Get-ChildItem $demo -Recurse | % FullName
+          if (Test-Path $real) { Get-ChildItem $real -Recurse | % FullName }
+          Stop-Process $p
