@@ -7,23 +7,42 @@ permissions:
 jobs:
   probe:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v7
       - shell: pwsh
         run: |
-          curl.exe -sL -o Inse.exe https://github.com/Makketeller/StudyDiary/releases/latest/download/Inse.exe
+          $home0 = $env:USERPROFILE
+          mkdir -Force "$home0\Downloads" | Out-Null
+          curl.exe -sL -o "$home0\Downloads\Inse.exe" https://github.com/Makketeller/StudyDiary/releases/latest/download/Inse.exe
           $real = "$env:LOCALAPPDATA\studydiary"
-          "real before: $(Test-Path $real)"
-          $demo = "C:\demo home"
-          mkdir "$demo\AppData\Local","$demo\AppData\Roaming" | Out-Null
-          $old = $env:USERPROFILE
-          $env:USERPROFILE = $demo
-          powershell -NoProfile -Command "[Environment]::GetFolderPath('LocalApplicationData'); [Environment]::GetFolderPath('Programs'); [Environment]::GetFolderPath('MyDocuments')"
-          $p = Start-Process .\Inse.exe -PassThru
+          mkdir "$real\profiles\default" | Out-Null
+          Set-Content "$real\profiles\default\mine.txt" 'my own diary'
+          Copy-Item demo-try "C:\my demo" -Recurse
+          function Shot($name) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+            [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $b.Size)
+            $s = New-Object IO.MemoryStream; $i.Save($s, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "PIC $name"; [Convert]::ToBase64String($s.ToArray(), 'InsertLineBreaks'); "END $name"
+          }
+          "--- first start"
+          cmd /c '"C:\my demo\Start the demo (Windows).cmd"' ; "exit $LASTEXITCODE"
           Start-Sleep 30
-          "running: $(-not $p.HasExited)"
-          $env:USERPROFILE = $old
-          "real after: $(Test-Path $real)"
-          Get-ChildItem $demo -Recurse | % FullName
-          if (Test-Path $real) { Get-ChildItem $real -Recurse | % FullName }
-          Stop-Process $p
+          Shot one
+          "--- second start while open"
+          cmd /c '"C:\my demo\Start the demo (Windows).cmd" < nul' ; "exit $LASTEXITCODE"
+          $p = Get-Process Inse; "copies running: $(@($p).Count)"
+          $p.CloseMainWindow(); Start-Sleep 8; "still running: $(@(Get-Process Inse -ErrorAction SilentlyContinue).Count)"
+          "--- third start"
+          cmd /c '"C:\my demo\Start the demo (Windows).cmd"' ; "exit $LASTEXITCODE"
+          Start-Sleep 15
+          "running: $(@(Get-Process Inse).Count)"
+          $pay = "$env:TEMP\inse-demo\AppData\Local\studydiary\profiles\default\payload.json"
+          "tokens left: $((Select-String -Path $pay -Pattern '@D-' -AllMatches).Matches.Count)"
+          Get-ChildItem "$env:TEMP\inse-demo\AppData\Local\studydiary\profiles\default" | % Name
+          "--- my own"
+          Get-ChildItem $real -Recurse -File | % FullName
+          Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Filter 'Inse*' | % FullName
+          Get-Process Inse | Stop-Process
