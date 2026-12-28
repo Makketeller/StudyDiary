@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-26 · **Version:** 0.28.0 released.
+**Last updated:** 2026-12-28 · **Version:** 1.0.0 released.
 
 ## Known defects in committed code
 
@@ -129,7 +129,8 @@ diary, makes the menu open that one until the usual one is started again.
 - **A computer whose owner blocks unsigned downloads.** The .NET SDK and `dotnet run -c Release` may be a way
   around it. ARCHITECTURE §3 rejects code signing on cost, and such a computer is the case that would reopen it.
 
-## Next, before 1.0.0
+## Next
 
-- 1.0.0 itself, with the written promise about the file format.
+- Using it every day. What turns out to be wrong or annoying is mended in 1.0.1 and on. New things come from
+  ROADMAP's list beyond 1.0, and none is started.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.
