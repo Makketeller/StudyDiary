@@ -118,8 +118,8 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Not tried yet
 
-- **Memory lane on Windows (0.28.0),** and there with "Animation effects" turned off in the settings, where Puff should
-  be on the next stone at once.
+- **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
+  once. The rest of memory lane was seen on Windows on 2026-12-26.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published
   Windows file, 0.27.1, was gone through by hand on 2026-12-26. Backups to a folder on the desktop worked.
 - **Formulas on a Windows without Visual C++ installed.** The release builds their library so that it needs

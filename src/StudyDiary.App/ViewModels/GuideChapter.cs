@@ -84,6 +84,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         [
             new(TryAReview),
             new(SayWhatPassDoes),
+            GuideSteps.Tell(HelpTopic.HowAReviewIsMixed, GuideTarget.Review),
             GuideSteps.Tell(
                 "Nothing here is ever late. What is ready waits for you, also after a long holiday."),
             GuideSteps.Tell(

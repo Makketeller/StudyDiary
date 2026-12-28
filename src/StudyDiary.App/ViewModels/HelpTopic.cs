@@ -105,17 +105,28 @@ public sealed record HelpTopic(
 
     // Remembering
 
+    /// <summary>
+    /// Which entries a review takes (DESIGN §4). Said by Help, the guide and the
+    /// Review button's tooltip, from here so that they cannot disagree.
+    /// </summary>
+    public const string HowAReviewIsMixed =
+        "Half of a review is what has waited longest, the other half is picked at random, and all of it is shuffled.";
+
     public static HelpTopic Review { get; } = new(
         "Review what is ready",
         "Press Review. Say the answer to yourself, press Reveal, and then Pass or Fail.",
         "study learn repeat session", InTheDiary, GuideTarget.Review);
 
-    public static HelpTopic HowReviewingWorks { get; } = new(
-        "How Inse chooses what to ask",
+    public static HelpTopic WhenAnEntryComesBack { get; } = new(
+        "When an entry comes back",
         "A new entry comes back the next day. Each Pass makes the wait longer: a week, a month, half a year, a year. A Fail "
-            + "starts it over at one day. Half of a review is what has waited longest and the rest is picked at random, all "
-            + "shuffled. When a lot is ready, the first round is only two entries, to make it easy to begin.",
-        "algorithm spaced repetition leitner schedule interval random order box when", InTheDiary, GuideTarget.Review);
+            + "starts it over at one day.",
+        "algorithm spaced repetition leitner schedule interval box wait", InTheDiary, GuideTarget.Review);
+
+    public static HelpTopic WhatAReviewIsMadeOf { get; } = new(
+        "How Inse chooses what to ask",
+        HowAReviewIsMixed + " When a lot is ready, the first round is only two entries, to make it easy to begin.",
+        "algorithm random order oldest mix half", InTheDiary, GuideTarget.Review);
 
     public static HelpTopic UndoAnAnswer { get; } = new(
         "Undo a wrong Pass or Fail",
@@ -248,7 +259,7 @@ public sealed record HelpTopic(
         WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, TryOtherNumbers, TurnASurface,
         UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
-        Review, HowReviewingWorks, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
+        Review, WhenAnEntryComesBack, WhatAReviewIsMadeOf, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,

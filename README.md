@@ -116,7 +116,8 @@ pictures and your papers as PDFs. *Your data*, in the menu, shows you where it i
   opens. It never quietly starts you over with an empty diary.
 - **Easy to leave.** Export everything as plain text files whenever you want. Every key in the files is
   described in [FORMAT.md](docs/FORMAT.md), so your diary can be read without Inse.
-- **Made to last.** A diary written by every version, from 0.1.0 on, is kept in this repository, and the tests
+- **Made to last.** From 1.0 on it is a [promise](docs/FORMAT.md#the-promise): every new version opens the diaries of
+  all versions before it. A diary written by every version, from 0.1.0 on, is kept in this repository, and the tests
   check that each of them still opens.
 
 The folder is `%LOCALAPPDATA%\studydiary` on Windows and `~/.local/share/studydiary` on Linux. Copy

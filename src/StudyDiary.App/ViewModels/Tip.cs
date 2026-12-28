@@ -30,5 +30,7 @@ public sealed record Tip(string Key, HelpTopic Topic, Func<DiaryViewModel, bool>
         new("search", HelpTopic.SearchInPapers, diary => diary is { IsBrowsing: true, ShowsSearch: true }),
         new("lookBack", HelpTopic.SeeAnOldDay,
             diary => diary is { IsBrowsing: true, ShowsLookBack: true, LookBack.HasDay: true }),
+        new("review", HelpTopic.WhatAReviewIsMadeOf,
+            diary => diary.Session is ReviewViewModel { CurrentEntry: not null }),
     ];
 }

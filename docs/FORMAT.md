@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 27. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 28. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -13,6 +13,18 @@ folder with its images and a `papers/` folder with its PDFs, all in one folder:
 
 Keys are in camelCase. Dates are `2026-12-22`. Moments are a date, a time and the distance from UTC,
 `2026-12-22T14:30:05.1234567+01:00`. Ids are GUIDs, such as `3f2a9c1e-5b7d-4e0a-9c1f-2d3e4f5a6b7c`.
+
+## The promise
+
+From 1.0.0 on, and for as long as there are new versions of Inse:
+
+- **Every new version opens a diary written by any released version before it,** 0.1.0 included, with everything in it.
+- **Before it changes an older diary, it keeps a copy of it** as it was, in `pre-upgrade/` in the diary's folder, and never
+  deletes that copy.
+- **This file describes every key,** so the diary can be read without Inse.
+
+The other way round is not promised: an older version refuses a diary that a newer one has saved, and leaves it as
+it is. The tests open a diary written by each release that raised `schemaVersion`, and a release waits until they pass.
 
 ## `profile.json`, the header
 

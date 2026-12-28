@@ -236,8 +236,9 @@ Two distinct mechanisms, kept separate on purpose.
   backlog. The session is then shuffled, so entries written together are not served together
   (interleaving, below). With no more ready than the cap, all of them are served, shuffled.
   "Ready longest" is the scheduler's next-review date, earliest first. The split is a serving
-  constant like the cap. The review screen never mentions it. Help explains it in a few sentences,
-  with the waits between reviews, so that nobody has to guess whether there is a system.
+  constant like the cap. The review screen itself never mentions it. The *Review* button's tooltip, a tip over the first
+  review, the guide and Help do, in one sentence they share, so that nobody has to read the README to know there is
+  a system.
 - **"Done for now" is always available, and stopping is never noticed.** It sits on the review
   screen at every point. Stopping mid-session records nothing and counts nothing; what was not
   reached simply stays ready. A session is a finish line on offer, not a commitment that can be
@@ -815,6 +816,8 @@ own integer rather than a copy of the app version, because minors restart at eve
   hand-edits: a key added by hand stops the file opening, and the recovery path below is what
   makes that survivable. A key the app deleted without saying so would be worse, because the
   user would believe it had been kept.
+- **Reading old files is a promise from 1.0.0 on (DECIDED).** No release drops it, a major one included. A stranger who
+  puts years into a diary has to know that before the first entry. It is written for users in FORMAT.
 - **An app refuses every file above its own `schemaVersion`.** It says so and refuses to write,
   rather than loading a partial object and saving it back with the unknown fields dropped.
   Silent field-dropping on save is the one way a local-first app destroys data it was trusted
