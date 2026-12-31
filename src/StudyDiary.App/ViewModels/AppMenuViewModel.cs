@@ -20,10 +20,13 @@ public sealed class AppMenuViewModel : ViewModelBase
     private bool _isOffered;
     private string? _problem;
 
-    internal AppMenuViewModel(IAppMenu menu)
+    /// <param name="isOfferedElsewhere">
+    /// True while another question above the diary offers it too.
+    /// </param>
+    internal AppMenuViewModel(IAppMenu menu, bool isOfferedElsewhere = false)
     {
         _menu = menu;
-        _isOffered = menu.IsToBeOffered;
+        _isOffered = menu.IsToBeOffered && !isOfferedElsewhere;
         _message = _isOffered
             ? $"Would you like Inse in your {menu.Name}? Then it opens like your other apps, whatever folder its file is in."
             : null;

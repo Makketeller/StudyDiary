@@ -48,6 +48,9 @@ public sealed class NewDayLogViewModel : WritingViewModel
         OnPropertyChanged(nameof(LogDay));
     }
 
+    /// <summary>True when something was typed that is not saved.</summary>
+    internal bool HasWords => !string.IsNullOrWhiteSpace(Body);
+
     public override async Task SaveAsync()
     {
         var post = DayLog.Create(Body, _day, _clock.GetLocalNow());

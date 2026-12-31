@@ -10,8 +10,8 @@ namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// What can be set about the app itself: its theme, whether Puff shows,
-/// whether the computer's app menu has it (DESIGN §10), and how many entries a
-/// review has (DESIGN §4). A change is used at once and the settings stay open, so
+/// whether the computer's app menu has it, which folder it is in (DESIGN §10),
+/// and how many entries a review has (DESIGN §4). A change is used at once and the settings stay open, so
 /// several themes can be tried on the diary behind them.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
@@ -23,11 +23,13 @@ public sealed class SettingsViewModel : ViewModelBase
     private string? _problem;
 
     internal SettingsViewModel(
-        IThemeKeeper themes, ISessionSize sessionSize, AppMenuViewModel? appMenu, Action finished)
+        IThemeKeeper themes, ISessionSize sessionSize, AppMenuViewModel? appMenu,
+        ProgramPlaceViewModel? programPlace, Action finished)
     {
         _themes = themes;
         _sessionSize = sessionSize;
         AppMenu = appMenu;
+        ProgramPlace = programPlace;
         _finished = finished;
     }
 
@@ -61,6 +63,9 @@ public sealed class SettingsViewModel : ViewModelBase
 
     /// <summary>Null where the app can't put itself in one.</summary>
     public AppMenuViewModel? AppMenu { get; }
+
+    /// <summary>Null for a copy of the app that has no file to move.</summary>
+    public ProgramPlaceViewModel? ProgramPlace { get; }
 
     /// <summary>Why the latest choice was not remembered, or null.</summary>
     public string? Problem

@@ -80,6 +80,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IGuideKeeper guides,
         string? notice,
         IAppMenu? appMenu,
+        IProgramPlace? programPlace,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
         IEnumerable<Paper> papers)
@@ -97,7 +98,17 @@ public sealed class DiaryViewModel : ViewModelBase
         _sessionSize = sessionSize;
         _guides = guides;
         _notice = notice;
-        AppMenu = appMenu is null ? null : new AppMenuViewModel(appMenu);
+        ProgramPlace = programPlace is null
+            ? null
+            : new ProgramPlaceViewModel(programPlace, appMenu, files, HasUnsavedWords);
+        AppMenu = appMenu is null
+            ? null
+            : new AppMenuViewModel(appMenu, isOfferedElsewhere: ProgramPlace?.IsOffered == true);
+        ProgramPlace?.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(ProgramPlaceViewModel.IsMoving))
+                OnPropertyChanged(nameof(IsBrowsing));
+        };
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
@@ -156,6 +167,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// Something to say once about the diary just opened, or null.
     /// </param>
     /// <param name="appMenu">Null where the app can't put itself in one.</param>
+    /// <param name="programPlace">Null for a copy of the app that has no file to move.</param>
     public static async Task<DiaryViewModel> LoadAsync(
         IDiaryStore store,
         TimeProvider clock,
@@ -171,7 +183,8 @@ public sealed class DiaryViewModel : ViewModelBase
         ISessionSize sessionSize,
         IGuideKeeper guides,
         string? notice = null,
-        IAppMenu? appMenu = null)
+        IAppMenu? appMenu = null,
+        IProgramPlace? programPlace = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
@@ -190,7 +203,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, sessionSize, guides, notice, appMenu,
+            quickCapture, sessionSize, guides, notice, appMenu, programPlace,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
@@ -943,10 +956,11 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>
     /// True while the diary itself is in use: not in a session, writing, about
-    /// to practise or being replaced by a copy.
+    /// to practise, being replaced by a copy or closing to move the app.
     /// </summary>
     public bool IsBrowsing =>
-        ShowsDiary && !_isOutOfUse && Writing is null && PaperSheet is null && PracticeStart is null;
+        ShowsDiary && !_isOutOfUse && Writing is null && PaperSheet is null && PracticeStart is null
+        && ProgramPlace is not { IsMoving: true };
 
     /// <summary>
     /// True while the diary is on screen, in use or behind a sheet.
@@ -1133,7 +1147,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     // The button that opens them closes them too.
     public void ToggleSettings() => Settings = Settings is null
-        ? new SettingsViewModel(_themes, _sessionSize, AppMenu, finished: CloseSettings)
+        ? new SettingsViewModel(_themes, _sessionSize, AppMenu, ProgramPlace, finished: CloseSettings)
         : null;
 
     public void OpenSettings()
@@ -1146,6 +1160,16 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>Inse in the computer's app menu, or null where it can't be.</summary>
     public AppMenuViewModel? AppMenu { get; }
+
+    /// <summary>The folder Inse's file is in, or null for a copy that has none to move.</summary>
+    public ProgramPlaceViewModel? ProgramPlace { get; }
+
+    // Everything that is kept only until the app closes, or is on screen now.
+    private bool HasUnsavedWords() =>
+        Writing is not null || PaperSheet is not null
+        || _newEntry.HasWords || DailyLog.HasUnsavedWords
+        || _fromPapers.Values.Any(sheet => sheet.HasWords)
+        || _besidePapers.Values.Any(sheet => !Entry.IsBlank(sheet.Title, sheet.Body));
 
     // The guides, and Help
 
