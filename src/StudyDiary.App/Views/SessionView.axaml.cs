@@ -23,17 +23,26 @@ public partial class SessionView : UserControl
 {
     private TopLevel? _window;
     private SessionViewModel? _session;
+    private readonly PuffDancer _dancer;
+
+    // Whether Puff stays still, for someone who asked for less motion.
+    private bool _isStill;
 
     public SessionView()
     {
         InitializeComponent();
         ArrowReading.AddTo(Page);
+        _dancer = new PuffDancer(EndPuff, Confetti);
+        AskAboutMotion();
         LiftButton.Click += (_, _) =>
         {
             LiftNext();
             FocusOnce.Shown(NextAction);
         };
     }
+
+    // An entry point, so it may be async void (ARCHITECTURE).
+    private async void AskAboutMotion() => _isStill = await SystemMotion.IsReducedAsync();
 
     // The keys are listened for on the window, so they work wherever the last
     // click put the focus.
@@ -137,6 +146,7 @@ public partial class SessionView : UserControl
             _session.PropertyChanged -= OnSessionChanged;
 
         _session = session;
+        _dancer.Stop();
         if (session is null)
             return;
 
@@ -151,11 +161,20 @@ public partial class SessionView : UserControl
             or nameof(SessionViewModel.IsTagging))
             FocusOnce.Shown(NextAction);
 
+        if (e.PropertyName is nameof(SessionViewModel.Dance))
+            Dance();
+        else if (_session is { IsSessionOver: false })
+            _dancer.Stop();
+
         // Under a long answer the log opens out of sight. Once it has been
         // laid out, the page scrolls to it.
         if (_session is { IsLogOpen: true } && e.PropertyName is nameof(SessionViewModel.IsLogOpen))
             Dispatcher.UIThread.Post(ScrollToTheLog, DispatcherPriority.Input);
     }
+
+    // Once the end is on screen: Puff is where the layout puts it.
+    private void Dance() => Dispatcher.UIThread.Post(
+        () => _dancer.Begin(_isStill ? DanceKind.None : _session?.Dance ?? DanceKind.None), DispatcherPriority.Input);
 
     // With the space the bar covers below it, and from its top when it is
     // taller than the page.

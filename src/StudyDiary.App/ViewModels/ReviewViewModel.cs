@@ -18,12 +18,19 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class ReviewViewModel : SessionViewModel
 {
+    // What a dance is for (DESIGN §10). Never shown.
+    private const int SmallFeat = 10;
+    private const int BigFeat = 20;
+
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
     private readonly Random _random;
     private readonly string? _filter;
     private readonly Action _practise;
+
+    // How many of the answers were before the latest place to stop.
+    private int _answeredBefore;
 
     /// <param name="filter">What the entries were narrowed by, or null.</param>
     /// <param name="practise">Goes over to free practice.</param>
@@ -73,12 +80,17 @@ public sealed class ReviewViewModel : SessionViewModel
         await Store.RecordReviewAsync(entry, record);
     }
 
-    public override void KeepGoing() => Serve(DrawSession());
+    public override void KeepGoing()
+    {
+        _answeredBefore = Answered;
+        Serve(DrawSession());
+    }
 
     public override string? About => _filter;
 
     public override string EndHeading =>
         CanKeepGoing ? "A good place to stop"
+        : _filter is null && Answered > 0 ? "That was everything"
         : _filter is null ? "Nothing is ready to review right now"
         : "Nothing here is ready right now";
 
@@ -86,6 +98,21 @@ public sealed class ReviewViewModel : SessionViewModel
         ? "There is more ready if you feel like it. It will also still be there another day."
         : "Each entry comes back by itself when its time comes round. "
             + "Free practice is always open, and it never changes your schedule.";
+
+    /// <summary>
+    /// For the tens and twenties passed since the last stop, since a session can
+    /// be of five or of thirty. Whether they were passed or failed makes no
+    /// difference (DESIGN §5).
+    /// </summary>
+    public override DanceKind Dance =>
+        !IsSessionOver || LatestAnswer is null ? DanceKind.None
+        : !CanKeepGoing && _filter is null ? DanceKind.Finale
+        : HasPassed(BigFeat) ? DanceKind.Big
+        // Everything that was asked for, though more may be ready beside it.
+        : !CanKeepGoing || HasPassed(SmallFeat) ? DanceKind.Small
+        : DanceKind.None;
+
+    private bool HasPassed(int feat) => Answered / feat > _answeredBefore / feat;
 
     public override string KeepGoingText => "Keep going";
 
