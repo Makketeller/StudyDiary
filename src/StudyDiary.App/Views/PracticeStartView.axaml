@@ -18,9 +18,10 @@
                 <!-- The list was narrowed, perhaps long ago, and other tags are meant now. -->
                 <Button x:Name="WholeDiaryButton" Content="Choose from the whole diary" Command="{Binding UseWholeDiary}"
                         Classes="quiet" Padding="12,0" Margin="-12,0" HorizontalAlignment="Left" IsVisible="{Binding IsFiltered}" />
-                <ScrollViewer x:Name="TagsPart" MaxHeight="136" IsVisible="{Binding HasTags}">
+                <views:TagFinderView x:Name="TagFinding" DataContext="{Binding TagFinder}" />
+                <ScrollViewer x:Name="TagsPart" MaxHeight="108" IsVisible="{Binding HasTags}">
                     <!-- One stop for the Tab key. The arrow keys go between them. -->
-                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,4,14,0" KeyboardNavigation.TabNavigation="Once">
+                    <ItemsControl x:Name="TagList" ItemsSource="{Binding TagFinder.Shown}" Margin="0,4,14,0" KeyboardNavigation.TabNavigation="Once">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>

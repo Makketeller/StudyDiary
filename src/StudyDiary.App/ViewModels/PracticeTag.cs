@@ -11,7 +11,7 @@ using StudyDiary.Domain.Entries;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>One of the tags free practice can be narrowed to, before it starts.</summary>
-public sealed class PracticeTag : ViewModelBase
+public sealed class PracticeTag : ViewModelBase, IOfferedTag
 {
     private readonly Action _turned;
     private bool _isChosen;
@@ -31,6 +31,8 @@ public sealed class PracticeTag : ViewModelBase
         get => _isChosen;
         private set => SetField(ref _isChosen, value);
     }
+
+    public bool IsInUse => IsChosen;
 
     public void Turn()
     {

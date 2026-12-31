@@ -158,7 +158,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic NarrowTheList { get; } = new(
         "Show only some entries",
-        "The button beside the box over the list has more to choose from: days, several tags, a paper.",
+        "Type words or a tag in the box over the list. The button beside it has more to choose from: days, several tags, "
+            + "a paper.",
         "filter sort date untagged", InTheDiary, GuideTarget.FilterMenu);
 
     public static HelpTopic SearchExactWords { get; } = new(

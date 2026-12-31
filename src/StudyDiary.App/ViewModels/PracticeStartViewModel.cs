@@ -83,12 +83,19 @@ public sealed class PracticeStartViewModel : ViewModelBase
         get => _tags;
         private set
         {
-            if (SetField(ref _tags, value))
-                OnPropertyChanged(nameof(HasTags));
+            if (!SetField(ref _tags, value))
+                return;
+
+            OnPropertyChanged(nameof(HasTags));
+            TagFinder.Words = "";
+            TagFinder.Offer(value);
         }
     }
 
     public bool HasTags => Tags.Count > 0;
+
+    /// <summary>Finds one of them by typing.</summary>
+    public TagFinder TagFinder { get; } = new();
 
     /// <summary>True while the list's filter narrows this too.</summary>
     public bool IsFiltered => _filter is not null;

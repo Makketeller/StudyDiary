@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.TagFinderView"
+             x:DataType="vm:TagFinder">
+    <StackPanel Spacing="8" IsVisible="{Binding IsNeeded}">
+        <TextBox x:Name="WordsBox" Classes="framed" Text="{Binding Words}" PlaceholderText="Find a tag"
+                 ToolTip.Tip="Enter takes the first">
+            <TextBox.InnerLeftContent>
+                <Path Classes="icon" Data="{StaticResource IconSearch}" Margin="8,0,-6,0" Stroke="{DynamicResource Muted}" />
+            </TextBox.InnerLeftContent>
+        </TextBox>
+        <TextBlock Text="No tag has that in its name." Classes="muted" FontSize="13" IsVisible="{Binding FoundNothing}"
+                   AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+</UserControl>

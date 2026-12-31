@@ -50,9 +50,10 @@
                 </StackPanel>
 
                 <!-- Last, because there can be any number of them. -->
-                <StackPanel Spacing="8" IsVisible="{Binding HasTags}">
+                <StackPanel x:Name="TagsPart" Spacing="8" IsVisible="{Binding HasTags}">
                     <TextBlock Text="Tags. Click twice to leave one out." Classes="muted" FontSize="13" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,0,-6">
+                    <views:TagFinderView x:Name="TagFinding" DataContext="{Binding TagFinder}" />
+                    <ItemsControl x:Name="TagList" ItemsSource="{Binding TagFinder.Shown}" Margin="0,0,0,-6">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
