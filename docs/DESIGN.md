@@ -325,7 +325,7 @@ entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
   entry was written, the day its words last changed, the paper it came from (§9), whether it lacks a
-  question (§2), and words in its title or body. Of an image that is its label, never its file name. The date reads the entry's
+  question (§2), and words in its title, body or tags. A # in front looks for a tag that begins so. Of an image that is its label, never its file name. The date reads the entry's
   created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
@@ -334,6 +334,8 @@ entries match.
   filter off, because what was just written must be in sight.
 - **A tag is listed while an entry has it.** One that is asked for stays after its last entry lost it, until
   the filter lets go of it.
+- **A tag can be found by typing** once there are more than fit in a glance, here and where free practice starts. Those
+  in use stay in sight whatever is typed.
 - **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
   number (§5).
 - **It is serving logic in the UI layer.** The domain never learns that filtering exists.
