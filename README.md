@@ -44,8 +44,7 @@ year. When you don't, it starts again at one day. This is the Leitner system, wh
 paper cards since the 1970s.
 
 A review is ten entries, or as many as you choose. Half of them are the ones that have waited longest, the
-rest are picked at random, and all are shuffled. After a longer break the first round is only two, because
-starting is the hard part.
+rest are picked at random, and all are shuffled.
 
 ## What you can put in it
 

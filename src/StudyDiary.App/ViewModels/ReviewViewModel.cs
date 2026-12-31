@@ -18,18 +18,12 @@ namespace StudyDiary.App.ViewModels;
 /// </summary>
 public sealed class ReviewViewModel : SessionViewModel
 {
-    // The first batch when more is ready than one session holds: starting is
-    // the hard part, so it is made small (DESIGN §4). Never shown.
-    private const int FirstBatch = 2;
-
     private readonly IReadOnlyCollection<Entry> _entries;
     private readonly IReviewScheduler _scheduler;
     private readonly LeitnerLadder _ladder;
     private readonly Random _random;
     private readonly string? _filter;
     private readonly Action _practise;
-
-    private bool _isFirstBatch;
 
     /// <param name="filter">What the entries were narrowed by, or null.</param>
     /// <param name="practise">Goes over to free practice.</param>
@@ -56,8 +50,7 @@ public sealed class ReviewViewModel : SessionViewModel
         _filter = filter;
         _practise = practise;
 
-        _isFirstBatch = ReadyEntries().Count() > Size;
-        Serve(DrawSession(_isFirstBatch ? FirstBatch : Size));
+        Serve(DrawSession());
     }
 
     public override async Task AnswerAsync(ReviewOutcome outcome)
@@ -80,11 +73,7 @@ public sealed class ReviewViewModel : SessionViewModel
         await Store.RecordReviewAsync(entry, record);
     }
 
-    public override void KeepGoing()
-    {
-        _isFirstBatch = false;
-        Serve(DrawSession(Size));
-    }
+    public override void KeepGoing() => Serve(DrawSession());
 
     public override string? About => _filter;
 
@@ -93,11 +82,7 @@ public sealed class ReviewViewModel : SessionViewModel
         : _filter is null ? "Nothing is ready to review right now"
         : "Nothing here is ready right now";
 
-    // Two entries where the settings say ten look like a mistake to whoever
-    // isn't told (DESIGN §4).
-    public override string EndText => CanKeepGoing && _isFirstBatch
-        ? "The first round is a short one, to make it easy to begin. Keep going for a whole one, or leave it for another day."
-        : CanKeepGoing
+    public override string EndText => CanKeepGoing
         ? "There is more ready if you feel like it. It will also still be there another day."
         : "Each entry comes back by itself when its time comes round. "
             + "Free practice is always open, and it never changes your schedule.";
@@ -114,17 +99,17 @@ public sealed class ReviewViewModel : SessionViewModel
     // DESIGN §4: the longest-ready half first, rounded up, the rest drawn at
     // random, then all of it shuffled so entries written together are not
     // served together.
-    private Entry[] DrawSession(int size)
+    private Entry[] DrawSession()
     {
         var ready = ReadyEntries().ToArray();
         _random.Shuffle(ready); // a random draw for the rest, random ties for the half
 
         var longestReady = ready
             .OrderBy(entry => _scheduler.NextReviewOn(entry.ReviewState, _ladder))
-            .Take((size + 1) / 2)
+            .Take((Size + 1) / 2)
             .ToArray();
         var session = longestReady
-            .Concat(ready.Except(longestReady).Take(size - longestReady.Length))
+            .Concat(ready.Except(longestReady).Take(Size - longestReady.Length))
             .ToArray();
 
         _random.Shuffle(session);

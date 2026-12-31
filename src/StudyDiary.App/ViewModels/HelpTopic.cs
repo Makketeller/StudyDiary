@@ -125,7 +125,7 @@ public sealed record HelpTopic(
 
     public static HelpTopic WhatAReviewIsMadeOf { get; } = new(
         "How Inse chooses what to ask",
-        HowAReviewIsMixed + " When a lot is ready, the first round is only two entries, to make it easy to begin.",
+        HowAReviewIsMixed,
         "algorithm random order oldest mix half", InTheDiary, GuideTarget.Review);
 
     public static HelpTopic UndoAnAnswer { get; } = new(
