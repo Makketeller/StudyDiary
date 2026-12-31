@@ -248,6 +248,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `finishedChapters` | The names of the chapters read to the end. Or `null`. |
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
+| `zooms` | How large each text is shown, in percent, from 50 to 300: `"page"` where an entry is read, and `"question"`, `"answer"` and `"preview"` where one is written. A text that is not there is at 100. Or `null`. |
 | `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |
 
 ### `window`
