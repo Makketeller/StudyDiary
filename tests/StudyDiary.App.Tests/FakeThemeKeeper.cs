@@ -32,5 +32,18 @@ internal sealed class FakeThemeKeeper : IThemeKeeper
         return Kept();
     }
 
+    public Wardrobe Wardrobe { get; private set; } = new();
+
+    public Task UseAsync(Wardrobe wardrobe)
+    {
+        Wardrobe = wardrobe;
+        return Kept();
+    }
+
+    /// <summary>How often Puff was dressed for a new day.</summary>
+    public int NewDays { get; private set; }
+
+    public void NoticeANewDay() => NewDays++;
+
     private Task Kept() => Failure is null ? Task.CompletedTask : Task.FromException(Failure);
 }
