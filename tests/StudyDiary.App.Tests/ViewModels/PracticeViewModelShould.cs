@@ -288,6 +288,20 @@ public class PracticeViewModelShould
     }
 
     [Fact]
+    public async Task PractiseATagThatWasFoundByTyping()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.AskHowToPractise();
+        var start = diary.PracticeStart!;
+
+        start.TagFinder.Words = "chem";
+        start.TagFinder.TurnTheFirst();
+        start.Start();
+
+        Assert.Equal("Free practice. Tags: #chemistry", diary.Session!.About);
+    }
+
+    [Fact]
     public async Task NotOfferATagThatNoQuestionHas()
     {
         var thought = AnEntry("", daysAgo: 1);

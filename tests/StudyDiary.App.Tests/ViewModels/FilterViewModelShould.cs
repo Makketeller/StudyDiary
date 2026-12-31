@@ -184,9 +184,11 @@ public class FilterViewModelShould
     [InlineData("  ", true)]
     [InlineData("#phys", true)]
     [InlineData("#ysics", false)]
-    [InlineData("physics", false)]
+    [InlineData("physics", true)]
+    [InlineData("ysics bragg", true)]
+    [InlineData("chemistry", false)]
     [InlineData("#include", true)]
-    public void LookForEveryWordInTheTitleOrBody(string words, bool expected)
+    public void LookForEveryWordInTheTitleTheBodyOrTheTags(string words, bool expected)
     {
         var filter = AFilter();
         var entry = AnEntry("Bragg's law", "The lattice planes.\n#include <x>", tags: ["physics"]);
@@ -371,6 +373,19 @@ public class FilterViewModelShould
         // #lab is gone with its last entry. #physics is still asked about.
         Assert.Equal(["#exam", "#physics"], filter.Tags.Select(choice => choice.Name));
         Assert.Equal("Filter: #physics", filter.Description);
+    }
+
+    [Fact]
+    public void KeepTheTagsInUseInSightWhileAnotherIsLookedFor()
+    {
+        var filter = AFilter("physics", "lab", "exam");
+        LeaveOut(filter, "exam");
+
+        filter.TagFinder.Words = "phy";
+        Assert.Equal(["exam", "physics"], filter.TagFinder.Shown.Select(choice => choice.Tag.Name));
+
+        filter.Clear();
+        Assert.Equal(3, filter.TagFinder.Shown.Count);
     }
 
     [Fact]
