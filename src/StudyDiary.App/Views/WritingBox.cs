@@ -10,6 +10,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using StudyDiary.App.ViewModels;
@@ -23,7 +24,11 @@ namespace StudyDiary.App.Views;
 /// </summary>
 public sealed class WritingBox : TextBox
 {
+    public static readonly StyledProperty<double> ZoomProperty =
+        AvaloniaProperty.Register<WritingBox, double>(nameof(Zoom), 1);
+
     private ImagesInText _images = ImagesInText.None;
+    private ScrollViewer? _scroller;
 
     static WritingBox()
     {
@@ -34,6 +39,46 @@ public sealed class WritingBox : TextBox
             property.OverrideMetadata<WritingBox>(new StyledPropertyMetadata<int>(coerce: (box, value) =>
                 ((WritingBox)box).Outside(usual?.Invoke(box, value) ?? value, box.GetValue(property))));
         }
+    }
+
+    /// <summary>1 for the usual size.</summary>
+    public double Zoom
+    {
+        get => GetValue(ZoomProperty);
+        set => SetValue(ZoomProperty, value);
+    }
+
+    /// <summary>The size of its letters while nothing is made larger or smaller.</summary>
+    public double UsualFontSize { get; init; } = 15;
+
+    /// <summary>The height of its lines then.</summary>
+    public double UsualLineHeight { get; init; } = 22;
+
+    public override void EndInit()
+    {
+        Resize();
+        base.EndInit();
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _scroller = e.NameScope.Find<ScrollViewer>("PART_ScrollViewer");
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ZoomProperty)
+            KeptPlace.While(_scroller, Resize);
+    }
+
+    // The letters themselves and not a picture of them: the box stays as large
+    // as it is, and holds more or fewer.
+    private void Resize()
+    {
+        FontSize = UsualFontSize * Zoom;
+        LineHeight = UsualLineHeight * Zoom;
     }
 
     // Styled as any other text box. Look.axaml gives it its own presenter.
@@ -69,6 +114,9 @@ public sealed class WritingPresenter : TextPresenter
 
     public static readonly StyledProperty<Geometry?> ConstantIconProperty =
         AvaloniaProperty.Register<WritingPresenter, Geometry?>(nameof(ConstantIcon));
+
+    public static readonly StyledProperty<double> ZoomProperty =
+        AvaloniaProperty.Register<WritingPresenter, double>(nameof(Zoom), 1);
 
     private ImagesInText _images = ImagesInText.None;
     private double _width = double.PositiveInfinity;
@@ -115,6 +163,13 @@ public sealed class WritingPresenter : TextPresenter
         set => SetValue(ConstantIconProperty, value);
     }
 
+    /// <summary>How large the tags are. 1 for the usual size.</summary>
+    public double Zoom
+    {
+        get => GetValue(ZoomProperty);
+        set => SetValue(ZoomProperty, value);
+    }
+
     // The base class keeps the width it lays out for to itself, so it is
     // followed here in the same two steps.
     protected override Size MeasureOverride(Size availableSize)
@@ -137,7 +192,7 @@ public sealed class WritingPresenter : TextPresenter
         if (change.Property == TagBackgroundProperty || change.Property == TagBorderProperty
             || change.Property == TagForegroundProperty || change.Property == TagIconProperty
             || change.Property == MoleculeIconProperty || change.Property == GraphIconProperty
-            || change.Property == ConstantIconProperty)
+            || change.Property == ConstantIconProperty || change.Property == ZoomProperty)
             InvalidateTextLayout();
     }
 
@@ -253,14 +308,19 @@ public sealed class WritingPresenter : TextPresenter
 
         private readonly WritingPresenter _box;
         private readonly bool _isSelected;
+        private readonly double _zoom;
         private readonly Geometry? _icon;
         private readonly FormattedText _name;
         private readonly FormattedText _hidden;
+
+        // Before it is made larger or smaller, as everything in it is drawn.
+        private readonly Size _size;
 
         public ImageTag(ImagePlace image, double width, bool isSelected, WritingPresenter box, TextRunProperties around)
         {
             _box = box;
             _isSelected = isSelected;
+            _zoom = box.Zoom;
             _icon = image.Kind switch
             {
                 ImageKind.Molecule => box.MoleculeIcon,
@@ -276,11 +336,11 @@ public sealed class WritingPresenter : TextPresenter
             _name = Words(image.Label);
             _name.MaxLineCount = 1;
             _name.Trimming = TextTrimming.CharacterEllipsis;
-            _name.MaxTextWidth = Math.Clamp(width - rest, 1, WidestName);
+            _name.MaxTextWidth = Math.Clamp(width / _zoom - rest, 1, WidestName);
 
-            Size = new(Math.Min(rest + _name.Width, width), Height);
+            _size = new(Math.Min(rest + _name.Width, width / _zoom), Height);
             // Its middle where the middle of the small letters around it is.
-            Baseline = Height / 2 + around.FontRenderingEmSize * 0.3;
+            Baseline = _zoom * Height / 2 + around.FontRenderingEmSize * 0.3;
 
             FormattedText Words(string text) => new(
                 text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
@@ -291,18 +351,19 @@ public sealed class WritingPresenter : TextPresenter
 
         public override TextRunProperties Properties { get; }
 
-        public override Size Size { get; }
+        public override Size Size => _size * _zoom;
 
         public override double Baseline { get; }
 
         public override void Draw(DrawingContext drawingContext, Point origin)
         {
-            using var _ = drawingContext.PushTransform(Matrix.CreateTranslation(origin.X, origin.Y));
+            using var _ = drawingContext.PushTransform(
+                Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(origin.X, origin.Y));
 
             // Without its own ground the colour of the selection shows.
             drawingContext.DrawRectangle(
                 _isSelected ? null : _box.TagBackground, new Pen(_box.TagBorder),
-                new RoundedRect(new Rect(Size).Deflate(0.5), 6));
+                new RoundedRect(new Rect(_size).Deflate(0.5), 6));
 
             if (_icon is { } icon)
             {

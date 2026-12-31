@@ -243,6 +243,12 @@ public sealed record HelpTopic(
         "Press Settings in the menu and pick a theme. Puff the bird can be turned off there too.",
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
+    public static HelpTopic MakeTheTextLarger { get; } = new(
+        "Make the text larger or smaller",
+        "Press + or − over an entry. Where you write, each box has its own, and Zoom all at the bottom does all three. "
+            + "Ctrl and the mouse wheel does it too.",
+        "zoom size font big small read eyes", InTheDiary);
+
     public static HelpTopic UseOnlyTheKeyboard { get; } = new(
         "Do almost everything without the mouse",
         "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That takes you to every page.",
@@ -256,14 +262,14 @@ public sealed record HelpTopic(
     /// <summary>Every topic, in the order of the Help page.</summary>
     public static IReadOnlyList<HelpTopic> All { get; } =
     [
-        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, TryOtherNumbers, TurnASurface,
-        UseAConstant,
+        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph,
+        TryOtherNumbers, TurnASurface, UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, WhenAnEntryComesBack, WhatAReviewIsMadeOf, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        ChangeTheColours, UseOnlyTheKeyboard, KeyboardShortcuts,
+        MakeTheTextLarger, ChangeTheColours, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

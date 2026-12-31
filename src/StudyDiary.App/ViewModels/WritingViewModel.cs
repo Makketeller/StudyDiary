@@ -51,6 +51,9 @@ public abstract class WritingViewModel : ViewModelBase
     /// <summary>The panel of constants, which takes its place.</summary>
     public ConstantsViewModel Constants => _panels.Constants;
 
+    /// <summary>How large its texts are shown.</summary>
+    public WritingZoom Zoom => _panels.Zoom;
+
     /// <summary>
     /// The day a log post belongs to, over its text, or null for an entry.
     /// </summary>

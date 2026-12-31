@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             x:Class="StudyDiary.App.Views.ZoomButtons"
+             x:DataType="vm:IZoom">
+    <StackPanel Orientation="Horizontal">
+        <Button x:Name="SmallerButton" Classes="quiet zoom" Command="{Binding Smaller}" IsEnabled="{Binding CanBeSmaller}">
+            <Path Classes="icon" Data="{StaticResource IconMinus}" />
+        </Button>
+        <Button x:Name="ResetButton" Classes="quiet zoom" Command="{Binding Reset}" Content="{Binding Text}" Width="48" />
+        <Button x:Name="LargerButton" Classes="quiet zoom" Command="{Binding Larger}" IsEnabled="{Binding CanBeLarger}">
+            <Path Classes="icon" Data="{StaticResource IconNew}" />
+        </Button>
+    </StackPanel>
+</UserControl>
