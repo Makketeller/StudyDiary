@@ -46,6 +46,25 @@ internal static class ImageReader
         return new(bitmap, Math.Min(pixels.Width, PngPicture.WidthOf(content.ToArray()) ?? pixels.Width));
     }
 
+    /// <summary>
+    /// How large it would be shown, without reading its pixels. Null when it is no
+    /// image that can be read.
+    /// </summary>
+    public static Size? SizeOf(Stream file)
+    {
+        var content = new MemoryStream();
+        file.CopyTo(content);
+        content.Position = 0;
+        using var codec = SKCodec.Create(content);
+        if (codec is null)
+            return null;
+
+        var size = TurnFor(codec.EncodedOrigin, codec.Info.Width, codec.Info.Height)
+            .MapRect(new SKRect(0, 0, codec.Info.Width, codec.Info.Height));
+        var width = Math.Min(size.Width, PngPicture.WidthOf(content.ToArray()) ?? size.Width);
+        return new Size(width, width * size.Height / size.Width);
+    }
+
     internal static SKBitmap? ReadPixels(Stream file, int greatestWidth)
     {
         using var data = SKData.Create(file);

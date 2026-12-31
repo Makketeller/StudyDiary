@@ -114,4 +114,20 @@ public class ImageReaderShould
     [Fact]
     public void GiveUpOnWhatIsNoImage() =>
         Assert.Null(ImageReader.ReadPixels(new MemoryStream("no image at all"u8.ToArray()), greatestWidth: 100));
+
+    [Fact]
+    public void KnowHowLargeAnImageIsWithoutReadingItsPixels() =>
+        Assert.Equal(
+            new Avalonia.Size(800, 400),
+            ImageReader.SizeOf(new MemoryStream(AnImage(800, 400, SKEncodedImageFormat.Png))));
+
+    [Fact]
+    public void KnowTheSizeOfAPhotoTheWayItWasHeld() =>
+        Assert.Equal(
+            new Avalonia.Size(40, 80),
+            ImageReader.SizeOf(new MemoryStream(HeldAs(AnImage(80, 40, SKEncodedImageFormat.Jpeg), orientation: 6))));
+
+    [Fact]
+    public void KnowNoSizeOfWhatIsNoImage() =>
+        Assert.Null(ImageReader.SizeOf(new MemoryStream("Only words"u8.ToArray())));
 }
