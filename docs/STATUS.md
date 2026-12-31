@@ -124,6 +124,8 @@ diary, makes the menu open that one until the usual one is started again.
   Windows file, 0.27.1, was gone through by hand on 2026-12-26. Backups to a folder on the desktop worked.
 - **Formulas on a Windows without Visual C++ installed.** The release builds their library so that it needs
   nothing, and checks that, but no such computer has opened it.
+- **1.3.0 on Windows:** Puff's outfits and birthday in the settings, and the dances at the end of a review, which should
+  stand still when "Animation effects" is off. They were seen on Linux only.
 - **The Linux download on KDE.** It is tried in GNOME 46.
 - **How long the guides take someone who has never seen the app.** That is the *Done when* of 0.27.0 (ROADMAP).
 - **A computer whose owner blocks unsigned downloads.** The .NET SDK and `dotnet run -c Release` may be a way
