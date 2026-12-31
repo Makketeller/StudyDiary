@@ -116,8 +116,11 @@ of the app that a user has.
 **The app menu follows the copy that was started last.** Trying another copy of the app once, with the same
 diary, makes the menu open that one until the usual one is started again.
 
+**A picture on a page of the log's book is at most two thirds of the page high.** Its day on the log's page shows it whole.
+
 ## Not tried yet
 
+- **The log's book on Windows:** how smoothly its pages turn there, and whether a touchpad turns one at a time.
 - **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
   once. The rest of memory lane was seen on Windows on 2026-12-26.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published
