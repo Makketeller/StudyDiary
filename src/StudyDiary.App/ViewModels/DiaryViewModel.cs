@@ -1003,27 +1003,25 @@ public sealed class DiaryViewModel : ViewModelBase
         PutAsideForASession();
         if (EntryOfTheQuickStart is { } justWritten)
         {
-            Practise([justWritten], PracticeOrder.NewestFirst, filter: null);
+            Practise(new PracticePlan([justWritten], PracticeOrder.NewestFirst, Filter: null));
             return;
         }
 
         PracticeStart = new PracticeStartViewModel(
-            Filter.Description, canStart: EntriesShown().Any(entry => entry.HasQuestion),
-            start: StartPractice,
+            Entries, EntriesShown(), Filter.Description,
+            start: plan =>
+            {
+                Practise(plan);
+                PracticeStart = null;
+            },
             cancel: () => PracticeStart = null);
         Session = null;
     }
 
-    private void StartPractice(PracticeOrder order)
-    {
-        Practise(EntriesShown(), order, Filter.Description);
-        PracticeStart = null;
-    }
-
     // Handed no scheduler: practice must not be able to move a box (DESIGN §4).
-    private void Practise(IReadOnlyCollection<Entry> entries, PracticeOrder order, string? filter) =>
+    private void Practise(PracticePlan plan) =>
         Session = new PracticeViewModel(
-            entries, order, filter, _store, _clock, _random, _sessionSize.Entries,
+            plan.Entries, plan.Order, plan.Filter, _store, _clock, _random, _sessionSize.Entries,
             logOf: DailyLog.PostsOf,
             sources: Papers,
             tagged: RedrawRow,

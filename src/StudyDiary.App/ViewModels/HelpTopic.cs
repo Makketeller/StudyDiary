@@ -140,8 +140,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic PractiseOneSubject { get; } = new(
         "Practise only one subject",
-        "Press its tag in the menu, so that the diary shows only that. Then press Free practice.",
-        "tag course filter exam review", InTheDiary, GuideTarget.Tags);
+        "Press Free practice, and then the subject's tag. Press several to practise them together.",
+        "tag tags course filter exam review", InTheDiary, GuideTarget.FreePractice);
 
     public static HelpTopic ChooseHowLongAReviewIs { get; } = new(
         "Choose how long a review is",
