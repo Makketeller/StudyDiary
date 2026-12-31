@@ -243,6 +243,12 @@ public sealed record HelpTopic(
         "Press Settings in the menu and pick a theme. Puff the bird can be turned off there too.",
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
+    public static HelpTopic DressPuff { get; } = new(
+        "Give Puff other clothes",
+        "Press Settings in the menu, and then the button beside What Puff wears. Puff's birthday is chosen there too, and "
+            + "whether Puff dresses for it and for holidays without being asked.",
+        "outfit hat costume dress clothes christmas holiday birthday bird", diary => diary.OpenSettings());
+
     public static HelpTopic UseOnlyTheKeyboard { get; } = new(
         "Do almost everything without the mouse",
         "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That takes you to every page.",
@@ -263,7 +269,7 @@ public sealed record HelpTopic(
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        ChangeTheColours, UseOnlyTheKeyboard, KeyboardShortcuts,
+        ChangeTheColours, DressPuff, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

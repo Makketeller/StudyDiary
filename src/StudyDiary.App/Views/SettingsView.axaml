@@ -4,8 +4,9 @@
              x:Class="StudyDiary.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
     <!-- The margin is in here, not around the view, which would cut the shadow. -->
-    <Border Classes="popup" Width="420" Padding="16" Margin="16,24,40,104">
-        <DockPanel>
+    <Border Classes="popup" Padding="16" Margin="16,24,40,104">
+        <Panel>
+        <DockPanel Width="386" IsVisible="{Binding Wardrobe, Converter={x:Static ObjectConverters.IsNull}}">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                 <Button DockPanel.Dock="Right" Content="Close" Command="{Binding Close}" Classes="quiet"
                         MinHeight="32" Padding="8,0" IsCancel="True" />
@@ -19,17 +20,6 @@
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel ItemWidth="96" /></ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
-                <ListBox.Styles>
-                    <Style Selector="Border.ring">
-                        <Setter Property="BorderThickness" Value="2" />
-                        <Setter Property="BorderBrush" Value="Transparent" />
-                        <Setter Property="CornerRadius" Value="11" />
-                        <Setter Property="Padding" Value="2" />
-                    </Style>
-                    <Style Selector="ListBoxItem:selected Border.ring">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-                    </Style>
-                </ListBox.Styles>
                 <ListBox.ItemTemplate>
                     <!-- Each in its own colours, not the current theme's. -->
                     <DataTemplate x:DataType="vm:Theme">
@@ -58,6 +48,16 @@
                 <TextBlock Text="In one review" VerticalAlignment="Center" />
             </DockPanel>
             <CheckBox Content="Show Puff, the bird" IsChecked="{Binding ShowsPuff}" Margin="4,0" />
+            <DockPanel Margin="4,0" IsVisible="{Binding ShowsPuff}">
+                <Button x:Name="WardrobeButton" DockPanel.Dock="Right" Command="{Binding OpenWardrobe}" MinWidth="130"
+                        AutomationProperties.Name="{Binding Worn, StringFormat='What Puff wears: {0}'}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="›" Margin="10,0,0,0" />
+                        <TextBlock Text="{Binding Worn}" />
+                    </DockPanel>
+                </Button>
+                <TextBlock Text="What Puff wears" VerticalAlignment="Center" />
+            </DockPanel>
             <CheckBox Content="{Binding AppMenu.SwitchText}" IsChecked="{Binding AppMenu.IsIn}" Margin="4,-6,4,0"
                       IsVisible="{Binding AppMenu, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Text="{Binding AppMenu.Problem}" TextWrapping="Wrap" Margin="4,0"
@@ -67,5 +67,7 @@
             </StackPanel>
             </ScrollViewer>
         </DockPanel>
+        <ContentControl Content="{Binding Wardrobe}" />
+        </Panel>
     </Border>
 </UserControl>

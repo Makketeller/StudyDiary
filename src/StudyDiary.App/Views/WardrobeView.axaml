@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.WardrobeView"
+             x:DataType="vm:WardrobeViewModel"
+             MaxWidth="618">
+    <UserControl.DataTemplates>
+        <!-- Each in its own clothes, whatever Puff wears elsewhere. -->
+        <DataTemplate DataType="vm:Outfit">
+            <Border Classes="ring" Margin="1" Padding="0,14,0,3" ToolTip.Tip="{Binding About}">
+                <StackPanel Spacing="4">
+                    <views:Puff Outfit="{Binding}" Width="50" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="12" LineHeight="16" TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="Back" Command="{Binding Close}" Classes="quiet"
+                    MinHeight="32" Padding="8,0" IsCancel="True" />
+            <TextBlock Text="What Puff wears" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+        </DockPanel>
+        <ScrollViewer Margin="0,0,-12,0">
+            <StackPanel Spacing="8" Margin="0,0,12,0">
+                <TextBlock Text="{Binding DressedForText}" TextWrapping="Wrap" Margin="4,0"
+                           IsVisible="{Binding DressedForText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="Any time" Classes="muted" FontSize="13" Margin="4,0" />
+                <ListBox x:Name="AnyTimeList" Classes="bare" ItemsSource="{Binding AnyTime}" SelectedItem="{Binding WornAnyTime}"
+                         AutomationProperties.Name="Any time">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemWidth="77" /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+                <TextBlock Text="For a day" Classes="muted" FontSize="13" Margin="4,0" />
+                <ListBox x:Name="ForADayList" Classes="bare" ItemsSource="{Binding ForADay}" SelectedItem="{Binding WornForADay}"
+                         AutomationProperties.Name="For a day">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemWidth="77" /></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+                <CheckBox IsChecked="{Binding DressesForTheDay}" Margin="4,0"
+                          AutomationProperties.Name="Dress for the day without being asked">
+                    <StackPanel>
+                        <TextBlock Text="Dress for the day without being asked" />
+                        <TextBlock Text="From three days before a holiday, or Puff's birthday, to three days after"
+                                   Classes="muted" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
+                </CheckBox>
+                <DockPanel Margin="4,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                        <ComboBox ItemsSource="{Binding Days}" SelectedItem="{Binding BirthdayDay}" IsVisible="{Binding HasBirthday}"
+                                  AutomationProperties.Name="Day of Puff's birthday" />
+                        <ComboBox ItemsSource="{Binding Months}" SelectedIndex="{Binding BirthdayMonth}" MinWidth="130"
+                                  AutomationProperties.Name="Month of Puff's birthday" />
+                    </StackPanel>
+                    <TextBlock Text="Puff's birthday" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
+                           IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

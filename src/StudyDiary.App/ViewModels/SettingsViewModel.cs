@@ -9,23 +9,26 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What can be set about the app itself: its theme, whether Puff shows,
-/// whether the computer's app menu has it (DESIGN §10), and how many entries a
-/// review has (DESIGN §4). A change is used at once and the settings stay open, so
+/// What can be set about the app itself: its theme, whether Puff shows and what
+/// it wears, whether the computer's app menu has it (DESIGN §10), and how many
+/// entries a review has (DESIGN §4). A change is used at once and the settings stay open, so
 /// several themes can be tried on the diary behind them.
 /// </summary>
 public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly IThemeKeeper _themes;
+    private readonly TimeProvider _clock;
     private readonly ISessionSize _sessionSize;
     private readonly Action _finished;
 
+    private WardrobeViewModel? _wardrobe;
     private string? _problem;
 
     internal SettingsViewModel(
-        IThemeKeeper themes, ISessionSize sessionSize, AppMenuViewModel? appMenu, Action finished)
+        IThemeKeeper themes, TimeProvider clock, ISessionSize sessionSize, AppMenuViewModel? appMenu, Action finished)
     {
         _themes = themes;
+        _clock = clock;
         _sessionSize = sessionSize;
         AppMenu = appMenu;
         _finished = finished;
@@ -48,6 +51,23 @@ public sealed class SettingsViewModel : ViewModelBase
         // Bound to the check box, like the theme.
         set => ShowPuff(value);
     }
+
+    /// <summary>The name of what Puff wears today.</summary>
+    public string Worn =>
+        _themes.Wardrobe.WornOn(DateOnly.FromDateTime(_clock.GetLocalNow().DateTime)).Name;
+
+    /// <summary>What Puff can wear, in place of the other settings, or null.</summary>
+    public WardrobeViewModel? Wardrobe
+    {
+        get => _wardrobe;
+        private set => SetField(ref _wardrobe, value);
+    }
+
+    public void OpenWardrobe() => Wardrobe = new WardrobeViewModel(_themes, _clock, finished: () =>
+    {
+        Wardrobe = null;
+        OnPropertyChanged(nameof(Worn));
+    });
 
     public IReadOnlyList<int> SessionSizesOffered => SessionSizes.Choices;
 
