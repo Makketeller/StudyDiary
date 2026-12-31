@@ -1297,8 +1297,18 @@ other wings, eyes and things to hold, so a change to the body is made once. View
 `DiaryViewModel.MenuPuff` follows the place, and `SessionViewModel.EndPose` only asks whether anything was
 answered. `ThemeKeeper` turns all of them off through one resource, `ShowsPuff`, which their style in
 `Look.axaml` reads. A page with a condition of its own puts that on a panel around the bird. On memory lane it has
-a `PuffStride` in place of a pose, which is one moment of a walk or a flight. The logo is
+a `PuffStride` in place of a pose, which is one moment of a walk or a flight, and in a dance a `DanceMoment`. The logo is
 `packaging/logo.svg`, and the `.ico` and `.png` in App are made from it.
+
+**Its clothes are data.** `outfits.txt` has the shapes of each outfit in five layers, from behind the bird to its hat, and
+`OutfitDrawing` reads them, so a new outfit is a few lines there and one in `Outfit`. `Wardrobe` is what was chosen, and
+says what is worn on a given day; `Occasion` knows the holidays. Both are records that never change: a choice makes a new
+one with `with`, C#'s way to copy a record with something different in it. `ThemeKeeper` keeps it and puts the outfit in
+a resource, `PuffOutfit`, which every bird reads through its style, as with `ShowsPuff`.
+
+**A dance is worked out, not played.** `PuffDance.At` gives how Puff holds itself at a given time, and `ConfettiPiece.At`
+where a piece is, as `PuffWalk` does for the lane. So the tests can look at every frame without a screen. `PuffDancer`
+asks for frames with `RequestAnimationFrame` only while something moves. `ReviewViewModel.Dance` says which dance, if any.
 
 **The view decides which key, the view model whether.** `SessionView` listens on the window, so the
 keys work wherever the last click was, and turns each into the method its button calls. A key can
