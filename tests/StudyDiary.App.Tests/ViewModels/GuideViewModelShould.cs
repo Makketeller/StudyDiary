@@ -272,7 +272,7 @@ public class GuideViewModelShould
         {
             case GuideTarget.NewEntry: diary.StartNewEntry(); break;
             case GuideTarget.Bold: diary.Writing!.Body = "**Bold**"; break;
-            case GuideTarget.Save: diary.Writing!.Cancel(); break;
+            case GuideTarget.Save: (diary.Writing ?? diary.DailyLog.Writing)!.Cancel(); break;
             case GuideTarget.Symbols: diary.Writing!.Symbols.IsOpen = true; break;
             case GuideTarget.Graph: diary.Writing!.StartGraph(_ => { }); break;
             case GuideTarget.Constants: diary.Writing!.Constants.IsOpen = true; break;

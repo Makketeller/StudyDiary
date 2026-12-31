@@ -40,7 +40,7 @@ public class DiaryViewModelSourcesShould : PaperTests
 
         diary.DailyLog.Write();
 
-        Assert.False(diary.Writing!.Source.HasChoices);
+        Assert.False(diary.DailyLog.Writing!.Source.HasChoices);
     }
 
     [Fact]

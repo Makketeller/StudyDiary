@@ -247,7 +247,7 @@ public class LookBackViewModelShould : PaperTests
         var page = (await LookBackAt([AnEntry("Day", daysAgo: AYear), AnEntry("Too", daysAgo: AYear)])).LookBack;
 
         Assert.True(page is { ShowsLog: false, ListsEntries: true, CanSeeLearned: false, CanGoBackToTheDay: false });
-        Assert.Equal("2 things you learned that day", page.LearnedText);
+        Assert.Equal("Two things you learned that day", page.LearnedText);
     }
 
     [Fact]

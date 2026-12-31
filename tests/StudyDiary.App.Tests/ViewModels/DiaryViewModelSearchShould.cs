@@ -183,7 +183,7 @@ public class DiaryViewModelSearchShould : PaperTests
         await diary.Search.Sections[0].Rows[0].OpenAsync();
 
         Assert.True(diary.ShowsDailyLog);
-        Assert.Equal("Monday 21 December 2026", diary.DailyLog.Heading);
+        Assert.Equal("Monday 21 December 2026", diary.DailyLog.UnderHeading);
     }
 
     [Fact]

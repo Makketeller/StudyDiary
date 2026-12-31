@@ -165,7 +165,7 @@ public class WritingViewModelImagesShould
 
         diary.DailyLog.Write();
 
-        Assert.False(diary.Writing!.CanHideParts);
+        Assert.False(diary.DailyLog.Writing!.CanHideParts);
     }
 
     private static void HideAPart(WritingViewModel writing)

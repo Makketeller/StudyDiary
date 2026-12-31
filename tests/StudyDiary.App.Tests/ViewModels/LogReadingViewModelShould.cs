@@ -49,25 +49,35 @@ public class LogReadingViewModelShould
 
     private static void ReadFrom(DailyLogViewModel log, int daysAgo)
     {
-        log.SelectedDay = log.Days.Single(row => row.Day == Today.AddDays(-daysAgo));
+        log.Show(Today.AddDays(-daysAgo));
         log.Read();
     }
 
     private static IEnumerable<string> BodiesIn(DailyLogViewModel log) =>
         log.Reading!.Days.SelectMany(day => day.Posts).Select(post => post.Body);
 
-    private static string TextOf(IEnumerable<TextPiece> pieces) => string.Concat(pieces.Select(piece => piece.Text));
-
-    // The text
+    // The pages
 
     [Fact]
-    public async Task RunFromTheChosenDayTowardsNow()
+    public async Task HoldTheWholeLogAndOpenAtTheChosenDay()
     {
         var log = await ALogReadFrom(
             daysAgo: 40, APost("Newest", 0), APost("Before", 90), APost("Next", 12), APost("Chosen", 40));
+        var reading = log.Reading!;
 
-        Assert.Equal(["Chosen", "Next", "Newest"], BodiesIn(log));
-        Assert.Equal("Thursday 12 November 2026", log.Reading!.Days[0].Heading);
+        Assert.Equal(["Before", "Chosen", "Next", "Newest"], BodiesIn(log));
+        Assert.Equal("Thursday 12", reading.Days[reading.Place].Heading);
+        Assert.Equal([false, true, false, false], reading.Days.Select(day => day.HasBookmark));
+    }
+
+    [Fact]
+    public async Task BeInMonthsWithTheOldestFirst()
+    {
+        var log = await ALogReadFrom(daysAgo: 0, APost("Newest", 0), APost("Same month", 12), APost("Oldest", 40));
+
+        Assert.Equal(["November 2026", "December 2026"], log.Reading!.Months.Select(month => month.Name));
+        Assert.Equal([1, 2], log.Reading.Months.Select(month => month.Days.Length));
+        Assert.Equal("November 2026", log.Reading.FirstMonth);
     }
 
     [Fact]
@@ -82,73 +92,36 @@ public class LogReadingViewModelShould
     }
 
     [Fact]
-    public async Task ReadOnThroughEveryDayOnceAndInOrder()
+    public async Task OpenAtItsFirstPageWithoutABookmark()
     {
-        var log = await ALogReadFrom(daysAgo: 3 * 29, PostsOnDays(30));
-        var reading = log.Reading!;
-        Assert.InRange(reading.Days.Count, 2, 29);
-        Assert.False(reading.IsAtTheEnd);
+        var log = (await ADiaryOnItsLog(new InMemoryEntryStore([], PostsOnDays(30)))).DailyLog;
+        log.ShowAllDays();
 
-        for (var i = 0; i < 30; i++)
-            reading.ReadOn();
+        log.ReadFromTheBeginning();
 
-        Assert.Equal(Enumerable.Range(1, 30).Select(number => $"{number}"), BodiesIn(log));
-        Assert.True(reading.IsAtTheEnd);
+        Assert.Equal(0, log.Reading!.Place);
+        Assert.DoesNotContain(log.Reading.Days, day => day.HasBookmark);
     }
 
-    // Where to begin
-
-    [Fact]
-    public async Task LeadToTheWrittenDayBeforeAndToTheFirst()
-    {
-        var log = await ALogReadFrom(
-            daysAgo: 0, APost("Newest", 0), APost("**Middle** one", 14), APost("Oldest", 60));
-
-        Assert.Equal("Two weeks earlier", log.Reading!.Earlier!.Name);
-        Assert.Equal("Middle one", TextOf(log.Reading.Earlier.Preview));
-        Assert.Equal("Oldest", TextOf(log.Reading.First!.Preview));
-    }
-
-    [Fact]
-    public async Task LeadToTheFirstDayOnlyOnce()
-    {
-        var log = await ALogReadFrom(daysAgo: 0, APost("Newest", 0), APost("Oldest", 60));
-
-        Assert.NotNull(log.Reading!.Earlier);
-        Assert.Null(log.Reading.First);
-    }
-
-    [Fact]
-    public async Task LeadNowhereEarlierFromTheFirstDay()
-    {
-        var log = await ALogReadFrom(daysAgo: 60, APost("Newest", 0), APost("Oldest", 60));
-
-        Assert.Null(log.Reading!.Earlier);
-        Assert.Null(log.Reading.First);
-    }
-
-    [Fact]
-    public async Task BeginOneWrittenDayEarlier()
-    {
-        var log = await ALogReadFrom(
-            daysAgo: 0, APost("Newest", 0), APost("Middle", 14), APost("Oldest", 60));
-
-        log.Reading!.StartEarlier();
-
-        Assert.Equal(["Middle", "Newest"], BodiesIn(log));
-        Assert.Equal("Oldest", TextOf(log.Reading.Earlier!.Preview));
-    }
-
-    [Fact]
-    public async Task BeginWhereTheLogDoes()
+    [Theory]
+    [InlineData(-3, 0)]
+    [InlineData(4, 4)]
+    [InlineData(99, 29)]
+    public async Task StayBetweenItsCovers(int asked, int place)
     {
         var log = await ALogReadFrom(daysAgo: 0, PostsOnDays(30));
 
-        log.Reading!.StartFromTheFirst();
+        log.Reading!.Place = asked;
 
-        Assert.Equal("1", BodiesIn(log).First());
-        Assert.Null(log.Reading.Earlier);
-        Assert.False(log.Reading.IsAtTheEnd);
+        Assert.Equal(place, log.Reading.Place);
+    }
+
+    [Fact]
+    public async Task NotOfferToLeafThroughASingleDay()
+    {
+        var log = await ALogReadFrom(daysAgo: 0, APost("Only", 0));
+
+        Assert.False(log.Reading!.HasMoreThanADay);
     }
 
     // The entries of a day
@@ -163,107 +136,70 @@ public class LogReadingViewModelShould
         ReadFrom(diary.DailyLog, daysAgo: 5);
         var days = diary.DailyLog.Reading!.Days;
 
-        Assert.Equal(2, days.Count);
+        Assert.Equal(2, days.Length);
         Assert.Equal("With it", Assert.Single(days[0].Entries).Title);
         Assert.False(days[1].HasEntries);
     }
 
     [Fact]
-    public async Task KeepItsPlaceWhileAnEntryIsLookedAtInTheDiary()
+    public async Task ShowWhatWasLearnedOnASlip()
     {
-        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Asked", 5)], [APost("Words", 5)]));
+        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("One", 5), AnEntry("Two", 5)], [APost("Words", 5)]));
         ReadFrom(diary.DailyLog, daysAgo: 5);
         var reading = diary.DailyLog.Reading!;
-        reading.Days[0].Entries[0].Toggle();
+        Assert.Equal("Two things learned", reading.Days[0].LearnedText);
 
-        reading.Days[0].Entries[0].OpenInDiary();
+        reading.ShowSlip(reading.Days[0]);
+        Assert.Equal("What you learned on 17 December 2026", reading.Slip!.LearnedHeading);
+        Assert.DoesNotContain(reading.Slip.Entries, entry => entry.IsOpen);
+
+        reading.CloseSlip();
+        Assert.Null(reading.Slip);
+    }
+
+    [Fact]
+    public async Task ShowASingleEntryAtOnce()
+    {
+        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("One", 5)], [APost("Words", 5)]));
+        ReadFrom(diary.DailyLog, daysAgo: 5);
+        var reading = diary.DailyLog.Reading!;
+
+        reading.ShowSlip(reading.Days[0]);
+
+        Assert.True(Assert.Single(reading.Slip!.Entries).IsOpen);
+    }
+
+    [Fact]
+    public async Task StayOpenWhileAnEntryIsLookedAtInTheDiary()
+    {
+        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Asked", 5)], [APost("Words", 5), APost("First", 9)]));
+        ReadFrom(diary.DailyLog, daysAgo: 5);
+        var reading = diary.DailyLog.Reading!;
+
+        reading.Days[1].Entries[0].OpenInDiary();
         Assert.True(diary.ShowsEntries);
+        Assert.True(diary.ShowsMenu);
         Assert.Equal("Asked", diary.SelectedRow?.Title);
 
         diary.OpenDailyLog();
         Assert.Same(reading, diary.DailyLog.Reading);
-        Assert.True(reading.Days[0].Entries[0].IsOpen);
+        Assert.Equal(1, reading.Place);
+        Assert.Null(reading.Slip);
+        Assert.False(diary.ShowsMenu);
     }
 
     [Fact]
-    public async Task FollowAnEntryThatIsEditedAndLeaveItUnfolded()
+    public async Task FollowAnEntryThatIsEdited()
     {
         var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Before", 5)], [APost("Words", 5)]));
         ReadFrom(diary.DailyLog, daysAgo: 5);
-        var day = diary.DailyLog.Reading!.Days[0];
-        day.Entries[0].Toggle();
-        day.Entries[0].OpenInDiary();
+        diary.DailyLog.Reading!.Days[0].Entries[0].OpenInDiary();
 
         diary.StartEdit();
         diary.Writing!.Title = "After";
         await diary.Writing.SaveAsync();
 
-        Assert.Equal("After", Assert.Single(day.Entries).Title);
-        Assert.True(day.Entries[0].IsOpen);
-    }
-
-    [Fact]
-    public async Task StayWhereItIsWhenAnEntryIsAdded()
-    {
-        var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Open", 5)], [APost("Words", 5)]));
-        ReadFrom(diary.DailyLog, daysAgo: 5);
-        var reading = diary.DailyLog.Reading!;
-        var day = reading.Days[0];
-        day.Entries[0].Toggle();
-        var announced = new List<string?>();
-        reading.PropertyChanged += (_, change) => announced.Add(change.PropertyName);
-
-        diary.Entries.Insert(0, AnEntry("Added", 5));
-
-        // The view goes to the top when the beginning is announced.
-        Assert.Empty(announced);
-        Assert.Same(day, Assert.Single(reading.Days));
-        Assert.Equal([true, false], day.Entries.OrderByDescending(row => row.Title).Select(row => row.IsOpen));
-    }
-
-    // An image drawn again loses the reader's place.
-    [Fact]
-    public async Task ShowACapturedPostAndStayOpen()
-    {
-        var log = await ALogReadFrom(daysAgo: 3, APost("Older", 3), APost("Morning", 0, hour: 8));
-        var reading = log.Reading;
-
-        log.Show([APost("Captured", 0, hour: 11)]);
-
-        Assert.Same(reading, log.Reading);
-        Assert.Equal(["Older", "Morning", "Captured"], BodiesIn(log));
-        Assert.True(log.Reading!.IsAtTheEnd);
-    }
-
-    [Fact]
-    public async Task ReadOnToADayThatACapturedPostBegan()
-    {
-        var log = await ALogReadFrom(daysAgo: 3, APost("Older", 3));
-
-        log.Show([APost("Captured", 0)]);
-        Assert.False(log.Reading!.IsAtTheEnd);
-        log.Reading.ReadOn();
-
-        Assert.Equal(["Older", "Captured"], BodiesIn(log));
-        Assert.True(log.Reading.IsAtTheEnd);
-    }
-
-    [Fact]
-    public async Task KeepTheRowsOfEntriesThatDidNotChange()
-    {
-        var diary = await ADiaryOnItsLog(new InMemoryEntryStore(
-            [AnEntry("Kept", 5), AnEntry("Alone", 2)], [APost("Words", 5), APost("More words", 2)]));
-        ReadFrom(diary.DailyLog, daysAgo: 5);
-        var days = diary.DailyLog.Reading!.Days;
-        var kept = days[0].Entries[0];
-        var announced = new List<string?>();
-        days[1].PropertyChanged += (_, change) => announced.Add(change.PropertyName);
-
-        diary.Entries.Insert(0, AnEntry("Added", 5));
-
-        Assert.Equal(2, days[0].Entries.Length);
-        Assert.Contains(kept, days[0].Entries);
-        Assert.Empty(announced);
+        Assert.Equal("After", Assert.Single(diary.DailyLog.Reading!.Days[0].Entries).Title);
     }
 
     [Fact]
@@ -271,13 +207,26 @@ public class LogReadingViewModelShould
     {
         var diary = await ADiaryOnItsLog(new InMemoryEntryStore([AnEntry("Gone", 5)], [APost("Words", 5)]));
         ReadFrom(diary.DailyLog, daysAgo: 5);
-        var day = diary.DailyLog.Reading!.Days[0];
-        day.Entries[0].OpenInDiary();
+        diary.DailyLog.Reading!.Days[0].Entries[0].OpenInDiary();
 
         diary.AskToDeleteEntry();
         await diary.DeleteEntryAsync();
 
-        Assert.False(day.HasEntries);
+        Assert.False(diary.DailyLog.Reading!.Days[0].HasEntries);
+    }
+
+    [Fact]
+    public async Task TakeInACapturedPostAndStayAtItsDay()
+    {
+        var log = await ALogReadFrom(daysAgo: 3, APost("Older", 3), APost("Morning", 0, hour: 8));
+        var reading = log.Reading!;
+
+        log.Show([APost("Captured", 0, hour: 11), APost("Long ago", 80)]);
+
+        Assert.Same(reading, log.Reading);
+        Assert.Equal(["Long ago", "Older", "Morning", "Captured"], BodiesIn(log));
+        Assert.Equal("Saturday 19", reading.Days[reading.Place].Heading);
+        Assert.True(reading.Days[reading.Place].HasBookmark);
     }
 
     // Only reading
@@ -291,9 +240,8 @@ public class LogReadingViewModelShould
         var diary = await ADiaryOnItsLog(store);
 
         ReadFrom(diary.DailyLog, daysAgo: 5);
-        diary.DailyLog.Reading!.Days[0].Entries[0].Toggle();
-        diary.DailyLog.Reading.StartFromTheFirst();
-        diary.DailyLog.Reading.ReadOn();
+        diary.DailyLog.Reading!.ShowSlip(diary.DailyLog.Reading.Days[diary.DailyLog.Reading.Place]);
+        diary.DailyLog.Reading.Place = 0;
         diary.DailyLog.Reading.Close();
 
         Assert.Empty(store.Calls);
