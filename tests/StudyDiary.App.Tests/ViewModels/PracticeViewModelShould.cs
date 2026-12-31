@@ -205,6 +205,112 @@ public class PracticeViewModelShould
         Assert.False(diary.PracticeStart!.CanStart);
     }
 
+    // Tags, chosen before it starts
+
+    [Fact]
+    public async Task PractiseOnlyTheTagsThatArePressed()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.AskHowToPractise();
+        var start = diary.PracticeStart!;
+        Assert.Equal(["#chemistry", "#optics", "#physics"], start.Tags.Select(tag => tag.Name));
+
+        Press(start, "#chemistry");
+        Press(start, "#optics");
+        Assert.Equal("Tags: #chemistry or #optics", start.What);
+        start.Selected = start.Choices[2];
+        start.Start();
+
+        Assert.Equal("Free practice. Tags: #chemistry or #optics", diary.Session!.About);
+        Assert.Equal(["#0", "#2"], TitlesOf(await AnswerAll(diary.Session)));
+        Assert.False(diary.Filter.IsOn);
+    }
+
+    [Fact]
+    public async Task PractiseEverythingOnceTheTagIsPressedAgain()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.AskHowToPractise();
+        Press(diary.PracticeStart!, "#optics");
+        Press(diary.PracticeStart!, "#optics");
+
+        diary.PracticeStart!.Start();
+
+        Assert.Equal("Free practice", diary.Session!.About);
+        Assert.Equal(4, (await AnswerAll(diary.Session)).Count);
+    }
+
+    [Fact]
+    public async Task NarrowWhatTheListShowsFurtherWithATag()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.ShowTag(new Tag("physics"));
+        diary.AskHowToPractise();
+        // Every entry of the list is about physics, so that tag would change nothing.
+        Assert.Equal("#optics", Assert.Single(diary.PracticeStart!.Tags).Name);
+
+        Press(diary.PracticeStart, "#optics");
+        diary.PracticeStart.Start();
+
+        Assert.Equal("Free practice. Filter: #physics, #optics", diary.Session!.About);
+        Assert.Equal(["#0"], TitlesOf(await AnswerAll(diary.Session)));
+    }
+
+    [Fact]
+    public async Task ChooseFromTheWholeDiaryAndLeaveTheListAsItIs()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.ShowTag(new Tag("physics"));
+        diary.AskHowToPractise();
+        var start = diary.PracticeStart!;
+        Assert.True(start.IsFiltered);
+
+        start.UseWholeDiary();
+        Assert.False(start.IsFiltered);
+        Press(start, "#chemistry");
+        start.Start();
+
+        Assert.Equal(["#2"], TitlesOf(await AnswerAll(diary.Session!)));
+        Assert.Equal("Filter: #physics", diary.Filter.Description);
+    }
+
+    [Fact]
+    public async Task HaveAWayOnWhenTheFilterShowsNothing()
+    {
+        var diary = await ADiary(new InMemoryEntryStore(TaggedEntries()));
+        diary.Filter.Words = "phonon";
+        diary.AskHowToPractise();
+        Assert.False(diary.PracticeStart!.CanStart);
+
+        diary.PracticeStart.UseWholeDiary();
+
+        Assert.True(diary.PracticeStart.CanStart);
+    }
+
+    [Fact]
+    public async Task NotOfferATagThatNoQuestionHas()
+    {
+        var thought = AnEntry("", daysAgo: 1);
+        thought.SetTags([new Tag("loose")]);
+        var diary = await ADiary(new InMemoryEntryStore([thought, AnEntry("Q", daysAgo: 2)]));
+
+        diary.AskHowToPractise();
+
+        Assert.False(diary.PracticeStart!.HasTags);
+    }
+
+    private static void Press(PracticeStartViewModel start, string tag) =>
+        start.Tags.Single(choice => choice.Name == tag).Turn();
+
+    private static Entry[] TaggedEntries()
+    {
+        var entries = Entries(4);
+        entries[0].SetTags([new Tag("physics"), new Tag("optics")]);
+        entries[1].SetTags([new Tag("physics")]);
+        entries[2].SetTags([new Tag("chemistry")]);
+        return entries;
+    }
+
     private static PracticeViewModel Practise(DiaryViewModel diary, PracticeOrder order)
     {
         diary.AskHowToPractise();
