@@ -717,7 +717,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them, whether the bird shows (§10), how many entries a session holds (§4), how many recovery copies are kept, where each paper was left, because turning a page is no change to a diary (§9), and which old days
+them, whether the bird shows (§10), which folder the app itself is in (§10), how many entries a session holds (§4), how many recovery copies are kept, where each paper was left, because turning a page is no change to a diary (§9), and which old days
 "Look back" has shown (§5). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
@@ -1525,6 +1525,26 @@ What people download is one file, and nobody should have to know what a menu ent
   opens after it has been started once. The app says so when it adds itself, since the file is often still
   among the downloads then.
 - **It works the same on every Linux desktop and in Windows' Start menu.**
+
+### Where the program lives (DECIDED)
+
+With no installer, the one file stays where the browser put it, and is thrown out with the other downloads one day.
+So the app can move itself.
+
+- **Each new version asks once, above the diary,** when it is opened from anywhere but its usual folder. *Move it* puts it
+  there, in place of the older one, and the app closes and opens again. After *No thanks* it is quiet until the next version.
+- **The usual folder is the standard one until another is chosen:** `%LOCALAPPDATA%\Programs\Inse` on Windows and
+  `~/.local/bin` on Linux, where each system keeps programs that belong to one user. Neither needs admin rights. The
+  settings move it to either at any time.
+- **It is moved, not copied.** Two of them would be one too many, and nobody would know which is in use. The new one deletes
+  the file it came from, and only if the two are the same to the last byte.
+- **Nothing that isn't Inse is replaced.** If something else has its name in that folder, it says so and stays where it is.
+- **It never closes over unsaved words.** It asks for them to be saved first.
+- **On a first start it is one question with the app menu's,** since both are about finding the app again.
+- **An older version never offers to take a newer one's place,** once the newer one has been opened there.
+- **A copy that was given a data folder of its own doesn't ask.** It was started to try something out, with the program that
+  the diary in daily use belongs to.
+- **It never looks for new versions.** That would take a connection to the internet, and the app makes none.
 
 ### Tags, not decks
 

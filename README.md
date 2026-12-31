@@ -68,8 +68,8 @@ nearly everything works from the keyboard.
 ## Download
 
 Inse is one file. There is nothing to install, and you don't need to be an administrator. It works from any
-folder, so keep it where you like. If you move it later, open it once from its new place, and the Start menu
-and quick capture find it again.
+folder. The first time you open it, it offers to move itself out of your downloads to a folder where it can stay.
+*Settings* can move it to another one at any time.
 
 ### Windows
 
@@ -92,10 +92,10 @@ Debian 12 or Fedora 35.
 
 ### After that
 
-A quick start of about a minute shows you around, and *Help* has the rest in short chapters. Inse also
-offers to add itself to your Start menu or app menu.
+A quick start of about a minute shows you around, and *Help* has the rest in short chapters. The
+question at the top also adds Inse to your Start menu or app menu.
 
-**To update,** download the new file and open it once. Your diary stays where it is. What is new in each
+**To update,** download the new file and open it. It asks once whether to take the old one's place. Your diary stays where it is. What is new in each
 version is on the [Releases page](https://github.com/Makketeller/StudyDiary/releases).
 
 **Quick capture's keys** work on Windows and on GNOME. On other Linux desktops, Inse gives you a command to add
