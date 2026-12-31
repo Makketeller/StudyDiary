@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-28 · **Version:** 1.0.0 released.
+**Last updated:** 2026-12-31 · **Version:** 1.2.0.
 
 ## Known defects in committed code
 
@@ -118,6 +118,8 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Not tried yet
 
+- **The screenshot button in New entry on Windows.** Quick capture's was seen there, and it is the same code with
+  the large window going out of the way. In GNOME it is tried.
 - **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
   once. The rest of memory lane was seen on Windows on 2026-12-26.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published
