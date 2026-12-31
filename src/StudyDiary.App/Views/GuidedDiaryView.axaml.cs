@@ -178,6 +178,8 @@ public partial class GuidedDiaryView : UserControl
         // Where the buttons are in the middle, a small window has no room below them.
         double? fromTheTop = diary.Session is { IsSessionOver: true } ? UnderUndo
             : diary.PaperSheet is not null || diary.PracticeStart is not null ? Edge
+            // The box to write in is the last thing on the log's page.
+            : diary.DailyLog.Writing is not null || diary.Guide.Line?.Target is GuideTarget.LogWrite ? UnderUndo
             : null;
 
         // The sheets for a graph and a molecule have their buttons at the right,

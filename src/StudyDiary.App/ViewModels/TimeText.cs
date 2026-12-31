@@ -6,7 +6,6 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
-using System.Collections.Immutable;
 using System.Globalization;
 using StudyDiary.Domain.Scheduling;
 
@@ -124,14 +123,9 @@ internal static class TimeText
         return from.AddMonths(months) > to ? months - 1 : months;
     }
 
-    private static readonly ImmutableArray<string> SmallNumbers =
-        ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen"];
-
     // At the start of a line: "A week", "Two weeks", "14 years".
     private static string Counted(int count, string unit) =>
-        count == 1 ? $"A {unit}"
-        : count - 2 < SmallNumbers.Length ? $"{SmallNumbers[count - 2]} {unit}s"
-        : $"{count} {unit}s";
+        count == 1 ? $"A {unit}" : $"{CountText.Several(count)} {unit}s";
 
     /// <summary>
     /// When something put away for this long returns, such as "in a week".

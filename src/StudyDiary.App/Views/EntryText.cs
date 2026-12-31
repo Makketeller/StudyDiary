@@ -73,6 +73,12 @@ public sealed class EntryText : Decorator
         set => SetValue(AreCoveredProperty, value);
     }
 
+    /// <summary>
+    /// How high each image is, by the name of its file, where that has to be known
+    /// before it is read. Set before the text.
+    /// </summary>
+    internal Func<string, double>? ImageHeights { get; set; }
+
     /// <summary>What the button on each image does, or null for none (<see cref="AttachedImage"/>).</summary>
     internal Action<ImagePart>? HideParts { get; set; }
 
@@ -148,7 +154,7 @@ public sealed class EntryText : Decorator
         CodePart code => Code(code),
         FormulaPart formula => FormulaOnItsOwn(formula),
         // Drawn again as soon as it is known where the images are.
-        ImagePart image => Attachments is null ? new Panel() : Image(image, Attachments),
+        ImagePart image => Attachments is null ? new Panel { Height = HeightOf(image) } : Image(image, Attachments),
         MoleculePart molecule => Molecule(molecule),
         GraphPart graph => Graph(graph),
         RulePart => new Border { Classes = { "rule" } },
@@ -167,13 +173,21 @@ public sealed class EntryText : Decorator
     private AttachedImage Image(ImagePart part, IAttachments attachments)
     {
         if (_imagesTakenOff.Find(image => image.Part.Name == part.Name) is not { } shown)
-            return new AttachedImage(part, attachments) { AreCovered = AreCovered, HideParts = HideParts, OnlyChangesHiddenParts = OnlyChangesHiddenParts };
+            return new AttachedImage(part, attachments)
+            {
+                Height = HeightOf(part),
+                AreCovered = AreCovered,
+                HideParts = HideParts,
+                OnlyChangesHiddenParts = OnlyChangesHiddenParts,
+            };
 
         _imagesTakenOff.Remove(shown);
         (shown.Parent as Panel)?.Children.Remove(shown);
         shown.Part = part;
         return shown;
     }
+
+    private double HeightOf(ImagePart image) => ImageHeights?.Invoke(image.Name) ?? double.NaN;
 
     // Two columns, so that a long item's second line starts under its first.
     private Grid List(ListPart list)

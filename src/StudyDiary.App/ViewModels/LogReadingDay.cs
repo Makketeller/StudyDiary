@@ -5,64 +5,49 @@
 // under the terms of the GNU General Public License as published by the
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
-
 using System.Collections.Immutable;
 
 namespace StudyDiary.App.ViewModels;
 
-/// <summary>
-/// One day in the log as it is read back: everything written on it, and the
-/// way to it on the log's own page.
-/// </summary>
-public sealed class LogReadingDay : ViewModelBase
+/// <summary>One day in the book: everything written on it, and the way to it on the log's own page.</summary>
+public sealed class LogReadingDay
 {
     private readonly Action _open;
-    private ImmutableArray<LogPostText> _posts;
-    private ImmutableArray<UnfoldingEntryRow> _entries = [];
 
-    internal LogReadingDay(DateOnly day, ImmutableArray<LogPostText> posts, Action open)
+    internal LogReadingDay(
+        DateOnly day,
+        ImmutableArray<LogPostText> posts,
+        ImmutableArray<UnfoldingEntryRow> entries,
+        bool hasBookmark,
+        Action open)
     {
         Day = day;
-        _posts = posts;
+        Posts = posts;
+        Entries = entries;
+        HasBookmark = hasBookmark;
         _open = open;
     }
 
     internal DateOnly Day { get; }
 
-    /// <summary>Such as "Tuesday 22 December 2026".</summary>
-    public string Heading => TimeText.Day(Day);
+    /// <summary>Such as "Tuesday 22". The month is on the page too.</summary>
+    public string Heading => TimeText.DayOfMonth(Day);
 
-    public ImmutableArray<LogPostText> Posts
-    {
-        get => _posts;
-        internal set
-        {
-            _posts = value;
-            OnPropertyChanged(nameof(Posts));
-        }
-    }
+    public ImmutableArray<LogPostText> Posts { get; }
 
-    /// <summary>
-    /// What was written in the diary that day. A line that is unfolded stays so
-    /// when they are brought up to date, and what did not change is not
-    /// announced.
-    /// </summary>
-    public ImmutableArray<UnfoldingEntryRow> Entries
-    {
-        get => _entries;
-        internal set
-        {
-            var updated = UnfoldingEntryRow.Updated(_entries, value);
-            if (updated == _entries)
-                return;
-
-            _entries = updated;
-            OnPropertyChanged(nameof(Entries));
-            OnPropertyChanged(nameof(HasEntries));
-        }
-    }
+    /// <summary>What was written in the diary that day.</summary>
+    public ImmutableArray<UnfoldingEntryRow> Entries { get; }
 
     public bool HasEntries => !Entries.IsEmpty;
+
+    /// <summary>Such as "Two things learned".</summary>
+    public string LearnedText => $"{CountText.Things(Entries.Length)} learned";
+
+    /// <summary>Over those things, such as "What you learned on 22 December 2026".</summary>
+    public string LearnedHeading => $"What you learned on {TimeText.ShortDay(Day)}";
+
+    /// <summary>Whether the book was opened here.</summary>
+    public bool HasBookmark { get; }
 
     /// <summary>Shows the day on the log's page, where it can be edited.</summary>
     public void Open() => _open();

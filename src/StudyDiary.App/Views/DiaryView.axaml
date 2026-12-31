@@ -45,7 +45,7 @@
                 </DockPanel>
             </Border>
 
-            <Border x:Name="Menu" DockPanel.Dock="Left" Classes="navigation" Width="208">
+            <Border x:Name="Menu" DockPanel.Dock="Left" Classes="navigation" Width="208" IsVisible="{Binding ShowsMenu}">
                 <DockPanel>
                     <!-- As high with Puff as without: nothing moves when it goes. -->
                     <Panel DockPanel.Dock="Top" Height="60" Margin="0,-8,0,0">

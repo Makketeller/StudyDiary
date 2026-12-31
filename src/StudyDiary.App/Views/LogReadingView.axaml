@@ -4,68 +4,56 @@
              xmlns:views="using:StudyDiary.App.Views"
              x:Class="StudyDiary.App.Views.LogReadingView"
              x:DataType="vm:LogReadingViewModel">
-    <DockPanel>
-        <Button DockPanel.Dock="Top" Classes="quiet" HorizontalAlignment="Left" Margin="20,20,20,8"
-                Command="{Binding Close}" ToolTip.Tip="All days (Esc)">
-            <StackPanel Orientation="Horizontal" Spacing="8">
+    <Panel Background="{DynamicResource Side}">
+        <Grid x:Name="Table" RowDefinitions="*,Auto" ColumnDefinitions="52,*,52" Margin="24,20,24,18">
+            <!-- The book is as large as the window lets it be. Puff sits on it, so it
+                 begins beside the button at the top. -->
+            <Viewbox x:Name="Room" Grid.Column="1" StretchDirection="Both" Margin="18,0" ClipToBounds="False">
+                <StackPanel>
+                    <Panel Height="76"><views:Puff Classes="onTheBook" Pose="Reading" /></Panel>
+                    <views:Book x:Name="Book" Classes="start" />
+                    <Border Height="22" />
+                </StackPanel>
+            </Viewbox>
+            <Button x:Name="EarlierButton" Classes="round" VerticalAlignment="Center" AutomationProperties.Name="Earlier pages" ToolTip.Tip="Earlier pages (Left)">
                 <Path Classes="icon" Data="{StaticResource IconBack}" />
-                <TextBlock Text="All days" />
+            </Button>
+            <Button x:Name="LaterButton" Grid.Column="2" Classes="round" VerticalAlignment="Center" AutomationProperties.Name="Next pages" ToolTip.Tip="Next pages (Right)">
+                <Path Classes="icon" Data="{StaticResource IconForward}" />
+            </Button>
+            <DockPanel Grid.Row="1" Grid.Column="1" MaxWidth="620" Margin="18,0" MinHeight="52" IsVisible="{Binding HasMoreThanADay}">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding FirstMonth}" Classes="muted" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <TextBlock DockPanel.Dock="Right" Text="Today" Classes="muted" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <Slider x:Name="Along" Minimum="0" Maximum="{Binding LastPlace}" Value="{Binding Place}" SmallChange="1" LargeChange="10"
+                        IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" AutomationProperties.Name="Go to another time" />
+            </DockPanel>
+        </Grid>
+        <Button x:Name="CloseButton" Command="{Binding Close}" Classes="pill" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="24,20" ToolTip.Tip="Esc">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{StaticResource IconBack}" />
+                <TextBlock Text="Back to the log" />
             </StackPanel>
         </Button>
-        <!-- Takes the focus, so that the keys scroll it. -->
-        <ScrollViewer x:Name="Page" Classes="start" Focusable="True" FocusAdorner="{x:Null}">
-            <StackPanel MaxWidth="660" Margin="40,8,40,64" Spacing="44">
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12"
-                      IsVisible="{Binding Earlier, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <Button Command="{Binding StartEarlier}" Content="{Binding Earlier}" Classes="step" />
-                    <Button Grid.Column="1" Command="{Binding StartFromTheFirst}" Content="{Binding First}" Classes="step later"
-                            IsVisible="{Binding First, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </Grid>
 
-                <ItemsControl ItemsSource="{Binding Days}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><StackPanel Spacing="44" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LogReadingDay">
-                            <StackPanel Spacing="16">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Command="{Binding Open}" Classes="quiet" Content="Open this day"
-                                            VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Heading}" Classes="heading" VerticalAlignment="Center" />
-                                </DockPanel>
-                                <ItemsControl ItemsSource="{Binding Posts}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:LogPostText">
-                                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
-                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
-                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
-                                                                 Attachments="{Binding $parent[views:LogReadingView].((vm:LogReadingViewModel)DataContext).Attachments}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <StackPanel IsVisible="{Binding HasEntries}">
-                                    <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" />
-                                    <ItemsControl ItemsSource="{Binding Entries}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:UnfoldingEntryRow">
-                                                <views:UnfoldingEntry Attachments="{Binding $parent[views:LogReadingView].((vm:LogReadingViewModel)DataContext).Attachments}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <TextBlock Text="This is the newest day in your log." Classes="muted" TextAlignment="Center"
-                           IsVisible="{Binding IsAtTheEnd}" />
-            </StackPanel>
-        </ScrollViewer>
-    </DockPanel>
+        <!-- What was learned on a day, on a slip of paper over the book. -->
+        <Panel x:Name="SlipPlace" IsVisible="{Binding Slip, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border x:Name="Around" Background="{DynamicResource Side}" Opacity="0.6" />
+            <Border x:Name="Slip" Classes="popup" MaxWidth="600" VerticalAlignment="Center" Margin="32" Padding="28,22" KeyboardNavigation.TabNavigation="Cycle">
+                <DockPanel DataContext="{Binding Slip}" x:DataType="vm:LogReadingDay">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding LearnedHeading}" Classes="heading" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <Button x:Name="CloseSlipButton" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" Margin="0,16,0,0" ToolTip.Tip="Esc"
+                            Command="{Binding $parent[UserControl].((vm:LogReadingViewModel)DataContext).CloseSlip}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Entries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:UnfoldingEntryRow">
+                                    <views:UnfoldingEntry Attachments="{Binding $parent[views:LogReadingView].((vm:LogReadingViewModel)DataContext).Attachments}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Panel>
+    </Panel>
 </UserControl>

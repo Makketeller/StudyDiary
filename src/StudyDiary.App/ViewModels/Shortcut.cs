@@ -97,11 +97,12 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
         ]),
         new("Daily log and Look back",
         [
-            new("Enter", "Read on from the chosen day in the log"),
-            new("Left and Right", "Along the stones in Look back"),
-            new("Ctrl+Left", "An earlier day in Look back"),
+            new("Ctrl+Left", "An earlier day"),
             new("Ctrl+Right", "A later one"),
-            new("Ctrl+D", "Another day"),
+            new("Ctrl+D", "Another day in Look back"),
+            new("Left and Right", "Along the stones in Look back, or turn the pages of your log"),
+            new("Space", "The next pages of your log"),
+            new("Home and End", "Its first and its newest page"),
         ]),
         new("Papers",
         [
