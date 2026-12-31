@@ -46,6 +46,11 @@ public sealed class AppSettings
     /// <summary>Whether Puff, the bird, shows (DESIGN §10).</summary>
     public bool ShowsPuff => _settings.ShowsPuff != false;
 
+    /// <summary>What Puff wears, as it was written.</summary>
+    public PuffsClothes PuffsClothes => _settings.PuffsClothes is { } clothes
+        ? new PuffsClothes(clothes.Outfit, clothes.PickedOn, clothes.Birthday, clothes.DressesForTheDay != false)
+        : new PuffsClothes(Outfit: null, PickedOn: null, Birthday: null, DressesForTheDay: true);
+
     /// <summary>
     /// How many entries the user wants in one review, or null for none chosen.
     /// The number as it was written: what it may be is the screens' business
@@ -106,6 +111,20 @@ public sealed class AppSettings
     public Task SetShowsPuffAsync(bool shows)
     {
         _settings.ShowsPuff = shows;
+        return SaveAsync();
+    }
+
+    public Task SetPuffsClothesAsync(PuffsClothes clothes)
+    {
+        ArgumentNullException.ThrowIfNull(clothes);
+
+        _settings.PuffsClothes = new PuffsClothesDto
+        {
+            Outfit = clothes.Outfit,
+            PickedOn = clothes.PickedOn,
+            Birthday = clothes.Birthday,
+            DressesForTheDay = clothes.DressesForTheDay,
+        };
         return SaveAsync();
     }
 

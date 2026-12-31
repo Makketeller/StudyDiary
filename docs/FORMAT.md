@@ -1,7 +1,7 @@
 # File format
 
 > Every file Inse writes, and what each value means, so a diary can be read without the app.
-> Describes `schemaVersion` 28. Why it is shaped this way is in DESIGN.md §7.
+> Describes `schemaVersion` 31. Why it is shaped this way is in DESIGN.md §7.
 >
 > A test fails when a key exists that this file does not name.
 
@@ -237,6 +237,7 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `automaticBackupFolder` | The folder chosen for automatic backups, or `null` for none. |
 | `theme` | The name of the theme picked, or `null` for none. |
 | `showsPuff` | `false` when the bird is turned off. Without the key it shows. |
+| `puffsClothes` | What the bird wears, below, or `null`. |
 | `sessionSize` | How many entries a review has at a time: 5, 10, 20 or 30. Without the key, or with another number, 10. |
 | `recoveryCopiesKept` | How many of the newest copies in `recovery/` are kept. Never fewer than 25, whatever it says. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
@@ -249,6 +250,15 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `window` | Where the app's window was last, below, or `null`. |
 | `readingPlaces` | Where each paper was left in the reader, by the paper's `id`, below, or `null`. |
 | `shownDays` | The old days "Look back" has shown, each with the day it was last shown on: `"2025-12-22": "2026-12-23"`. Or `null`. |
+
+### `puffsClothes`
+
+| Key | Value |
+|---|---|
+| `outfit` | The name of the outfit picked, such as `"wizard"`. `"none"`, `null` or a name the app doesn't know is the bird as it is. |
+| `pickedOn` | The day it was picked, `"2026-12-31"`, or `null`. One picked during a holiday is worn through it. |
+| `birthday` | The bird's birthday, month and day: `"03-14"`. Or `null` for none. |
+| `dressesForTheDay` | `false` when it wears only what is picked. Otherwise it dresses for holidays and its birthday by itself. |
 
 ### `window`
 
