@@ -42,6 +42,12 @@ public sealed record HelpTopic(
         "Paste a picture into an entry, drop it there, or press Image in the toolbar.",
         "image photo screenshot figure insert", InNewEntry, GuideTarget.Image);
 
+    public static HelpTopic TakeAScreenshot { get; } = new(
+        "Take a screenshot into an entry",
+        "Press the frame with a plus beside Image in the toolbar. Inse goes out of the way, and the part of the screen "
+            + "you mark lands in the entry.",
+        "screen capture snip picture image print", InNewEntry, GuideTarget.Screenshot);
+
     public static HelpTopic HidePartOfAFigure { get; } = new(
         "Hide part of a figure",
         "Put the picture in the question and press Hide parts. Then draw a box over each part.",
@@ -262,7 +268,7 @@ public sealed record HelpTopic(
     /// <summary>Every topic, in the order of the Help page.</summary>
     public static IReadOnlyList<HelpTopic> All { get; } =
     [
-        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph,
+        WriteAnEntry, AddAPicture, TakeAScreenshot, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph,
         TryOtherNumbers, TurnASurface, UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, WhenAnEntryComesBack, WhatAReviewIsMadeOf, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,

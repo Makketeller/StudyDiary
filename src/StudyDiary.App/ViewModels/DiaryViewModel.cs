@@ -80,6 +80,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IGuideKeeper guides,
         string? notice,
         IAppMenu? appMenu,
+        IScreenshots? screenshots,
         IZoomKeeper? zooms,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
@@ -98,7 +99,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _sessionSize = sessionSize;
         _guides = guides;
         _notice = notice;
-        _panels = new WritingPanels(zooms);
+        _panels = new WritingPanels(screenshots, zooms);
         PageZoom = new ZoomViewModel("page", zooms);
         AppMenu = appMenu is null ? null : new AppMenuViewModel(appMenu);
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
@@ -159,6 +160,7 @@ public sealed class DiaryViewModel : ViewModelBase
     /// Something to say once about the diary just opened, or null.
     /// </param>
     /// <param name="appMenu">Null where the app can't put itself in one.</param>
+    /// <param name="screenshots">Null where the app can't have one taken.</param>
     /// <param name="zooms">Null to show every text at its usual size at first.</param>
     public static async Task<DiaryViewModel> LoadAsync(
         IDiaryStore store,
@@ -176,6 +178,7 @@ public sealed class DiaryViewModel : ViewModelBase
         IGuideKeeper guides,
         string? notice = null,
         IAppMenu? appMenu = null,
+        IScreenshots? screenshots = null,
         IZoomKeeper? zooms = null)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -195,7 +198,7 @@ public sealed class DiaryViewModel : ViewModelBase
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, sessionSize, guides, notice, appMenu, zooms,
+            quickCapture, sessionSize, guides, notice, appMenu, screenshots, zooms,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());

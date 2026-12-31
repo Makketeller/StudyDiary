@@ -9,15 +9,18 @@
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What a writing sheet has around its words: the panels beside it, and how
-/// large its texts are. The diary has one set, so each stays as it was left from one entry to the next. There is
+/// What a writing sheet has around its words: the panels beside it, how large
+/// its texts are, and the computer's way to take a screenshot. The diary has
+/// one set, so each stays as it was left from one entry to the next. There is
 /// room for one panel at a time.
 /// </summary>
 public sealed class WritingPanels
 {
+    /// <param name="screenshots">Null where none can be taken from the sheet.</param>
     /// <param name="zooms">Null to begin at the usual size each time.</param>
-    public WritingPanels(IZoomKeeper? zooms = null)
+    public WritingPanels(IScreenshots? screenshots = null, IZoomKeeper? zooms = null)
     {
+        Screenshots = screenshots;
         Zoom = new WritingZoom(zooms);
         Symbols.PropertyChanged += (_, e) =>
         {
@@ -36,4 +39,6 @@ public sealed class WritingPanels
     public ConstantsViewModel Constants { get; } = new();
 
     public WritingZoom Zoom { get; }
+
+    public IScreenshots? Screenshots { get; }
 }

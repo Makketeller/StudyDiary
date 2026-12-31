@@ -61,6 +61,7 @@ public partial class WritingView : UserControl
         OnKey(Label(CodeButton, "Code", Key.E, KeyModifiers.Control), box => TextEditing.Apply(box, Formatting.Code));
         CodeButton.Click += (_, _) => ShowCodeMenu();
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
+        Offer(ScreenshotButton, "Screenshot of a part of the screen", Key.S, KeyModifiers.Control | KeyModifiers.Shift, TakeScreenshot);
 
         Offer(GraphButton, "Graph", Key.G, KeyModifiers.Control, StartGraph);
         Offer(MoleculeButton, "Molecule", Key.M, KeyModifiers.Control | KeyModifiers.Shift, StartMolecule);
@@ -304,6 +305,17 @@ public partial class WritingView : UserControl
     {
         if (DataContext is WritingViewModel writing)
             ImagePasting.Insert(box, await writing.ChooseImagesAsync(), writing);
+    }
+
+    // The same.
+    private async void TakeScreenshot(TextBox box)
+    {
+        if (DataContext is not WritingViewModel writing)
+            return;
+
+        ImagePasting.Insert(box, await writing.TakeScreenshotAsync(), writing);
+        // The window was gone meanwhile, and the keyboard with it.
+        box.Focus();
     }
 
     // Molecules and graphs

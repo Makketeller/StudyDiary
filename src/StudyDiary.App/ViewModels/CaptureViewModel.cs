@@ -19,7 +19,6 @@ namespace StudyDiary.App.ViewModels;
 public sealed class CaptureViewModel : ViewModelBase
 {
     private readonly ICaptures _captures;
-    private readonly IScreenshots _screenshots;
     private readonly TimeProvider _clock;
     private readonly Action _closed;
     private readonly DateOnly _openedOn;
@@ -28,7 +27,6 @@ public sealed class CaptureViewModel : ViewModelBase
     private string? _problem;
     private bool _isBusy;
     private bool _mayLoseWords;
-    private bool _isTakingScreenshot;
     private bool _showsShortcut;
 
     /// <param name="unfinished">What the last window was closed on.</param>
@@ -38,7 +36,6 @@ public sealed class CaptureViewModel : ViewModelBase
         TimeProvider clock, UnfinishedCapture unfinished, Action closed)
     {
         _captures = captures;
-        _screenshots = screenshots;
         _clock = clock;
         _closed = closed;
         // As in the diary: what is begun before midnight is about that day.
@@ -50,7 +47,7 @@ public sealed class CaptureViewModel : ViewModelBase
         Shortcut = new CaptureShortcutViewModel(shortcut, finished: () => ShowsShortcut = false);
 
         CaptureSheetViewModel ASheet(string title, string tags, string body, DateOnly? logDay) => new(
-            captures.Attachments, files, title, tags, body, logDay,
+            captures.Attachments, files, screenshots, title, tags, body, logDay,
             changed: () => _mayLoseWords = false, save: SaveAsync, cancel: Cancel);
     }
 
@@ -96,34 +93,16 @@ public sealed class CaptureViewModel : ViewModelBase
 
     public void ShowShortcut() => ShowsShortcut = true;
 
-    /// <summary>Has the user take a picture of the screen, and keeps it.</summary>
-    public async Task AddScreenshotAsync()
+    /// <summary>Has the user take a picture of the screen, and keeps it on the sheet.</summary>
+    public Task AddScreenshotAsync()
     {
-        // The window is out of the way meanwhile, but a double click is fast.
-        if (_isTakingScreenshot)
-            return;
-
-        _isTakingScreenshot = true;
         Problem = null;
-        try
-        {
-            if (await _screenshots.TakeAsync() is { } screenshot)
-                await Sheet.AddImagesAsync([screenshot]);
-        }
-        catch (Exception e) when (OutsideFailure.Is(e))
-        {
-            Problem = "Inse can't take a screenshot here. Take one with your computer's own "
-                + "screenshot key, and paste it with Ctrl+V.";
-        }
-        finally
-        {
-            _isTakingScreenshot = false;
-        }
+        return Sheet.TakeScreenshotAsync();
     }
 
     // Saving and closing
 
-    /// <summary>Why the words could not be kept or no screenshot be taken, or null.</summary>
+    /// <summary>Why the words could not be kept, or null.</summary>
     public string? Problem
     {
         get => _problem;

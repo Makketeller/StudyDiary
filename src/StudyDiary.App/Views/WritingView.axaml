@@ -107,6 +107,9 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="ImageButton" views:GuideRing.Marks="Image" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
+                        <Button x:Name="ScreenshotButton" views:GuideRing.Marks="Screenshot" Classes="format" IsVisible="{Binding CanTakeScreenshot}">
+                            <Path Classes="icon" Data="{StaticResource IconScreenshot}" />
+                        </Button>
                         <Border Classes="divider" />
                         <ToggleButton x:Name="SymbolsButton" views:GuideRing.Marks="Symbols" Classes="format named"
                                       IsChecked="{Binding Symbols.IsOpen}">

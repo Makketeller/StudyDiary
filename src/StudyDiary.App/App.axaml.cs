@@ -107,7 +107,7 @@ public partial class App : Application
         appMenu?.FollowProgram();
         keeper = new DiaryKeeper(
             viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
-            quickCapture, appMenu, profileFolder);
+            quickCapture, appMenu, TheScreenshots(window), profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
         await keeper.OpenAsync();
         window.Activated += (_, _) => TakeInCaptured();
@@ -190,6 +190,11 @@ public partial class App : Application
             : new CaptureShortcutByHand(ThisProgram);
     }
 
+    // Of the screen without the window that asks for one.
+    private static IScreenshots TheScreenshots(Window window) => OperatingSystem.IsWindows()
+        ? new WindowsScreenshots(window)
+        : new PortalScreenshots(window);
+
     // Quick capture (DESIGN §9). It takes no lock and opens no diary: that may
     // be open in another window, or belong to a version this one can't read.
     private static async Task StartCaptureAsync(
@@ -204,11 +209,8 @@ public partial class App : Application
     private static async Task ShowCaptureAsync(CaptureWindow window, string profileFolder)
     {
         var captures = new CapturedFolder(profileFolder);
-        IScreenshots screenshots = OperatingSystem.IsWindows()
-            ? new WindowsScreenshots(window)
-            : new PortalScreenshots(window);
         var capture = new CaptureViewModel(
-            captures, new WindowFilePicker(window), screenshots, TheCaptureShortcut(),
+            captures, new WindowFilePicker(window), TheScreenshots(window), TheCaptureShortcut(),
             TimeProvider.System, unfinished: await captures.TakeUnfinishedAsync(),
             closed: window.Close);
         window.DataContext = capture;

@@ -84,6 +84,7 @@ public sealed record ShortcutGroup(string Name, IReadOnlyList<Shortcut> Shortcut
             new("Ctrl+K", "Link"),
             new("Ctrl+E", "Code"),
             new("Ctrl+Shift+I", "Image"),
+            new("Ctrl+Shift+S", "Take a screenshot"),
             new("Ctrl+M", "Symbols"),
             new("Ctrl+G", "Graph"),
             new("Ctrl+Shift+C", "Constants"),

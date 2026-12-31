@@ -27,6 +27,7 @@ public abstract class WritingViewModel : ViewModelBase
     private string _tags;
     private string? _problem;
     private bool _isAddingImages;
+    private bool _isTakingScreenshot;
     private protected bool IsSaving { get; private set; }
     private HidingViewModel? _hiding;
     private MoleculeViewModel? _molecule;
@@ -166,6 +167,36 @@ public abstract class WritingViewModel : ViewModelBase
 
         Problem = problems.Count == 0 ? null : string.Join('\n', problems);
         return references.Count == 0 ? null : string.Join('\n', references);
+    }
+
+    public bool CanTakeScreenshot => _panels.Screenshots is not null;
+
+    /// <summary>
+    /// Has the user take a picture of the screen, and keeps it. Returns what to
+    /// write in the body, or null for nothing.
+    /// </summary>
+    public async Task<string?> TakeScreenshotAsync()
+    {
+        // The window is out of the way meanwhile, but a double click is fast.
+        if (_panels.Screenshots is not { } screenshots || _isTakingScreenshot)
+            return null;
+
+        _isTakingScreenshot = true;
+        Problem = null;
+        try
+        {
+            return await screenshots.TakeAsync() is { } screenshot ? await AddImagesAsync([screenshot]) : null;
+        }
+        catch (Exception e) when (OutsideFailure.Is(e))
+        {
+            Problem = "Inse can't take a screenshot here. Take one with your computer's own "
+                + "screenshot key, and paste it with Ctrl+V.";
+            return null;
+        }
+        finally
+        {
+            _isTakingScreenshot = false;
+        }
     }
 
     /// <summary>
