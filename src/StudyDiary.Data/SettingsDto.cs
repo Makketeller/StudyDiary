@@ -28,6 +28,12 @@ internal sealed class SettingsDto
     /// <summary>What the bird wears, once something was chosen.</summary>
     public PuffsClothesDto? PuffsClothes { get; set; }
 
+    /// <summary>Whether the bird dances at the end of a review. It does until that is turned off.</summary>
+    public bool? PuffDances { get; set; }
+
+    /// <summary>Whether there is confetti with it, in the same way.</summary>
+    public bool? ThrowsConfetti { get; set; }
+
     /// <summary>How many entries a review serves at a time.</summary>
     public int? SessionSize { get; set; }
 

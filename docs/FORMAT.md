@@ -238,6 +238,8 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `theme` | The name of the theme picked, or `null` for none. |
 | `showsPuff` | `false` when the bird is turned off. Without the key it shows. |
 | `puffsClothes` | What the bird wears, below, or `null`. |
+| `puffDances` | `false` when the bird does not dance at the end of a review. Without the key it does. |
+| `throwsConfetti` | `false` when it dances without confetti. Without the key there is some. |
 | `sessionSize` | How many entries a review has at a time: 5, 10, 20 or 30. Without the key, or with another number, 10. |
 | `recoveryCopiesKept` | How many of the newest copies in `recovery/` are kept. Never fewer than 25, whatever it says. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
