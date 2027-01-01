@@ -1140,9 +1140,9 @@ goes straight into a new entry. Practice is started on two tags without touching
 
 - **Twenty outfits for Puff,** twelve for any time and eight for holidays. A festive one is worn by itself from three days before to
   three days after, and so is the birthday one, on a day you choose. It can be changed by hand, or turned off.
-- **Three dances:** disco after 10 reviewed entries, happy feet with a throw of confetti after 20, and the Puff dance under falling
-  confetti when nothing is left. They celebrate what was done and never count what is left (DESIGN §5). The dances and the
-  confetti can each be turned off.
+- **Three dances:** disco after 10 reviewed entries, happy feet with a throw of confetti after 20 and every 10 after that, and the
+  Puff dance under falling confetti when nothing is left. They celebrate what was done and never count what is left (DESIGN
+  §5). The dances and the confetti can each be turned off.
 - **Reviews no longer start with a round of two entries,** which 0.6.0 had brought in.
 - **Puff is in the tip over the first review,** and in the guide's chapter on reviewing, but not at an ordinary question.
 

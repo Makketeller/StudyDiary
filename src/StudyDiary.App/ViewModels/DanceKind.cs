@@ -13,10 +13,10 @@ public enum DanceKind
 {
     None,
 
-    /// <summary>For ten entries.</summary>
+    /// <summary>For the first ten entries.</summary>
     Small,
 
-    /// <summary>For twenty.</summary>
+    /// <summary>For twenty, and for every ten after that.</summary>
     Big,
 
     /// <summary>When nothing is ready any more: the big one, a somersault and confetti.</summary>

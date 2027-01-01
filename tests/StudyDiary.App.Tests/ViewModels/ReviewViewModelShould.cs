@@ -95,11 +95,11 @@ public class ReviewViewModelShould
     }
 
     [Theory]
-    [InlineData(5, new[] { DanceKind.None, DanceKind.Small, DanceKind.None, DanceKind.Big, DanceKind.None, DanceKind.Small })]
-    [InlineData(10, new[] { DanceKind.Small, DanceKind.Big, DanceKind.Small, DanceKind.Big })]
+    [InlineData(5, new[] { DanceKind.None, DanceKind.Small, DanceKind.None, DanceKind.Big, DanceKind.None, DanceKind.Big })]
+    [InlineData(10, new[] { DanceKind.Small, DanceKind.Big, DanceKind.Big, DanceKind.Big })]
     [InlineData(20, new[] { DanceKind.Big, DanceKind.Big })]
     [InlineData(30, new[] { DanceKind.Big, DanceKind.Big })]
-    public async Task DanceForEveryTenAndMoreForEveryTwenty(int size, DanceKind[] expected)
+    public async Task DanceForEveryTenAndMoreFromTwentyOn(int size, DanceKind[] expected)
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(100)), size);
         var danced = new List<DanceKind>();
@@ -217,6 +217,29 @@ public class ReviewViewModelShould
         Assert.Equal("Nothing here is ready right now", review.EndHeading);
         // The German is still ready, so this was not everything.
         Assert.Equal(DanceKind.Small, review.Dance);
+    }
+
+    [Theory]
+    [InlineData(19, DanceKind.Small)]
+    [InlineData(22, DanceKind.Big)]
+    public async Task DanceAtTheEndOfAFilterForAllThatWasReviewed(int ready, DanceKind expected)
+    {
+        var entries = ReadyEntries(ready);
+        foreach (var entry in entries)
+            entry.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([.. entries, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+        diary.StartFilteredReview();
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+
+        do
+        {
+            review.KeepGoing();
+            await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        }
+        while (review.CanKeepGoing);
+
+        Assert.Equal(expected, review.Dance);
     }
 
     // A filter that stayed on would be a default nobody chose (DESIGN §4).

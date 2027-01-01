@@ -100,19 +100,20 @@ public sealed class ReviewViewModel : SessionViewModel
             + "Free practice is always open, and it never changes your schedule.";
 
     /// <summary>
-    /// For the tens and twenties passed since the last stop, since a session can
-    /// be of five or of thirty. Whether they were passed or failed makes no
-    /// difference (DESIGN §5).
+    /// For each ten passed since the last stop, since a session can be of five or
+    /// of thirty. From twenty on it is never the smaller dance again. Whether the
+    /// entries were passed or failed makes no difference (DESIGN §5).
     /// </summary>
     public override DanceKind Dance =>
         !IsSessionOver || LatestAnswer is null ? DanceKind.None
         : !CanKeepGoing && _filter is null ? DanceKind.Finale
-        : HasPassed(BigFeat) ? DanceKind.Big
-        // Everything that was asked for, though more may be ready beside it.
-        : !CanKeepGoing || HasPassed(SmallFeat) ? DanceKind.Small
-        : DanceKind.None;
+        // The end of a filter is a feat too: everything that was asked for,
+        // though more may be ready beside it.
+        : CanKeepGoing && !HasPassedATen ? DanceKind.None
+        : Answered >= BigFeat ? DanceKind.Big
+        : DanceKind.Small;
 
-    private bool HasPassed(int feat) => Answered / feat > _answeredBefore / feat;
+    private bool HasPassedATen => Answered / SmallFeat > _answeredBefore / SmallFeat;
 
     public override string KeepGoingText => "Keep going";
 

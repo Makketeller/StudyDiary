@@ -1474,16 +1474,17 @@ its colours in every theme, as a logo does, and so do its clothes.
   on the page, so there the box goes without.
 - **It can be turned off,** once for every page, in the settings.
 
-**It dances for what was reviewed (DECIDED).** Disco for ten entries, happy feet with a throw of confetti for twenty, then
-disco again at thirty and happy feet at forty. When nothing is ready any more it is the Puff dance: the bird dance of every
-party, then a somersault with its hat in the air, and confetti that falls for as long as it dances.
+**It dances for what was reviewed (DECIDED).** Disco for ten entries, and happy feet with a throw of confetti for twenty
+and for every ten after that, so that doing more never brings a smaller dance. When nothing is ready any more it is the Puff
+dance: the bird dance of every party, then a somersault with its hat in the air, and confetti that falls for as long as it
+dances.
 
 - **It dances at a place to stop, never over a question.** With sessions of another size, a stop counts what was passed
   since the last one, so sessions of five dance at every second and those of thirty have happy feet.
 - **It counts entries and not right answers.** A review where everything was failed ends with the same dance.
 - **No number is shown,** neither of what is done nor of what is left (§5). It is kept only while the review is open, so
   there is nothing to keep up and nothing to lose.
-- **The Puff dance is for the whole diary.** The end of a filtered review has disco, or happy feet for twenty.
+- **The Puff dance is for the whole diary.** The end of a filtered review has disco, or happy feet from twenty on.
 - **Free practice has no dance.** It can go round for ever, so a dance there would be for nothing.
 - **Nobody waits for it.** Every button and key works meanwhile.
 - **It can be turned off,** the dances and the confetti each by itself, beside the outfits. Puff also stands still for whoever
