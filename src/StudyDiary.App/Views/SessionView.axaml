@@ -18,69 +18,71 @@
         <Panel IsVisible="{Binding !IsSessionOver}">
             <!-- Focusable, so the arrow keys scroll a long answer. -->
             <ScrollViewer x:Name="Page" Focusable="True" FocusAdorner="{x:Null}">
-                <StackPanel Margin="24,36,24,120" MaxWidth="660" Spacing="20">
-                    <!-- Narrow enough to stay clear of Undo in a small window. -->
-                    <TextBlock Text="{Binding About}" Classes="muted" TextWrapping="Wrap"
-                               MaxWidth="440" HorizontalAlignment="Left"
-                               IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Text="{Binding WrittenOn}" Classes="muted"
-                               IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
-                                     x:Name="Question" AreCovered="{Binding !IsRevealed}" />
-                    <!-- Part of the question, whichever box they were put in (DESIGN §9). -->
-                    <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
-                                     x:Name="Figures" AreCovered="True" IsVisible="{Binding HasCoveredParts}" />
+                <views:Zoomed Zoom="{Binding Zoom.Scale}" LineWidth="660" Margin="24,36,24,120">
+                    <StackPanel Spacing="20">
+                        <!-- Narrow enough to stay clear of Undo in a small window. -->
+                        <TextBlock Text="{Binding About}" Classes="muted" TextWrapping="Wrap"
+                                   MaxWidth="440" HorizontalAlignment="Left"
+                                   IsVisible="{Binding About, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Text="{Binding WrittenOn}" Classes="muted"
+                                   IsVisible="{Binding WrittenOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Prompt}" Look="question"
+                                         x:Name="Question" AreCovered="{Binding !IsRevealed}" />
+                        <!-- Part of the question, whichever box they were put in (DESIGN §9). -->
+                        <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding HiddenFigures}"
+                                         x:Name="Figures" AreCovered="True" IsVisible="{Binding HasCoveredParts}" />
 
-                    <!-- The same size for every entry: its height must not hint
-                         at the answer. -->
-                    <Button Command="{Binding Reveal}" views:GuideRing.Marks="Question" Classes="cover" Height="300"
-                            HorizontalAlignment="Stretch" Focusable="False"
-                            Content="The answer is under here" IsVisible="{Binding HasCoveredAnswer}" />
+                        <!-- The same size for every entry: its height must not hint
+                             at the answer. -->
+                        <Button Command="{Binding Reveal}" views:GuideRing.Marks="Question" Classes="cover" Height="300"
+                                HorizontalAlignment="Stretch" Focusable="False"
+                                Content="The answer is under here" IsVisible="{Binding HasCoveredAnswer}" />
 
-                    <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
-                        <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Answer}"
-                                         IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                        <Panel>
-                            <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
-                                           IsVisible="{Binding !IsTagging}" />
-                            <ContentControl Content="{Binding Tagging}" />
-                        </Panel>
-                        <StackPanel Spacing="4" IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <!-- To the paper itself: the session stays where it is. -->
-                            <views:SourceLine Source="{Binding Source}" Command="{Binding OpenSource}" NeedsPdf="True" />
-                            <SelectableTextBlock Text="{Binding SourceProblem}" TextWrapping="Wrap"
-                                                 IsVisible="{Binding SourceProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
-                        <!-- Below everything of the entry's own, and closed until asked for (DESIGN §8). -->
-                        <Border x:Name="DayLog" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
-                                IsVisible="{Binding HasLog}">
-                            <StackPanel Spacing="8">
-                                <Button Command="{Binding ToggleLog}" Classes="quiet" Padding="8,0" Margin="-8,0"
-                                        IsEnabled="{Binding CanToggleLog}">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Path Classes="icon" Data="{StaticResource IconLog}" />
-                                        <TextBlock Text="Your log from that day" />
-                                        <Border Classes="key"><TextBlock Text="L" /></Border>
-                                    </StackPanel>
-                                </Button>
-                                <ItemsControl ItemsSource="{Binding ShownLog}" IsVisible="{Binding IsLogOpen}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:LogPostText">
-                                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
-                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
-                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
-                                                                 Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                        <StackPanel Spacing="20" IsVisible="{Binding IsRevealed}">
+                            <views:EntryText views:GuideRing.Marks="Question" Attachments="{Binding Attachments}" Text="{Binding Answer}"
+                                             IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <Panel>
+                                <views:TagLine Tags="{Binding Tags}" Command="{Binding StartTagging}"
+                                               IsVisible="{Binding !IsTagging}" />
+                                <ContentControl Content="{Binding Tagging}" />
+                            </Panel>
+                            <StackPanel Spacing="4" IsVisible="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <!-- To the paper itself: the session stays where it is. -->
+                                <views:SourceLine Source="{Binding Source}" Command="{Binding OpenSource}" NeedsPdf="True" />
+                                <SelectableTextBlock Text="{Binding SourceProblem}" TextWrapping="Wrap"
+                                                     IsVisible="{Binding SourceProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
-                        </Border>
+                            <!-- Below everything of the entry's own, and closed until asked for (DESIGN §8). -->
+                            <Border x:Name="DayLog" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8,0,0"
+                                    IsVisible="{Binding HasLog}">
+                                <StackPanel Spacing="8">
+                                    <Button Command="{Binding ToggleLog}" Classes="quiet" Padding="8,0" Margin="-8,0"
+                                            IsEnabled="{Binding CanToggleLog}">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Path Classes="icon" Data="{StaticResource IconLog}" />
+                                            <TextBlock Text="Your log from that day" />
+                                            <Border Classes="key"><TextBlock Text="L" /></Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <ItemsControl ItemsSource="{Binding ShownLog}" IsVisible="{Binding IsLogOpen}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:LogPostText">
+                                                <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
+                                                    <views:EntryText Grid.Column="1" Text="{Binding Body}"
+                                                                     Attachments="{Binding $parent[UserControl].((vm:SessionViewModel)DataContext).Attachments}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </views:Zoomed>
             </ScrollViewer>
 
             <Border x:Name="Bar" Classes="bar" IsVisible="{Binding CanFinish}">
@@ -117,6 +119,9 @@
                             <Border Classes="key"><TextBlock Text="Esc" /></Border>
                         </StackPanel>
                     </Button>
+                    <Border Width="1" Height="26" Background="{DynamicResource Line}" />
+                    <!-- Out of the way of the arrow keys, which choose an answer. -->
+                    <views:ZoomButtons DataContext="{Binding Zoom}" Classes="besideText" Held="Ctrl" VerticalAlignment="Center" />
                 </StackPanel>
             </Border>
         </Panel>

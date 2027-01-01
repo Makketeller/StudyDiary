@@ -211,7 +211,7 @@
                         </ListBox>
                     </DockPanel>
 
-                    <Panel Classes="page">
+                    <Panel x:Name="Page" Classes="page">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                     IsVisible="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNull}}">
                             <Panel IsVisible="{Binding !Entries.Count}"><views:Puff Classes="large" /></Panel>
@@ -234,28 +234,32 @@
                                     <Button x:Name="EditButton" Content="Edit" Command="{Binding StartEdit}" views:GuideRing.Marks="Edit" Classes="quiet" />
                                     <Button x:Name="DeleteButton" Content="Delete" Command="{Binding AskToDeleteEntry}" Classes="quiet" />
                                 </StackPanel>
+                                <views:ZoomButtons x:Name="PageZoomButtons" DockPanel.Dock="Right" DataContext="{Binding PageZoom}" Held="Ctrl"
+                                                   VerticalAlignment="Center" Margin="8,0" />
                                 <TextBlock Text="{Binding SelectedRow.Day}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </DockPanel>
                             <!-- The arrow keys read on in it. -->
                             <ScrollViewer x:Name="EntryPage" Classes="text" Focusable="True" FocusAdorner="{x:Null}">
-                                <StackPanel Margin="40,20,40,104" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Title}" Look="title"
-                                                     IsVisible="{Binding SelectedRow.HasTitle}" />
-                                    <TextBlock Text="Without a question it isn't asked in review." Classes="muted" TextWrapping="Wrap"
-                                               IsVisible="{Binding !SelectedRow.HasTitle}" />
-                                    <Panel>
-                                        <views:TagLine x:Name="EntryTags" Tags="{Binding SelectedRow.Tags}" Command="{Binding StartTagging}" TagCommand="{Binding ShowTag}"
-                                                       SourceCommand="{Binding StartSourcing}" CanAddSource="{Binding CanAddSource}"
-                                                       IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
-                                        <ContentControl Content="{Binding Tagging}" />
-                                    </Panel>
-                                    <ContentControl Content="{Binding Sourcing}"
-                                                    IsVisible="{Binding Sourcing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    <views:SourceLine Source="{Binding SelectedSource}" Command="{Binding OpenSource}"
-                                                      IsVisible="{Binding SelectedSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Body}"
-                                                     IsVisible="{Binding SelectedRow.HasBody}" />
-                                </StackPanel>
+                                <views:Zoomed Zoom="{Binding PageZoom.Scale}" LineWidth="640" Margin="40,20,40,104" HorizontalAlignment="Left">
+                                    <StackPanel Spacing="20">
+                                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Title}" Look="title"
+                                                         IsVisible="{Binding SelectedRow.HasTitle}" />
+                                        <TextBlock Text="Without a question it isn't asked in review." Classes="muted" TextWrapping="Wrap"
+                                                   IsVisible="{Binding !SelectedRow.HasTitle}" />
+                                        <Panel>
+                                            <views:TagLine x:Name="EntryTags" Tags="{Binding SelectedRow.Tags}" Command="{Binding StartTagging}" TagCommand="{Binding ShowTag}"
+                                                           SourceCommand="{Binding StartSourcing}" CanAddSource="{Binding CanAddSource}"
+                                                           IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}" />
+                                            <ContentControl Content="{Binding Tagging}" />
+                                        </Panel>
+                                        <ContentControl Content="{Binding Sourcing}"
+                                                        IsVisible="{Binding Sourcing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <views:SourceLine Source="{Binding SelectedSource}" Command="{Binding OpenSource}"
+                                                          IsVisible="{Binding SelectedSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <views:EntryText Attachments="{Binding Attachments}" Text="{Binding SelectedRow.Body}"
+                                                         IsVisible="{Binding SelectedRow.HasBody}" />
+                                    </StackPanel>
+                                </views:Zoomed>
                             </ScrollViewer>
                         </DockPanel>
                     </Panel>

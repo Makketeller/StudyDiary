@@ -296,8 +296,12 @@ default is a real advantage, not just a simpler UI.
 - Architecturally this is enforced by *absence*: free practice simply does not call the
   scheduler. There is no "practice mode" flag inside the scheduler that could be got wrong.
 - **It practises what the diary's list shows,** so filtering the list (below) is how to choose:
-  "just chemistry", "things I wrote this week", or everything. It asks one thing before it starts:
+  "just chemistry", "things I wrote this week", or everything. It asks before it starts:
   all of them, shuffled or by date, or a random handful.
+- **Tags can be chosen where it starts (DECIDED).** An entry with any of the pressed ones comes, since
+  two subjects before an exam means both. They narrow what the list shows, and one button there takes the whole
+  diary instead. The choice is for that practice alone: the list stays as it was. A tag that every entry
+  or none has is not offered, as it would change nothing.
 - **The latest answer can be undone here too.** Nothing was rescheduled, but the wrong button would
   still leave a false record.
 - **Free practice IS recorded in review history (DECIDED).** History cannot be backfilled, and
@@ -315,7 +319,7 @@ entries match.
 
 - **What it can ask:** tags (all of these, any of these, not this one, or none at all), the day an
   entry was written, the day its words last changed, the paper it came from (§9), whether it lacks a
-  question (§2), and words in its title or body. Of an image that is its label, never its file name. The date reads the entry's
+  question (§2), and words in its title, body or tags. A # in front looks for a tag that begins so. Of an image that is its label, never its file name. The date reads the entry's
   created-day; it is not a tag. What is asked of different things must all hold.
 - **A filter that is on says so,** in words, on every screen it affects, with the way to turn it off
   beside the list. It is never saved: the app opens on the whole diary.
@@ -324,6 +328,8 @@ entries match.
   filter off, because what was just written must be in sight.
 - **A tag is listed while an entry has it.** One that is asked for stays after its last entry lost it, until
   the filter lets go of it.
+- **A tag can be found by typing** once there are more than fit in a glance, here and where free practice starts. Those
+  in use stay in sight whatever is typed.
 - **It never says how many of its entries are ready.** "#physics (12 ready)" is the backlog as a
   number (§5).
 - **It is serving logic in the UI layer.** The domain never learns that filtering exists.
@@ -711,7 +717,7 @@ and not this project. It says what each value is; why is said here.
 profiles (DECIDED).** The folder for automatic backups is the first such setting: its path means
 nothing on another machine, so it must not travel in a backup. The file holds nothing a diary
 needs. The theme and the window's place are kept there too, so every profile on the computer shares
-them, whether the bird shows (§10), which folder the app itself is in (§10), how many entries a session holds (§4), how many recovery copies are kept, where each paper was left, because turning a page is no change to a diary (§9), and which old days
+them, whether the bird shows (§10), which folder the app itself is in (§10), how many entries a session holds (§4), how many recovery copies are kept, where each paper was left, because turning a page is no change to a diary (§9), how large each text is shown (§10), and which old days
 "Look back" has shown (§5). If it cannot be read the app starts with none set, says so, and leaves the file alone until
 the user chooses a setting again.
 
@@ -1158,6 +1164,8 @@ same one again takes the block away. Its key does what fits the text without ask
 ### Images (DECIDED)
 
 - **Added with a button or by pasting,** a picture or a copied file. PNG, JPEG, GIF, WebP and BMP.
+- **A screenshot has a button beside it,** wherever words are written, and works as in quick capture below. It lands
+  where the cursor was.
 - **While writing, an image is a small tag with its name,** and how many of its parts are hidden, never the
   line of markdown it is saved as. In the text it is one thing: the cursor steps over it, and deleting
   takes all of it.
@@ -1165,7 +1173,7 @@ same one again takes the block away. Its key does what fits the text without ask
   both sides of it end up above and below.
 - **A photo is shown the way the camera was held,** and a picture that says how large it is meant to be is shown
   at that size.
-- **Clicking an image does not open it larger.** That waits for a figure that needs it.
+- **Clicking an image does not open it larger.** Zoom makes it larger with the text (§10).
 - **A figure with a clear background gets paper under it,** so that black axes stay readable in a dark
   theme. White, or dark under one with light lines and nothing dark in it. The file is not changed.
 - **In the title too,** so a question can be about a figure. In review it is then in sight before the
@@ -1411,6 +1419,20 @@ Settled on mockups before any of it was built. Which release brings which part i
 - **Free practice is the review page,** with a line at the top saying that it is practice.
 - **Fail is never red.** It is a plain button beside Pass, for §5's reasons.
 
+### Zoom (DECIDED)
+
+A long question with formulas and a figure has to be seen as a whole, and small signs have to be readable.
+
+- **Each text on the writing sheet has its own size:** the question, the answer and the preview. *Zoom all* takes a
+  step with the three of them, and each keeps its lead over the others until all are set back to 100%.
+- **An entry that is read has one size,** the same in the diary and in a review, since it is the same page.
+- **Everything in the text grows,** pictures and formulas too, and the lines are broken anew so that nothing has to be
+  scrolled sideways.
+- **50% to 300%, in steps,** and a press on the number goes back to 100%.
+- **The sizes are remembered,** for the computer and not the diary (§7), because they fit a screen and a pair of eyes.
+- **The keys are a browser's:** Ctrl with +, − and 0, and Ctrl with the mouse wheel for the text under it. Alt in place of
+  Ctrl takes only the text that is written in.
+
 ### Themes, not light and dark (DECIDED)
 
 The user picks one of a set of colour themes, some dark and some light, and the app keeps to it
@@ -1587,8 +1609,9 @@ backlog, which shrinks by being used and is never counted at you.
 
 **A tag is one word.** Tags are typed on one line, separated by spaces or commas, with or without
 the `#`, and longer names take a hyphen: `exam-january`. That is what lets several go in at once
-with nothing to press between them. Capitals are kept as typed, but `#DFT` and `#dft` are the same
-tag, so a slip of the shift key never splits a subject in two.
+with nothing to press between them, and lines pasted there become one. Capitals are kept as
+typed, but `#DFT` and `#dft` are the same tag, so a slip of the shift key never splits a subject
+in two.
 
 **Tagging is not editing.** Changing an entry's tags leaves the date its words last changed alone
 (§2), as it leaves the box and the review history alone. Otherwise labelling old entries would

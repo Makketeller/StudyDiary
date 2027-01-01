@@ -7,7 +7,7 @@
     <UserControl.Resources>
         <!-- The theme's own for a text box, less what these two never use, with
              a presenter that shows images as tags. -->
-        <ControlTemplate x:Key="WritingBoxTemplate" TargetType="TextBox">
+        <ControlTemplate x:Key="WritingBoxTemplate" TargetType="views:WritingBox">
             <Panel>
                 <Border Name="PART_BorderElement" CornerRadius="{TemplateBinding CornerRadius}"
                         Background="{TemplateBinding Background}"
@@ -26,7 +26,7 @@
                         <TextBlock Name="PART_Placeholder" Text="{TemplateBinding PlaceholderText}"
                                    Foreground="{TemplateBinding PlaceholderForeground}"
                                    Opacity="{DynamicResource TextControlPlaceholderOpacity}"
-                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                   TextWrapping="{TemplateBinding TextWrapping}" LineHeight="{TemplateBinding LineHeight}"
                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                             <TextBlock.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -43,6 +43,7 @@
                                                 MoleculeIcon="{StaticResource IconMolecule}"
                                                 GraphIcon="{StaticResource IconGraph}"
                                                 ConstantIcon="{StaticResource IconConstant}"
+                                                Zoom="{TemplateBinding Zoom}"
                                                 Text="{TemplateBinding Text, Mode=TwoWay}"
                                                 CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
                                                 CaretIndex="{TemplateBinding CaretIndex}"
@@ -106,6 +107,9 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="ImageButton" views:GuideRing.Marks="Image" Classes="format"><Path Classes="icon" Data="{StaticResource IconImage}" /></Button>
+                        <Button x:Name="ScreenshotButton" views:GuideRing.Marks="Screenshot" Classes="format" IsVisible="{Binding CanTakeScreenshot}">
+                            <Path Classes="icon" Data="{StaticResource IconScreenshot}" />
+                        </Button>
                         <Border Classes="divider" />
                         <ToggleButton x:Name="SymbolsButton" views:GuideRing.Marks="Symbols" Classes="format named"
                                       IsChecked="{Binding Symbols.IsOpen}">
@@ -139,12 +143,18 @@
             <Border DockPanel.Dock="Bottom" Padding="28,14"
                     TabIndex="3" KeyboardNavigation.TabNavigation="Local"
                     BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
-                <!-- Right, away from where the page has Edit: the second half of
-                     a double click there must not land on Save. -->
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button x:Name="CancelButton" Content="Cancel" views:GuideRing.Marks="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Esc" />
-                    <Button x:Name="SaveButton" Content="Save" Command="{Binding Save}" views:GuideRing.Marks="Save" Classes="accent" IsEnabled="{Binding CanSave}" />
-                </StackPanel>
+                <Panel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="Zoom all" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                        <views:ZoomButtons DataContext="{Binding Zoom}" Classes="besideText" What="All" Held="Ctrl" />
+                    </StackPanel>
+                    <!-- Right, away from where the page has Edit: the second half of
+                         a double click there must not land on Save. -->
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button x:Name="CancelButton" Content="Cancel" views:GuideRing.Marks="Cancel" Command="{Binding Cancel}" Classes="quiet" ToolTip.Tip="Esc" />
+                        <Button x:Name="SaveButton" Content="Save" Command="{Binding Save}" views:GuideRing.Marks="Save" Classes="accent" IsEnabled="{Binding CanSave}" />
+                    </StackPanel>
+                </Panel>
             </Border>
             <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding Problem}" TextWrapping="Wrap" Margin="28,12,28,0"
                                  IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -165,7 +175,7 @@
                     <!-- A log post has its day here, and no question, tags or source. -->
                     <TextBlock Text="{Binding LogDay}" Classes="heading" Margin="28,20,28,4"
                                IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <DockPanel Margin="28,20,28,8" IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}"
+                    <DockPanel Margin="28,26,28,8" IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}"
                                TabIndex="1" KeyboardNavigation.TabNavigation="Local">
                         <views:SourcePickerView DockPanel.Dock="Bottom" DataContext="{Binding Source}" IsVisible="{Binding HasChoices}"
                                                 Margin="0,12,0,0" TabIndex="3" KeyboardNavigation.TabNavigation="Local" />
@@ -174,25 +184,36 @@
                         <!-- So that nobody takes the tags for the question. -->
                         <Line DockPanel.Dock="Bottom" Classes="dashed" Margin="0,10,0,0" />
                         <views:WritingBox x:Name="TitleBox" Template="{StaticResource WritingBoxTemplate}" ClearSelectionOnLostFocus="False" Text="{Binding Title}" FontFeatures="-calt" PlaceholderText="Question or title"
-                                 FontSize="22" FontWeight="SemiBold" LineHeight="29" TabIndex="1"
+                                 UsualFontSize="22" UsualLineHeight="29" Zoom="{Binding Zoom.Question.Scale}" FontWeight="SemiBold" TabIndex="1"
                                  AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="145" />
                     </DockPanel>
+                    <!-- In the space over each text, which is there anyway. -->
+                    <views:ZoomButtons DataContext="{Binding Zoom.Question}" Classes="besideText" What="Question" Held="Alt"
+                                       IsVisible="{Binding $parent[views:WritingView].((vm:WritingViewModel)DataContext).LogDay, Converter={x:Static ObjectConverters.IsNull}}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,28,0" />
+                    <views:ZoomButtons Grid.Row="2" DataContext="{Binding Zoom.Answer}" Classes="besideText" What="Text" Held="Alt"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,12,0" />
                     <GridSplitter x:Name="Divider" Grid.Row="1" ResizeDirection="Rows" Focusable="False"
                                   IsVisible="{Binding LogDay, Converter={x:Static ObjectConverters.IsNull}}" />
                     <views:WritingBox x:Name="BodyBox" Template="{StaticResource WritingBoxTemplate}" ClearSelectionOnLostFocus="False" Grid.Row="2" Text="{Binding Body}" FontFeatures="-calt" PlaceholderText="{Binding BodyHint}" TabIndex="2"
-                             FontSize="17" LineHeight="28" Margin="28,10,12,18"
+                             UsualFontSize="17" UsualLineHeight="28" Zoom="{Binding Zoom.Answer.Scale}" Margin="28,26,12,18"
                              AcceptsReturn="True" TextWrapping="Wrap" />
                 </Grid>
                 <Panel Grid.Column="2">
+                    <!-- Nothing is written here, so its keys are the buttons themselves. -->
+                    <views:ZoomButtons x:Name="PreviewZoom" DataContext="{Binding Zoom.Preview}" What="Preview" TabIndex="5"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,20,0" />
                     <TextBlock Text="How it will look" Classes="reading" Foreground="{DynamicResource Muted}" Margin="24,18"
                                IsVisible="{Binding !CanSave}" />
-                    <ScrollViewer x:Name="Preview">
+                    <ScrollViewer x:Name="Preview" Margin="0,26,0,0">
                         <!-- As on the diary's page. -->
-                        <StackPanel Margin="24,18" Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
-                            <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewTitle" Look="title"
-                                             IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewText" />
-                        </StackPanel>
+                        <views:Zoomed x:Name="PreviewPage" Zoom="{Binding Zoom.Preview.Scale}" LineWidth="640" Margin="24,0,24,18" HorizontalAlignment="Left">
+                            <StackPanel Spacing="20">
+                                <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewTitle" Look="title"
+                                                 IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <views:EntryText Attachments="{Binding Attachments}" x:Name="PreviewText" />
+                            </StackPanel>
+                        </views:Zoomed>
                     </ScrollViewer>
                 </Panel>
                 <!-- Lies over the edges of both sides, so that its line meets the

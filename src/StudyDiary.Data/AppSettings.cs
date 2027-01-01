@@ -181,6 +181,20 @@ public sealed class AppSettings
     }
 
     /// <summary>
+    /// How large a kind of text is shown, in percent, or null for never chosen.
+    /// The number as it was written: what it may be is the screens' business.
+    /// </summary>
+    public int? ZoomOf(string text) =>
+        _settings.Zooms?.TryGetValue(text, out var percent) == true ? percent : null;
+
+    /// <summary>Remembered by itself, so a file that cannot be read is left alone.</summary>
+    public Task RememberZoomAsync(string text, int percent)
+    {
+        (_settings.Zooms ??= [])[text] = percent;
+        return SaveUnlessUnreadableAsync();
+    }
+
+    /// <summary>
     /// Where a paper was left, or null when it was never opened here. Not in
     /// the diary: turning a page changes nothing in it (DESIGN §9).
     /// </summary>

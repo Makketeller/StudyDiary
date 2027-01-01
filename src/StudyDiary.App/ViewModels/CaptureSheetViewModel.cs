@@ -26,9 +26,9 @@ public sealed class CaptureSheetViewModel : WritingViewModel
     /// <param name="logDay">The day of a post in the daily log, or null for an entry.</param>
     /// <param name="changed">Told when the text or the pictures change.</param>
     internal CaptureSheetViewModel(
-        IAttachments attachments, IFilePicker files, string title, string tags, string body, DateOnly? logDay,
+        IAttachments attachments, IFilePicker files, IScreenshots screenshots, string title, string tags, string body, DateOnly? logDay,
         Action changed, Func<Task> save, Action cancel)
-        : base(attachments, files, title, WordsIn(body), tags, SourcePickerViewModel.Empty(), new WritingPanels())
+        : base(attachments, files, title, WordsIn(body), tags, SourcePickerViewModel.Empty(), new WritingPanels(screenshots))
     {
         LogDay = logDay is { } day ? TimeText.Day(day) : null;
         _changed = changed;

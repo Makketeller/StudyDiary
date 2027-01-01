@@ -145,6 +145,9 @@ public abstract class SessionViewModel : ViewModelBase
 
     public IAttachments Attachments => Store.Attachments;
 
+    /// <summary>How large the entry is shown, as on the diary's page.</summary>
+    public ZoomViewModel Zoom { get; internal init; } = new("page", keeper: null);
+
     public string Answer => CurrentEntry?.Body ?? "";
 
     /// <summary>Shown with the answer: before it, a tag is a hint (DESIGN §10).</summary>

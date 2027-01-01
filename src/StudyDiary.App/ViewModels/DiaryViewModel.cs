@@ -52,7 +52,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private Place _place;
     private SessionViewModel? _session;
     private ReaderViewModel? _reader;
-    private readonly WritingPanels _panels = new();
+    private readonly WritingPanels _panels;
     private WritingViewModel? _writing;
     private PracticeStartViewModel? _practiceStart;
     private PaperSheetViewModel? _paperSheet;
@@ -81,6 +81,8 @@ public sealed class DiaryViewModel : ViewModelBase
         string? notice,
         IAppMenu? appMenu,
         IProgramPlace? programPlace,
+        IScreenshots? screenshots,
+        IZoomKeeper? zooms,
         IEnumerable<Entry> newestFirst,
         IEnumerable<DayLog> logPosts,
         IEnumerable<Paper> papers)
@@ -98,6 +100,8 @@ public sealed class DiaryViewModel : ViewModelBase
         _sessionSize = sessionSize;
         _guides = guides;
         _notice = notice;
+        _panels = new WritingPanels(screenshots, zooms);
+        PageZoom = new ZoomViewModel("page", zooms);
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
@@ -172,6 +176,8 @@ public sealed class DiaryViewModel : ViewModelBase
     /// </param>
     /// <param name="appMenu">Null where the app can't put itself in one.</param>
     /// <param name="programPlace">Null for a copy of the app that has no file to move.</param>
+    /// <param name="screenshots">Null where the app can't have one taken.</param>
+    /// <param name="zooms">Null to show every text at its usual size at first.</param>
     public static async Task<DiaryViewModel> LoadAsync(
         IDiaryStore store,
         TimeProvider clock,
@@ -188,7 +194,9 @@ public sealed class DiaryViewModel : ViewModelBase
         IGuideKeeper guides,
         string? notice = null,
         IAppMenu? appMenu = null,
-        IProgramPlace? programPlace = null)
+        IProgramPlace? programPlace = null,
+        IScreenshots? screenshots = null,
+        IZoomKeeper? zooms = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
@@ -207,13 +215,19 @@ public sealed class DiaryViewModel : ViewModelBase
         var entries = await store.GetAllAsync();
         return new DiaryViewModel(
             store, clock, scheduler, ladder, random, keeper, files, themes, opener, shownDays,
-            quickCapture, sessionSize, guides, notice, appMenu, programPlace,
+            quickCapture, sessionSize, guides, notice, appMenu, programPlace, screenshots, zooms,
             entries.OrderByDescending(entry => entry.CreatedAt),
             await store.GetDayLogsAsync(),
             await store.GetPapersAsync());
     }
 
     public IAttachments Attachments => _store.Attachments;
+
+    /// <summary>
+    /// How large an entry is where it is read, on its page and in a session: it
+    /// is the same text, and the same eyes.
+    /// </summary>
+    public ZoomViewModel PageZoom { get; }
 
     /// <summary>Every entry, also the ones the filter hides.</summary>
     public ObservableCollection<Entry> Entries { get; }
@@ -999,7 +1013,10 @@ public sealed class DiaryViewModel : ViewModelBase
             sources: Papers,
             tagged: RedrawRow,
             practise: AskHowToPractise,
-            finished: () => Session = null);
+            finished: () => Session = null)
+        {
+            Zoom = PageZoom,
+        };
     }
 
     // Free practice
@@ -1026,31 +1043,32 @@ public sealed class DiaryViewModel : ViewModelBase
         PutAsideForASession();
         if (EntryOfTheQuickStart is { } justWritten)
         {
-            Practise([justWritten], PracticeOrder.NewestFirst, filter: null);
+            Practise(new PracticePlan([justWritten], PracticeOrder.NewestFirst, Filter: null));
             return;
         }
 
         PracticeStart = new PracticeStartViewModel(
-            Filter.Description, canStart: EntriesShown().Any(entry => entry.HasQuestion),
-            start: StartPractice,
+            Entries, EntriesShown(), Filter.Description,
+            start: plan =>
+            {
+                Practise(plan);
+                PracticeStart = null;
+            },
             cancel: () => PracticeStart = null);
         Session = null;
     }
 
-    private void StartPractice(PracticeOrder order)
-    {
-        Practise(EntriesShown(), order, Filter.Description);
-        PracticeStart = null;
-    }
-
     // Handed no scheduler: practice must not be able to move a box (DESIGN §4).
-    private void Practise(IReadOnlyCollection<Entry> entries, PracticeOrder order, string? filter) =>
+    private void Practise(PracticePlan plan) =>
         Session = new PracticeViewModel(
-            entries, order, filter, _store, _clock, _random, _sessionSize.Entries,
+            plan.Entries, plan.Order, plan.Filter, _store, _clock, _random, _sessionSize.Entries,
             logOf: DailyLog.PostsOf,
             sources: Papers,
             tagged: RedrawRow,
-            finished: () => Session = null);
+            finished: () => Session = null)
+        {
+            Zoom = PageZoom,
+        };
 
     // As they are now: a session goes through the same entries to its end,
     // also when tagging one takes it out of the filter.

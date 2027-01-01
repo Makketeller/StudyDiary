@@ -61,6 +61,7 @@ public partial class WritingView : UserControl
         OnKey(Label(CodeButton, "Code", Key.E, KeyModifiers.Control), box => TextEditing.Apply(box, Formatting.Code));
         CodeButton.Click += (_, _) => ShowCodeMenu();
         Offer(ImageButton, "Image", Key.I, KeyModifiers.Control | KeyModifiers.Shift, ChooseImages);
+        Offer(ScreenshotButton, "Screenshot of a part of the screen", Key.S, KeyModifiers.Control | KeyModifiers.Shift, TakeScreenshot);
 
         Offer(GraphButton, "Graph", Key.G, KeyModifiers.Control, StartGraph);
         Offer(MoleculeButton, "Molecule", Key.M, KeyModifiers.Control | KeyModifiers.Shift, StartMolecule);
@@ -88,6 +89,9 @@ public partial class WritingView : UserControl
             FormatBar.Classes.Set("narrow", e.NewSize.Width < RoomForNames);
             PuffPlace.IsVisible = e.NewSize.Width >= RoomForPuff;
         };
+        ZoomKeys.HearWheel(TitleBox, () => Zoom?.Question);
+        ZoomKeys.HearWheel(BodyBox, () => Zoom?.Answer);
+        ZoomKeys.HearWheel(Preview, () => Zoom?.Preview);
         KeyDown += OnSheetKeyDown;
         SaveKeys.AddTo(this, SaveButton);
 
@@ -167,6 +171,8 @@ public partial class WritingView : UserControl
         });
     }
 
+    private WritingZoom? Zoom => (DataContext as WritingViewModel)?.Zoom;
+
     // A selection outlives the search for a symbol to put around it, but there
     // is never one in both boxes.
     private void WriteIn(TextBox box)
@@ -225,6 +231,10 @@ public partial class WritingView : UserControl
             Toggle(ConstantPanel, writing.Constants.IsOpen, isOpen => writing.Constants.IsOpen = isOpen, ConstantPanel.StartSearch);
         else if (e is { Key: Key.Escape, KeyModifiers: KeyModifiers.None })
             LeaveBy(writing);
+        else if (ZoomKeys.Do(e, KeyModifiers.Control, writing.Zoom)
+            || ZoomKeys.Do(e, KeyModifiers.Alt, _box == TitleBox ? writing.Zoom.Question : writing.Zoom.Answer))
+        {
+        }
         else
             return;
 
@@ -283,7 +293,7 @@ public partial class WritingView : UserControl
             return;
 
         var drawn = _box == TitleBox ? PreviewTitle.Bounds : PreviewText.Bounds;
-        var place = drawn.Top + drawn.Height * _box.CaretIndex / length;
+        var place = PreviewPage.Zoom * (drawn.Top + drawn.Height * _box.CaretIndex / length);
         if (place < Preview.Offset.Y + page * 0.1 || place > Preview.Offset.Y + page * 0.9)
             Preview.Offset = new Vector(0, Math.Clamp(place - page / 2, 0, Preview.Extent.Height - page));
     }
@@ -295,6 +305,17 @@ public partial class WritingView : UserControl
     {
         if (DataContext is WritingViewModel writing)
             ImagePasting.Insert(box, await writing.ChooseImagesAsync(), writing);
+    }
+
+    // The same.
+    private async void TakeScreenshot(TextBox box)
+    {
+        if (DataContext is not WritingViewModel writing)
+            return;
+
+        ImagePasting.Insert(box, await writing.TakeScreenshotAsync(), writing);
+        // The window was gone meanwhile, and the keyboard with it.
+        box.Focus();
     }
 
     // Molecules and graphs

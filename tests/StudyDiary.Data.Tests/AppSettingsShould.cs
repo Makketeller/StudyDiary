@@ -287,6 +287,31 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task RememberHowLargeEachTextIs()
+    {
+        var settings = await LoadAsync();
+        Assert.Null(settings.ZoomOf("question"));
+
+        await settings.RememberZoomAsync("question", 80);
+        await settings.RememberZoomAsync("page", 125);
+
+        var loaded = await LoadAsync();
+        Assert.Equal((80, 125, null), (loaded.ZoomOf("question"), loaded.ZoomOf("page"), loaded.ZoomOf("answer")));
+    }
+
+    [Fact]
+    public async Task LeaveAnUnreadableFileAloneWhenATextIsMadeLarger()
+    {
+        File.WriteAllText(SettingsPath, "not json");
+        var settings = await LoadAsync();
+
+        await settings.RememberZoomAsync("page", 125);
+
+        Assert.Equal(125, settings.ZoomOf("page"));
+        Assert.Equal("not json", File.ReadAllText(SettingsPath));
+    }
+
+    [Fact]
     public async Task KnowNothingOfTheGuidesUntilTheyAreUsed()
     {
         var settings = await LoadAsync();
