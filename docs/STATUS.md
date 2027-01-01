@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2027-01-01 · **Version:** 1.1.0 released, 1.2.0 to 1.4.0 in review.
+**Last updated:** 2027-01-01 · **Version:** 1.2.0 released, 1.3.0 and 1.4.0 in review.
 
 ## Known defects in committed code
 
@@ -139,6 +139,6 @@ someone is trying out.
 
 ## Next
 
-- 1.2.0 to 1.4.0, which ROADMAP describes. They came out of the first days of using 1.0.0.
+- 1.3.0 and 1.4.0, which ROADMAP describes. They came out of the first days of using 1.0.0.
 - Using it every day. What turns out to be wrong or annoying is mended in between.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.
