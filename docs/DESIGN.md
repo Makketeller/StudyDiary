@@ -1454,7 +1454,7 @@ its colours in every theme, as a logo does, and so do its clothes.
 
 **It dances for what was reviewed (DECIDED).** Disco for ten entries, happy feet with a throw of confetti for twenty, then
 disco again at thirty and happy feet at forty. When nothing is ready any more it is the Puff dance: the bird dance of every
-party, once and once more but faster, then a somersault with its hat in the air, and the most confetti.
+party, then a somersault with its hat in the air, and confetti that falls for as long as it dances.
 
 - **It dances at a place to stop, never over a question.** With sessions of another size, a stop counts what was passed
   since the last one, so sessions of five dance at every second and those of thirty have happy feet.
