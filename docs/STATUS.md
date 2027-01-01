@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2027-01-01 · **Version:** 1.1.0 released, 1.2.0 to 1.4.0 in review.
+**Last updated:** 2027-01-01 · **Version:** 1.2.0 released, 1.3.0 and 1.4.0 in review.
 
 ## Known defects in committed code
 
@@ -138,6 +138,8 @@ with the window.
   Windows file, 0.27.1, was gone through by hand on 2026-12-26. Backups to a folder on the desktop worked.
 - **Formulas on a Windows without Visual C++ installed.** The release builds their library so that it needs
   nothing, and checks that, but no such computer has opened it.
+- **1.3.0 on Windows:** Puff's outfits and birthday in the settings, and the dances at the end of a review, which should
+  stand still when "Animation effects" is off. They were seen on Linux only.
 - **The Linux download on KDE.** It is tried in GNOME 46.
 - **How long the guides take someone who has never seen the app.** That is the *Done when* of 0.27.0 (ROADMAP).
 - **A computer whose owner blocks unsigned downloads.** The .NET SDK and `dotnet run -c Release` may be a way
@@ -145,6 +147,6 @@ with the window.
 
 ## Next
 
-- 1.2.0 to 1.4.0, which ROADMAP describes. They came out of the first days of using 1.0.0.
+- 1.3.0 and 1.4.0, which ROADMAP describes. They came out of the first days of using 1.0.0.
 - Using it every day. What turns out to be wrong or annoying is mended in between.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.

@@ -257,16 +257,10 @@ Two distinct mechanisms, kept separate on purpose.
 - **Review is always available.** With nothing ready, the session says so in one plain sentence
   and offers the way back. A hidden or disabled button would leave a new user wondering why on
   their first day, before anything is ready.
-- **Foot-in-the-door serving.** When the ready pool is large (you've been away), the session
-  opens with a **tiny first batch of 2**, not the whole cap. The point is to make *starting*
-  trivial; the hard part of study is beginning, so we shrink the activation energy.
-  - **Large means more than one session holds (DECIDED),** so no further number is needed to say
-    when.
-  - **Its end says that it is short on purpose (DECIDED).** Two entries where the settings say ten
-    otherwise look like a mistake.
-  - **"Keep going" after it is an ordinary session (DECIDED).** By then the starting is done, and
-    a step size of its own would be one more number to explain. "Done for now" is there at every
-    entry, so the larger session asks for nothing.
+- **Every session has the size that was chosen, the first one too (DECIDED).** Up to 1.0 a review with more ready
+  than one session holds opened with two entries, to make starting easy. In use it was one stop too many and moved
+  all the others: to 12 and 22 in place of 10 and 20. "Done for now" is there at every entry, so a whole session asks for
+  nothing more than a short one did.
 - The backlog shrinks through ordinary use and is **never surfaced as a number or counter**.
   The end of a session offers "keep going" or does not; it never says how much is left.
 - During review, an optional toggle reveals the DayLogs for **the entry's created-day** (§8)
@@ -1396,8 +1390,7 @@ stated in §13.
 
 - **Intuitive like a new video game, not like default Anki.** A first-time user should
   understand the core loop without a manual. Anki's unintuitive defaults are a known, common
-  complaint — this is a differentiator. The profile picker (§6) and the foot-in-the-door
-  session (§4) are both applications of this.
+  complaint — this is a differentiator. The profile picker (§6) is an application of this.
 - **Sensible defaults + progressive disclosure.** Power is available but not in your face.
 - Choosing a content type or review shape must never feel like a commitment that changes how
   often an item is shown (§2 invariant).
@@ -1476,23 +1469,52 @@ The code name stays, and so does the data folder `studydiary`, so that no diary 
 The logo is the bird as a notebook.
 
 **The bird is Puff.** It is made up rather than a real kind, and drawn with round, simple shapes. It keeps
-its colours in every theme, as a logo does.
+its colours in every theme, as a logo does, and so do its clothes.
 
 - **It is on every page,** small, still, and standing on something: beside the name in the navigation, on a
   sheet's edge, on the box of quick capture, on the box to write in on today's page, on the log's book. What it holds or does fits the page, such as a pencil where
   you write and glasses where you read.
-- **It moves in one place,** on memory lane (§5), where going from day to day is what the page is about. Everywhere
-  else movement would only pull at the eye.
+- **It moves in two places:** on memory lane (§5), where going from day to day is what the page is about, and at the end
+  of a review, where it dances. Everywhere else movement would only pull at the eye.
 - **It is large only where nothing else is:** on a page that is empty, and when a session is over.
 - **It is not there while a question waits,** nor with the answer. Nothing may distract from recalling, and a
-  face beside Pass and Fail would seem to judge.
+  face beside Pass and Fail would seem to judge. The exception is a guide or a tip over the question: it stands on the
+  box, as everywhere else, and goes with it.
 - **It never nags (§5).** It says nothing, and never mentions missed days or looks disappointed. A
   session that is over looks the same whatever the answers were. Where nothing was asked it is asleep.
 - **It is not where something has gone wrong,** such as a diary that can't be opened. A happy bird
   has no place there.
 - **It stands on the guides' box, and the words there are the app's,** with no speech bubble. While it is there
-  it is nowhere else, so there are never two. On memory lane it stays on the lane, and the box and the navigation go without.
+  it is nowhere else, so there are never two. On memory lane it stays on the lane, and at the end of a session it is large
+  on the page, so there the box goes without.
 - **It can be turned off,** once for every page, in the settings.
+
+**It dances for what was reviewed (DECIDED).** Disco for ten entries, and happy feet with a throw of confetti for twenty
+and for every ten after that, so that doing more never brings a smaller dance. When nothing is ready any more it is the Puff
+dance: the bird dance of every party, then a somersault with its hat in the air, and confetti that falls for as long as it
+dances.
+
+- **It dances at a place to stop, never over a question.** With sessions of another size, a stop counts what was passed
+  since the last one, so sessions of five dance at every second and those of thirty have happy feet.
+- **It counts entries and not right answers.** A review where everything was failed ends with the same dance.
+- **No number is shown,** neither of what is done nor of what is left (§5). It is kept only while the review is open, so
+  there is nothing to keep up and nothing to lose.
+- **The Puff dance is for the whole diary.** The end of a filtered review has disco, or happy feet from twenty on.
+- **Free practice has no dance.** It can go round for ever, so a dance there would be for nothing.
+- **Nobody waits for it.** Every button and key works meanwhile.
+- **It can be turned off,** the dances and the confetti each by itself, beside the outfits. Puff also stands still for whoever
+  asked the system for less motion, and without a dance there is no confetti.
+
+**It has clothes (DECIDED).** Twelve outfits for any time and eight for a day, picked in the settings. All are there from
+the start: an outfit to be earned would be a reward to chase, and one more thing to be behind with.
+
+- **It dresses for a day by itself,** from three days before it to three days after: New Year (31 December), Valentine's Day,
+  Easter Sunday, Midsummer Eve, Halloween, Lucia, Christmas (24 December), and its own birthday, for which the user picks
+  the day. Then it wears again what was picked. A birthday goes before a holiday.
+- **What the user picks always counts.** Another outfit picked in those days stays on, and dressing by itself can be turned
+  off.
+- **The clothes are only clothes.** They mean nothing about how a review went, and Puff's own things go before them: with
+  its reading glasses on it has no sunglasses.
 
 ### The keyboard (DECIDED)
 

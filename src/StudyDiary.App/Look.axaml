@@ -182,6 +182,17 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
+    <!-- A frame around a picture that can be chosen. -->
+    <Style Selector="Border.ring">
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="2" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.ring">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- A list beside the page of what is chosen in it. With nothing to list
          there is only the page, which says how to begin. -->
     <Style Selector="Grid.panes > :is(Control).page">
@@ -902,6 +913,7 @@
 
     <Style Selector="views|Puff">
         <Setter Property="IsVisible" Value="{DynamicResource ShowsPuff}" />
+        <Setter Property="Outfit" Value="{DynamicResource PuffOutfit}" />
         <Setter Property="Width" Value="72" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="VerticalAlignment" Value="Bottom" />

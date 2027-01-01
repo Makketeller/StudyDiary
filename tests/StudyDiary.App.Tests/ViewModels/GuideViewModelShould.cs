@@ -97,13 +97,15 @@ public class GuideViewModelShould
         Assert.Equal("What is a phonon?", practice.CurrentEntry!.Title);
         Assert.Equal("Quick start, step 3 of 4", guide.Heading);
         Assert.Equal(GuideTarget.Reveal, guide.Line.Target);
-        Assert.False(guide.HasPuff);
+        Assert.True(guide.HasPuff);
 
         practice.Reveal();
         Assert.Equal(GuideTarget.Answer, guide.Line.Target);
 
         await practice.AnswerAsync(ReviewOutcome.Fail);
         Assert.StartsWith("That is how a review works.", guide.Line.Text);
+        // The page has a large one there.
+        Assert.False(guide.HasPuff);
         Assert.Equal("Next", guide.Line.Button);
 
         guide.Next();
@@ -545,11 +547,25 @@ public class GuideViewModelShould
         var diary = await ADiary(AnEntry("Q", daysAgo: 30));
         diary.StartReview();
         Assert.StartsWith(HelpTopic.HowAReviewIsMixed, diary.Guide.Line!.Text);
-        Assert.False(diary.Guide.HasPuff);
+        Assert.True(diary.Guide.HasPuff);
         Assert.False(diary.Guide.Holds);
 
         diary.Session!.Finish();
         diary.StartReview();
+        Assert.False(diary.Guide.IsShown);
+        Assert.False(diary.Guide.HasPuff);
+    }
+
+    // It would lie over Puff, which dances there.
+    [Fact]
+    public async Task TakeTheTipAboutAReviewAwayAtItsEnd()
+    {
+        _keeper.ShowsTips = true;
+        var diary = await ADiary(AnEntry("Q", daysAgo: 30));
+        diary.StartReview();
+
+        await diary.Session!.AnswerAsync(ReviewOutcome.Pass);
+
         Assert.False(diary.Guide.IsShown);
     }
 

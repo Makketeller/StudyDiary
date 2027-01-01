@@ -37,6 +37,11 @@
     </ItemGroup>
   </Target>
 
+  <!-- What Puff can wear. -->
+  <ItemGroup>
+    <EmbeddedResource Include="outfits.txt" LogicalName="outfits.txt" />
+  </ItemGroup>
+
   <!-- The logo, made from packaging/logo.svg. -->
   <ItemGroup>
     <AvaloniaResource Include="logo.ico;logo.png" />

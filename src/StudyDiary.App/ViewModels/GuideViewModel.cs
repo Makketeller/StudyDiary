@@ -88,10 +88,11 @@ public sealed class GuideViewModel : ViewModelBase
     public bool Holds => _guide?.Kind is GuideKind.QuickStart or GuideKind.Chapter && Line is { IsFree: false };
 
     /// <summary>
-    /// Puff stands on the box, except in a session, where nothing may distract
-    /// from the question, and on "Look back", where it walks (DESIGN §10).
+    /// Puff stands on the box, except where the page itself has it: on "Look
+    /// back", where it walks, and at the end of a session (DESIGN §10).
     /// </summary>
-    public bool HasPuff => IsShown && _diary is { Session: null } and not { ShowsLookBack: true, LookBack.HasDay: true };
+    public bool HasPuff => IsShown
+        && _diary is not { Session.IsSessionOver: true } and not { Session: null, ShowsLookBack: true, LookBack.HasDay: true };
 
     internal bool IsQuickStart => _guide?.Kind == GuideKind.QuickStart;
 
@@ -273,6 +274,6 @@ public sealed class GuideViewModel : ViewModelBase
             diary.ShowsYourData && diary.YourData is { ShowsOverview: true },
             (diary.Writing, diary.Writing?.IsCoveredBySheet, diary.Writing?.Symbols.IsOpen,
                 diary.Writing?.Constants.IsOpen),
-            (diary.PaperSheet, diary.PracticeStart, diary.Session, diary.Settings),
+            (diary.PaperSheet, diary.PracticeStart, (diary.Session, diary.Session?.IsSessionOver), diary.Settings),
             (diary.Reader, diary.Reader?.Writing.HasPassage, diary.Reader?.Writing.Use));
 }

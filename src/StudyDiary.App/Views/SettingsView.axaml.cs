@@ -8,8 +8,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
+using StudyDiary.App.ViewModels;
 
 namespace StudyDiary.App.Views;
 
@@ -18,24 +17,24 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        ThemeList.AddHandler(KeyDownEvent, OnThemeKeyDown, RoutingStrategies.Tunnel);
-    }
-
-    // The list would wear each theme that a sideways arrow passes, but not
-    // those that the other two do. All four only pass, and Enter chooses.
-    private void OnThemeKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e is not { Key: Key.Left or Key.Right, KeyModifiers: KeyModifiers.None, Source: ListBoxItem theme })
-            return;
-
-        var next = ThemeList.IndexFromContainer(theme) + (e.Key == Key.Right ? 1 : -1);
-        ThemeList.ContainerFromIndex(next)?.Focus(NavigationMethod.Directional);
-        e.Handled = true;
+        PassingArrows.AddTo(ThemeList);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FocusOnce.Shown(() => ThemeList.ContainerFromIndex(ThemeList.SelectedIndex));
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        // The keyboard comes back to where it left from.
+        if (DataContext is SettingsViewModel settings)
+            settings.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName == nameof(SettingsViewModel.Wardrobe) && settings.Wardrobe is null)
+                    FocusOnce.Shown(WardrobeButton);
+            };
     }
 }

@@ -47,8 +47,8 @@
 
             <Border x:Name="Menu" DockPanel.Dock="Left" Classes="navigation" Width="208" IsVisible="{Binding ShowsMenu}">
                 <DockPanel>
-                    <!-- As high with Puff as without: nothing moves when it goes. -->
-                    <Panel DockPanel.Dock="Top" Height="60" Margin="0,-8,0,0">
+                    <!-- As high with Puff as without: nothing moves when it goes. The tallest hat just fits over it. -->
+                    <Panel DockPanel.Dock="Top" Height="60">
                         <Path Classes="wordmark" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,15"
                               AutomationProperties.Name="Inse" />
                         <Panel IsVisible="{Binding MenuPuff, Converter={x:Static ObjectConverters.IsNotNull}}">

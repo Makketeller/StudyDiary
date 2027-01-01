@@ -5,10 +5,10 @@
         x:Class="StudyDiary.App.Views.CaptureWindow"
         x:DataType="vm:CaptureViewModel"
         Title="Quick capture - Inse" Icon="avares://Inse/logo.ico"
-        Width="560" Height="440" MinWidth="480" MinHeight="400"
+        Width="560" Height="448" MinWidth="480" MinHeight="408"
         WindowStartupLocation="CenterScreen" Topmost="True">
     <!-- Above other windows, so that a value can be read off the one it is about. -->
-    <Panel Margin="20,14,20,12">
+    <Panel Margin="20,22,20,12">
         <DockPanel IsVisible="{Binding !ShowsShortcut}">
             <Panel DockPanel.Dock="Top">
                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,14">
