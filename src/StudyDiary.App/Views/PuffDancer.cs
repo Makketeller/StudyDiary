@@ -14,7 +14,7 @@ namespace StudyDiary.App.Views;
 
 /// <summary>
 /// Lets Puff dance, frame by frame. How it moves is <see cref="PuffDance"/>'s,
-/// and before and after it Puff stands in its pose.
+/// and before it Puff stands in its pose.
 /// </summary>
 internal sealed class PuffDancer(Puff puff, Confetti confetti)
 {
@@ -25,7 +25,7 @@ internal sealed class PuffDancer(Puff puff, Confetti confetti)
     private TimeSpan? _begun;
     private bool _awaitsFrame;
 
-    public void Begin(DanceKind kind)
+    public void Begin(DanceKind kind, bool withConfetti)
     {
         Stop();
         if (kind == DanceKind.None || !puff.IsEffectivelyVisible)
@@ -33,10 +33,11 @@ internal sealed class PuffDancer(Puff puff, Confetti confetti)
 
         _dance = new PuffDance(kind);
         _ends = _dance.Duration;
-        if (kind == DanceKind.Finale)
+        if (withConfetti && _dance.ConfettiAt.Count > 0)
         {
-            confetti.Pieces = ConfettiPiece.Throw(_random);
-            _ends = confetti.Pieces.Max(piece => piece.Begins) + ConfettiPiece.Lasts;
+            confetti.Pieces = ConfettiPiece.Throw(_random, _dance.ConfettiAt);
+            var gone = _dance.ConfettiAt[^1] + ConfettiPiece.Lasts;
+            _ends = gone > _ends ? gone : _ends;
         }
 
         AwaitFrame();
@@ -69,16 +70,12 @@ internal sealed class PuffDancer(Puff puff, Confetti confetti)
 
         _begun ??= time;
         var since = time - _begun.Value;
-        if (since >= _ends)
-        {
-            Stop();
-            return;
-        }
-
-        puff.Dance = since < dance.Duration ? dance.At(since) : null;
+        // It stays on its feet afterwards.
+        puff.Dance = dance.At(since);
         // From Puff's middle, wherever the words have put it.
         confetti.From = puff.TranslatePoint(new Point(puff.Bounds.Width / 2, puff.Bounds.Height / 2), confetti) ?? default;
         confetti.Since = since;
-        AwaitFrame();
+        if (since < _ends)
+            AwaitFrame();
     }
 }

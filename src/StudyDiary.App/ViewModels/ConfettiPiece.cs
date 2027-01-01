@@ -15,7 +15,7 @@ namespace StudyDiary.App.ViewModels;
 public readonly record struct ConfettiMoment(double X, double Y, double Turn, double Width, double Strength);
 
 /// <summary>
-/// A piece of the confetti for a review that has nothing left (DESIGN §10): it
+/// A piece of the confetti for a great deal of reviewing (DESIGN §10): it
 /// shoots up, is slowed by the air and floats down.
 /// </summary>
 /// <param name="Begins">When it is thrown, from the beginning of the dance.</param>
@@ -37,12 +37,11 @@ public sealed record ConfettiPiece(
     /// <summary>How long after it was thrown the last is gone.</summary>
     public static TimeSpan Lasts => TimeSpan.FromSeconds(Seconds);
 
-    /// <summary>Two throws: as the dance begins, and with the hat.</summary>
-    public static IReadOnlyList<ConfettiPiece> Throw(Random random)
+    /// <param name="throws">When there is a throw, from the beginning of the dance.</param>
+    public static IReadOnlyList<ConfettiPiece> Throw(Random random, IReadOnlyList<TimeSpan> throws)
     {
         ArgumentNullException.ThrowIfNull(random);
 
-        TimeSpan[] throws = [TimeSpan.Zero, PuffDance.LastJump];
         return [.. throws.SelectMany(begins => Enumerable.Range(0, PiecesInAThrow).Select(number =>
         {
             // A fan upwards, with the most in the middle.

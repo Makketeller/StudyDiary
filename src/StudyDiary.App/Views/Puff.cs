@@ -48,6 +48,8 @@ public sealed class Puff : Control
     private static readonly IImmutableSolidColorBrush Belly = Colour("#D5ECFF");
     private static readonly IImmutableSolidColorBrush Eyes = Colour("#232B3A");
     private static readonly IImmutableSolidColorBrush Beak = Colour("#F6A63C");
+    private static readonly IImmutableSolidColorBrush UnderTheBeak = Colour("#E8912A");
+    private static readonly IImmutableSolidColorBrush Mouth = Colour("#B5562F");
     private static readonly IImmutableSolidColorBrush Cheeks = Colour("#B3FF9C94");
     private static readonly IImmutableSolidColorBrush Yellow = Colour("#FFC94D");
     private static readonly IImmutableSolidColorBrush Glass = Colour("#EAF7FF");
@@ -66,6 +68,9 @@ public sealed class Puff : Control
 
     private static readonly Geometry BeakShape =
         Geometry.Parse("M107,120 Q120,111 133,120 Q120,139 107,120 Z");
+
+    private static readonly Geometry UpperBeak = Geometry.Parse("M106,120 Q120,108 134,120 Q120,127 106,120 Z");
+    private static readonly Geometry LowerBeak = Geometry.Parse("M109,121 Q120,127 131,121 Q120,139 109,121 Z");
 
     private static readonly Geometry Standing = Geometry.Parse(
         "M100,184 V208 M90,209 H110 M140,184 V208 M130,209 H150");
@@ -229,16 +234,19 @@ public sealed class Puff : Control
 
         // A thrown hat is not Puff's while it is in the air.
         var isHatOff = Clothes.IsThrown && dance.HatAbove > 0;
-        using (context.PushTransform(
-            About(MiddleOfTheBody, Matrix.CreateRotation(Matrix.ToRadians(dance.Somersault)))
-            * About(Ground, Matrix.CreateScale(1 + 0.07 * dance.Crouch, 1 - 0.14 * dance.Crouch))
-            * About(Ground, Matrix.CreateRotation(Matrix.ToRadians(dance.Lean)))
-            * Matrix.CreateTranslation(0, -dance.Above)))
+        var upsideDown = About(
+            MiddleOfTheBody + new Vector(dance.Hip, -dance.Above), Matrix.CreateRotation(Matrix.ToRadians(dance.Somersault)));
+        using (context.PushTransform(upsideDown))
         {
-            context.DrawGeometry(null, Legs, dance.Above > 5 ? InTheAir : Standing);
-            DrawBird(
-                context, left: WingAt(dance.LeftWing), right: WingAt(dance.RightWing), look: Look.Happy,
-                stands: false, spin: dance.Spin, isHatOff: isHatOff);
+            DrawLegTo(context, -20, dance, dance.LeftFoot);
+            DrawLegTo(context, 20, dance, dance.RightFoot);
+            using (context.PushTransform(
+                About(Ground, Matrix.CreateScale(1 + 0.1 * dance.Crouch, 1 - 0.17 * dance.Crouch)
+                    * Matrix.CreateRotation(Matrix.ToRadians(dance.Lean)))
+                * Matrix.CreateTranslation(dance.Hip, -dance.Above)))
+                DrawBird(
+                    context, left: WingAt(dance.LeftWing), right: WingAt(dance.RightWing), look: dance.Wink > 0.5 ? Look.Winking : Look.Happy,
+                    aside: 20 * dance.Facing, turn: dance.Facing, stands: false, isHatOff: isHatOff, dance: dance);
         }
 
         if (!isHatOff)
@@ -250,19 +258,33 @@ public sealed class Puff : Control
             Clothes.Draw(context, OutfitLayer.Hat);
     }
 
+    // The feet stay where they are while the body moves over them.
+    private static void DrawLegTo(DrawingContext context, double side, DanceMoment dance, DanceFoot at)
+    {
+        var hip = new Point(120 + side + dance.Hip, 192 - dance.Above);
+        var foot = new Point(120 + side + at.Aside, 208 - at.Above);
+        context.DrawLine(Legs, hip, foot);
+        using var _ = context.PushTransform(About(foot, Matrix.CreateRotation(Matrix.ToRadians(at.Turn))));
+        context.DrawLine(Legs, foot + new Vector(-10, 1), foot + new Vector(10, 1));
+    }
+
     private static readonly Point Ground = new(120, 208);
     private static readonly Point MiddleOfTheBody = new(120, 124);
+    private static readonly Point TopOfTheHead = new(120, 60);
     private static readonly Point MiddleOfAHat = new(120, 50);
 
     private static Matrix About(Point middle, Matrix change) =>
         Matrix.CreateTranslation(-middle.X, -middle.Y) * change * Matrix.CreateTranslation(middle.X, middle.Y);
 
-    // The spread wing, turned about the shoulder.
-    private static Geometry WingAt(double height)
+    // The spread wing, turned about the shoulder. Raised, it is further out, or
+    // the body would hide it.
+    private static Geometry WingAt(double raised)
     {
+        var up = Math.Clamp(raised / 55, 0, 1);
         var wing = Spread.Clone();
         wing.Transform = new MatrixTransform(
-            About(new Point(64, 126), Matrix.CreateRotation(Matrix.ToRadians(height > 0 ? 28 * height : 55 * height))));
+            About(new Point(64, 126), Matrix.CreateScale(1 + 0.12 * up, 1 + 0.06 * up) * Matrix.CreateRotation(Matrix.ToRadians(raised)))
+            * Matrix.CreateTranslation(-13 * up, -20 * up));
         return wing;
     }
 
@@ -270,19 +292,20 @@ public sealed class Puff : Control
     {
         Awake,
         Happy,
+        Winking,
         Asleep,
     }
 
     /// <param name="aside">How far to the right it looks.</param>
     /// <param name="above">How far over its place it is.</param>
     /// <param name="turn">How far its body is turned, from -1 for left to 1 for right.</param>
-    /// <param name="spin">How far round it has spun, in radians.</param>
     /// <param name="holdsGlass">Whether it has glasses or a magnifying glass, which leaves no room for others.</param>
     /// <param name="isHatOff">Whether the hat is drawn somewhere else.</param>
+    /// <param name="dance">What the head does in a dance.</param>
     private void DrawBird(
         DrawingContext context, Geometry? left = null, Geometry? right = null,
         Look look = Look.Awake, double aside = 0, double above = 0, bool stands = true, double turn = 0,
-        double spin = 0, bool holdsGlass = false, bool isHatOff = false)
+        bool holdsGlass = false, bool isHatOff = false, DanceMoment dance = default)
     {
         var clothes = Clothes;
         if (stands)
@@ -292,7 +315,8 @@ public sealed class Puff : Control
         clothes.Draw(context, OutfitLayer.Back);
         // From the side the wings reach less far out.
         using (context.PushTransform(
-            About(MiddleOfTheBody, Matrix.CreateScale(0.6 + 0.4 * Math.Abs(Math.Cos(spin)), 1)) * Matrix.CreateTranslation(7 * turn, 0)))
+            About(MiddleOfTheBody, Matrix.CreateScale(0.6 + 0.4 * Math.Abs(Math.Cos(dance.Spin)), 1))
+            * Matrix.CreateTranslation(7 * turn, 0)))
         {
             context.DrawGeometry(Feathers, null, left ?? Down);
             using (context.PushTransform(Matrix.CreateScale(-1, 1) * Matrix.CreateTranslation(Paper.Width, 0)))
@@ -300,7 +324,8 @@ public sealed class Puff : Control
         }
 
         // The head turns the other way from the belly, and a hat goes with it.
-        var head = Matrix.CreateTranslation(-5 * turn, 0);
+        var head = About(TopOfTheHead, Matrix.CreateRotation(Matrix.ToRadians(dance.HatLean)))
+            * Matrix.CreateTranslation(-5 * turn, dance.HatSinks);
         var belly = Matrix.CreateTranslation(13 * turn, 0);
         if (!clothes.HidesTuft || isHatOff)
         {
@@ -309,21 +334,24 @@ public sealed class Puff : Control
         }
 
         context.DrawEllipse(Body, null, MiddleOfTheBody, 76, 76);
-        if (spin != 0)
+        if (dance.Spin != 0)
         {
-            DrawFrontInASpin(context, clothes, look, spin);
+            DrawFrontInASpin(context, clothes, look, dance.Spin);
         }
         else
         {
             context.DrawEllipse(Belly, null, new Point(120 + 13 * turn, 156), 46, 38);
             DrawOnTheBody(context, clothes, belly);
-            DrawFace(context, look, aside);
-            using (context.PushTransform(belly))
-                clothes.Draw(context, OutfitLayer.Front);
-            if (!holdsGlass)
+            using (context.PushTransform(Matrix.CreateTranslation(0, dance.Nod)))
             {
-                using (context.PushTransform(Matrix.CreateTranslation(aside, 0)))
-                    clothes.Draw(context, OutfitLayer.Eyes);
+                DrawFace(context, look, aside, dance.Beak);
+                using (context.PushTransform(belly * Matrix.CreateTranslation(0, -dance.Nod)))
+                    clothes.Draw(context, OutfitLayer.Front);
+                if (!holdsGlass)
+                {
+                    using (context.PushTransform(Matrix.CreateTranslation(aside, 0)))
+                        clothes.Draw(context, OutfitLayer.Eyes);
+                }
             }
         }
 
@@ -366,20 +394,36 @@ public sealed class Puff : Control
 
         using (context.PushTransform(front))
         {
-            DrawFace(context, look, aside: 0);
+            DrawFace(context, look, aside: 0, open: 0);
             clothes.Draw(context, OutfitLayer.Front);
             clothes.Draw(context, OutfitLayer.Eyes);
         }
     }
 
-    private static void DrawFace(DrawingContext context, Look look, double aside)
+    private static void DrawFace(DrawingContext context, Look look, double aside, double open)
     {
         foreach (var x in (double[])[92, 148])
-            DrawEye(context, new Point(x + aside, 112), look);
+            DrawEye(context, new Point(x + aside, 112), look != Look.Winking ? look : x < 120 ? Look.Awake : Look.Happy);
         using (context.PushTransform(Matrix.CreateTranslation(aside * 1.4, 0)))
-            context.DrawGeometry(Beak, null, BeakShape);
+            DrawBeak(context, open);
         foreach (var x in (double[])[72, 168])
             context.DrawEllipse(Cheeks, null, new Point(x + aside / 2, 132), 11, 7);
+    }
+
+    /// <param name="open">From 0 for shut to 1.</param>
+    private static void DrawBeak(DrawingContext context, double open)
+    {
+        if (open < 0.05)
+        {
+            context.DrawGeometry(Beak, null, BeakShape);
+            return;
+        }
+
+        context.DrawEllipse(Mouth, null, new Point(120, 121), 9, 2 + 7 * open);
+        using (context.PushTransform(Matrix.CreateTranslation(0, 7 * open)))
+            context.DrawGeometry(UnderTheBeak, null, LowerBeak);
+        using (context.PushTransform(Matrix.CreateTranslation(0, -4 * open)))
+            context.DrawGeometry(Beak, null, UpperBeak);
     }
 
     private static void DrawEye(DrawingContext context, Point at, Look look)
