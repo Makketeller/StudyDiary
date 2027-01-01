@@ -11,8 +11,8 @@ namespace StudyDiary.App.ViewModels;
 /// <summary>
 /// Puff's dances at the end of a review (DESIGN §10): disco for a small feat,
 /// happy feet for a big one, and the Puff dance when everything is done. That is the
-/// bird dance of every party, beak, wings, tail and clap, and the same again but
-/// faster. Nobody waits for them: every button and key works meanwhile.
+/// bird dance of every party, beak, wings, tail and clap, and then the hat in the
+/// air. Nobody waits for them: every button and key works meanwhile.
 /// </summary>
 public sealed class PuffDance
 {
@@ -27,8 +27,7 @@ public sealed class PuffDance
     // How long a beat is, in seconds.
     private const double Disco = 0.5;
     private const double HappyFeet = 0.42;
-    private const double FirstRound = 0.4;
-    private const double SecondRound = 0.31;
+    private const double ThePuffDance = 0.4;
 
     private readonly record struct Part(double Beats, double Beat, Func<double, DanceMoment> Move)
     {
@@ -54,17 +53,20 @@ public sealed class PuffDance
             ],
             DanceKind.Finale =>
             [
-                .. Round(FirstRound), .. Round(SecondRound),
-                new(DanceMoves.ThrowsFor, FirstRound, DanceMoves.ThrowTheHat),
+                new(4, ThePuffDance, DanceMoves.Chatter), new(4, ThePuffDance, DanceMoves.Flap),
+                new(4, ThePuffDance, DanceMoves.WiggleTheTail), new(4, ThePuffDance, DanceMoves.Clap),
+                new(DanceMoves.ThrowsFor, ThePuffDance, DanceMoves.ThrowTheHat),
             ],
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a dance."),
         };
         ConfettiAt = kind switch
         {
             DanceKind.Big => [BeginningOf(DanceMoves.ClickTheHeels)],
-            DanceKind.Finale => [TimeSpan.Zero, BeginningOf(DanceMoves.ThrowTheHat)],
+            DanceKind.Finale => [TimeSpan.Zero],
             _ => [],
         };
+
+        HasConfettiFalling = kind == DanceKind.Finale;
 
         if (_parts is [.., var last])
         {
@@ -75,8 +77,11 @@ public sealed class PuffDance
 
     public TimeSpan Duration => _parts.Aggregate(TimeSpan.Zero, (sum, part) => sum + part.Lasts);
 
-    /// <summary>When confetti is thrown, from the beginning of the dance.</summary>
+    /// <summary>When Puff throws confetti, from the beginning of the dance.</summary>
     public IReadOnlyList<TimeSpan> ConfettiAt { get; }
+
+    /// <summary>Whether it also falls from above for as long as the dance goes on.</summary>
+    public bool HasConfettiFalling { get; }
 
     /// <summary>Before and after the dance it stands in its place.</summary>
     public DanceMoment At(TimeSpan since)
@@ -120,12 +125,6 @@ public sealed class PuffDance
 
     private TimeSpan BeginningOf(Func<double, DanceMoment> move) =>
         _parts.TakeWhile(part => part.Move != move).Aggregate(TimeSpan.Zero, (sum, part) => sum + part.Lasts);
-
-    private static Part[] Round(double beat) =>
-    [
-        new(4, beat, DanceMoves.Chatter), new(4, beat, DanceMoves.Flap),
-        new(4, beat, DanceMoves.WiggleTheTail), new(4, beat, DanceMoves.Clap),
-    ];
 
     private static double Eased(double part) => part * part * (3 - 2 * part);
 }

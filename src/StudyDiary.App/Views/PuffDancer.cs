@@ -35,8 +35,9 @@ internal sealed class PuffDancer(Puff puff, Confetti confetti)
         _ends = _dance.Duration;
         if (withConfetti && _dance.ConfettiAt.Count > 0)
         {
-            confetti.Pieces = ConfettiPiece.Throw(_random, _dance.ConfettiAt);
-            var gone = _dance.ConfettiAt[^1] + ConfettiPiece.Lasts;
+            var falling = _dance.HasConfettiFalling ? ConfettiPiece.Fall(_random, _dance.Duration) : [];
+            confetti.Pieces = [.. ConfettiPiece.Throw(_random, _dance.ConfettiAt), .. falling];
+            var gone = confetti.Pieces.Max(piece => piece.Begins) + ConfettiPiece.Lasts;
             _ends = gone > _ends ? gone : _ends;
         }
 

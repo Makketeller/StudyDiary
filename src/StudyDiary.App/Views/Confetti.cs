@@ -15,7 +15,7 @@ using StudyDiary.App.ViewModels;
 namespace StudyDiary.App.Views;
 
 /// <summary>
-/// The confetti of a finale (DESIGN §10), behind the words and never in the way
+/// The confetti of a dance (DESIGN §10), behind the words and never in the way
 /// of a click. <see cref="PuffDancer"/> moves it along.
 /// </summary>
 public sealed class Confetti : Control
@@ -58,9 +58,10 @@ public sealed class Confetti : Control
             if (piece.At(Since) is not { } now)
                 continue;
 
+            var from = piece.Across is { } across ? new Point(across * Bounds.Width, -10) : From;
             using var _ = context.PushTransform(
                 Matrix.CreateScale(now.Width, 1) * Matrix.CreateRotation(Matrix.ToRadians(now.Turn))
-                * Matrix.CreateTranslation(From.X + now.X, From.Y + now.Y));
+                * Matrix.CreateTranslation(from.X + now.X, from.Y + now.Y));
             context.FillRectangle(new ImmutableSolidColorBrush(Colours[piece.Colour], now.Strength), Paper, 1);
         }
     }
