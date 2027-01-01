@@ -4,7 +4,7 @@
 > What each version brought is on the Releases page and in ROADMAP.md. The rules are in DESIGN.md, and
 > how they are built is in ARCHITECTURE.md.
 
-**Last updated:** 2026-12-31 · **Version:** 1.2.0.
+**Last updated:** 2027-01-01 · **Version:** 1.0.0 released, 1.1.0 merged, 1.2.0 in review.
 
 ## Known defects in committed code
 
@@ -116,10 +116,16 @@ of the app that a user has.
 **The app menu follows the copy that was started last.** Trying another copy of the app once, with the same
 diary, makes the menu open that one until the usual one is started again.
 
+**The app can't be moved by itself with `XDG_DATA_HOME` set to an unusual folder.** It takes such a copy for one that
+someone is trying out.
+
+**A Linux download leaves its `.tar.gz` behind** when the app moves out of the downloads. It only deletes its own file.
+
 ## Not tried yet
 
 - **The screenshot button in New entry on Windows.** Quick capture's was seen there, and it is the same code with
   the large window going out of the way. In GNOME it is tried.
+- **An icon that someone pinned to the taskbar or the dock,** after the app has moved. It may have to be pinned again.
 - **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
   once. The rest of memory lane was seen on Windows on 2026-12-26.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published
@@ -133,6 +139,6 @@ diary, makes the menu open that one until the usual one is started again.
 
 ## Next
 
-- Using it every day. What turns out to be wrong or annoying is mended in 1.0.1 and on. New things come from
-  ROADMAP's list beyond 1.0, and none is started.
+- 1.1.0 to 1.4.0, which ROADMAP describes. They came out of the first days of using 1.0.0.
+- Using it every day. What turns out to be wrong or annoying is mended in between.
 - Splitting `JsonEntryStoreShould`, about 1000 lines, by topic. Worth doing, and nothing waits for it.

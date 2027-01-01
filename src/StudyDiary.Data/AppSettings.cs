@@ -232,6 +232,30 @@ public sealed class AppSettings
     }
 
     /// <summary>
+    /// The folder the user chose for the app's own file, or null for the
+    /// standard one (DESIGN §10).
+    /// </summary>
+    public string? ProgramFolder => _settings.ProgramFolder;
+
+    public Task SetProgramFolderAsync(string? folder)
+    {
+        _settings.ProgramFolder = folder;
+        return SaveAsync();
+    }
+
+    /// <summary>
+    /// The newest version that was in that folder, or has asked whether to go
+    /// there, or null. Each version asks once (DESIGN §10).
+    /// </summary>
+    public string? VersionLastPlaced => _settings.VersionLastPlaced;
+
+    public Task RememberVersionPlacedAsync(string version)
+    {
+        _settings.VersionLastPlaced = version;
+        return SaveUnlessUnreadableAsync();
+    }
+
+    /// <summary>
     /// Whether the first start's question has had an answer. It is asked once
     /// (DESIGN §10).
     /// </summary>

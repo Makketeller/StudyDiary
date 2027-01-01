@@ -299,5 +299,10 @@
         <ContentControl Content="{Binding Reader}" />
         <!-- Over the paper too: a figure whose parts are being hidden needs the room. -->
         <ContentControl Content="{Binding Reader.Writing.Hiding}" />
+        <!-- Before anything else, also before the quick start is offered. The
+             fallback is for a copy that has no file to move. -->
+        <Panel IsVisible="{Binding ProgramPlace.IsAsked, FallbackValue=False}">
+            <ContentControl Content="{Binding ProgramPlace}" />
+        </Panel>
     </Panel>
 </UserControl>

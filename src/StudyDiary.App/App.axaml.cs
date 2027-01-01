@@ -6,6 +6,8 @@
 // Free Software Foundation, either version 3 of the License, or (at your
 // option) any later version. See LICENSE for details.
 
+using System.ComponentModel;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -27,6 +29,10 @@ public partial class App : Application
     // has gone away can hang for minutes, and the next start makes good
     // whatever was missed (DESIGN §7).
     private static readonly TimeSpan LongestWaitWhenClosing = TimeSpan.FromSeconds(10);
+
+    // How long a program that was just moved waits for the one that moved it to
+    // close. More than that one waits for its last backup.
+    private static readonly TimeSpan LongestWaitAfterMoving = TimeSpan.FromSeconds(30);
 
     // Held for as long as the app runs. A field, because a lock nobody
     // refers to would be let go when the garbage collector finds it.
@@ -71,6 +77,12 @@ public partial class App : Application
         var profileFolder = DataLayout.DefaultProfileFolder(localAppData);
 #endif
 
+        // Before the settings are read: the app that made this copy of itself
+        // still writes to them as it closes (DESIGN §10).
+        var movedFrom = desktop.Args?.SkipWhile(argument => argument != Program.MovedArgument).ElementAtOrDefault(1);
+        if (movedFrom is not null)
+            _profileLock = await ProfileLock.TakeOnceFreeAsync(profileFolder, LongestWaitAfterMoving);
+
         // Before the window shows, so it opens in its theme and in its place
         // rather than changing in front of the user.
         var settings = await AppSettings.LoadAsync(profileFolder);
@@ -91,7 +103,7 @@ public partial class App : Application
 
         // Before anything reads the diary: a second copy of the app must not
         // even look at files the first may be writing (DESIGN §7).
-        _profileLock = ProfileLock.TryTake(profileFolder);
+        _profileLock ??= ProfileLock.TryTake(profileFolder);
         if (_profileLock is null)
         {
             viewModel.ShowAlreadyOpen();
@@ -102,14 +114,24 @@ public partial class App : Application
         // its thought to the diary.
         DiaryKeeper? keeper = null;
         CaptureWindow? captureWindow = null;
-        var quickCapture = new QuickCapture(TheCaptureShortcut(), settings, OpenCapture);
+        var shortcut = TheCaptureShortcut();
+        var quickCapture = new QuickCapture(shortcut, settings, OpenCapture);
         var appMenu = TheAppMenu(settings);
         appMenu?.FollowProgram();
+        var programPlace = TheProgramPlace(settings, window.Close);
+        if (programPlace is not null)
+            await programPlace.NoticeWhereItIsAsync();
         keeper = new DiaryKeeper(
             viewModel, new WindowFilePicker(window), TimeProvider.System, settings, themes,
-            quickCapture, appMenu, TheScreenshots(window), profileFolder);
+            quickCapture, appMenu, programPlace, TheScreenshots(window), profileFolder);
         CloseAfterLastBackup(window, placement, keeper, lastResort);
-        await keeper.OpenAsync();
+        await keeper.OpenAsync(notice: movedFrom is null
+            ? null
+            : MovedNotice.For(
+                Path.GetDirectoryName(ThisProgram)!,
+                leftBehind: await ProgramFile.DeleteFormerAsync(movedFrom, ThisProgram) ? null : movedFrom,
+                menu: appMenu is { HasApp: true } ? appMenu.Name : null,
+                shortcut.CommandToSetByHand));
         window.Activated += (_, _) => TakeInCaptured();
         // Its words are kept, as whenever it closes.
         window.Closed += (_, _) => captureWindow?.Close();
@@ -167,6 +189,50 @@ public partial class App : Application
             : null;
         return entry is null ? null : new AppMenu(entry, settings);
 #endif
+    }
+
+    // Null for a copy that is not one file, as the tools for developers make
+    // it, and for one that was given a data folder of its own to try something
+    // out: it uses the program that the diary in daily use belongs to.
+    private static ProgramPlace? TheProgramPlace(AppSettings settings, Action close)
+    {
+#if DEBUG
+        return null;
+#else
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var usualData = Path.Combine(home, ".local", "share");
+        var isVisiting = OperatingSystem.IsWindows()
+            // Not "home", which Windows gives as it really is.
+            ? Environment.GetEnvironmentVariable("USERPROFILE") is { } user && WindowsUserFolder.IsAnotherThan(user)
+            : DataHome is { } path && ProgramFile.RealPath(path) != ProgramFile.RealPath(usualData);
+        if (isVisiting || File.Exists(Path.Combine(AppContext.BaseDirectory, "Inse.dll")))
+            return null;
+
+        // Where each system keeps programs that belong to one user.
+        var folder = OperatingSystem.IsWindows()
+            ? Path.Combine(localAppData, "Programs", "Inse")
+            : Path.Combine(home, ".local", "bin");
+        var version = typeof(App).Assembly.GetName().Version!;
+        return new ProgramPlace(ThisProgram, folder, version, settings, StartMoved, close);
+#endif
+    }
+
+    // From its own folder: Windows lets nobody delete the folder that a program
+    // was started in.
+    private static void StartMoved(string program, string from)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(program, [Program.MovedArgument, from])
+            {
+                WorkingDirectory = Path.GetDirectoryName(program),
+            }) ?? throw new IOException("It didn't start.");
+        }
+        catch (Win32Exception e)
+        {
+            throw new IOException(e.Message, e);
+        }
     }
 
     private static string ThisProgram => Environment.ProcessPath

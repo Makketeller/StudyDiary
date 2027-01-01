@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StudyDiary.App.ViewModels"
+             xmlns:views="using:StudyDiary.App.Views"
+             x:Class="StudyDiary.App.Views.ProgramPlaceView"
+             x:DataType="vm:ProgramPlaceViewModel">
+    <!-- The first thing a new version shows: a welcome, and where Inse goes. -->
+    <Border Background="{DynamicResource Page}">
+        <ScrollViewer>
+            <StackPanel Classes="arrows" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" Width="540" Margin="24"
+                        KeyboardNavigation.TabNavigation="Cycle">
+                <views:Puff Classes="large" Pose="TakingOff" />
+                <TextBlock Text="{Binding Heading}" Classes="question" TextAlignment="Center" />
+                <TextBlock Text="{Binding Question}" Classes="muted" FontSize="17" LineHeight="26"
+                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,12" />
+                <StackPanel Spacing="10" IsEnabled="{Binding !IsMoving}">
+                    <Button x:Name="MoveButton" Command="{Binding Accept}" Classes="way best"
+                            ToolTip.Tip="{Binding UsualFolder, StringFormat='Moves it to {0}'}">
+                        <DockPanel>
+                            <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="Recommended" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding MoveText}" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="{Binding MoveDetail}" Classes="muted" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                    <Button Command="{Binding ChooseFolder}" Classes="way">
+                        <DockPanel>
+                            <Path DockPanel.Dock="Right" Classes="icon" Data="{StaticResource IconForward}" Margin="12,0,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="Choose another folder" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="{Binding ChooseDetail}" Classes="muted" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                    <Button Content="Leave it where it is" Command="{Binding Decline}" Classes="quiet"
+                            HorizontalAlignment="Center" Margin="0,4,0,0" ToolTip.Tip="You can move it later in Settings" />
+                </StackPanel>
+                <Panel>
+                    <TextBlock Text="{Binding Reassurance}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!IsMoving" />
+                                <Binding Path="Problem" Converter="{x:Static ObjectConverters.IsNull}" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Text="Moving Inse. It opens again in a moment." TextWrapping="Wrap" TextAlignment="Center"
+                               IsVisible="{Binding IsMoving}" />
+                    <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Panel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

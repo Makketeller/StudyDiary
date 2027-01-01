@@ -51,6 +51,15 @@ internal sealed class SettingsDto
     /// <summary>True once the user said yes or no to the app menu.</summary>
     public bool? HasAnsweredAppMenuOffer { get; set; }
 
+    /// <summary>The folder the user chose for the app's own file. Null for the standard one.</summary>
+    public string? ProgramFolder { get; set; }
+
+    /// <summary>
+    /// The newest version of the app that was in its folder, or has asked
+    /// whether to go there.
+    /// </summary>
+    public string? VersionLastPlaced { get; set; }
+
     /// <summary>True once the first start's question has had an answer.</summary>
     public bool? HasBeenWelcomed { get; set; }
 
