@@ -93,12 +93,30 @@ public class PuffDanceShould
     {
         Assert.Empty(new PuffDance(DanceKind.Small).ConfettiAt);
         var big = Assert.Single(new PuffDance(DanceKind.Big).ConfettiAt);
-        Assert.Equal(2, new PuffDance(DanceKind.Finale).ConfettiAt.Count);
+        Assert.False(new PuffDance(DanceKind.Big).HasConfettiFalling);
+        Assert.True(new PuffDance(DanceKind.Finale).HasConfettiFalling);
 
         // With the jump.
         var dance = new PuffDance(DanceKind.Big);
         Assert.InRange(dance.At(big).Above, 0, 5);
         Assert.True(dance.At(big + TimeSpan.FromSeconds(0.3)).Above > 20);
+    }
+
+    [Fact]
+    public void LetConfettiFallForAsLongAsTheDanceLasts()
+    {
+        var lasts = new PuffDance(DanceKind.Finale).Duration;
+
+        var pieces = ConfettiPiece.Fall(new Random(1), lasts);
+
+        Assert.All(pieces, piece =>
+        {
+            Assert.InRange(piece.Across!.Value, 0, 1);
+            Assert.Equal(0, piece.At(piece.Begins)!.Value.Y, precision: 6);
+            Assert.True(piece.At(piece.Begins + TimeSpan.FromSeconds(1))!.Value.Y > 100);
+        });
+        for (var since = TimeSpan.FromSeconds(1); since < lasts; since += TimeSpan.FromSeconds(0.5))
+            Assert.True(pieces.Count(piece => piece.At(since) is not null) > 40);
     }
 
     [Fact]
