@@ -28,6 +28,7 @@ public partial class SessionView : UserControl
     {
         InitializeComponent();
         ArrowReading.AddTo(Page);
+        ZoomKeys.HearWheel(Page, () => _session?.Zoom);
         LiftButton.Click += (_, _) =>
         {
             LiftNext();
@@ -62,10 +63,12 @@ public partial class SessionView : UserControl
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
         // Not while a paper opened from here is in front of it.
-        if (e.Handled || _session is null || !IsEffectivelyVisible || e.KeyModifiers != KeyModifiers.None)
+        if (e.Handled || _session is null || !IsEffectivelyVisible)
             return;
 
-        e.Handled = Do(e, _session);
+        e.Handled = e.KeyModifiers == KeyModifiers.None
+            ? Do(e, _session)
+            : !_session.IsSessionOver && ZoomKeys.Do(e, KeyModifiers.Control, _session.Zoom);
     }
 
     // By the key's place as well as its letter: on a French keyboard the key

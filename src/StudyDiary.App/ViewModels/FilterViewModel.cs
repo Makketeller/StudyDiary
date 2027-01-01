@@ -49,8 +49,8 @@ public sealed class FilterViewModel : ViewModelBase
 
     /// <summary>
     /// The words to look for, as typed. Each must be somewhere in the title or
-    /// body, without regard to capitals. One with a # in front may instead
-    /// begin a tag.
+    /// body, or in a tag, without regard to capitals. One with a # in front
+    /// may instead begin a tag.
     /// </summary>
     public string Words
     {
@@ -74,10 +74,16 @@ public sealed class FilterViewModel : ViewModelBase
         get => _tags;
         private set
         {
-            if (SetField(ref _tags, value))
-                OnPropertyChanged(nameof(HasTags));
+            if (!SetField(ref _tags, value))
+                return;
+
+            OnPropertyChanged(nameof(HasTags));
+            TagFinder.Offer(value);
         }
     }
+
+    /// <summary>Finds one of them by typing.</summary>
+    public TagFinder TagFinder { get; } = new();
 
     public bool HasTags => Tags.Count > 0;
 
@@ -261,6 +267,7 @@ public sealed class FilterViewModel : ViewModelBase
     public void Clear() => ChangeSeveral(() =>
     {
         Words = "";
+        TagFinder.Words = "";
         IgnoreEveryTag();
         AnyTagWillDo = false;
         IsWithoutQuestion = false;
@@ -300,8 +307,9 @@ public sealed class FilterViewModel : ViewModelBase
     private static bool IsIn(Entry entry, string word) =>
         IsInText(entry.Title, word)
         || IsInText(entry.Body, word)
-        || (word.StartsWith('#') && entry.Tags.Any(tag =>
-            tag.Name.StartsWith(word[1..], StringComparison.OrdinalIgnoreCase)));
+        || entry.Tags.Any(tag => word.StartsWith('#')
+            ? tag.Name.StartsWith(word[1..], StringComparison.OrdinalIgnoreCase)
+            : tag.Name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     // An image's file name is random and never shown, so only its label counts.
     private static bool IsInText(string text, string word) =>

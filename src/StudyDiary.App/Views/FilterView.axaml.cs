@@ -7,6 +7,7 @@
 // option) any later version. See LICENSE for details.
 
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace StudyDiary.App.Views;
 
@@ -16,5 +17,9 @@ public partial class FilterView : UserControl
     {
         InitializeComponent();
         DiaryKeys.Tell(UnfoldButton, "Tags and dates", DiaryKeys.Filter);
+        TagFinding.List = TagList;
+        // The tags are last, and what is found would be under the edge. Once
+        // the box itself has been brought into view, which is all Avalonia does.
+        TagFinding.GotFocus += (_, _) => Dispatcher.UIThread.Post(TagsPart.BringIntoView, DispatcherPriority.Background);
     }
 }

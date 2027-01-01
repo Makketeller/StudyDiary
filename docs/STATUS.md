@@ -123,6 +123,8 @@ someone is trying out.
 
 ## Not tried yet
 
+- **The screenshot button in New entry on Windows.** Quick capture's was seen there, and it is the same code with
+  the large window going out of the way. In GNOME it is tried.
 - **An icon that someone pinned to the taskbar or the dock,** after the app has moved. It may have to be pinned again.
 - **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
   once. The rest of memory lane was seen on Windows on 2026-12-26.

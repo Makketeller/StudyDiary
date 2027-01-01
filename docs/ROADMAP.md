@@ -1125,12 +1125,13 @@ again, and Settings still moves it, also to a folder of your choice. All of it o
 
 ### 1.2.0 — Zoom, screenshots while writing, and practice by tags.
 
-Three things that were missing in daily use.
+Three things that were missing in daily use, and a fourth that came up while trying them.
 
-- **Zoom in the question, the answer and the preview,** each on its own or all together, and on the page of an entry. A long
-  question with formulas barely fits today.
-- **A screenshot in *New entry*,** as quick capture has.
-- **Free practice by tags,** chosen where practice starts.
+- **Zoom in the question, the answer and the preview,** each on its own or all together, and where an entry is read, in the
+  diary and in a review. 50% to 300%, remembered on the computer (DESIGN §10).
+- **A screenshot wherever words are written,** as quick capture has.
+- **Free practice by tags,** chosen where practice starts. An entry with any of them comes, and the list keeps its filter.
+- **A tag is found by typing,** in the filter and where practice starts, and by its bare name in the box over the list.
 
 *Done when:* an entry with several formulas and a picture is written and read at a size that suits it. A part of the screen
 goes straight into a new entry. Practice is started on two tags without touching the list's filter.

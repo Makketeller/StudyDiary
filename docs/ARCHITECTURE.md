@@ -1173,6 +1173,10 @@ diary takes. A post is
 written on the ordinary writing sheet, by two more view models over the same base, and `LogDay` is
 what tells the sheet to show a day in place of a title and tags.
 
+**Practice is told what to do in one record,** `PracticePlan`: the entries, their order and the words for the filter.
+`PracticeStartViewModel` is handed every entry and the ones shown, and makes the plan from the tags pressed. So the
+diary's own filter is never touched, and `PracticeViewModel` knows nothing of tags.
+
 **Reading back is a view model over the log's list and page,** `LogReadingViewModel`, held as `Reading`. It is
 handed no store, so it cannot save. It adds a week's worth of written days at a time, and the view asks
 for more before the end is in sight. Days are only ever added at the end, since text put in above
@@ -1399,6 +1403,17 @@ does none of this, for the same reason as with the shortcut.
   as well: GNOME puts every screenshot there.
 - `WindowsScreenshots` copies each screen with GDI and has the user mark a part of the copy in
   `ScreenPartWindow`. Windows' own tool gives its pictures only to packaged apps.
+
+The writing sheet has the button, so quick capture and the diary take screenshots through the same method of
+`WritingViewModel`, each with its own window going out of the way. A maximized window that is hidden and shown comes
+back at its normal size in Avalonia 12. `OutOfTheWay` sets the state again just before `Show`, since anything
+earlier is forgotten on X11.
+
+**A zoom is a view model, and `Zoomed` is the control that shows it.** `ZoomViewModel` is one size and its steps.
+`WritingZoom` holds three and is an `IZoom` itself, so the buttons and keys for all of them are the same ones as for one.
+`Zoomed` is Avalonia's `LayoutTransformControl`: it scales before the layout is worked out, where a `RenderTransform`
+scales the finished picture, so lines break anew at the new width. A text box is not scaled that way but given a
+larger font, which keeps its cursor and its scrolling right. `IZoomKeeper` is what remembers, in `settings.json`.
 
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A

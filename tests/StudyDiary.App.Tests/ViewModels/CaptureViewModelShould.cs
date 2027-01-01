@@ -235,7 +235,7 @@ public class CaptureViewModelShould
         await capture.AddScreenshotAsync();
 
         Assert.False(capture.Entry.HasPictures);
-        Assert.Null(capture.Problem);
+        Assert.Null(capture.Entry.Problem);
     }
 
     [Fact]
@@ -245,11 +245,11 @@ public class CaptureViewModelShould
         var capture = ACapture();
 
         await capture.AddScreenshotAsync();
-        Assert.Contains("paste it with Ctrl+V", capture.Problem);
+        Assert.Contains("paste it with Ctrl+V", capture.Entry.Problem);
 
         _screenshots.Failure = null;
         await capture.AddScreenshotAsync();
-        Assert.Null(capture.Problem);
+        Assert.Null(capture.Entry.Problem);
     }
 
     [Fact]

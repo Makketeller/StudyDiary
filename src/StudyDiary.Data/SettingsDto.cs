@@ -33,6 +33,9 @@ internal sealed class SettingsDto
 
     public WindowPlacementDto? Window { get; set; }
 
+    /// <summary>How large each kind of text is shown, in percent, by its key.</summary>
+    public Dictionary<string, int>? Zooms { get; set; }
+
     /// <summary>Where each paper was left, by its id.</summary>
     public Dictionary<Guid, ReadingPlaceDto>? ReadingPlaces { get; set; }
 
