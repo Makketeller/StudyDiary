@@ -1121,6 +1121,8 @@ Avalonia alone. The box's template is a copy of the theme's, to be compared with
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
 and a text box does not wait. So `ImagePasting` always stops its paste, and asks for it again when there
 is only text.
+`OneLinePasting` does the same for every box that holds a single line, such as the tags, because Avalonia
+pastes only the first line there, and nothing when that one is empty. It puts all the lines after one another.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
@@ -1169,6 +1171,10 @@ answers `PostsOf(day)`, which is all a session is handed of it: a function from 
 so a review can show the log and has no way to change it. The same split is in Data. `IDayLogStore` is
 apart from `IEntryStore` and from `IPaperStore`, and `IDiaryStore` is the three together, which only the
 diary takes.
+
+**Practice is told what to do in one record,** `PracticePlan`: the entries, their order and the words for the filter.
+`PracticeStartViewModel` is handed every entry and the ones shown, and makes the plan from the tags pressed. So the
+diary's own filter is never touched, and `PracticeViewModel` knows nothing of tags.
 
 **A post has two places to be written, and one view model.** `NewDayLogViewModel` is an ordinary writing sheet's,
 over the same base as an entry's, and `LogDay` tells the sheet to show a day in place of a title and tags. The
@@ -1413,6 +1419,17 @@ does none of this, for the same reason as with the shortcut.
   as well: GNOME puts every screenshot there.
 - `WindowsScreenshots` copies each screen with GDI and has the user mark a part of the copy in
   `ScreenPartWindow`. Windows' own tool gives its pictures only to packaged apps.
+
+The writing sheet has the button, so quick capture and the diary take screenshots through the same method of
+`WritingViewModel`, each with its own window going out of the way. A maximized window that is hidden and shown comes
+back at its normal size in Avalonia 12. `OutOfTheWay` sets the state again just before `Show`, since anything
+earlier is forgotten on X11.
+
+**A zoom is a view model, and `Zoomed` is the control that shows it.** `ZoomViewModel` is one size and its steps.
+`WritingZoom` holds three and is an `IZoom` itself, so the buttons and keys for all of them are the same ones as for one.
+`Zoomed` is Avalonia's `LayoutTransformControl`: it scales before the layout is worked out, where a `RenderTransform`
+scales the finished picture, so lines break anew at the new width. A text box is not scaled that way but given a
+larger font, which keeps its cursor and its scrolling right. `IZoomKeeper` is what remembers, in `settings.json`.
 
 **The window is put back where it was.** `WindowKeeper` follows its place while it is not maximized
 and saves it once, on closing. A place no longer on any screen is not used, only the size. A

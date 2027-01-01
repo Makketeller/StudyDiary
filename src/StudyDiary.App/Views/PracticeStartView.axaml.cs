@@ -19,6 +19,7 @@ public partial class PracticeStartView : UserControl
     public PracticeStartView()
     {
         InitializeComponent();
+        TagFinding.List = TagList;
         // Before the list takes Enter for choosing a row that is chosen already.
         ChoiceList.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
     }

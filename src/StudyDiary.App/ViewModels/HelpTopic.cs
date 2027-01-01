@@ -42,6 +42,12 @@ public sealed record HelpTopic(
         "Paste a picture into an entry, drop it there, or press Image in the toolbar.",
         "image photo screenshot figure insert", InNewEntry, GuideTarget.Image);
 
+    public static HelpTopic TakeAScreenshot { get; } = new(
+        "Take a screenshot into an entry",
+        "Press the frame with a plus beside Image in the toolbar. Inse goes out of the way, and the part of the screen "
+            + "you mark lands in the entry.",
+        "screen capture snip picture image print", InNewEntry, GuideTarget.Screenshot);
+
     public static HelpTopic HidePartOfAFigure { get; } = new(
         "Hide part of a figure",
         "Put the picture in the question and press Hide parts. Then draw a box over each part.",
@@ -140,8 +146,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic PractiseOneSubject { get; } = new(
         "Practise only one subject",
-        "Press its tag in the menu, so that the diary shows only that. Then press Free practice.",
-        "tag course filter exam review", InTheDiary, GuideTarget.Tags);
+        "Press Free practice, and then the subject's tag. Press several to practise them together.",
+        "tag tags course filter exam review", InTheDiary, GuideTarget.FreePractice);
 
     public static HelpTopic ChooseHowLongAReviewIs { get; } = new(
         "Choose how long a review is",
@@ -152,7 +158,8 @@ public sealed record HelpTopic(
 
     public static HelpTopic NarrowTheList { get; } = new(
         "Show only some entries",
-        "The button beside the box over the list has more to choose from: days, several tags, a paper.",
+        "Type words or a tag in the box over the list. The button beside it has more to choose from: days, several tags, "
+            + "a paper.",
         "filter sort date untagged", InTheDiary, GuideTarget.FilterMenu);
 
     public static HelpTopic SearchExactWords { get; } = new(
@@ -244,6 +251,12 @@ public sealed record HelpTopic(
         "Press Settings in the menu and pick a theme. Puff the bird can be turned off there too.",
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
+    public static HelpTopic MakeTheTextLarger { get; } = new(
+        "Make the text larger or smaller",
+        "Press + or − over an entry. Where you write, each box has its own, and Zoom all at the bottom does all three. "
+            + "Ctrl and the mouse wheel does it too.",
+        "zoom size font big small read eyes", InTheDiary);
+
     public static HelpTopic MoveInse { get; } = new(
         "Move Inse out of your downloads",
         "Press Settings in the menu. Inse can move its own file to the standard folder, or to one you choose, and "
@@ -263,14 +276,14 @@ public sealed record HelpTopic(
     /// <summary>Every topic, in the order of the Help page.</summary>
     public static IReadOnlyList<HelpTopic> All { get; } =
     [
-        WriteAnEntry, AddAPicture, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph, TryOtherNumbers, TurnASurface,
-        UseAConstant,
+        WriteAnEntry, AddAPicture, TakeAScreenshot, HidePartOfAFigure, WriteAFormula, DrawASymbol, DrawAGraph,
+        TryOtherNumbers, TurnASurface, UseAConstant,
         DrawAMolecule, UseTheToolbar, ShowCode, TagAnEntry, ChangeAnEntry, WriteFromAnotherProgram,
         Review, WhenAnEntryComesBack, WhatAReviewIsMadeOf, PractiseWithoutWaiting, PractiseOneSubject, ChooseHowLongAReviewIs, UndoAnAnswer,
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        ChangeTheColours, MoveInse, UseOnlyTheKeyboard, KeyboardShortcuts,
+        MakeTheTextLarger, ChangeTheColours, MoveInse, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

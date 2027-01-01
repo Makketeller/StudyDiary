@@ -23,6 +23,9 @@ public partial class DiaryView : UserControl
     private sealed record DiaryKey(
         KeyGesture Gesture, Action<DiaryViewModel> Do, Func<DiaryViewModel, bool>? May = null);
 
+    // The day over an entry, and all the buttons beside it.
+    private const double RoomForZoom = 470;
+
     private readonly List<DiaryKey> _keys = [];
 
     // How the focus moves: with a ring around it once a key moved it.
@@ -36,6 +39,9 @@ public partial class DiaryView : UserControl
         InitializeComponent();
         KeepPageInSight(Panes);
         ArrowReading.AddTo(EntryPage);
+        // The day has the room first. Its keys work all the same.
+        Page.SizeChanged += (_, e) => PageZoomButtons.IsVisible = e.NewSize.Width >= RoomForZoom;
+        ZoomKeys.HearWheel(EntryPage, () => _diary?.PageZoom);
 
         // Before the list takes the sideways arrows, which do nothing in it.
         AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
@@ -172,7 +178,8 @@ public partial class DiaryView : UserControl
         // One key can mean something else on another page.
         if (_keys.Find(key => Matches(key.Gesture, e) && key.May?.Invoke(diary) != false) is { } pressed)
             WithTheRing(() => pressed.Do(diary));
-        else if (!StepSideways(e) && !StepBack(e))
+        else if (!StepSideways(e) && !StepBack(e)
+            && !(diary is { ShowsEntries: true, SelectedEntry: not null } && ZoomKeys.Do(e, KeyModifiers.Control, diary.PageZoom)))
             return;
 
         e.Handled = true;

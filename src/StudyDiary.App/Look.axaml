@@ -559,6 +559,29 @@
         <Setter Property="Cursor" Value="Hand" />
     </Style>
 
+    <!-- Small ones, at the edge of the text they make larger or smaller. -->
+    <Style Selector="Button.zoom">
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinWidth" Value="26" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FocusAdorner">
+            <FocusAdornerTemplate>
+                <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="6" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+    <!-- The text being written keeps its cursor and its selection. -->
+    <Style Selector=":is(UserControl).besideText Button">
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="Button.zoom Path.icon">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+    </Style>
+
     <!-- One of the formatting buttons over the text being written. -->
     <Style Selector=":is(Button).format">
         <Setter Property="MinWidth" Value="36" />

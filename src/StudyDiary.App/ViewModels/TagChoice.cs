@@ -22,7 +22,7 @@ public enum TagUse
 /// One of the diary's tags as the filter offers it, in the navigation and
 /// among the filter's own choices.
 /// </summary>
-public sealed class TagChoice : ViewModelBase
+public sealed class TagChoice : ViewModelBase, IOfferedTag
 {
     private readonly FilterViewModel _filter;
     private TagUse _use;
@@ -54,6 +54,8 @@ public sealed class TagChoice : ViewModelBase
             OnPropertyChanged(nameof(IsUnwanted));
         }
     }
+
+    public bool IsInUse => Use != TagUse.Ignored;
 
     public bool IsWanted => Use == TagUse.Wanted;
 

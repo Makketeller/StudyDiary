@@ -33,6 +33,7 @@ public enum GuideTarget
     Bold,
     Code,
     Image,
+    Screenshot,
     Symbols,
     SymbolPanel,
     DrawSymbol,

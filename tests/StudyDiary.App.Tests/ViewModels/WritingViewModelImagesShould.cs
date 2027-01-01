@@ -17,6 +17,7 @@ namespace StudyDiary.App.Tests.ViewModels;
 public class WritingViewModelImagesShould
 {
     private readonly InMemoryEntryStore _store = new([]);
+    private readonly FakeScreenshots _screenshots = new();
     private readonly FakeFilePicker _files = new();
 
     [Fact]
@@ -168,6 +169,56 @@ public class WritingViewModelImagesShould
         Assert.False(diary.DailyLog.Writing!.CanHideParts);
     }
 
+    [Fact]
+    public async Task WriteAScreenshotWhereTheCursorIs()
+    {
+        _screenshots.Next = Image("Screenshot");
+        var writing = await ANewEntry();
+        Assert.True(writing.CanTakeScreenshot);
+
+        var words = await writing.TakeScreenshotAsync();
+
+        Assert.StartsWith("![Screenshot](", words);
+        Assert.Null(writing.Problem);
+    }
+
+    [Fact]
+    public async Task WriteNothingWhenNoScreenshotWasTakenAfterAll()
+    {
+        var writing = await ANewEntry();
+
+        Assert.Null(await writing.TakeScreenshotAsync());
+        Assert.Null(writing.Problem);
+    }
+
+    [Fact]
+    public async Task SayWhatToDoWhereNoScreenshotCanBeTaken()
+    {
+        _screenshots.Failure = new IOException("There is no portal.");
+        var writing = await ANewEntry();
+
+        Assert.Null(await writing.TakeScreenshotAsync());
+
+        Assert.Contains("paste it with Ctrl+V", writing.Problem);
+    }
+
+    [Fact]
+    public async Task TakeScreenshotsForThePostsAndTheEditsToo()
+    {
+        var diary = await ADiary();
+        diary.DailyLog.Write();
+        diary.DailyLog.WriteOnTheSheet();
+        Assert.True(diary.Writing!.CanTakeScreenshot);
+        diary.Writing.Cancel();
+
+        diary.StartNewEntry();
+        diary.Writing!.Title = "Q";
+        await diary.Writing.SaveAsync();
+        diary.StartEdit();
+
+        Assert.True(diary.Writing!.CanTakeScreenshot);
+    }
+
     private static void HideAPart(WritingViewModel writing)
     {
         writing.Hiding!.Press(10, 10, reachX: 1, reachY: 1);
@@ -191,6 +242,7 @@ public class WritingViewModelImagesShould
         var clock = new ManualTimeProvider(new(2026, 12, 22, 9, 0, 0, TimeSpan.FromHours(1)));
         return DiaryViewModel.LoadAsync(
             _store, clock, new LeitnerScheduler(), LeitnerLadder.Default, new Random(1),
-            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper());
+            new FakeDiaryKeeper(), _files, new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper(),
+            screenshots: _screenshots);
     }
 }
