@@ -1111,14 +1111,16 @@ Now it moves itself, and a new version takes the old one's place. The rules are 
 
 **Settled while building:**
 
+- **A welcome asks, not a bar above the diary.** The bar worked, but it was easy to overlook and spoke of paths. Nobody has to
+  know what a folder is to press the recommended answer.
 - **One question on a first start,** for the folder and the app menu together.
 - **The app closes and opens again** when it moves. A program can't delete its own file while it runs on Windows.
 - **No version is read from the file that is replaced,** since a Linux program doesn't tell. The settings remember the newest
   version that was in the folder.
 - **No new package,** and no updater: it never looks for new versions.
 
-*Done when:* the new file is opened from the downloads and asks once. *Move it* takes it to its folder, with the old one
-replaced, the download gone and the diary as it was, and the Start menu opens the new one. After *No thanks* it doesn't ask
+*Done when:* the new file is opened from the downloads and welcomes you and asks once. The recommended answer takes it to its folder, with the old one
+replaced, the download gone and the diary as it was, and the Start menu opens the new one. After *Leave it where it is* it doesn't ask
 again, and Settings still moves it, also to a folder of your choice. All of it on Windows and on Linux.
 
 ### 1.2.0 — Zoom, screenshots while writing, and practice by tags.

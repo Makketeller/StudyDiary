@@ -1531,8 +1531,11 @@ What people download is one file, and nobody should have to know what a menu ent
 With no installer, the one file stays where the browser put it, and is thrown out with the other downloads one day.
 So the app can move itself.
 
-- **Each new version asks once, above the diary,** when it is opened from anywhere but its usual folder. *Move it* puts it
-  there, in place of the older one, and the app closes and opens again. After *No thanks* it is quiet until the next version.
+- **Each new version asks once, on a welcome that comes before anything else,** when it is opened from anywhere but its usual
+  folder. It can go there, in place of the older one, or to a folder you choose, and the app closes and opens again. After
+  *Leave it where it is* it is quiet until the next version. In its usual folder a new version just opens.
+- **The welcome is for someone who doesn't care about folders.** It says where Inse is now and how to open it afterwards, and
+  recommends one answer. Paths are in the tooltip and in the settings.
 - **The usual folder is the standard one until another is chosen:** `%LOCALAPPDATA%\Programs\Inse` on Windows and
   `~/.local/bin` on Linux, where each system keeps programs that belong to one user. Neither needs admin rights. The
   settings move it to either at any time.

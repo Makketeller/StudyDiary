@@ -68,7 +68,7 @@ nearly everything works from the keyboard.
 ## Download
 
 Inse is one file. There is nothing to install, and you don't need to be an administrator. It works from any
-folder. The first time you open it, it offers to move itself out of your downloads to a folder where it can stay.
+folder. The first time you open it, it welcomes you and offers to move itself out of your downloads to a folder where it can stay.
 *Settings* can move it to another one at any time.
 
 ### Windows
