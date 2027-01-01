@@ -1307,8 +1307,12 @@ one with `with`, C#'s way to copy a record with something different in it. `Them
 a resource, `PuffOutfit`, which every bird reads through its style, as with `ShowsPuff`.
 
 **A dance is worked out, not played.** `PuffDance.At` gives how Puff holds itself at a given time, and `ConfettiPiece.At`
-where a piece is, as `PuffWalk` does for the lane. So the tests can look at every frame without a screen. `PuffDancer`
-asks for frames with `RequestAnimationFrame` only while something moves. `ReviewViewModel.Dance` says which dance, if any.
+where a piece is, as `PuffWalk` does for the lane. So the tests can look at every frame without a screen. `DanceMoves` has
+the moves, each a function of the beat, and a dance is a list of them. What shows is the mean of the last few instants, so
+one move goes over into the next without either knowing of the other. That is why a `DanceMoment` has its own `+` and `*`:
+C# lets a type say what its operators mean, and then a mean reads as one. `PuffDancer` asks for frames with
+`RequestAnimationFrame` only while something moves. `ReviewViewModel.Dance` says which dance, if any, and the settings, kept
+as resources beside `ShowsPuff`, whether there are any.
 
 **The view decides which key, the view model whether.** `SessionView` listens on the window, so the
 keys work wherever the last click was, and turns each into the method its button calls. A key can
