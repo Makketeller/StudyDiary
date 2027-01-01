@@ -39,6 +39,30 @@ public class WardrobeViewModelShould
         Assert.Null(wardrobe.DressedForText);
     }
 
+    [Fact]
+    public async Task TurnTheDancesAndTheConfettiOffEachByItself()
+    {
+        var wardrobe = AWardrobe(2026, 9, 1);
+        Assert.True(wardrobe.PuffDances && wardrobe.ThrowsConfetti);
+        var announced = AnnouncedBy(wardrobe);
+
+        await wardrobe.ThrowConfettiAsync(false);
+
+        Assert.True(_themes.PuffDances);
+        Assert.False(_themes.ThrowsConfetti);
+
+        await wardrobe.LetDanceAsync(false);
+
+        Assert.False(_themes.PuffDances);
+        Assert.Equal([nameof(WardrobeViewModel.ThrowsConfetti), nameof(WardrobeViewModel.PuffDances)], announced);
+
+        _themes.Failure = new IOException("The disk is full.");
+        await wardrobe.LetDanceAsync(true);
+
+        Assert.True(wardrobe.PuffDances);
+        Assert.Equal("Your choice couldn't be remembered. The disk is full.", wardrobe.Problem);
+    }
+
     // What the list says when its choice moves to the other one.
     [Fact]
     public async Task ChangeNothingWhenAListLosesItsChoice()

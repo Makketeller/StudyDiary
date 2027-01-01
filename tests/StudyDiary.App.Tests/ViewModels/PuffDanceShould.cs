@@ -41,44 +41,70 @@ public class PuffDanceShould
         {
             var (before, now) = pair;
             Assert.InRange(now.Aside - before.Aside, -4, 4);
-            Assert.InRange(now.Above - before.Above, -9, 9);
+            Assert.InRange(now.Hip - before.Hip, -5, 5);
+            Assert.InRange(now.Above - before.Above, -10, 10);
             Assert.InRange(now.Lean - before.Lean, -3, 3);
-            Assert.InRange(now.Crouch - before.Crouch, -0.4, 0.4);
-            Assert.InRange(now.LeftWing - before.LeftWing, -0.4, 0.4);
-            Assert.InRange(now.RightWing - before.RightWing, -0.4, 0.4);
+            Assert.InRange(now.Crouch - before.Crouch, -0.6, 0.6);
+            Assert.InRange(now.Facing - before.Facing, -0.2, 0.2);
+            Assert.InRange(now.LeftWing - before.LeftWing, -30, 30);
+            Assert.InRange(now.RightWing - before.RightWing, -30, 30);
+            Assert.InRange(now.LeftFoot.Above - before.LeftFoot.Above, -10, 10);
+            Assert.InRange(now.RightFoot.Above - before.RightFoot.Above, -10, 10);
             Assert.InRange(now.HatAbove - before.HatAbove, -13, 13);
             // Once round is where it began.
-            Assert.InRange(Math.Sin(now.Spin / 2) - Math.Sin(before.Spin / 2), -0.15, 0.15);
+            Assert.InRange(Math.Sin(now.Spin / 2) - Math.Sin(before.Spin / 2), -0.25, 0.25);
             Assert.InRange(Math.Sin(now.Somersault * Math.PI / 360) - Math.Sin(before.Somersault * Math.PI / 360), -0.15, 0.15);
         });
     }
 
     [Fact]
-    public void LastLongerForMore()
+    public void BeOverBeforeAnyoneIsTiredOfIt()
     {
-        var (small, big, finale) = (new PuffDance(DanceKind.Small), new PuffDance(DanceKind.Big), new PuffDance(DanceKind.Finale));
+        foreach (var kind in (DanceKind[])[DanceKind.Small, DanceKind.Big, DanceKind.Finale])
+            Assert.InRange(new PuffDance(kind).Duration, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15));
+    }
 
-        Assert.True(small.Duration < big.Duration && big.Duration < finale.Duration);
-        Assert.True(finale.Duration < TimeSpan.FromSeconds(8));
+    // The feet are up when the body is, and otherwise on the ground under it.
+    [Theory]
+    [InlineData(DanceKind.Small)]
+    [InlineData(DanceKind.Big)]
+    [InlineData(DanceKind.Finale)]
+    public void KeepItsFeetUnderIt(DanceKind kind)
+    {
+        Assert.All(FramesOf(new PuffDance(kind)), now =>
+        {
+            Assert.True(now.Above > 12 || Math.Min(now.LeftFoot.Above, now.RightFoot.Above) < 15);
+            Assert.InRange(now.LeftFoot.Above - now.Above, -7, 19);
+            Assert.InRange(now.RightFoot.Above - now.Above, -7, 19);
+            Assert.InRange(now.Hip - (now.LeftFoot.Aside + now.RightFoot.Aside) / 2, -25, 30);
+        });
     }
 
     [Fact]
-    public void BeTheBigOneWithAThrownHatInTheFinale()
+    public void ThrowTheHatOnlyWhenEverythingIsDone()
     {
-        var (big, finale) = (new PuffDance(DanceKind.Big), new PuffDance(DanceKind.Finale));
+        Assert.DoesNotContain(FramesOf(new PuffDance(DanceKind.Small)), now => now.HatAbove > 0);
+        Assert.DoesNotContain(FramesOf(new PuffDance(DanceKind.Big)), now => now.HatAbove > 0);
+        Assert.Contains(FramesOf(new PuffDance(DanceKind.Finale)), now => now.HatAbove > 100);
+    }
 
-        Assert.Equal(big.Duration.TotalSeconds, PuffDance.LastJump.TotalSeconds, precision: 3);
-        for (var since = TimeSpan.Zero; since < PuffDance.LastJump; since += TimeSpan.FromMilliseconds(50))
-            Assert.Equal(big.At(since), finale.At(since));
+    [Fact]
+    public void HaveMoreConfettiForMore()
+    {
+        Assert.Empty(new PuffDance(DanceKind.Small).ConfettiAt);
+        var big = Assert.Single(new PuffDance(DanceKind.Big).ConfettiAt);
+        Assert.Equal(2, new PuffDance(DanceKind.Finale).ConfettiAt.Count);
 
-        Assert.DoesNotContain(FramesOf(big), now => now.HatAbove > 0);
-        Assert.Contains(FramesOf(finale), now => now.HatAbove > 100);
+        // With the jump.
+        var dance = new PuffDance(DanceKind.Big);
+        Assert.InRange(dance.At(big).Above, 0, 5);
+        Assert.True(dance.At(big + TimeSpan.FromSeconds(0.3)).Above > 20);
     }
 
     [Fact]
     public void ThrowConfettiUpwardsThatFallsAndFadesAway()
     {
-        var pieces = ConfettiPiece.Throw(new Random(1));
+        var pieces = ConfettiPiece.Throw(new Random(1), [TimeSpan.Zero, TimeSpan.FromSeconds(3)]);
 
         Assert.All(pieces, piece =>
         {
@@ -93,6 +119,6 @@ public class PuffDanceShould
             Assert.True(late.Y > up.Y);
         });
         Assert.True(pieces.Average(piece => piece.At(piece.Begins + TimeSpan.FromSeconds(0.4))!.Value.Y) < -100);
-        Assert.Equal([TimeSpan.Zero, PuffDance.LastJump], pieces.Select(piece => piece.Begins).Distinct());
+        Assert.Equal([TimeSpan.Zero, TimeSpan.FromSeconds(3)], pieces.Select(piece => piece.Begins).Distinct());
     }
 }

@@ -40,6 +40,22 @@ internal sealed class FakeThemeKeeper : IThemeKeeper
         return Kept();
     }
 
+    public bool PuffDances { get; private set; } = true;
+
+    public Task LetPuffDanceAsync(bool dances)
+    {
+        PuffDances = dances;
+        return Kept();
+    }
+
+    public bool ThrowsConfetti { get; private set; } = true;
+
+    public Task ThrowConfettiAsync(bool throws)
+    {
+        ThrowsConfetti = throws;
+        return Kept();
+    }
+
     /// <summary>How often Puff was dressed for a new day.</summary>
     public int NewDays { get; private set; }
 
