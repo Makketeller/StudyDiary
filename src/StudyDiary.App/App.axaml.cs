@@ -42,6 +42,7 @@ public partial class App : Application
     {
         Tooltips.KeepClearOfTheMouse();
         SpokenNames.ComeFromTheText();
+        OneLinePasting.KeepEveryLine();
     }
 
     public override void Initialize()

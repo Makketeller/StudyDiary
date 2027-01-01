@@ -1588,8 +1588,9 @@ backlog, which shrinks by being used and is never counted at you.
 
 **A tag is one word.** Tags are typed on one line, separated by spaces or commas, with or without
 the `#`, and longer names take a hyphen: `exam-january`. That is what lets several go in at once
-with nothing to press between them. Capitals are kept as typed, but `#DFT` and `#dft` are the same
-tag, so a slip of the shift key never splits a subject in two.
+with nothing to press between them, and lines pasted there become one. Capitals are kept as
+typed, but `#DFT` and `#dft` are the same tag, so a slip of the shift key never splits a subject
+in two.
 
 **Tagging is not editing.** Changing an entry's tags leaves the date its words last changed alone
 (§2), as it leaves the box and the review history alone. Otherwise labelling old entries would

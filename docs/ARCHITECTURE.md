@@ -1121,6 +1121,8 @@ Avalonia alone. The box's template is a copy of the theme's, to be compared with
 **Pasting is stopped, looked at, and then done.** Asking the clipboard what it holds has to be awaited,
 and a text box does not wait. So `ImagePasting` always stops its paste, and asks for it again when there
 is only text.
+`OneLinePasting` does the same for every box that holds a single line, such as the tags, because Avalonia
+pastes only the first line there, and nothing when that one is empty. It puts all the lines after one another.
 
 **What a formatting button writes is a function from text to text.** `Formatting` takes a text with its
 selection and gives back another, so every button is tested without a text box. `WritingView` pairs each
