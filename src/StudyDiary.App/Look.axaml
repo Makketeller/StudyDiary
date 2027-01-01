@@ -713,6 +713,12 @@
         <Setter Property="Background" Value="{DynamicResource Soft}" />
     </Style>
 
+    <!-- The one to take when in doubt. -->
+    <Style Selector="Button.way.best /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Soft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
     <!-- In the guide's box, where Ink and Page have changed places. -->
     <Style Selector="Button.guide">
         <Setter Property="Padding" Value="16,0" />

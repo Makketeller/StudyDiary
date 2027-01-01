@@ -127,6 +127,15 @@ public class AppMenuViewModelShould
         Assert.False(appMenu.IsOffered);
     }
 
+    [Fact]
+    public void NotOfferTheAppASecondTimeBesideAnotherQuestionThatDoes()
+    {
+        var appMenu = new AppMenuViewModel(_menu, isOfferedElsewhere: true);
+
+        Assert.False(appMenu.IsOffered);
+        Assert.Null(appMenu.Message);
+    }
+
     // Keeps what comes after an await until it is told to go on.
     private sealed class BusyThread : SynchronizationContext
     {

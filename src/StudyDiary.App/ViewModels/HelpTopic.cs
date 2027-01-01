@@ -250,6 +250,12 @@ public sealed record HelpTopic(
             + "the end of a review.",
         "celebrate animation outfit hat costume dress clothes christmas holiday birthday bird", diary => diary.OpenSettings());
 
+    public static HelpTopic MoveInse { get; } = new(
+        "Move Inse out of your downloads",
+        "Press Settings in the menu. Inse can move its own file to the standard folder, or to one you choose, and "
+            + "opens again from there. Your diary stays as it is.",
+        "program app file folder location install update version exe", diary => diary.OpenSettings());
+
     public static HelpTopic UseOnlyTheKeyboard { get; } = new(
         "Do almost everything without the mouse",
         "The arrow keys choose, Enter takes what is chosen, and Esc goes back. That takes you to every page.",
@@ -270,7 +276,7 @@ public sealed record HelpTopic(
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        ChangeTheColours, DressPuff, UseOnlyTheKeyboard, KeyboardShortcuts,
+        ChangeTheColours, DressPuff, MoveInse, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

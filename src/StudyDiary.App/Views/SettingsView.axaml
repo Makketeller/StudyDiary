@@ -62,6 +62,20 @@
                       IsVisible="{Binding AppMenu, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Text="{Binding AppMenu.Problem}" TextWrapping="Wrap" Margin="4,0"
                        IsVisible="{Binding AppMenu.Problem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+            <StackPanel Spacing="8" Margin="4,4,4,0"
+                        IsVisible="{Binding ProgramPlace, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding ProgramPlace.WhereItIs}" TextWrapping="Wrap" Classes="muted" FontSize="13" />
+                <!-- Above the buttons, where it is seen without scrolling. -->
+                <TextBlock Text="{Binding ProgramPlace.Problem}" TextWrapping="Wrap"
+                           IsVisible="{Binding ProgramPlace.Problem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding !ProgramPlace.IsMoving, FallbackValue=False}">
+                    <Button Content="Move to the standard folder" Command="{Binding ProgramPlace.MoveToStandardFolder}"
+                            IsVisible="{Binding ProgramPlace.IsElsewhereThanStandard, FallbackValue=False}"
+                            ToolTip.Tip="{Binding ProgramPlace.StandardFolder, StringFormat='Moves it to {0}. Inse closes and opens again, and your diary stays as it is.'}" />
+                    <Button Content="Move elsewhere" Command="{Binding ProgramPlace.ChooseFolder}"
+                            ToolTip.Tip="Moves it to a folder of your choice. Inse closes and opens again, and your diary stays as it is." />
+                </WrapPanel>
+            </StackPanel>
             <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
                        IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>

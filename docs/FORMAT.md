@@ -244,6 +244,8 @@ In `studydiary/`, above `profiles/`. It belongs to the computer and is in no bac
 | `recoveryCopiesKept` | How many of the newest copies in `recovery/` are kept. Never fewer than 25, whatever it says. |
 | `hasSetCaptureKeys` | `true` once the app has given quick capture its keys, so that it does not do it again. |
 | `hasAnsweredAppMenuOffer` | `true` once you said yes or no to having Inse in the app menu, so that it does not ask again. |
+| `programFolder` | The folder chosen for Inse's own file, or `null` for the standard one. |
+| `versionLastPlaced` | The newest version of Inse that was in its folder or has asked to go there, such as `"1.1.0"`, since each asks once. Or `null`. |
 | `hasBeenWelcomed` | `true` once the first start's question has had an answer, so that it is not asked again. |
 | `showsTips` | `false` when tips are turned off. Without the key they show. |
 | `seenTips` | The names of the tips that have shown, such as `"symbols"`, since each shows once. Or `null`. |
