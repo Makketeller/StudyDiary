@@ -27,21 +27,9 @@ public class ReviewViewModelShould
         Assert.Equal(new[] { "Ready" }, served.Select(entry => entry.Title));
     }
 
-    [Fact]
-    public async Task ServeNoMoreThanTenInOneSession()
-    {
-        var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
-        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
-        review.KeepGoing();
-
-        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
-
-        Assert.Equal(10, served.Count);
-    }
-
     [Theory]
     [InlineData(5, 5)]
-    [InlineData(6, 2)]
+    [InlineData(6, 5)]
     public async Task ServeAsManyAsTheUserChose(int ready, int expected)
     {
         var size = new FakeSessionSize();
@@ -65,7 +53,7 @@ public class ReviewViewModelShould
         await AnswerTheWholeSession(review, ReviewOutcome.Pass);
         review.KeepGoing();
 
-        Assert.Equal(20, (await AnswerTheWholeSession(review, ReviewOutcome.Pass)).Count);
+        Assert.Equal(10, (await AnswerTheWholeSession(review, ReviewOutcome.Pass)).Count);
     }
 
     // Puff never says how it went (DESIGN §5).
@@ -94,10 +82,9 @@ public class ReviewViewModelShould
 
     [Theory]
     [InlineData(10, 10)]
-    [InlineData(11, 2)]
-    [InlineData(40, 2)]
-    public async Task OpenWithATinyBatchOnlyWhenMoreIsReadyThanASessionHolds(
-        int ready, int expected)
+    [InlineData(11, 10)]
+    [InlineData(40, 10)]
+    public async Task ServeAWholeSessionFromTheStart(int ready, int expected)
     {
         var review = await AReview(new InMemoryEntryStore(ReadyEntries(ready)));
 
@@ -107,42 +94,98 @@ public class ReviewViewModelShould
         Assert.Equal(ready > expected, review.CanKeepGoing);
     }
 
-    [Fact]
-    public async Task SayThatTheTinyBatchIsShortOnPurpose()
+    [Theory]
+    [InlineData(5, new[] { DanceKind.None, DanceKind.Small, DanceKind.None, DanceKind.Big, DanceKind.None, DanceKind.Big })]
+    [InlineData(10, new[] { DanceKind.Small, DanceKind.Big, DanceKind.Big, DanceKind.Big })]
+    [InlineData(20, new[] { DanceKind.Big, DanceKind.Big })]
+    [InlineData(30, new[] { DanceKind.Big, DanceKind.Big })]
+    public async Task DanceForEveryTenAndMoreFromTwentyOn(int size, DanceKind[] expected)
     {
-        var review = await AReview(new InMemoryEntryStore(ReadyEntries(40)));
-        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
-        Assert.StartsWith("The first round is a short one", review.EndText);
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(100)), size);
+        var danced = new List<DanceKind>();
 
-        review.KeepGoing();
-        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        foreach (var _ in expected)
+        {
+            await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+            danced.Add(review.Dance);
+            review.KeepGoing();
+            Assert.Equal(DanceKind.None, review.Dance);
+        }
 
-        Assert.StartsWith("There is more ready", review.EndText);
+        Assert.Equal(expected, danced);
+    }
+
+    // The twentieth can be the last one too: there is one dance, for the greater feat.
+    [Theory]
+    [InlineData(1, ReviewOutcome.Pass)]
+    [InlineData(10, ReviewOutcome.Fail)]
+    [InlineData(20, ReviewOutcome.Pass)]
+    public async Task DanceTheFinaleOnceNothingIsReady(int ready, ReviewOutcome outcome)
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(ready)));
+        do
+        {
+            review.KeepGoing();
+            await AnswerTheWholeSession(review, outcome);
+        }
+        while (review.CanKeepGoing);
+
+        Assert.Equal(DanceKind.Finale, review.Dance);
+        Assert.Equal("That was everything", review.EndHeading);
     }
 
     [Fact]
-    public async Task PutTheLongestReadyEntryInTheTinyBatch()
+    public async Task NotDanceWhenNothingWasReady()
     {
-        var review = await AReview(new InMemoryEntryStore(ReadyEntries(15)));
+        var review = await AReview(new InMemoryEntryStore([]));
 
-        var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        Assert.Equal(DanceKind.None, review.Dance);
+        Assert.Equal("Nothing is ready to review right now", review.EndHeading);
+    }
 
-        Assert.Contains("#14", served.Select(entry => entry.Title));
+    [Fact]
+    public async Task CountAnUndoneAnswerOnce()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(30)));
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        await review.UndoAsync();
+        Assert.Equal(DanceKind.None, review.Dance);
+        await AnswerTheWholeSession(review, ReviewOutcome.Fail);
+        Assert.Equal(DanceKind.Small, review.Dance);
+
+        review.KeepGoing();
+        await review.UndoAsync();
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        Assert.Equal(DanceKind.Big, review.Dance);
+    }
+
+    [Fact]
+    public async Task TellThePageToDanceOnceItIsKnownWhatFor()
+    {
+        var review = await AReview(new InMemoryEntryStore(ReadyEntries(11)));
+        var danced = new List<DanceKind>();
+        review.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ReviewViewModel.Dance) && review.Dance != DanceKind.None)
+                danced.Add(review.Dance);
+        };
+
+        await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+
+        Assert.Equal([DanceKind.Small], danced);
     }
 
     [Fact]
     public async Task ServeTheLongestReadyHalfOfALargePool()
     {
-        // Failed today, the tiny batch is not ready again, so 15 of 17 are left.
         var entries = ReadyEntries(17);
         var review = await AReview(new InMemoryEntryStore(entries));
-        var tiny = await AnswerTheWholeSession(review, ReviewOutcome.Fail);
-        review.KeepGoing();
 
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
 
         // Entry #i was written i + 1 days ago, so the last have waited longest.
-        foreach (var entry in entries.Except(tiny).TakeLast(5))
+        foreach (var entry in entries.TakeLast(5))
             Assert.Contains(entry, served);
     }
 
@@ -172,6 +215,31 @@ public class ReviewViewModelShould
         var served = await AnswerTheWholeSession(review, ReviewOutcome.Pass);
         Assert.Equal(new[] { "Physics" }, served.Select(entry => entry.Title));
         Assert.Equal("Nothing here is ready right now", review.EndHeading);
+        // The German is still ready, so this was not everything.
+        Assert.Equal(DanceKind.Small, review.Dance);
+    }
+
+    [Theory]
+    [InlineData(19, DanceKind.Small)]
+    [InlineData(22, DanceKind.Big)]
+    public async Task DanceAtTheEndOfAFilterForAllThatWasReviewed(int ready, DanceKind expected)
+    {
+        var entries = ReadyEntries(ready);
+        foreach (var entry in entries)
+            entry.SetTags([new Tag("physics")]);
+        var diary = await ADiary(new InMemoryEntryStore([.. entries, AnEntry("German", daysAgo: 2)]));
+        diary.ShowTag(new Tag("physics"));
+        diary.StartFilteredReview();
+        var review = Assert.IsType<ReviewViewModel>(diary.Session);
+
+        do
+        {
+            review.KeepGoing();
+            await AnswerTheWholeSession(review, ReviewOutcome.Pass);
+        }
+        while (review.CanKeepGoing);
+
+        Assert.Equal(expected, review.Dance);
     }
 
     // A filter that stayed on would be a default nobody chose (DESIGN §4).
@@ -507,9 +575,11 @@ public class ReviewViewModelShould
             store, new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), new FakeDiaryKeeper(), new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), size ?? new FakeSessionSize(), new FakeGuideKeeper());
 
-    private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store)
+    private static async Task<ReviewViewModel> AReview(InMemoryEntryStore store, int size = SessionSizes.Default)
     {
-        var diary = await ADiary(store);
+        var entries = new FakeSessionSize();
+        await entries.UseAsync(size);
+        var diary = await ADiary(store, entries);
         diary.StartReview();
         return Assert.IsType<ReviewViewModel>(diary.Session);
     }

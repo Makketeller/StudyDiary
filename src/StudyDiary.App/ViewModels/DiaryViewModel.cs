@@ -266,6 +266,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _today = Today();
         ShowWhatMatches();
         LookBack.NoticeANewDay();
+        _themes.NoticeANewDay();
     }
 
     /// <summary>What the page says while no entry is on it.</summary>
@@ -1173,7 +1174,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
     // The button that opens them closes them too.
     public void ToggleSettings() => Settings = Settings is null
-        ? new SettingsViewModel(_themes, _sessionSize, AppMenu, ProgramPlace, finished: CloseSettings)
+        ? new SettingsViewModel(_themes, _clock, _sessionSize, AppMenu, ProgramPlace, finished: CloseSettings)
         : null;
 
     public void OpenSettings()

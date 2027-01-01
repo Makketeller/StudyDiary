@@ -87,7 +87,7 @@ public partial class App : Application
         // Before the window shows, so it opens in its theme and in its place
         // rather than changing in front of the user.
         var settings = await AppSettings.LoadAsync(profileFolder);
-        var themes = new ThemeKeeper(this, settings);
+        var themes = new ThemeKeeper(this, settings, TimeProvider.System);
 
         if (desktop.Args?.Contains(Program.CaptureArgument) == true)
         {

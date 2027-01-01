@@ -1138,15 +1138,17 @@ goes straight into a new entry. Practice is started on two tags without touching
 
 ### 1.3.0 — Puff's outfits and dances.
 
-- **Outfits for Puff,** for any time and for holidays. A festive one is worn by itself from three days before to three days after, and
-  so is the birthday one, on a day you choose. It can be changed by hand, or turned off.
-- **A victory dance** after 10 reviewed entries, and a bigger one after 20 and when everything is done. It
-  celebrates what was done and never counts what is left (DESIGN §5).
-- **Reviews no longer start with a round of two entries.**
-- **Puff is in the tip over the first review,** and in the guide's chapter on reviewing.
+- **Twenty outfits for Puff,** twelve for any time and eight for holidays. A festive one is worn by itself from three days before to
+  three days after, and so is the birthday one, on a day you choose. It can be changed by hand, or turned off.
+- **Three dances:** disco after 10 reviewed entries, happy feet with a throw of confetti after 20 and every 10 after that, and the
+  Puff dance under falling confetti when nothing is left. They celebrate what was done and never count what is left (DESIGN
+  §5). The dances and the confetti can each be turned off.
+- **Reviews no longer start with a round of two entries,** which 0.6.0 had brought in.
+- **Puff is in the tip over the first review,** and in the guide's chapter on reviewing, but not at an ordinary question.
 
 *Done when:* an outfit is chosen and Puff wears it wherever it shows. With the computer's date near a holiday, the festive
-one is on by itself. A review with many entries ready starts with a full round, and Puff dances at its stops.
+one is on by itself. A review with many entries ready starts with a full round, and Puff dances at its stops, unless that is
+turned off.
 
 ### 1.4.0 — A calmer daily log.
 

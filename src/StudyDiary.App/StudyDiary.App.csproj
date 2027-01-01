@@ -8,7 +8,7 @@
     <!-- The product's name, which the downloaded file has. The code keeps its own (ARCHITECTURE). -->
     <AssemblyName>Inse</AssemblyName>
     <ApplicationIcon>logo.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <!-- For Pdfium.cs, Indigo.cs, WindowsCaptureShortcut.cs and WindowsScreenshots.cs, which call libraries that are not .NET. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -36,6 +36,11 @@
                                     Condition="'%(NuGetPackageId)' == 'Indigo.Net' and '%(Filename)' != 'libindigo' and '%(Filename)' != 'indigo'" />
     </ItemGroup>
   </Target>
+
+  <!-- What Puff can wear. -->
+  <ItemGroup>
+    <EmbeddedResource Include="outfits.txt" LogicalName="outfits.txt" />
+  </ItemGroup>
 
   <!-- The logo, made from packaging/logo.svg. -->
   <ItemGroup>

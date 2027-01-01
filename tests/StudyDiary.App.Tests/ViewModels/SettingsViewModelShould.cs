@@ -103,6 +103,38 @@ public class SettingsViewModelShould
     }
 
     [Fact]
+    public async Task OpenWhatPuffWearsAndNameItOnceBack()
+    {
+        // The clock below stands at Christmas.
+        var settings = await TheSettings();
+        Assert.Equal("Christmas", settings.Worn);
+        settings.OpenWardrobe();
+        await settings.Wardrobe!.PickAsync(Outfit.Of("wizard"));
+        var announced = new List<string?>();
+        settings.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        settings.Wardrobe.Close();
+
+        Assert.Null(settings.Wardrobe);
+        Assert.Equal("Wizard", settings.Worn);
+        Assert.Contains(nameof(SettingsViewModel.Worn), announced);
+    }
+
+    [Fact]
+    public async Task DressPuffForANewDayInAnAppLeftOpen()
+    {
+        var clock = new ManualTimeProvider(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero));
+        var diary = await ADiary(clock);
+        diary.NoticeANewDay();
+        Assert.Equal(0, _themes.NewDays);
+
+        clock.Advance(TimeSpan.FromDays(1));
+        diary.NoticeANewDay();
+
+        Assert.Equal(1, _themes.NewDays);
+    }
+
+    [Fact]
     public async Task GoAwayWhenClosed()
     {
         var diary = await ADiary();
@@ -121,10 +153,10 @@ public class SettingsViewModelShould
     }
 
     // Made the way the app makes one: by the diary.
-    private Task<DiaryViewModel> ADiary() =>
+    private Task<DiaryViewModel> ADiary(TimeProvider? clock = null) =>
         DiaryViewModel.LoadAsync(
             new InMemoryEntryStore([]),
-            new ManualTimeProvider(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero)),
+            clock ?? new ManualTimeProvider(new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero)),
             new LeitnerScheduler(), LeitnerLadder.Default, new Random(1), new FakeDiaryKeeper(),
             new FakeFilePicker(), _themes, new FakePaperOpener(), new FakeShownDays(), new FakeQuickCapture(), _sessionSize, new FakeGuideKeeper());
 }

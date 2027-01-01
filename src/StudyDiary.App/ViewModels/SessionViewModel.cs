@@ -73,6 +73,12 @@ public abstract class SessionViewModel : ViewModelBase
     private protected int Size { get; }
 
     /// <summary>
+    /// How many answers it has had, without one that was undone. Never shown
+    /// (DESIGN §5).
+    /// </summary>
+    private protected int Answered { get; private set; }
+
+    /// <summary>
     /// What this session is, over the question, or null for the ordinary one:
     /// a review of everything.
     /// </summary>
@@ -236,6 +242,9 @@ public abstract class SessionViewModel : ViewModelBase
     /// </summary>
     public PuffPose EndPose => LatestAnswer is null ? PuffPose.Asleep : PuffPose.TakingOff;
 
+    /// <summary>How the bird dances there. Only for a review (DESIGN §10).</summary>
+    public virtual DanceKind Dance => DanceKind.None;
+
     public abstract string KeepGoingText { get; }
 
     /// <summary>True when free practice is the next thing to offer.</summary>
@@ -322,6 +331,7 @@ public abstract class SessionViewModel : ViewModelBase
     private protected void MoveOn(ReviewState before, ReviewRecord record, string whatItDid)
     {
         var entry = CurrentEntry!;
+        Answered++;
         ShowNext();
         _latest = new Undoable(entry, before, record);
         LatestAnswer = whatItDid;
@@ -341,6 +351,7 @@ public abstract class SessionViewModel : ViewModelBase
             SetField(ref _latestAnswer, value);
             OnPropertyChanged(nameof(CanUndo));
             OnPropertyChanged(nameof(EndPose));
+            OnPropertyChanged(nameof(Dance));
         }
     }
 
@@ -356,6 +367,7 @@ public abstract class SessionViewModel : ViewModelBase
         // nothing left to undo.
         _latest = null;
         LatestAnswer = null;
+        Answered--;
 
         if (CurrentEntry is not null)
             _session.Push(CurrentEntry);

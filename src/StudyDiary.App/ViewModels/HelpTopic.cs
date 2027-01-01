@@ -131,7 +131,7 @@ public sealed record HelpTopic(
 
     public static HelpTopic WhatAReviewIsMadeOf { get; } = new(
         "How Inse chooses what to ask",
-        HowAReviewIsMixed + " When a lot is ready, the first round is only two entries, to make it easy to begin.",
+        HowAReviewIsMixed,
         "algorithm random order oldest mix half", InTheDiary, GuideTarget.Review);
 
     public static HelpTopic UndoAnAnswer { get; } = new(
@@ -250,6 +250,13 @@ public sealed record HelpTopic(
         "Press Settings in the menu and pick a theme. Puff the bird can be turned off there too.",
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
+    public static HelpTopic DressPuff { get; } = new(
+        "Give Puff other clothes, or stop the dancing",
+        "Press Settings in the menu, and then the button beside Outfits and dances. Puff's birthday is chosen there too, "
+            + "whether Puff dresses for it and for holidays without being asked, and whether there are dances and confetti at "
+            + "the end of a review.",
+        "celebrate animation outfit hat costume dress clothes christmas holiday birthday bird", diary => diary.OpenSettings());
+
     public static HelpTopic MakeTheTextLarger { get; } = new(
         "Make the text larger or smaller",
         "Press + or − over an entry. Where you write, each box has its own, and Zoom all at the bottom does all three. "
@@ -282,7 +289,7 @@ public sealed record HelpTopic(
         NarrowTheList, SearchExactWords, SearchInPapers, WriteInTheLog, ReadTheLog, SeeAnOldDay,
         AddAPaper, WriteFromAPaper, PickWithTheKeyboard, KeepAPassageAsAPicture,
         BackUp, BringBackAnEntry, GoBackToACopy, SaveAsText, SeeTheFolder,
-        MakeTheTextLarger, ChangeTheColours, MoveInse, UseOnlyTheKeyboard, KeyboardShortcuts,
+        MakeTheTextLarger, ChangeTheColours, DressPuff, MoveInse, UseOnlyTheKeyboard, KeyboardShortcuts,
     ];
 
     /// <summary>Whether every one of these words is about it.</summary>

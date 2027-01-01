@@ -126,6 +126,32 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task RememberWhatPuffWears()
+    {
+        var nothing = (await LoadAsync()).PuffsClothes;
+        Assert.Equal(new PuffsClothes(null, null, null, DressesForTheDay: true), nothing);
+        var chosen = new PuffsClothes("wizard", new DateOnly(2026, 12, 31), "03-14", DressesForTheDay: false);
+
+        await (await LoadAsync()).SetPuffsClothesAsync(chosen);
+
+        Assert.Equal(chosen, (await LoadAsync()).PuffsClothes);
+    }
+
+    [Fact]
+    public async Task RememberWhetherPuffDancesAndThrowsConfetti()
+    {
+        var settings = await LoadAsync();
+        Assert.True(settings.PuffDances && settings.ThrowsConfetti);
+
+        await settings.SetPuffDancesAsync(false);
+        Assert.False((await LoadAsync()).PuffDances);
+        Assert.True((await LoadAsync()).ThrowsConfetti);
+
+        await (await LoadAsync()).SetThrowsConfettiAsync(false);
+        Assert.False((await LoadAsync()).ThrowsConfetti);
+    }
+
+    [Fact]
     public async Task RememberThatQuickCaptureWasGivenKeys()
     {
         var settings = await LoadAsync();
