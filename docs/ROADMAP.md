@@ -1099,6 +1099,70 @@ and the README did.
 next one has none. The guide's chapter on reviewing says it too.
 A diary from 0.28.0 opens with everything in it, and `pre-upgrade/` holds a copy of it from before.
 
+## The first updates — 1.1.0 to 1.4.0
+
+What came up in the first days of daily use, planned at the end of December 2026. The four are built side by side and
+published in this order.
+
+### 1.1.0 — Inse moves to a proper folder.
+
+There is no installer, so the program stayed among the downloads, and a new version became a second file beside the old one.
+Now it moves itself, and a new version takes the old one's place. The rules are in DESIGN §10.
+
+**Settled while building:**
+
+- **A welcome asks, not a bar above the diary.** The bar worked, but it was easy to overlook and spoke of paths. Nobody has to
+  know what a folder is to press the recommended answer.
+- **One question on a first start,** for the folder and the app menu together.
+- **The app closes and opens again** when it moves. A program can't delete its own file while it runs on Windows.
+- **No version is read from the file that is replaced,** since a Linux program doesn't tell. The settings remember the newest
+  version that was in the folder.
+- **No new package,** and no updater: it never looks for new versions.
+
+*Done when:* the new file is opened from the downloads and welcomes you and asks once. The recommended answer takes it to its folder, with the old one
+replaced, the download gone and the diary as it was, and the Start menu opens the new one. After *Leave it where it is* it doesn't ask
+again, and Settings still moves it, also to a folder of your choice. All of it on Windows and on Linux.
+
+### 1.2.0 — Zoom, screenshots while writing, and practice by tags.
+
+Three things that were missing in daily use.
+
+- **Zoom in the question, the answer and the preview,** each on its own or all together, and on the page of an entry. A long
+  question with formulas barely fits today.
+- **A screenshot in *New entry*,** as quick capture has.
+- **Free practice by tags,** chosen where practice starts.
+
+*Done when:* an entry with several formulas and a picture is written and read at a size that suits it. A part of the screen
+goes straight into a new entry. Practice is started on two tags without touching the list's filter.
+
+### 1.3.0 — Puff's outfits and dances.
+
+- **Outfits for Puff,** for any time and for holidays. A festive one is worn by itself from three days before to three days after, and
+  so is the birthday one, on a day you choose. It can be changed by hand, or turned off.
+- **A victory dance** after 10 reviewed entries, and a bigger one after 20 and when everything is done. It
+  celebrates what was done and never counts what is left (DESIGN §5).
+- **Reviews no longer start with a round of two entries.**
+- **Puff is in the tip over the first review,** and in the guide's chapter on reviewing.
+
+*Done when:* an outfit is chosen and Puff wears it wherever it shows. With the computer's date near a holiday, the festive
+one is on by itself. A review with many entries ready starts with a full round, and Puff dances at its stops.
+
+### 1.4.0 — A calmer daily log.
+
+The page showed ten days of text at once. Now it is one day at a time, and reading on is a book with pages to turn. The
+rules are in DESIGN §8.
+
+**Settled while building:**
+
+- **A few lines are written on the page itself.** A picture or a formula takes the words along to the writing sheet.
+- **All days are a page of their own,** with only the written ones on it, so the day on the page has nothing beside it.
+- **The book always has the same pages,** whatever the window's size, and grows and shrinks with it.
+- **A day longer than a page goes on on the next one,** and one that fits is never split.
+- **No new package, and nothing new is saved.** Where someone was in the book is forgotten when it closes.
+
+*Done when:* the page opens on today, with room to write and nothing else asking for attention. Any earlier day is a few clicks
+away. The book reads from a chosen day to today, also over a day that is longer than a page.
+
 # Beyond 1.0 — directions
 
 > Speculative and unordered beyond the first few items. Precise sequencing eighteen months out is

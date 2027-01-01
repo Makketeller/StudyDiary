@@ -607,6 +607,86 @@ public class DiaryWindowViewModelShould
         Assert.Null(diary.Tagging);
     }
 
+    [Fact]
+    public async Task NotCloseToMoveTheAppWhileAnEntryIsUnsaved()
+    {
+        var place = new FakeProgramPlace();
+        var diary = await ADiary(new InMemoryEntryStore([]), programPlace: place);
+        diary.StartNewEntry();
+        diary.Writing!.Body = "Half an answer";
+        diary.Writing.Cancel();
+
+        await diary.ProgramPlace!.AcceptAsync();
+        Assert.Null(place.MovedTo);
+        Assert.Contains("isn't saved yet", diary.ProgramPlace.Problem);
+
+        diary.StartNewEntry();
+        await diary.Writing!.SaveAsync();
+        await diary.ProgramPlace.AcceptAsync();
+        Assert.Equal(place.UsualFolder, place.MovedTo);
+    }
+
+    [Fact]
+    public async Task NotCloseToMoveTheAppWhileALogPostIsUnsaved()
+    {
+        var place = new FakeProgramPlace();
+        var diary = await ADiary(new InMemoryEntryStore([]), programPlace: place);
+        diary.DailyLog.Write();
+        diary.DailyLog.Writing!.Body = "Half a day";
+        diary.DailyLog.Writing.Cancel();
+
+        await diary.ProgramPlace!.AcceptAsync();
+
+        Assert.Null(place.MovedTo);
+    }
+
+    // What is written after the last save would be lost.
+    [Fact]
+    public async Task TakeNothingMoreWhileTheAppMoves()
+    {
+        var place = new FakeProgramPlace();
+        var diary = await ADiary(new InMemoryEntryStore([]), programPlace: place);
+        var announced = new List<string?>();
+        diary.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        await diary.ProgramPlace!.AcceptAsync();
+
+        Assert.False(diary.IsBrowsing);
+        Assert.Contains(nameof(DiaryViewModel.IsBrowsing), announced);
+    }
+
+    [Fact]
+    public async Task AskOneQuestionAtATimeAboutTheApp()
+    {
+        var diary = await ADiary(
+            new InMemoryEntryStore([]), programPlace: new FakeProgramPlace(), appMenu: new FakeAppMenu());
+
+        Assert.True(diary.ProgramPlace!.IsAsked);
+        Assert.Null(diary.AppMenu!.Message);
+    }
+
+    [Fact]
+    public async Task WaitWithEverythingElseUntilItIsSaidWhereTheAppGoes()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([]), programPlace: new FakeProgramPlace());
+        Assert.False(diary.IsBrowsing);
+
+        await diary.ProgramPlace!.DeclineAsync();
+
+        Assert.True(diary.IsBrowsing);
+        Assert.Equal("Let's get started", diary.WelcomeHeading);
+    }
+
+    [Fact]
+    public async Task WelcomeSomeoneNewWithoutAVersionNumber()
+    {
+        var newDiary = await ADiary(new InMemoryEntryStore([]), programPlace: new FakeProgramPlace());
+        var oldDiary = await ADiary(new InMemoryEntryStore([AnEntry("Why?", Now)]), programPlace: new FakeProgramPlace());
+
+        Assert.Equal("Welcome to Inse", newDiary.ProgramPlace!.Heading);
+        Assert.Equal("Welcome to Inse 1.1.0", oldDiary.ProgramPlace!.Heading);
+    }
+
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>
         Entry.Create(title, "Body", DateOnly.FromDateTime(createdAt.DateTime), createdAt);
 
@@ -622,11 +702,13 @@ public class DiaryWindowViewModelShould
 
     private static Task<DiaryViewModel> ADiary(
         InMemoryEntryStore store, FakeDiaryKeeper? keeper = null, ManualTimeProvider? clock = null,
-        FakeQuickCapture? quickCapture = null, FakeFilePicker? files = null) =>
+        FakeQuickCapture? quickCapture = null, FakeFilePicker? files = null,
+        FakeProgramPlace? programPlace = null, FakeAppMenu? appMenu = null) =>
         DiaryViewModel.LoadAsync(
             store, clock ?? new ManualTimeProvider(Now), new LeitnerScheduler(), LeitnerLadder.Default,
             new Random(1), keeper ?? new FakeDiaryKeeper(), files ?? new FakeFilePicker(), new FakeThemeKeeper(), new FakePaperOpener(), new FakeShownDays(),
-            quickCapture ?? new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper());
+            quickCapture ?? new FakeQuickCapture(), new FakeSessionSize(), new FakeGuideKeeper(),
+            appMenu: appMenu, programPlace: programPlace);
 
     private static Task<DiaryViewModel> AnEmptyDiary(FakeQuickCapture? quickCapture = null) =>
         ADiary(new InMemoryEntryStore([]), quickCapture: quickCapture);

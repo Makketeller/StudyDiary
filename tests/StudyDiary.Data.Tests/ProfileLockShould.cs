@@ -33,6 +33,27 @@ public class ProfileLockShould : IDisposable
         Assert.NotNull(second);
     }
 
+    [Fact]
+    public async Task WaitForAHolderThatIsAboutToLetGo()
+    {
+        var first = ProfileLock.TryTake(_profile.Folder)!;
+
+        var waiting = ProfileLock.TakeOnceFreeAsync(_profile.Folder, TimeSpan.FromSeconds(30));
+        Assert.False(waiting.IsCompleted);
+        first.Dispose();
+
+        using var second = await waiting;
+        Assert.NotNull(second);
+    }
+
+    [Fact]
+    public async Task NotWaitForeverForAHolderThatStays()
+    {
+        using var first = ProfileLock.TryTake(_profile.Folder);
+
+        Assert.Null(await ProfileLock.TakeOnceFreeAsync(_profile.Folder, TimeSpan.FromMilliseconds(200)));
+    }
+
     // What a crash leaves: the file, with nobody holding it.
     [Fact]
     public void IgnoreALockFileThatNobodyHolds()

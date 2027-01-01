@@ -33,6 +33,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     private readonly IQuickCapture _quickCapture;
     private readonly IGuideKeeper _guides;
     private readonly IAppMenu? _appMenu;
+    private readonly IProgramPlace? _programPlace;
 
     private IProfileStore? _store;
     private DiaryViewModel? _diary;
@@ -43,7 +44,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
     public DiaryKeeper(
         MainWindowViewModel window, IFilePicker files, TimeProvider clock,
         AppSettings settings, IThemeKeeper themes, IQuickCapture quickCapture,
-        IAppMenu? appMenu, string diaryFolder)
+        IAppMenu? appMenu, IProgramPlace? programPlace, string diaryFolder)
     {
         _window = window;
         _files = files;
@@ -55,6 +56,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _quickCapture = quickCapture;
         _guides = new GuideKeeper(settings);
         _appMenu = appMenu;
+        _programPlace = programPlace;
         DiaryFolder = diaryFolder;
     }
 
@@ -80,7 +82,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         switch (outcome)
         {
             case OpenOutcome.Opened opened:
-                await ShowDiaryAsync(opened.Store, notice ?? NoticeOf(opened.Change));
+                await ShowDiaryAsync(opened.Store, Joined(notice, NoticeOf(opened.Change)));
                 break;
 
             case OpenOutcome.NoProfile:
@@ -268,7 +270,7 @@ internal sealed class DiaryKeeper : IDiaryKeeper
         _diary = await DiaryViewModel.LoadAsync(
             store, _clock, new LeitnerScheduler(), LeitnerLadder.Default, Random.Shared,
             keeper: this, _files, _themes, _opener, _shownDays, _quickCapture, new SessionSize(_settings), _guides,
-            notice: Joined(notice, NoticeOf(taken.Unreadable)), appMenu: _appMenu);
+            notice: Joined(notice, NoticeOf(taken.Unreadable)), appMenu: _appMenu, programPlace: _programPlace);
         _window.ShowDiary(_diary);
         _isInUse = true;
 
