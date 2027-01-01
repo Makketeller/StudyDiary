@@ -137,6 +137,21 @@ public class AppSettingsShould : IDisposable
     }
 
     [Fact]
+    public async Task RememberTheFolderOfTheProgramAndTheVersionThatWasThere()
+    {
+        var settings = await LoadAsync();
+        Assert.Null(settings.ProgramFolder);
+        Assert.Null(settings.VersionLastPlaced);
+
+        await settings.SetProgramFolderAsync(_profile.Chosen);
+        await settings.RememberVersionPlacedAsync("1.1.0");
+
+        settings = await LoadAsync();
+        Assert.Equal(_profile.Chosen, settings.ProgramFolder);
+        Assert.Equal("1.1.0", settings.VersionLastPlaced);
+    }
+
+    [Fact]
     public async Task RememberThatTheAppMenuWasOffered()
     {
         var settings = await LoadAsync();

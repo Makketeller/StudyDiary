@@ -68,6 +68,9 @@ public sealed class DailyLogViewModel : ViewModelBase
 
     public bool HasPosts => _posts.Count > 0;
 
+    /// <summary>True when a new post was begun and is not saved.</summary>
+    internal bool HasUnsavedWords => _newPost.HasWords;
+
     /// <summary>Every post, in no promised order.</summary>
     internal IReadOnlyList<DayLog> All => _posts;
 

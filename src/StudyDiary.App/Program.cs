@@ -18,6 +18,12 @@ class Program
     /// </summary>
     internal const string CaptureArgument = "--capture";
 
+    /// <summary>
+    /// Followed by the file that this one was copied from, to delete once the
+    /// app that made the copy has closed (DESIGN §10).
+    /// </summary>
+    internal const string MovedArgument = "--moved-from";
+
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.

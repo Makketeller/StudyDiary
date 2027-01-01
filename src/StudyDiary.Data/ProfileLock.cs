@@ -15,6 +15,8 @@ namespace StudyDiary.Data;
 /// </summary>
 public sealed class ProfileLock : IDisposable
 {
+    private static readonly TimeSpan BetweenTries = TimeSpan.FromMilliseconds(100);
+
     private readonly FileStream _file;
 
     private ProfileLock(FileStream file)
@@ -44,6 +46,25 @@ public sealed class ProfileLock : IDisposable
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Like <see cref="TryTake"/>, but waits for a copy of the app that is
+    /// about to close.
+    /// </summary>
+    /// <returns>Null when it still had the profile after that time.</returns>
+    public static async Task<ProfileLock?> TakeOnceFreeAsync(string profileFolder, TimeSpan longestWait)
+    {
+        var tries = longestWait / BetweenTries;
+        for (var i = 0; i < tries; i++)
+        {
+            if (TryTake(profileFolder) is { } taken)
+                return taken;
+
+            await Task.Delay(BetweenTries);
+        }
+
+        return TryTake(profileFolder);
     }
 
     public void Dispose() => _file.Dispose();

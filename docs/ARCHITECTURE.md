@@ -145,7 +145,7 @@ signing starts actually removing the prompt. The README explains the click inste
 On Linux a browser never keeps the permission to run, so a bare file needs a terminal before its first
 start. **The Linux file is therefore packed in a `.tar.gz`,** which keeps the permission. GNOME's file
 manager unpacks it on a double click and starts the program on another (tried in GNOME 46, 2026-12).
-The app then makes its own menu entry (§6). Flatpak and `.rpm` would do both as well, and each is one more
+The app then makes its own menu entry and moves itself to a proper folder (§6). Flatpak and `.rpm` would do both as well, and each is one more
 thing to maintain.
 
 **macOS is the exception.** A `.dmg`/`.pkg` needs Apple notarization, which requires a Mac, so
@@ -1366,6 +1366,25 @@ offer was answered, and `App` picks the entry:
   an entry of its own, whose command carries it. `StartupWMClass` is what Avalonia calls its windows, and
   is how a desktop gives them the logo.
 - `WindowsAppMenuEntry` writes a link into the Start menu, through `WindowsLink` as quick capture does.
+
+**The app moves itself in two halves, one on each side of a restart.** Windows doesn't let a running program delete its own
+file, so:
+
+1. `ProgramFile.CopyAsync` writes the copy beside its goal under another name and renames it, so an older version there stays
+   whole until the new one is. `ProgramPlace` then starts it with `--moved-from` and the old path, and closes the window the
+   usual way, last backup included. If the copy doesn't start, as on a disk that refuses programs, it is removed again.
+2. The new one waits for the lock on the diary before it reads anything, the settings too, since the old one still writes to
+   both. `ProgramFile.DeleteFormerAsync` then deletes the old file, trying for some ten seconds, because Windows holds it a
+   moment longer than the lock.
+
+Three things keep that from deleting the wrong file. The two must be the same to the last byte. The old one is first renamed,
+and if the running program's own path is empty after that, both paths led to one file and it is named back. And a file is
+replaced only if it has the name of the Domain assembly inside, which every version since 0.1.0 has: a Linux program has no
+version to ask for.
+
+The copy is written as new bytes. Windows' mark for downloaded files stays behind with the download, so its warning isn't shown a
+second time for a program that was already allowed. `IProgramPlace` is null in a Debug build, for a build that is not one
+file, and for a copy with a data folder of its own.
 
 An entry that starts another file than the one running is written again when the diary opens. A Debug build
 does none of this, for the same reason as with the shortcut.
