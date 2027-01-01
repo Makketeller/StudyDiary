@@ -580,7 +580,8 @@ public sealed class Book : Panel
         var isStillMoving = e.Timestamp - _wheeled < WheelPause.TotalMilliseconds;
         _wheeled = e.Timestamp;
         e.Handled = true;
-        if (isStillMoving || _turn is not null)
+        // With Ctrl it makes text larger everywhere else, and no one means a page by it.
+        if (isStillMoving || _turn is not null || e.KeyModifiers.HasFlag(KeyModifiers.Control))
             return;
 
         if (e.Delta.Y < 0)

@@ -121,6 +121,9 @@ someone is trying out.
 
 **A Linux download leaves its `.tar.gz` behind** when the app moves out of the downloads. It only deletes its own file.
 
+**Zoom does not reach the daily log's page or its book.** Only the sheet that a post can be written on has it. The book grows
+with the window.
+
 **A picture on a page of the log's book is at most two thirds of the page high.** Its day on the log's page shows it whole.
 
 ## Not tried yet
