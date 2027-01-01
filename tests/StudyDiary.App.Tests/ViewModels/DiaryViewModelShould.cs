@@ -616,7 +616,7 @@ public class DiaryWindowViewModelShould
 
         await diary.ProgramPlace!.AcceptAsync();
         Assert.Null(place.MovedTo);
-        Assert.Contains("isn't saved yet", diary.ProgramPlace.Message);
+        Assert.Contains("isn't saved yet", diary.ProgramPlace.Problem);
 
         diary.StartNewEntry();
         await diary.Writing!.SaveAsync();
@@ -659,8 +659,30 @@ public class DiaryWindowViewModelShould
         var diary = await ADiary(
             new InMemoryEntryStore([]), programPlace: new FakeProgramPlace(), appMenu: new FakeAppMenu());
 
-        Assert.NotNull(diary.ProgramPlace!.Message);
+        Assert.True(diary.ProgramPlace!.IsAsked);
         Assert.Null(diary.AppMenu!.Message);
+    }
+
+    [Fact]
+    public async Task WaitWithEverythingElseUntilItIsSaidWhereTheAppGoes()
+    {
+        var diary = await ADiary(new InMemoryEntryStore([]), programPlace: new FakeProgramPlace());
+        Assert.False(diary.IsBrowsing);
+
+        await diary.ProgramPlace!.DeclineAsync();
+
+        Assert.True(diary.IsBrowsing);
+        Assert.Equal("Let's get started", diary.WelcomeHeading);
+    }
+
+    [Fact]
+    public async Task WelcomeSomeoneNewWithoutAVersionNumber()
+    {
+        var newDiary = await ADiary(new InMemoryEntryStore([]), programPlace: new FakeProgramPlace());
+        var oldDiary = await ADiary(new InMemoryEntryStore([AnEntry("Why?", Now)]), programPlace: new FakeProgramPlace());
+
+        Assert.Equal("Welcome to Inse", newDiary.ProgramPlace!.Heading);
+        Assert.Equal("Welcome to Inse 1.1.0", oldDiary.ProgramPlace!.Heading);
     }
 
     private static Entry AnEntry(string title, DateTimeOffset createdAt) =>

@@ -13,9 +13,14 @@ namespace StudyDiary.App.Tests.ViewModels;
 public class MovedNoticeShould
 {
     [Fact]
-    public void SayWhereTheAppIsNow() => Assert.Equal(
-        "Inse is in /standard now, and your diary is as it was. You find it in your app menu.",
+    public void SayHowToOpenTheAppFromNowOn() => Assert.Equal(
+        "All done! From now on you open Inse from your app menu. Your diary is as it was.",
         MovedNotice.For("/standard", leftBehind: null, menu: "app menu", captureCommand: null));
+
+    [Fact]
+    public void NameTheFolderWhenNoMenuHasTheApp() => Assert.Equal(
+        "All done! Inse is in /standard now, and your diary is as it was.",
+        MovedNotice.For("/standard", leftBehind: null, menu: null, captureCommand: null));
 
     [Fact]
     public void NameAFileThatWasLeftBehind() => Assert.EndsWith(

@@ -21,7 +21,7 @@ public sealed class AppMenuViewModel : ViewModelBase
     private string? _problem;
 
     /// <param name="isOfferedElsewhere">
-    /// True while another question above the diary offers it too.
+    /// True while the welcome offers it too.
     /// </param>
     internal AppMenuViewModel(IAppMenu menu, bool isOfferedElsewhere = false)
     {

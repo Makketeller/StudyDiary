@@ -98,17 +98,6 @@ public sealed class DiaryViewModel : ViewModelBase
         _sessionSize = sessionSize;
         _guides = guides;
         _notice = notice;
-        ProgramPlace = programPlace is null
-            ? null
-            : new ProgramPlaceViewModel(programPlace, appMenu, files, HasUnsavedWords);
-        AppMenu = appMenu is null
-            ? null
-            : new AppMenuViewModel(appMenu, isOfferedElsewhere: ProgramPlace?.IsOffered == true);
-        ProgramPlace?.PropertyChanged += (_, change) =>
-        {
-            if (change.PropertyName == nameof(ProgramPlaceViewModel.IsMoving))
-                OnPropertyChanged(nameof(IsBrowsing));
-        };
         AutomaticBackup = new AutomaticBackupViewModel(keeper, files, clock);
         _today = Today();
         Entries = new ObservableCollection<Entry>(newestFirst);
@@ -156,9 +145,24 @@ public sealed class DiaryViewModel : ViewModelBase
         DailyLog.PropertyChanged += FollowForPuff;
         Papers.PropertyChanged += FollowForPuff;
 
+        var isNewHere = Entries.Count == 0 && !DailyLog.HasPosts && !Papers.HasPapers;
+        ProgramPlace = programPlace is null
+            ? null
+            : new ProgramPlaceViewModel(programPlace, appMenu, files, HasUnsavedWords, isNewHere);
+        AppMenu = appMenu is null
+            ? null
+            : new AppMenuViewModel(appMenu, isOfferedElsewhere: ProgramPlace?.IsAsked == true);
+        ProgramPlace?.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName is nameof(ProgramPlaceViewModel.IsMoving) or nameof(ProgramPlaceViewModel.IsAsked))
+                OnPropertyChanged(nameof(IsBrowsing));
+        };
+
         // Someone who has used the app before has found the way in already.
-        if (!guides.WasWelcomed && Entries.Count == 0 && !DailyLog.HasPosts && !Papers.HasPapers)
+        if (!guides.WasWelcomed && isNewHere)
             _place = Place.Welcome;
+        // Right after the app asked where it goes, or has just gone there.
+        WelcomeHeading = ProgramPlace is { IsAsked: true } || notice is not null ? "Let's get started" : "Welcome to Inse";
         Guide = new GuideViewModel(this, guides);
         Help = new HelpViewModel(Guide, guides);
     }
@@ -662,6 +666,9 @@ public sealed class DiaryViewModel : ViewModelBase
 
     public bool ShowsWelcome => _place == Place.Welcome;
 
+    /// <summary>Nobody is welcomed twice.</summary>
+    public string WelcomeHeading { get; }
+
     public bool ShowsEndOfQuickStart => _place == Place.EndOfQuickStart;
 
     /// <summary>
@@ -956,11 +963,12 @@ public sealed class DiaryViewModel : ViewModelBase
 
     /// <summary>
     /// True while the diary itself is in use: not in a session, writing, about
-    /// to practise, being replaced by a copy or closing to move the app.
+    /// to practise, being replaced by a copy, and not while the app asks where
+    /// it goes or closes to move there.
     /// </summary>
     public bool IsBrowsing =>
         ShowsDiary && !_isOutOfUse && Writing is null && PaperSheet is null && PracticeStart is null
-        && ProgramPlace is not { IsMoving: true };
+        && ProgramPlace is not ({ IsMoving: true } or { IsAsked: true });
 
     /// <summary>
     /// True while the diary is on screen, in use or behind a sheet.

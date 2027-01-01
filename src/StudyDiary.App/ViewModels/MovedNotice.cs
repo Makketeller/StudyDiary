@@ -19,9 +19,11 @@ internal static class MovedNotice
     /// </param>
     public static string For(string folder, string? leftBehind, string? menu, string? captureCommand)
     {
-        var notice = $"Inse is in {folder} now, and your diary is as it was.";
-        if (menu is not null)
-            notice += $" You find it in your {menu}.";
+        // Where a menu has it, the folder is of no use to most people. The
+        // settings name it.
+        var notice = menu is null
+            ? $"All done! Inse is in {folder} now, and your diary is as it was."
+            : $"All done! From now on you open Inse from your {menu}. Your diary is as it was.";
         if (leftBehind is not null)
             notice += $" The file it came from couldn't be deleted, so you can throw it away yourself: {leftBehind}";
         if (captureCommand is not null)

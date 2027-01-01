@@ -19,21 +19,32 @@ public class ProgramPlaceViewModelShould
     private bool _hasUnsavedWords;
 
     [Fact]
-    public void AskWithBothPlacesNamed()
+    public void SayWhereItIsNowInPlainWords()
     {
-        var offer = AViewModel();
+        var welcome = AViewModel();
 
-        Assert.True(offer.IsOffered);
-        Assert.Contains("a folder where it can stay?", offer.Message);
-        Assert.Contains("from /downloads/Inse to /standard ", offer.Message);
+        Assert.True(welcome.IsAsked);
+        Assert.Contains("it's in the folder “downloads”,", welcome.Question);
+        Assert.Equal("You'll find it in your app menu", welcome.MoveDetail);
     }
 
     [Fact]
-    public void SayThatItTakesThePlaceOfAnother()
+    public void OfferToReplaceTheOldVersion()
     {
         _place.Taken.Add("/standard");
 
-        Assert.Contains("in place of the Inse that is there?", AViewModel().Message);
+        var welcome = AViewModel();
+
+        Assert.Contains("replace the old one?", welcome.Question);
+        Assert.Equal("Replace the old version", welcome.MoveText);
+    }
+
+    [Fact]
+    public void NameTheFolderWhenNoMenuHasTheApp()
+    {
+        var welcome = new ProgramPlaceViewModel(_place, menu: null, _files, () => false, isNewHere: true);
+
+        Assert.Equal("It goes to /standard", welcome.MoveDetail);
     }
 
     [Fact]
@@ -41,10 +52,7 @@ public class ProgramPlaceViewModelShould
     {
         _place.IsToBeOffered = false;
 
-        var offer = AViewModel();
-
-        Assert.False(offer.IsOffered);
-        Assert.Null(offer.Message);
+        Assert.False(AViewModel().IsAsked);
     }
 
     [Fact]
@@ -66,7 +74,7 @@ public class ProgramPlaceViewModelShould
         await offer.DeclineAsync();
 
         Assert.True(_place.IsAnswered);
-        Assert.Null(offer.Message);
+        Assert.False(offer.IsAsked);
         Assert.Null(_place.MovedTo);
     }
 
@@ -76,7 +84,7 @@ public class ProgramPlaceViewModelShould
     {
         _menu.HasApp = false;
         var offer = AViewModel();
-        Assert.Contains("add it to your app menu", offer.Message);
+        Assert.Contains("your app menu", offer.MoveDetail);
 
         await offer.AcceptAsync();
 
@@ -90,7 +98,7 @@ public class ProgramPlaceViewModelShould
         _menu.HasApp = false;
         await _menu.RememberAnswerAsync();
         var offer = AViewModel();
-        Assert.DoesNotContain("menu", offer.Message);
+        Assert.DoesNotContain("menu", offer.MoveDetail);
 
         await offer.AcceptAsync();
 
@@ -118,8 +126,8 @@ public class ProgramPlaceViewModelShould
 
         Assert.False(_place.IsClosed);
         Assert.False(offer.IsMoving);
-        Assert.True(offer.IsOffered);
-        Assert.Equal("Inse couldn't be moved to /standard. The disk is full.", offer.Message);
+        Assert.True(offer.IsAsked);
+        Assert.Equal("Inse couldn't be moved to /standard. The disk is full.", offer.Problem);
     }
 
     // Windows says no more than this about a program that is running.
@@ -132,7 +140,7 @@ public class ProgramPlaceViewModelShould
 
         await offer.AcceptAsync();
 
-        Assert.EndsWith("close it and try again.", offer.Message);
+        Assert.EndsWith("close it and try again.", offer.Problem);
     }
 
     [Fact]
@@ -156,6 +164,18 @@ public class ProgramPlaceViewModelShould
 
         Assert.Equal("/mine", _place.MovedTo);
         Assert.True(_place.IsClosed);
+    }
+
+    // In the welcome it is an answer to the same question.
+    [Fact]
+    public async Task AddTheAppToTheMenuFromAChosenFolderToo()
+    {
+        _menu.HasApp = false;
+        _files.Choice = "/mine";
+
+        await AViewModel().ChooseFolderAsync();
+
+        Assert.True(_menu.HasApp);
     }
 
     [Fact]
@@ -195,5 +215,5 @@ public class ProgramPlaceViewModelShould
         Assert.Equal(1, moves);
     }
 
-    private ProgramPlaceViewModel AViewModel() => new(_place, _menu, _files, () => _hasUnsavedWords);
+    private ProgramPlaceViewModel AViewModel() => new(_place, _menu, _files, () => _hasUnsavedWords, isNewHere: false);
 }

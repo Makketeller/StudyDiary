@@ -9,7 +9,7 @@
         <Panel VerticalAlignment="Center" HorizontalAlignment="Center" Width="540" Margin="24">
             <StackPanel Spacing="10" IsVisible="{Binding ShowsWelcome}">
                 <views:Puff Classes="large" Pose="TakingOff" />
-                <TextBlock Text="Welcome to Inse" Classes="question" TextAlignment="Center" />
+                <TextBlock Text="{Binding WelcomeHeading}" Classes="question" TextAlignment="Center" />
                 <TextBlock Text="Write down what you learn. It comes back now and then, until you know it by heart."
                            Classes="muted" FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,12" />
                 <Button Command="{Binding Guide.StartQuickStart}" Classes="way">

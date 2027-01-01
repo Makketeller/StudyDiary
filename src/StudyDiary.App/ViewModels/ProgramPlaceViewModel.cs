@@ -10,7 +10,8 @@ namespace StudyDiary.App.ViewModels;
 
 /// <summary>
 /// Moving Inse's file to a folder where it can stay: asked once by each new
-/// version, above the diary, and in the settings at any time (DESIGN §10).
+/// version, on a welcome before anything else, and in the settings at any time
+/// (DESIGN §10).
 /// </summary>
 public sealed class ProgramPlaceViewModel : ViewModelBase
 {
@@ -22,8 +23,10 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
     // The two questions are asked as one, or a first start would have two.
     private readonly bool _offersTheMenuToo;
 
-    private string? _message;
-    private bool _isOffered;
+    private readonly bool _isNewHere;
+    private readonly bool _replacesAnother;
+
+    private bool _isAsked;
     private string? _problem;
     private bool _isMoving;
 
@@ -31,50 +34,79 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
     /// <param name="hasUnsavedWords">
     /// Whether something is written that closing the app would lose.
     /// </param>
+    /// <param name="isNewHere">True for someone who has written nothing yet.</param>
     internal ProgramPlaceViewModel(
-        IProgramPlace place, IAppMenu? menu, IFilePicker files, Func<bool> hasUnsavedWords)
+        IProgramPlace place, IAppMenu? menu, IFilePicker files, Func<bool> hasUnsavedWords, bool isNewHere)
     {
         _place = place;
         _menu = menu;
         _files = files;
         _hasUnsavedWords = hasUnsavedWords;
-        _isOffered = place.IsToBeOffered;
+        _isNewHere = isNewHere;
+        _isAsked = place.IsToBeOffered;
         _offersTheMenuToo = menu?.IsToBeOffered == true;
-        _message = _isOffered ? Offer() : null;
+        _replacesAnother = place.IsTakenIn(place.UsualFolder);
     }
 
-    // Above the diary
+    // The welcome
 
-    /// <summary>The offer, or why it couldn't be done, or null for nothing to say.</summary>
-    public string? Message
+    /// <summary>True until the welcome's question is answered.</summary>
+    public bool IsAsked
     {
-        get => _message;
-        private set => SetField(ref _message, value);
+        get => _isAsked;
+        private set => SetField(ref _isAsked, value);
     }
 
-    /// <summary>True until the offer is answered.</summary>
-    public bool IsOffered
+    public string Heading => _isNewHere ? "Welcome to Inse" : $"Welcome to Inse {_place.Version}";
+
+    public string Question => _replacesAnother
+        ? "This is a new version. Shall it replace the old one?"
+        : $"First, let's find Inse a good place on your computer. Right now it's in {FolderInWords}, "
+            + "where it's easily lost.";
+
+    public string MoveText => _replacesAnother ? "Replace the old version" : "Put it with my other apps";
+
+    public string MoveDetail => (_replacesAnother, MenuWithInse) switch
     {
-        get => _isOffered;
-        private set => SetField(ref _isOffered, value);
-    }
+        (true, { } menu) => $"You'll find the new one in your {menu}",
+        (true, null) => "The new one goes where the old one was",
+        (false, { } menu) => $"You'll find it in your {menu}",
+        (false, null) => $"It goes to {_place.UsualFolder}",
+    };
+
+    public string UsualFolder => _place.UsualFolder;
+
+    public string ChooseDetail => _replacesAnother
+        ? "You pick the folder, and the old version stays where it is"
+        : "You pick where Inse goes";
+
+    /// <summary>What happens next, for someone who wonders if it is safe to press.</summary>
+    public string Reassurance =>
+        "When it moves, Inse closes and opens again by itself in a few seconds."
+        + (_isNewHere ? "" : " Everything you have written stays as it is.")
+        + (_isNewHere || _replacesAnother ? "" : " If you still have an older Inse somewhere, you can throw that file away afterwards.");
+
+    // The menu that has it once it has moved, or null.
+    private string? MenuWithInse => _offersTheMenuToo || _menu is { HasApp: true } ? _menu!.Name : null;
+
+    // Only its name: a whole path says little to most people. A disk has none.
+    private string FolderInWords =>
+        Path.GetDirectoryName(_place.Program) is var folder && Path.GetFileName(folder) is { Length: > 0 } name
+            ? $"the folder “{name}”"
+            : $"the disk {folder}";
 
     public async void Accept() => await AcceptAsync();
 
-    public async Task AcceptAsync()
-    {
-        if (await MoveAsync(_place.UsualFolder, _offersTheMenuToo) is { } problem)
-            // Still offered, to try again.
-            Message = problem;
-    }
+    // When it goes wrong the question stays, to try again.
+    public async Task AcceptAsync() => Problem = await MoveAsync(_place.UsualFolder);
 
     public async void Decline() => await DeclineAsync();
 
     public async Task DeclineAsync()
     {
-        IsOffered = false;
-        Message = null;
-        // Nothing is lost when it isn't kept: the offer comes once more.
+        IsAsked = false;
+        Problem = null;
+        // Nothing is lost when it isn't kept: the question comes once more.
         try
         {
             await _place.RememberAnswerAsync();
@@ -92,7 +124,7 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
 
     public bool IsElsewhereThanStandard => !_place.IsIn(_place.StandardFolder);
 
-    /// <summary>Why it was not moved, or null.</summary>
+    /// <summary>Why it was not moved, or null. The welcome says it too.</summary>
     public string? Problem
     {
         get => _problem;
@@ -102,7 +134,7 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
     public async void MoveToStandardFolder() => await MoveToStandardFolderAsync();
 
     public async Task MoveToStandardFolderAsync() =>
-        Problem = await MoveAsync(_place.StandardFolder, toTheMenuToo: false);
+        Problem = await MoveAsync(_place.StandardFolder);
 
     public async void ChooseFolder() => await ChooseFolderAsync();
 
@@ -113,7 +145,7 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
 
         Problem = _place.IsIn(folder)
             ? "Inse is in that folder already."
-            : await MoveAsync(folder, toTheMenuToo: false);
+            : await MoveAsync(folder);
     }
 
     /// <summary>
@@ -127,13 +159,14 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
     }
 
     /// <returns>What went wrong, or null when the app is closing.</returns>
-    private async Task<string?> MoveAsync(string folder, bool toTheMenuToo)
+    private async Task<string?> MoveAsync(string folder)
     {
         if (IsMoving)
             return null;
         if (_hasUnsavedWords())
             return "Something you wrote isn't saved yet. Save it first, or clear it: Inse closes for a moment when it moves.";
 
+        Problem = null;
         IsMoving = true;
         try
         {
@@ -146,14 +179,14 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
             return $"Inse couldn't be moved to {folder}. {e.Message}{hint}";
         }
 
-        if (toTheMenuToo)
+        if (IsAsked && _offersTheMenuToo)
             await AddToMenuAsync();
         _place.Close();
         return null;
     }
 
     // The entry starts this file, and the new one mends that as it opens. If
-    // it can't be added, the offer of the menu alone comes at the next start.
+    // it can't be added, the question about the menu alone comes at the next start.
     private async Task AddToMenuAsync()
     {
         try
@@ -164,15 +197,5 @@ public sealed class ProgramPlaceViewModel : ViewModelBase
         catch (Exception e) when (OutsideFailure.Is(e))
         {
         }
-    }
-
-    private string Offer()
-    {
-        var where = _place.IsTakenIn(_place.UsualFolder)
-            ? "its usual folder, in place of the Inse that is there"
-            : "a folder where it can stay";
-        var andTheMenu = _offersTheMenuToo ? $", and add it to your {_menu!.Name}" : "";
-        return $"Would you like to move this Inse ({_place.Version}) to {where}{andTheMenu}?\n"
-            + $"It goes from {_place.Program} to {_place.UsualFolder} and opens again. Your diary stays as it is.";
     }
 }
