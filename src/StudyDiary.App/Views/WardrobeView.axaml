@@ -20,7 +20,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button DockPanel.Dock="Right" Content="Back" Command="{Binding Close}" Classes="quiet"
                     MinHeight="32" Padding="8,0" IsCancel="True" />
-            <TextBlock Text="What Puff wears" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+            <TextBlock Text="Outfits and dances" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
         </DockPanel>
         <ScrollViewer Margin="0,0,-12,0">
             <StackPanel Spacing="8" Margin="0,0,12,0">
@@ -57,6 +57,10 @@
                     </StackPanel>
                     <TextBlock Text="Puff's birthday" VerticalAlignment="Center" />
                 </DockPanel>
+                <WrapPanel Margin="4,0">
+                    <CheckBox Content="Dance at the end of a review" IsChecked="{Binding PuffDances}" Margin="0,0,24,0" />
+                    <CheckBox Content="With confetti" IsChecked="{Binding ThrowsConfetti}" IsEnabled="{Binding PuffDances}" />
+                </WrapPanel>
                 <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="4,0"
                            IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>

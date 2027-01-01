@@ -174,7 +174,14 @@ public partial class SessionView : UserControl
 
     // Once the end is on screen: Puff is where the layout puts it.
     private void Dance() => Dispatcher.UIThread.Post(
-        () => _dancer.Begin(_isStill ? DanceKind.None : _session?.Dance ?? DanceKind.None), DispatcherPriority.Input);
+        () =>
+        {
+            if (!_isStill && _session is { } session && IsOn(ThemeKeeper.DancesResource))
+                _dancer.Begin(session.Dance, withConfetti: IsOn(ThemeKeeper.ConfettiResource));
+        },
+        DispatcherPriority.Input);
+
+    private bool IsOn(string resource) => this.FindResource(resource) is true;
 
     // With the space the bar covers below it, and from its top when it is
     // taller than the page.

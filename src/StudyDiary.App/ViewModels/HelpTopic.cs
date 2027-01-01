@@ -244,10 +244,11 @@ public sealed record HelpTopic(
         "theme dark light mode look bird", diary => diary.OpenSettings());
 
     public static HelpTopic DressPuff { get; } = new(
-        "Give Puff other clothes",
-        "Press Settings in the menu, and then the button beside What Puff wears. Puff's birthday is chosen there too, and "
-            + "whether Puff dresses for it and for holidays without being asked.",
-        "outfit hat costume dress clothes christmas holiday birthday bird", diary => diary.OpenSettings());
+        "Give Puff other clothes, or stop the dancing",
+        "Press Settings in the menu, and then the button beside Outfits and dances. Puff's birthday is chosen there too, "
+            + "whether Puff dresses for it and for holidays without being asked, and whether there are dances and confetti at "
+            + "the end of a review.",
+        "celebrate animation outfit hat costume dress clothes christmas holiday birthday bird", diary => diary.OpenSettings());
 
     public static HelpTopic UseOnlyTheKeyboard { get; } = new(
         "Do almost everything without the mouse",

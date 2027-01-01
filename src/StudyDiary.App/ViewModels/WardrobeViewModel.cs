@@ -11,7 +11,7 @@ using System.Globalization;
 namespace StudyDiary.App.ViewModels;
 
 /// <summary>
-/// What Puff wears (DESIGN §10): the outfits as pictures, its birthday, and
+/// What Puff wears and whether it dances (DESIGN §10): the outfits as pictures, its birthday, and
 /// whether it dresses for a day by itself. A page of the settings, where a
 /// change is used at once.
 /// </summary>
@@ -76,6 +76,20 @@ public sealed class WardrobeViewModel : ViewModelBase
         set => DressForTheDay(value);
     }
 
+    /// <summary>Whether Puff dances at the end of a review.</summary>
+    public bool PuffDances
+    {
+        get => _themes.PuffDances;
+        set => LetDance(value);
+    }
+
+    /// <summary>Whether there is confetti with it. Without a dance there is none.</summary>
+    public bool ThrowsConfetti
+    {
+        get => _themes.ThrowsConfetti;
+        set => ThrowConfetti(value);
+    }
+
     /// <summary>The months by name, after a first line for no birthday.</summary>
     public IReadOnlyList<string> Months { get; } =
         ["Not chosen", .. CultureInfo.InvariantCulture.DateTimeFormat.MonthNames.Take(12)];
@@ -115,6 +129,10 @@ public sealed class WardrobeViewModel : ViewModelBase
 
     private async void DressForTheDay(bool dresses) => await DressForTheDayAsync(dresses);
 
+    private async void LetDance(bool dances) => await LetDanceAsync(dances);
+
+    private async void ThrowConfetti(bool throws) => await ThrowConfettiAsync(throws);
+
     private async void ChooseMonth(int month) => await ChooseMonthAsync(month);
 
     private async void ChooseDay(int? day) => await ChooseDayAsync(day);
@@ -129,6 +147,18 @@ public sealed class WardrobeViewModel : ViewModelBase
     {
         if (dresses != Wardrobe.DressesForTheDay)
             await UseAsync(Wardrobe.DressingForTheDay(dresses));
+    }
+
+    public async Task LetDanceAsync(bool dances)
+    {
+        if (dances != PuffDances)
+            await RememberAsync(_themes.LetPuffDanceAsync(dances), nameof(PuffDances));
+    }
+
+    public async Task ThrowConfettiAsync(bool throws)
+    {
+        if (throws != ThrowsConfetti)
+            await RememberAsync(_themes.ThrowConfettiAsync(throws), nameof(ThrowsConfetti));
     }
 
     /// <summary>Another month keeps the day, as far as it has that many.</summary>
@@ -150,13 +180,11 @@ public sealed class WardrobeViewModel : ViewModelBase
 
     public void Close() => _finished();
 
-    // It is in use before it is kept, so the change is announced first.
     private async Task UseAsync(Wardrobe wardrobe)
     {
         var before = Wardrobe.Birthday;
         var keeping = _themes.UseAsync(wardrobe);
 
-        OnPropertyChanged(nameof(WornAnyTime));
         OnPropertyChanged(nameof(WornForADay));
         OnPropertyChanged(nameof(DressedForText));
         OnPropertyChanged(nameof(DressesForTheDay));
@@ -168,7 +196,13 @@ public sealed class WardrobeViewModel : ViewModelBase
             OnPropertyChanged(nameof(Days));
         }
         OnPropertyChanged(nameof(BirthdayDay));
+        await RememberAsync(keeping, nameof(WornAnyTime));
+    }
 
+    // It is in use before it is kept, so the change is announced first.
+    private async Task RememberAsync(Task keeping, string changed)
+    {
+        OnPropertyChanged(changed);
         try
         {
             await keeping;

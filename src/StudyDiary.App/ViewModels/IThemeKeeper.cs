@@ -35,6 +35,16 @@ public interface IThemeKeeper
     /// <summary>Dresses Puff by it at once, then remembers it.</summary>
     Task UseAsync(Wardrobe wardrobe);
 
+    /// <summary>Whether Puff dances at the end of a review.</summary>
+    bool PuffDances { get; }
+
+    Task LetPuffDanceAsync(bool dances);
+
+    /// <summary>Whether the larger dances have confetti.</summary>
+    bool ThrowsConfetti { get; }
+
+    Task ThrowConfettiAsync(bool throws);
+
     /// <summary>Dresses Puff for today, in an app left open past midnight.</summary>
     void NoticeANewDay();
 }

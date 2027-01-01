@@ -50,13 +50,13 @@
             <CheckBox Content="Show Puff, the bird" IsChecked="{Binding ShowsPuff}" Margin="4,0" />
             <DockPanel Margin="4,0" IsVisible="{Binding ShowsPuff}">
                 <Button x:Name="WardrobeButton" DockPanel.Dock="Right" Command="{Binding OpenWardrobe}" MinWidth="130"
-                        AutomationProperties.Name="{Binding Worn, StringFormat='What Puff wears: {0}'}">
+                        AutomationProperties.Name="{Binding Worn, StringFormat='Outfits and dances: {0}'}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Right" Text="›" Margin="10,0,0,0" />
                         <TextBlock Text="{Binding Worn}" />
                     </DockPanel>
                 </Button>
-                <TextBlock Text="What Puff wears" VerticalAlignment="Center" />
+                <TextBlock Text="Outfits and dances" VerticalAlignment="Center" />
             </DockPanel>
             <CheckBox Content="{Binding AppMenu.SwitchText}" IsChecked="{Binding AppMenu.IsIn}" Margin="4,-6,4,0"
                       IsVisible="{Binding AppMenu, Converter={x:Static ObjectConverters.IsNotNull}}" />

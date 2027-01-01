@@ -24,6 +24,10 @@ internal sealed class ThemeKeeper : IThemeKeeper
     // And dresses every Puff by this one.
     internal const string OutfitResource = "PuffOutfit";
 
+    // SessionView asks for these when a review is over.
+    internal const string DancesResource = "PuffDances";
+    internal const string ConfettiResource = "ThrowsConfetti";
+
     private readonly Application _app;
     private readonly AppSettings _settings;
     private readonly TimeProvider _clock;
@@ -38,6 +42,8 @@ internal sealed class ThemeKeeper : IThemeKeeper
         Current = Theme.Named(settings.Theme);
         Show();
         _app.Resources[ShowsPuffResource] = settings.ShowsPuff;
+        _app.Resources[DancesResource] = settings.PuffDances;
+        _app.Resources[ConfettiResource] = settings.ThrowsConfetti;
         Wardrobe = WardrobeIn(settings.PuffsClothes);
         Dress();
     }
@@ -67,6 +73,22 @@ internal sealed class ThemeKeeper : IThemeKeeper
         Dress();
         return _settings.SetPuffsClothesAsync(new(
             wardrobe.Picked.Key, wardrobe.PickedOn, wardrobe.Birthday?.ToString(), wardrobe.DressesForTheDay));
+    }
+
+    public bool PuffDances => _settings.PuffDances;
+
+    public Task LetPuffDanceAsync(bool dances)
+    {
+        _app.Resources[DancesResource] = dances;
+        return _settings.SetPuffDancesAsync(dances);
+    }
+
+    public bool ThrowsConfetti => _settings.ThrowsConfetti;
+
+    public Task ThrowConfettiAsync(bool throws)
+    {
+        _app.Resources[ConfettiResource] = throws;
+        return _settings.SetThrowsConfettiAsync(throws);
     }
 
     public void NoticeANewDay() => Dress();
