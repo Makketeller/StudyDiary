@@ -166,7 +166,7 @@ public class WritingViewModelImagesShould
 
         diary.DailyLog.Write();
 
-        Assert.False(diary.Writing!.CanHideParts);
+        Assert.False(diary.DailyLog.Writing!.CanHideParts);
     }
 
     [Fact]
@@ -207,6 +207,7 @@ public class WritingViewModelImagesShould
     {
         var diary = await ADiary();
         diary.DailyLog.Write();
+        diary.DailyLog.WriteOnTheSheet();
         Assert.True(diary.Writing!.CanTakeScreenshot);
         diary.Writing.Cancel();
 

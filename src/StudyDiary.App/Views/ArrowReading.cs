@@ -64,8 +64,9 @@ internal static class ArrowReading
 
     private static double LastOffset(ScrollViewer page) => Math.Max(0, page.Extent.Height - page.Viewport.Height);
 
+    // The one that says it is the first of them, or else the topmost.
     private static InputElement? FirstButtonOn(ScrollViewer page) =>
-        page.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(control =>
+        page.GetVisualDescendants().OfType<InputElement>().OrderByDescending(control => control.Classes.Contains("first")).FirstOrDefault(control =>
             control is { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true }
             && XYFocus.GetNavigationModes(control) != XYFocusNavigationModes.Disabled
             && control.TranslatePoint(default, page) is { Y: >= 0 } place && place.Y < page.Viewport.Height);

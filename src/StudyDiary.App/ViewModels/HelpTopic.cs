@@ -174,14 +174,15 @@ public sealed record HelpTopic(
 
     public static HelpTopic WriteInTheLog { get; } = new(
         "Write about my day",
-        "Press Write in the daily log for a few lines. They can come back when you review something you learned "
-            + "that day.",
+        "Press Write about today in the daily log. A few lines are enough. They can come back when you review "
+            + "something you learned that day.",
         "diary journal log today", diary => diary.OpenDailyLog(), GuideTarget.LogWrite);
 
     public static HelpTopic ReadTheLog { get; } = new(
         "Read my days like a book",
-        "Press Read on from this day, and your log goes on from there, one day after another.",
-        "diary journal log old", diary => diary.OpenDailyLog(), GuideTarget.LogRead);
+        "The arrows go from day to day, and All days shows every day you wrote on. On an old day, Read on from here "
+            + "opens your log as a book.",
+        "diary journal log old", diary => diary.OpenDailyLog(), GuideTarget.LogDays);
 
     public static HelpTopic SeeAnOldDay { get; } = new(
         "See an old day again",

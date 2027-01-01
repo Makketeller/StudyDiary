@@ -22,7 +22,7 @@ public sealed record Tip(string Key, HelpTopic Topic, Func<DiaryViewModel, bool>
         new("symbols", HelpTopic.DrawASymbol,
             diary => diary.Writing is { Symbols.IsOpen: true, IsCoveredBySheet: false }),
         new("dailyLog", HelpTopic.ReadTheLog,
-            diary => diary is { IsBrowsing: true, ShowsDailyLog: true, DailyLog: { HasPosts: true, IsReading: false } }),
+            diary => diary is { IsBrowsing: true, ShowsDailyLog: true, DailyLog: { EarlierDay: not null, ShowsDay: true, Writing: null } }),
         new("papers", HelpTopic.WriteFromAPaper,
             diary => diary is { IsBrowsing: true, ShowsPapers: true, Papers.HasPapers: true }),
         new("passage", HelpTopic.KeepAPassageAsAPicture,

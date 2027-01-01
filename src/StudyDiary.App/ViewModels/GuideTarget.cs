@@ -56,7 +56,7 @@ public enum GuideTarget
     Edit,
     FilterMenu,
     LogWrite,
-    LogRead,
+    LogDays,
     SearchWords,
     AddPaper,
     PaperList,

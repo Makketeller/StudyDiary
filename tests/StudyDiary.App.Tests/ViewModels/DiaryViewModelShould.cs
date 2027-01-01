@@ -276,14 +276,16 @@ public class DiaryWindowViewModelShould
     public async Task GivePuffSomethingToDoInEachPlace()
     {
         var diary = await ADiary(new InMemoryEntryStore([AnEntry("Long ago", Now.AddYears(-1))]));
-        diary.DailyLog.Write();
-        diary.Writing!.Body = "A line";
-        await diary.Writing.SaveAsync();
+        diary.DailyLog.Show([DayLog.Create("A line", DateOnly.FromDateTime(Now.AddDays(-1).DateTime), Now.AddDays(-1))]);
 
+        // It sits on the box to write in there.
         diary.OpenDailyLog();
-        Assert.Equal(PuffPose.Writing, diary.MenuPuff);
-        diary.DailyLog.Read();
+        Assert.Null(diary.MenuPuff);
+        diary.DailyLog.ShowEarlier();
         Assert.Equal(PuffPose.Reading, diary.MenuPuff);
+        // And on the book, which has the whole window.
+        diary.DailyLog.Read();
+        Assert.False(diary.ShowsMenu);
         diary.OpenPapers();
         Assert.Null(diary.MenuPuff);
         // It walks on the page there.
@@ -630,8 +632,8 @@ public class DiaryWindowViewModelShould
         var place = new FakeProgramPlace();
         var diary = await ADiary(new InMemoryEntryStore([]), programPlace: place);
         diary.DailyLog.Write();
-        diary.Writing!.Body = "Half a day";
-        diary.Writing.Cancel();
+        diary.DailyLog.Writing!.Body = "Half a day";
+        diary.DailyLog.Writing.Cancel();
 
         await diary.ProgramPlace!.AcceptAsync();
 

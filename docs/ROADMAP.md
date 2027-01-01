@@ -1152,8 +1152,16 @@ turned off.
 
 ### 1.4.0 — A calmer daily log.
 
-The page showed ten days of text at once. It becomes one day at a time, and *Read on from this day* becomes a book with
-pages to turn.
+The page showed ten days of text at once. Now it is one day at a time, and reading on is a book with pages to turn. The
+rules are in DESIGN §8.
+
+**Settled while building:**
+
+- **A few lines are written on the page itself.** A picture or a formula takes the words along to the writing sheet.
+- **All days are a page of their own,** with only the written ones on it, so the day on the page has nothing beside it.
+- **The book always has the same pages,** whatever the window's size, and grows and shrinks with it.
+- **A day longer than a page goes on on the next one,** and one that fits is never split.
+- **No new package, and nothing new is saved.** Where someone was in the book is forgotten when it closes.
 
 *Done when:* the page opens on today, with room to write and nothing else asking for attention. Any earlier day is a few clicks
 away. The book reads from a chosen day to today, also over a day that is longer than a page.

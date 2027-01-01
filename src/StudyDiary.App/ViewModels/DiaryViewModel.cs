@@ -48,6 +48,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private DateOnly _today;
     private Entry? _selectedEntry;
     private Entry? _entryFromLookBack;
+    private Entry? _entryFromTheLog;
     private Entry? _entryToDelete;
     private Place _place;
     private SessionViewModel? _session;
@@ -119,7 +120,7 @@ public sealed class DiaryViewModel : ViewModelBase
             added: ShowNewEntry, closed: () => Writing = null);
         DailyLog = new DailyLogViewModel(
             store, store.Attachments, files, clock, _panels, logPosts, Entries,
-            write: sheet => Writing = sheet, openEntry: OpenEntry);
+            write: sheet => Writing = sheet, openEntry: OpenFromTheLog);
         Search = new SearchViewModel(
             Entries, DailyLog, Papers, new PaperTexts(store, opener),
             new SearchActions(OpenEntry, OpenDay, OpenPaper, ReadWhatWasFoundAsync));
@@ -146,8 +147,8 @@ public sealed class DiaryViewModel : ViewModelBase
             OnPropertyChanged(nameof(EmptyPageText));
             OnPropertyChanged(nameof(MenuPuff));
         };
-        DailyLog.PropertyChanged += FollowForPuff;
-        Papers.PropertyChanged += FollowForPuff;
+        DailyLog.PropertyChanged += FollowForTheMenu;
+        Papers.PropertyChanged += FollowForTheMenu;
 
         var isNewHere = Entries.Count == 0 && !DailyLog.HasPosts && !Papers.HasPapers;
         ProgramPlace = programPlace is null
@@ -266,6 +267,7 @@ public sealed class DiaryViewModel : ViewModelBase
         _today = Today();
         ShowWhatMatches();
         LookBack.NoticeANewDay();
+        DailyLog.NoticeANewDay();
         _themes.NoticeANewDay();
     }
 
@@ -511,6 +513,7 @@ public sealed class DiaryViewModel : ViewModelBase
     private void OpenEntry(Entry entry)
     {
         EntryFromLookBack = null;
+        _entryFromTheLog = null;
         GoTo(Place.Entries);
         if (!Filter.Matches(entry))
             Filter.Clear();
@@ -692,7 +695,23 @@ public sealed class DiaryViewModel : ViewModelBase
     /// </summary>
     public bool IsAtTheDiary => ShowsEntries || ShowsWelcome || ShowsEndOfQuickStart;
 
-    public void OpenDailyLog() => LeaveTheEntriesFor(Place.DailyLog);
+    /// <summary>
+    /// Shows today. From an entry opened in the log it goes back to where that
+    /// was, a day or the book.
+    /// </summary>
+    public void OpenDailyLog()
+    {
+        var comesBack = ShowsEntries && _entryFromTheLog is { } entry && entry == SelectedEntry;
+        LeaveTheEntriesFor(Place.DailyLog);
+        if (!comesBack)
+            DailyLog.Open();
+    }
+
+    private void OpenFromTheLog(Entry entry)
+    {
+        OpenEntry(entry);
+        _entryFromTheLog = entry;
+    }
 
     public void OpenPapers() => LeaveTheEntriesFor(Place.Papers);
 
@@ -750,10 +769,14 @@ public sealed class DiaryViewModel : ViewModelBase
     private void LeaveTheEntriesFor(Place place)
     {
         EntryFromLookBack = null;
+        _entryFromTheLog = null;
         PutAsideWhatIsOnThePage();
         Settings = null;
         GoTo(place);
     }
+
+    /// <summary>False while the log is open as a book, which takes the whole window.</summary>
+    public bool ShowsMenu => !(ShowsDailyLog && DailyLog.IsReading);
 
     /// <summary>
     /// What Puff does beside the app's name, or null where the page has it: in
@@ -762,7 +785,7 @@ public sealed class DiaryViewModel : ViewModelBase
     public PuffPose? MenuPuff => _place switch
     {
         Place.Entries => Entries.Count > 0 ? PuffPose.Perched : null,
-        Place.DailyLog => DailyLog.IsReading ? PuffPose.Reading : DailyLog.HasPosts ? PuffPose.Writing : null,
+        Place.DailyLog => DailyLog.HasPuff ? null : PuffPose.Reading,
         Place.Papers => Papers.HasPapers ? PuffPose.Reading : null,
         Place.Search => PuffPose.Searching,
         // Whatever the backups do: it never looks worried (DESIGN §5).
@@ -772,12 +795,13 @@ public sealed class DiaryViewModel : ViewModelBase
         _ => throw new UnreachableException($"Unknown place: {_place}"),
     };
 
-    // What the places say of themselves, which decides whether one is empty.
-    private void FollowForPuff(object? place, PropertyChangedEventArgs change)
+    // What the places say of themselves.
+    private void FollowForTheMenu(object? place, PropertyChangedEventArgs change)
     {
-        if (change.PropertyName is nameof(DailyLogViewModel.HasPosts) or nameof(DailyLogViewModel.IsReading)
-            or nameof(PapersViewModel.HasPapers))
+        if (change.PropertyName is nameof(DailyLogViewModel.HasPuff) or nameof(PapersViewModel.HasPapers))
             OnPropertyChanged(nameof(MenuPuff));
+        if (change.PropertyName is nameof(DailyLogViewModel.IsReading))
+            OnPropertyChanged(nameof(ShowsMenu));
     }
 
     private void GoTo(Place place)
@@ -792,6 +816,7 @@ public sealed class DiaryViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(ShowsEntries));
         OnPropertyChanged(nameof(ShowsDailyLog));
+        OnPropertyChanged(nameof(ShowsMenu));
         OnPropertyChanged(nameof(ShowsPapers));
         OnPropertyChanged(nameof(ShowsSearch));
         OnPropertyChanged(nameof(ShowsLookBack));

@@ -121,11 +121,17 @@ someone is trying out.
 
 **A Linux download leaves its `.tar.gz` behind** when the app moves out of the downloads. It only deletes its own file.
 
+**Zoom does not reach the daily log's page or its book.** Only the sheet that a post can be written on has it. The book grows
+with the window.
+
+**A picture on a page of the log's book is at most two thirds of the page high.** Its day on the log's page shows it whole.
+
 ## Not tried yet
 
 - **The screenshot button in New entry on Windows.** Quick capture's was seen there, and it is the same code with
   the large window going out of the way. In GNOME it is tried.
 - **An icon that someone pinned to the taskbar or the dock,** after the app has moved. It may have to be pinned again.
+- **The log's book on Windows:** how smoothly its pages turn there, and whether a touchpad turns one at a time.
 - **Memory lane with "Animation effects" turned off in Windows' settings,** where Puff should be on the next stone at
   once. The rest of memory lane was seen on Windows on 2026-12-26.
 - **Backups to a USB stick on Windows,** and what happens when it is taken out. The rest of the published

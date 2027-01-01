@@ -282,7 +282,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
         var hasOpened = false;
         return () =>
         {
-            if (diary.Writing is { LogDay: not null } writing)
+            if (diary.DailyLog.Writing is { } writing)
             {
                 hasOpened = true;
                 return GuideSteps.SaveOrCancelLine(writing, "Write a line about today and press Save, or cancel it.");
@@ -291,7 +291,7 @@ public sealed record GuideChapter(string Key, string Name, string About, Immutab
             return hasOpened ? null
                 : GuideSteps.WayToTheMenu(diary)
                 ?? (diary.ShowsDailyLog
-                    ? new GuideLine("Press Write for a few lines about your day.", GuideTarget.LogWrite)
+                    ? new GuideLine("Press Write about today for a few lines about your day.", GuideTarget.LogWrite)
                     : new GuideLine("Press Daily log to go on.", GuideTarget.DailyLog));
         };
     }

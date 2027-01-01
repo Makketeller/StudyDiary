@@ -27,15 +27,18 @@ internal sealed class ImagePasting
     private const string PastedImageLabel = "Pasted image";
 
     private readonly TextBox _box;
+    private readonly Action? _inserted;
     private bool _isPastingText;
 
-    private ImagePasting(TextBox box)
+    private ImagePasting(TextBox box, Action? inserted)
     {
         _box = box;
+        _inserted = inserted;
         box.PastingFromClipboard += Paste;
     }
 
-    public static void AddTo(TextBox box) => _ = new ImagePasting(box);
+    /// <param name="inserted">What is done once an image is in the text.</param>
+    public static void AddTo(TextBox box, Action? inserted = null) => _ = new ImagePasting(box, inserted);
 
     /// <summary>
     /// Takes image files that are dropped anywhere on a sheet: in the box they
@@ -90,7 +93,7 @@ internal sealed class ImagePasting
         var files = (await clipboard.TryGetFilesAsync())?.OfType<IStorageFile>().ToList();
         if (files is { Count: > 0 })
         {
-            Insert(_box, await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
+            Insert(await writing.AddImagesAsync([.. files.Select(WindowFilePicker.ToNewImage)]), writing);
             return;
         }
 
@@ -99,7 +102,7 @@ internal sealed class ImagePasting
         {
             var pasted = await writing.WithOwnImagesAsync(text);
             if (pasted != text)
-                Insert(_box, pasted, writing);
+                Insert(pasted, writing);
             else
                 PasteText();
             return;
@@ -112,7 +115,14 @@ internal sealed class ImagePasting
         var image = new MemoryStream();
         bitmap.Save(image, PngBitmapEncoderOptions.Default);
         image.Position = 0;
-        Insert(_box, await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
+        Insert(await writing.AddImagesAsync([new(PastedImageLabel, () => Task.FromResult<Stream>(image))]), writing);
+    }
+
+    private void Insert(string? words, WritingViewModel writing)
+    {
+        Insert(_box, words, writing);
+        if (words is not null && _box.DataContext == writing)
+            _inserted?.Invoke();
     }
 
     private void PasteText()

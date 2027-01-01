@@ -1166,23 +1166,39 @@ the filter changes, because a list control draws a new collection once and an al
 
 **The daily log is beside the entries, not over them.** `DailyLogViewModel` is always there on the diary,
 and `ShowsDailyLog` says which of the two stands next to the navigation. It keeps the posts and
+puts one day of them on the page. It also
 answers `PostsOf(day)`, which is all a session is handed of it: a function from a day to its posts,
 so a review can show the log and has no way to change it. The same split is in Data. `IDayLogStore` is
 apart from `IEntryStore` and from `IPaperStore`, and `IDiaryStore` is the three together, which only the
-diary takes. A post is
-written on the ordinary writing sheet, by two more view models over the same base, and `LogDay` is
-what tells the sheet to show a day in place of a title and tags.
+diary takes.
 
 **Practice is told what to do in one record,** `PracticePlan`: the entries, their order and the words for the filter.
 `PracticeStartViewModel` is handed every entry and the ones shown, and makes the plan from the tags pressed. So the
 diary's own filter is never touched, and `PracticeViewModel` knows nothing of tags.
 
-**Reading back is a view model over the log's list and page,** `LogReadingViewModel`, held as `Reading`. It is
-handed no store, so it cannot save. It adds a week's worth of written days at a time, and the view asks
-for more before the end is in sight. Days are only ever added at the end, since text put in above
-would move what is being read; beginning earlier starts the text anew. It is gone when a post is
-written, changed or deleted in the diary, because its days hold the posts as they were. A post from quick
-capture is put in instead: the text is still on screen then, and someone is reading it.
+**A post has two places to be written, and one view model.** `NewDayLogViewModel` is an ordinary writing sheet's,
+over the same base as an entry's, and `LogDay` tells the sheet to show a day in place of a title and tags. The
+page's own box is bound to the same object, held as `DailyLogViewModel.Writing`. "Images, formulas and more" only
+moves it from there to `DiaryViewModel.Writing`, so no word has to be copied. Midnight is why the log keeps two
+days, the one it calls today and the one on the page: `NoticeANewDay` moves them on, but never the day of a post
+that is being written.
+
+**Reading back is a book in three parts.** `LogReadingViewModel`, held as `Reading`, has every written day by
+month, and `Place`, which of them the book is open at. It is handed no store, so it cannot save. `BookPages`
+is arithmetic: from how high each post is and where its lines end, it says what stands on which page, and is
+tested without a window. `Book`, a control, finds those heights out, draws two pages and turns them.
+
+- **A month is laid out when it is first opened.** All of a long log would take seconds. The slider therefore
+  goes by days and not by pages, which nobody has counted.
+- **The book always has the same size, and a `Viewbox` makes it fit the window.** The pages would otherwise be
+  counted anew with every pixel a window is dragged, and a day would move to another page.
+- **A post is measured with `EntryText` itself,** in a panel that is never shown, so what is measured is what is
+  drawn. Only a picture is left out: its size is read from the head of its file, off the UI thread. On a
+  page, a post that goes on on the next is drawn whole both times and cut by a `Canvas` at the end of a line.
+- **A page is turned by hand, frame by frame with `RequestAnimationFrame`,** as Puff walks on memory lane, and a
+  `Rotate3DTransform`. The new pages lie under the old ones from the start, so a second key press only has to end the first turn.
+- **It is gone when a post is written, changed or deleted in the diary,** because it holds the posts as they
+  were. A post from quick capture is put in instead, since someone is reading it.
 
 **Papers are a third place beside the navigation,** and `DiaryViewModel` holds which one shows as a single
 private value, so no two can. `PapersViewModel` is built like the daily log's. It reaches the diary

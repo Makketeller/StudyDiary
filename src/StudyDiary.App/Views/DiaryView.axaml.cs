@@ -95,6 +95,10 @@ public partial class DiaryView : UserControl
             diary => diary is { ShowsLookBack: true, LookBack.Earlier: not null } && !IsTyping());
         Hear(DiaryKeys.LaterDay, diary => diary.LookBack.ShowLater(),
             diary => diary is { ShowsLookBack: true, LookBack.Later: not null } && !IsTyping());
+        Hear(DiaryKeys.EarlierDay, diary => diary.DailyLog.ShowEarlier(),
+            diary => diary is { ShowsDailyLog: true, DailyLog: { ShowsDay: true, EarlierDay: not null } } && !IsTyping());
+        Hear(DiaryKeys.LaterDay, diary => diary.DailyLog.ShowLater(),
+            diary => diary is { ShowsDailyLog: true, DailyLog: { ShowsDay: true, LaterDay: not null } } && !IsTyping());
         Hear(DiaryKeys.AnotherDay, diary => diary.LookBack.ShowAnother(),
             diary => diary is { ShowsLookBack: true, LookBack.CanShowAnother: true });
     }
@@ -273,7 +277,12 @@ public partial class DiaryView : UserControl
         FocusOnce.Shown(() =>
         {
             if (OnScreen<ListBox>("rows") is not { } list)
-                return OnScreen<ScrollViewer>("start") is { } page ? ArrowReading.StartOn(page) : FirstButton();
+                return OnScreen<Control>("start") switch
+                {
+                    ScrollViewer page => ArrowReading.StartOn(page),
+                    { } place => place,
+                    null => FirstButton(),
+                };
 
             var chosen = Math.Max(list.SelectedIndex, 0);
             list.ScrollIntoView(chosen);

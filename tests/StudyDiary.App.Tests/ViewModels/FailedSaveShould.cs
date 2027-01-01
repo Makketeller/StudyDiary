@@ -77,12 +77,12 @@ public class FailedSaveShould : PaperTests
         var store = new InMemoryEntryStore([]) { Trouble = Full };
         var diary = await ADiary(store);
         diary.DailyLog.Write();
-        var writing = diary.Writing!;
+        var writing = diary.DailyLog.Writing!;
         writing.Body = "It snowed.";
 
         await writing.SaveAsync();
 
-        Assert.Equal("It snowed.", diary.Writing?.Body);
+        Assert.Equal("It snowed.", diary.DailyLog.Writing?.Body);
         Assert.Equal(Says, writing.Problem);
 
         store.Trouble = null;

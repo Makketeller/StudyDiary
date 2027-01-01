@@ -993,7 +993,7 @@ offered — the same reason review history cannot be backfilled.
   A DayLog carries its own id, a created-day and a
   timestamp for ordering within it; "the log for 3 March" is every DayLog with that created-day,
   in the order written. This is why the review toggle below shows a day rather than a text.
-- **A post has no title (DECIDED).** The day is the heading, and the time stands beside each post. A
+- **A post has no title (DECIDED).** The day is the heading, and the time stands small under each post. A
   title would ask for one more thing before writing a line about the day.
 - **A new post belongs to today, and to the day its sheet was opened (DECIDED).** What is begun at
   23:50 and saved after midnight is about the day that ended. There is no writing for an earlier day:
@@ -1002,16 +1002,29 @@ offered — the same reason review history cannot be backfilled.
   for an entry (§2).
 - **Only days with something written are listed.** No empty days, no calendar with gaps, no streak: a
   day without a post is not something to look at (§5).
-- **The log is a screen of its own beside the diary,** with the day's posts and, under them, the
-  entries written that day. It is never mixed into the diary's list.
-- **The log can be read back as one text (DECIDED),** apart from any studying: the written days one after
-  another, from a day you choose towards now, as in a paper diary. It is a way of showing the log's page,
-  not a page of its own, and the log's part in a review stays as it is.
-  - **The entries of each day are under it,** as lines that unfold in place. They are there to be read:
-    nothing is covered, nothing asks for an answer, and no box moves.
+- **The log is a screen of its own beside the diary, and shows one day at a time (DECIDED).** A list of days
+  with their texts beside the chosen day's own was too much to look at at once. The page opens on today, and
+  round arrows lead to the written day before and after, whose names they say. It is never mixed into the
+  diary's list.
+  - **What was learned that day is one line under the posts,** such as "Two things you learned that day". The
+    entries unfold from it in place.
+  - **Today has a box to write in on the page itself.** A few lines need no sheet over the day. A picture, a
+    formula or anything else from the tools takes the words along to the writing sheet. An earlier day has no
+    box, since nothing is written for it.
+  - **All days are a page of their own,** the newest month first and in it a round button for each written day.
+    Pointing at one says how it began. The page is only there when asked for.
+- **The log can be read back as a book (DECIDED),** apart from any studying: the written days one after another,
+  as in a paper diary, two pages at a time and with the whole window to itself. It opens at the day the log was
+  on, with a bookmark there, or at its first page.
+  - **A month begins on a new page.** A day that fits on a page is never split, and a longer one goes on on the
+    next. Everybody's book has the same pages: it grows and shrinks with the window, its text with it.
+  - **A page turns,** by the arrows, the mouse wheel or the keys, and a slider under the book leads to any other
+    time. Where the system asks for less motion the new pages are there at once.
+  - **What was learned on a day is one line there too,** and the entries lie on a slip of paper over the book.
+    They are there to be read: nothing is covered, nothing asks for an answer, and no box moves.
   - **Nothing about the reading is recorded,** not that it happened, how far it went or when. An unread
-    mark would be a debt (§5).
-  - **It says how far back the earlier day is, never how many days there are** or were missed.
+    mark would be a debt (§5). The bookmark is gone when the book is closed.
+  - **It never says how many days there are,** or were missed.
   - **"Look back" (§5) picks a day for you; here you choose where to begin.**
 - **A DayLog is NOT an Entry** (§2). No review shape, no Leitner state; never reviewed, never in
   the ready pool. Journaling is a separate entity, full stop.
@@ -1023,7 +1036,7 @@ offered — the same reason review history cannot be backfilled.
   learned this". Pure read; touches nothing in scheduling.
   - **It is offered only when that day has something,** and it is closed again for every entry, so it
     is there when asked for and never in the way. L opens and closes it. Each post has its time
-    beside it, as on the log's own page.
+    beside it.
   - Emergent nicety: reviewing a fact months later can resurface the context and mood of the
     day you first wrote it.
 
@@ -1411,7 +1424,9 @@ Settled on mockups before any of it was built. Which release brings which part i
   folded away behind a button beside it. The navigation names every tag, and a click there or on an
   entry's own tag shows that tag alone. In review a tag is not a button, since a click would leave
   the review.
-- **Papers have their own list and page,** in place of the entries, as the daily log has. What was written
+- **The daily log is one day on a card,** with nothing beside it but the navigation (§8). Its book goes over the
+  navigation too.
+- **Papers have their own list and page,** in place of the entries. What was written
   from a paper is listed there in the order of its pages.
 - **The search over everything is a place too,** with what it found grouped by where it is: entries, papers,
   daily log.
@@ -1457,7 +1472,7 @@ The logo is the bird as a notebook.
 its colours in every theme, as a logo does, and so do its clothes.
 
 - **It is on every page,** small, still, and standing on something: beside the name in the navigation, on a
-  sheet's edge, on the box of quick capture. What it holds or does fits the page, such as a pencil where
+  sheet's edge, on the box of quick capture, on the box to write in on today's page, on the log's book. What it holds or does fits the page, such as a pencil where
   you write and glasses where you read.
 - **It moves in two places:** on memory lane (§5), where going from day to day is what the page is about, and at the end
   of a review, where it dances. Everywhere else movement would only pull at the eye.

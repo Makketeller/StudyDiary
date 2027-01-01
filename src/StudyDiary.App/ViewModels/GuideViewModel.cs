@@ -221,7 +221,7 @@ public sealed class GuideViewModel : ViewModelBase
     {
         INotifyPropertyChanged?[] open =
         [
-            _diary, _diary.Filter, _diary.DailyLog, _diary.Papers, _diary.LookBack,
+            _diary, _diary.Filter, _diary.DailyLog, _diary.DailyLog.Writing, _diary.Papers, _diary.LookBack,
             _diary.Writing, _diary.Writing?.Symbols, _diary.Writing?.Constants,
             _diary.Session, _diary.YourData, _diary.Reader?.Writing,
         ];
@@ -270,7 +270,7 @@ public sealed class GuideViewModel : ViewModelBase
     ]);
 
     private static object PlaceIn(DiaryViewModel diary) =>
-        (diary.ShowsEntries, diary.ShowsDailyLog, diary.ShowsPapers, diary.ShowsSearch, diary.ShowsLookBack,
+        (diary.ShowsEntries, (diary.ShowsDailyLog, diary.DailyLog.ShowsDay, diary.DailyLog.Writing), diary.ShowsPapers, diary.ShowsSearch, diary.ShowsLookBack,
             diary.ShowsYourData && diary.YourData is { ShowsOverview: true },
             (diary.Writing, diary.Writing?.IsCoveredBySheet, diary.Writing?.Symbols.IsOpen,
                 diary.Writing?.Constants.IsOpen),

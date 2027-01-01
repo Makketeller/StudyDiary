@@ -256,10 +256,8 @@ public sealed class LookBackViewModel : ViewModelBase
 
     public bool HasEntries => !EntriesOfTheDay.IsEmpty;
 
-    /// <summary>Such as "3 things you learned that day".</summary>
-    public string LearnedText => EntriesOfTheDay.Length == 1
-        ? "One thing you learned that day"
-        : $"{EntriesOfTheDay.Length} things you learned that day";
+    /// <summary>Such as "Three things you learned that day".</summary>
+    public string LearnedText => $"{CountText.Things(EntriesOfTheDay.Length)} you learned that day";
 
     // The lane
 

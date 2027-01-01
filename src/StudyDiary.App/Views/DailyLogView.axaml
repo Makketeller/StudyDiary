@@ -5,112 +5,182 @@
              x:Class="StudyDiary.App.Views.DailyLogView"
              x:DataType="vm:DailyLogViewModel">
     <Panel>
-        <!-- As the diary's list and page. -->
-        <Grid x:Name="Panes" Classes="panes" Classes.empty="{Binding !HasPosts}" IsVisible="{Binding !IsReading}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320" MinWidth="200" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" MinWidth="335" />
-            </Grid.ColumnDefinitions>
-            <DockPanel Classes="list">
-                <Button views:GuideRing.Marks="LogRead" DockPanel.Dock="Top" Command="{Binding Read}" ToolTip.Tip="Read on from this day (Enter, in the list)"
-                        HorizontalAlignment="Stretch" Margin="12,12,12,4">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Path Classes="icon" Data="{StaticResource IconDiary}" />
-                        <TextBlock Text="Read on from this day" />
-                    </StackPanel>
-                </Button>
-                <ListBox x:Name="Days" Classes="bare rows" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
-                         Padding="8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LogDayRow">
-                            <StackPanel>
-                                <TextBlock Text="{Binding MonthHeading}" Classes="muted" FontSize="13" Margin="12,14,12,4"
-                                           IsVisible="{Binding MonthHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                <Border Classes="row">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="{Binding Name}" Classes="headline" />
-                                        <views:ListLine Pieces="{Binding Preview}" Classes="muted preview" TextWrapping="Wrap" MaxLines="2" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
-
-            <DockPanel Classes="page">
-                <DockPanel DockPanel.Dock="Top" Margin="40,20,20,0" MinHeight="38">
-                    <Button x:Name="WriteButton" DockPanel.Dock="Right" Command="{Binding Write}" views:GuideRing.Marks="LogWrite" Classes="accent" VerticalAlignment="Top">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Path Classes="icon" Data="{StaticResource IconNew}" />
-                            <TextBlock Text="Write" />
+        <!-- One day -->
+        <Grid x:Name="Day" RowDefinitions="Auto,*" Classes="arrows" IsVisible="{Binding ShowsDay}">
+            <!-- Over the page and not on it, so that no text runs under the button. -->
+            <Button Command="{Binding ShowAllDays}" views:GuideRing.Marks="LogDays" Classes="pill" HorizontalAlignment="Right" Margin="24,20,24,10"
+                    IsVisible="{Binding HasPosts}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Path Classes="icon" Data="{StaticResource IconLog}" />
+                    <TextBlock Text="All days" />
+                </StackPanel>
+            </Button>
+            <ScrollViewer x:Name="DayPage" Grid.Row="1" Classes="start" Focusable="True" FocusAdorner="{x:Null}">
+                <StackPanel MaxWidth="784" Margin="28,4,28,56" Spacing="28">
+                    <!-- An empty day stands lower, where the eye is. -->
+                    <Border Height="56" IsVisible="{Binding !HasPostsOnTheDay}" />
+                    <Grid ColumnDefinitions="52,*,52">
+                        <Button x:Name="EarlierButton" Command="{Binding ShowEarlier}" Classes="round"
+                                IsVisible="{Binding EarlierDay, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Path Classes="icon" Data="{StaticResource IconBack}" />
+                        </Button>
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="12,0">
+                            <TextBlock Text="{Binding Heading}" Classes="day" TextAlignment="Center" />
+                            <TextBlock Text="{Binding UnderHeading}" Classes="muted" FontSize="16" TextAlignment="Center" />
                         </StackPanel>
-                    </Button>
-                    <TextBlock Text="{Binding Heading}" Classes="title" VerticalAlignment="Center" Margin="0,0,16,0" />
-                </DockPanel>
-                <Panel>
-                    <StackPanel MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                IsVisible="{Binding !HasPosts}">
-                        <views:Puff Classes="large" Pose="Writing" />
-                        <TextBlock Text="A few lines about a day, whenever you feel like it. They can be shown again when you review something you learned that day."
-                                   Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
-                    </StackPanel>
-                    <ScrollViewer x:Name="DayPage" Classes="text" Focusable="True" FocusAdorner="{x:Null}" IsVisible="{Binding HasPosts}">
-                        <!-- A column that fills the page up to a width, from the left. -->
-                        <Grid Margin="40,20,20,104">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" MaxWidth="720" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Spacing="28">
-                                <ItemsControl ItemsSource="{Binding Posts}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><StackPanel Spacing="20" /></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:LogPostRow">
-                                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8">
-                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" LineHeight="28" />
-                                                <views:EntryText Grid.Column="1" Text="{Binding Body}"
-                                                                 Attachments="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).Attachments}" />
-                                                <Button Grid.Column="2" Classes="format quiet" VerticalAlignment="Top" Margin="0,-4,0,0"
-                                                        AutomationProperties.Name="Edit or delete" ToolTip.Tip="Edit or delete">
+                        <Button x:Name="LaterButton" Grid.Column="2" Command="{Binding ShowLater}" Classes="round"
+                                IsVisible="{Binding LaterDay, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Path Classes="icon" Data="{StaticResource IconForward}" />
+                        </Button>
+                    </Grid>
+
+                    <StackPanel MaxWidth="640" Spacing="14">
+                        <Border Classes="day" IsVisible="{Binding HasPostsOnTheDay}">
+                            <ItemsControl ItemsSource="{Binding Posts}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="18" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LogPostRow">
+                                        <StackPanel Classes="post" Background="Transparent">
+                                            <views:EntryText Text="{Binding Body}"
+                                                             Attachments="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).Attachments}" />
+                                            <!-- What can be done with it shows with the mouse or the keyboard there. -->
+                                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                                                <TextBlock Text="{Binding Time}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                                                <Button Classes="more quiet" AutomationProperties.Name="Edit or delete" ToolTip.Tip="Edit or delete">
                                                     <Path Classes="icon solid" Data="{StaticResource IconMore}" />
                                                     <Button.Flyout>
-                                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                                             <MenuItem Header="Edit" Command="{Binding Edit}" />
                                                             <MenuItem Header="Delete" Command="{Binding AskToDelete}" />
                                                         </MenuFlyout>
                                                     </Button.Flyout>
                                                 </Button>
-                                            </Grid>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+
+                        <StackPanel Margin="26,0" IsVisible="{Binding HasEntries}">
+                            <Button Command="{Binding ToggleLearned}" Classes="quiet" HorizontalAlignment="Left" Padding="12,0">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Classes="icon" Data="{StaticResource IconDiary}" />
+                                    <TextBlock Text="{Binding LearnedText}" />
+                                    <Path Classes="icon" Data="{StaticResource IconDownSmall}" IsVisible="{Binding !IsLearnedOpen}" />
+                                    <Path Classes="icon" Data="{StaticResource IconUpSmall}" IsVisible="{Binding IsLearnedOpen}" />
+                                </StackPanel>
+                            </Button>
+                            <ItemsControl ItemsSource="{Binding EntriesOfTheDay}" IsVisible="{Binding IsLearnedOpen}" Margin="12,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:UnfoldingEntryRow">
+                                        <views:UnfoldingEntry Attachments="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).Attachments}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding HasWritingBox}" Margin="0,8,0,0">
+                            <views:Puff Classes="onABox" Pose="Writing" />
+                            <Button x:Name="WriteButton" Command="{Binding Write}" views:GuideRing.Marks="LogWrite" Classes="write first"
+                                    IsVisible="{Binding Writing, Converter={x:Static ObjectConverters.IsNull}}">
+                                <StackPanel Orientation="Horizontal" Spacing="14">
+                                    <Path Classes="icon accent" Data="{StaticResource IconNew}" />
+                                    <TextBlock Text="Write about today" />
+                                </StackPanel>
+                            </Button>
+                            <!-- For a few lines, with nothing over the day. All the tools are on the sheet. -->
+                            <Border x:Name="WritingPlace" Classes="write" DataContext="{Binding Writing}" x:DataType="vm:WritingViewModel"
+                                    IsVisible="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).Writing, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <StackPanel Spacing="10">
+                                    <TextBox x:Name="WordsBox" Text="{Binding Body}" PlaceholderText="{Binding BodyHint}" views:GuideRing.Marks="EntryText"
+                                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" MaxHeight="320" ClearSelectionOnLostFocus="False" />
+                                    <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap"
+                                                         IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                                            <Button x:Name="CancelButton" Content="Cancel" Command="{Binding Cancel}" views:GuideRing.Marks="Cancel" Classes="quiet"
+                                                    ToolTip.Tip="Esc. Your words stay for the next time." />
+                                            <Button x:Name="SaveButton" Content="Save" Command="{Binding Save}" views:GuideRing.Marks="Save" Classes="accent" IsEnabled="{Binding CanSave}" />
+                                        </StackPanel>
+                                        <Button x:Name="ToolsButton" Command="{Binding $parent[UserControl].((vm:DailyLogViewModel)DataContext).WriteOnTheSheet}" Classes="quiet"
+                                                Content="Images, formulas and more" Padding="12,0" Margin="-12,0,0,0" HorizontalAlignment="Left" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="A few lines about a day, whenever you feel like it. They can be shown again when you review something you learned that day."
+                                   Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Margin="60,8,60,0" IsVisible="{Binding !HasPosts}" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,14,0,0" IsVisible="{Binding IsAnEarlierDay}">
+                            <Button Command="{Binding Read}" Classes="quiet" ToolTip.Tip="Your log as a book, open at this day">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Path Classes="icon" Data="{StaticResource IconDiary}" />
+                                    <TextBlock Text="Read on from here" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Back to today" Command="{Binding ShowToday}" Classes="quiet" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- All days. The line under the title says what is on the one that is pointed at. -->
+        <DockPanel x:Name="AllDays" Classes="arrows" IsVisible="{Binding ShowsAllDays}">
+            <DockPanel DockPanel.Dock="Top" Margin="24,20,24,0">
+                <Button x:Name="LeaveAllDaysButton" Command="{Binding CloseAllDays}" Classes="pill" ToolTip.Tip="Esc">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Path Classes="icon" Data="{StaticResource IconBack}" />
+                        <TextBlock Text="Back" />
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Command="{Binding ReadFromTheBeginning}" Classes="pill" HorizontalAlignment="Right" ToolTip.Tip="Your log as a book, from its first page">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Path Classes="icon" Data="{StaticResource IconDiary}" />
+                        <TextBlock Text="Read from the beginning" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Top" MaxWidth="720" Margin="28,10,28,18" Spacing="6">
+                <TextBlock Text="Which day?" Classes="day" TextAlignment="Center" />
+                <Panel Height="24">
+                    <TextBlock x:Name="NoDayHint" Text="Press a day to open it" Classes="muted" FontSize="16" TextAlignment="Center" />
+                    <DockPanel x:Name="DayHint" IsVisible="False" HorizontalAlignment="Center">
+                        <TextBlock x:Name="DayHintName" Classes="muted" FontSize="16" FontWeight="Medium" Margin="0,0,12,0" />
+                        <views:ListLine x:Name="DayHintLine" Classes="muted" FontSize="16" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </DockPanel>
+                </Panel>
+            </StackPanel>
+            <ScrollViewer x:Name="AllDaysPage" Classes="start" Focusable="True" FocusAdorner="{x:Null}">
+                <ItemsControl x:Name="MonthList" ItemsSource="{Binding Months}" MaxWidth="720" Margin="28,2,28,56">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="20" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogMonth">
+                            <Grid ColumnDefinitions="150,*" ColumnSpacing="20">
+                                <TextBlock Text="{Binding Name}" FontSize="16" LineHeight="46" />
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LogDayRow">
+                                            <Button Command="{Binding Open}" Content="{Binding Number}" Classes="round date" Classes.here="{Binding IsOnThePage}"
+                                                    Classes.first="{Binding IsOnThePage}" AutomationProperties.Name="{Binding Name}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <StackPanel IsVisible="{Binding HasEntries}">
-                                    <TextBlock Text="Entries from this day" Classes="muted" FontSize="13" Margin="0,0,0,4" />
-                                    <ItemsControl ItemsSource="{Binding EntriesOfTheDay}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:LogEntryRow">
-                                                <Button Command="{Binding Open}" Classes="line">
-                                                    <DockPanel>
-                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Tags}" Classes="muted" FontSize="13"
-                                                                   Margin="20,0,0,0" MaxWidth="200" TextTrimming="CharacterEllipsis" />
-                                                        <views:ListLine Pieces="{Binding Headline}" TextWrapping="Wrap" MaxLines="2"
-                                                                        TextTrimming="CharacterEllipsis" />
-                                                    </DockPanel>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
-                    </ScrollViewer>
-                </Panel>
-            </DockPanel>
-            <GridSplitter Grid.Column="1" ResizeDirection="Columns" Margin="-8,0" Focusable="False" />
-        </Grid>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
 
         <ContentControl Content="{Binding Reading}" IsVisible="{Binding IsReading}" />
 
